@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aviso de privacidad</title>
+<style>
+:root{color-scheme:light;--bg:#fffaf2;--ink:#3b2a1e;--mute:#7a6555;--line:#eadfcd;--soft:#f7f1e6;--top:#1f5a57;--vio:#1f5a57;--mango:#d9b38c}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:28px;line-height:1.2;margin:0 0 4px}h2{font-size:19px;margin:28px 0 6px;color:var(--vio)}
+.meta{color:var(--mute);font-size:14px}
+.borrador{background:#fff1d1;color:#5a3a00;border-radius:12px;padding:10px 14px;font-size:14px;margin:16px 0}
+ul{padding-left:20px}a{color:var(--vio)}
+</style>
+</head>
+<body>
+<main id="app"><p>Cargando…</p></main>
+<script src="config.js"></script><script src="api.js"></script>
+<script>
+/* PLANTILLA. Debe revisarla un abogado antes de usarse con clientes reales.
+   Los datos de cada tienda (responsable, domicilio, contacto) salen de la tabla "tiendas". */
+(async () => {
+  const app = document.getElementById("app"), esc = API.esc;
+  let m = null;
+  try { m = await API.rpc("menu_tienda", { p_slug: API.slug() }); } catch (e) {}
+  if (!m) { app.innerHTML = "<h1>Aviso de privacidad no disponible</h1>"; return; }
+  const t = m.tienda; API.tema(t);
+  const resp = esc(t.responsable_nombre || t.nombre), dom = esc(t.responsable_domicilio || t.zona || "[domicilio pendiente]");
+  const contacto = esc(t.contacto_privacidad || "[contacto pendiente]");
+  document.title = "Aviso de privacidad · " + t.nombre;
+  app.innerHTML = `
+  <h1>Aviso de privacidad integral</h1>
+  <p class="meta">${esc(t.nombre)} · Versión ${esc(t.aviso_version)}</p>
+  ${t.demo ? `<p class="borrador">Negocio ficticio de demostración. Este texto es una plantilla y debe revisarse con un abogado antes de usarse.</p>` : ""}
+
+  <h2>¿Quién es responsable de tus datos?</h2>
+  <p><b>${resp}</b>, con domicilio en ${dom}, es responsable del tratamiento de tus datos personales, conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares.</p>
+
+  <h2>¿Qué datos recabamos?</h2>
+  <ul><li>Nombre</li><li>Número de celular</li><li>Día y mes de cumpleaños (no pedimos el año)</li><li>Historial de visitas y regalos canjeados</li></ul>
+  <p>No recabamos datos personales sensibles.</p>
+
+  <h2>¿Para qué usamos tus datos?</h2>
+  <p><b>Finalidades necesarias</b> (sin ellas no podemos darte el programa de lealtad):</p>
+  <ul><li>Registrarte en el programa de lealtad de ${esc(t.nombre)} y darte tu tarjeta digital.</li>
+      <li>Entregarte tu regalo de bienvenida, tu beneficio de cumpleaños y las cortesías por visitas.</li>
+      <li>Responder tus pedidos y dudas cuando nos escribas por WhatsApp.</li></ul>
+  <p><b>Finalidades opcionales</b> (solo si las aceptaste en una casilla aparte):</p>
+  <ul><li>Enviarte promociones y ofertas de ${esc(t.nombre)} por WhatsApp.</li></ul>
+  <p>Puedes dejar de recibir promociones en cualquier momento respondiendo <b>BAJA</b> al mensaje o escribiendo a ${contacto}. Negarte a las finalidades opcionales no afecta tu registro.</p>
+
+  <h2>¿Con quién compartimos tus datos?</h2>
+  <p>No vendemos ni compartimos tus datos con terceros para sus propios fines. Usamos proveedores que los procesan por nuestra cuenta y bajo nuestras instrucciones: el proveedor de la plataforma de menú y lealtad, el servicio de base de datos en la nube (que puede almacenar información fuera de México) y Meta Platforms (WhatsApp) para enviarte mensajes.</p>
+
+  <h2>Tus derechos (ARCO)</h2>
+  <p>Puedes acceder a tus datos, rectificarlos, cancelarlos u oponerte a su uso, así como revocar tu consentimiento. Envía tu solicitud a <b>${contacto}</b> con tu nombre, tu número de celular y lo que pides. Te responderemos en un plazo máximo de 20 días hábiles.</p>
+
+  <h2>¿Por cuánto tiempo guardamos tus datos?</h2>
+  <p>Mientras participes en el programa. Si pides tu baja o no registras visitas en 24 meses, eliminaremos tus datos, salvo lo que la ley nos obligue a conservar.</p>
+
+  <h2>Cambios a este aviso</h2>
+  <p>Publicaremos cualquier cambio en esta misma página e indicaremos la nueva versión.</p>
+  <p><a href="./?t=${encodeURIComponent(t.slug)}">← Volver al menú</a></p>`;
+})();
+</script>
+</body>
+</html>

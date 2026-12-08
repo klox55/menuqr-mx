@@ -1,0 +1,209 @@
+/* Catálogo compartido por el panel y el registro:
+   - TEMAS: combinaciones de colores y letras listas para usar.
+   - ESTILOS: formas de acomodar el menú (clásico, cuadrícula, fotos grandes, lista, carta).
+   - Galerías visuales para elegir tema y estilo.
+   - "Llenar con una foto": manda la foto a la función leer-foto y deja revisar el resultado. */
+window.CATALOGO = (() => {
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  /* ---------- Colores ---------- */
+  const hex = h => { h = h.replace("#", ""); if (h.length === 3) h = h.split("").map(x => x + x).join(""); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); };
+  const mezcla = (a, b, t) => "#" + hex(a).map((v, i) => Math.round(v * (1 - t) + hex(b)[i] * t).toString(16).padStart(2, "0")).join("");
+  // Pasteles (etiquetas, avisos) derivados de los colores del tema, sobre su propio fondo.
+  const pasteles = t => ({ p1: mezcla(t.acento, t.fondo, .72), p2: mezcla(t.principal, t.fondo, .82), p3: mezcla(t.acento, t.fondo, .5),
+                           p4: mezcla(t.principal, "#000000", .25), p5: mezcla(t.principal, t.fondo, .68), p6: mezcla(t.acento, t.fondo, .6) });
+
+  const BASE = {
+    "AO Café":        { principal: "#1f5a57", acento: "#b98a5e", fondo: "#f7f1e6", papel: "#fffaf2", texto: "#2b2118", suave: "#7a6a5c", pie: "#5a3a26", linea: "#eadfcd", fuente_titulos: "Lora", fuente_texto: "Figtree",
+                        p1: "#f6ecc5", p2: "#d7e6ee", p3: "#dcc3a3", p4: "#6b4130", p5: "#cfe0b4", p6: "#f3d9a8", para: "Cafetería" },
+    "Taquería":       { principal: "#b8321e", acento: "#f2b134", fondo: "#fff6ea", papel: "#ffffff", texto: "#2a1a12", suave: "#7b5d4b", pie: "#7a2416", linea: "#f1dcc4", fuente_titulos: "Poppins", fuente_texto: "Nunito", para: "Tacos y antojitos" },
+    "Mexicano":       { principal: "#c2185b", acento: "#f4a300", fondo: "#fff8ef", papel: "#ffffff", texto: "#2a1b1b", suave: "#7a5f5a", pie: "#00796b", linea: "#f3dcc8", fuente_titulos: "Poppins", fuente_texto: "Nunito", para: "Cocina mexicana" },
+    "Fresco":         { principal: "#2f7a55", acento: "#f08a5d", fondo: "#f3f8f2", papel: "#ffffff", texto: "#1d2a22", suave: "#5d6f63", pie: "#245c41", linea: "#d9e8dd", fuente_titulos: "Montserrat", fuente_texto: "Lato", para: "Jugos y ensaladas" },
+    "Matcha":         { principal: "#5b7f3a", acento: "#c7a76c", fondo: "#f5f7ef", papel: "#ffffff", texto: "#23301a", suave: "#66735a", pie: "#3f5a26", linea: "#dfe6d2", fuente_titulos: "Lora", fuente_texto: "Nunito", para: "Té y saludable" },
+    "Espresso":       { principal: "#6f4e37", acento: "#d4a373", fondo: "#f5efe8", papel: "#fffcf8", texto: "#2b1e16", suave: "#7d6a5d", pie: "#3e2a1e", linea: "#e6d9cb", fuente_titulos: "Merriweather", fuente_texto: "Lato", para: "Café de especialidad" },
+    "Repostería":     { principal: "#c2577a", acento: "#e7a0b3", fondo: "#fff5f7", papel: "#ffffff", texto: "#3a2229", suave: "#8a6670", pie: "#8f3b57", linea: "#f6dbe2", fuente_titulos: "Pacifico", fuente_texto: "Nunito", para: "Pasteles y postres" },
+    "Panadería":      { principal: "#a0632b", acento: "#e9b872", fondo: "#fbf4e6", papel: "#fffdf7", texto: "#33240f", suave: "#80684a", pie: "#6e4214", linea: "#efdfc0", fuente_titulos: "Lora", fuente_texto: "Nunito", para: "Pan y bollería" },
+    "Pizzería":       { principal: "#c0392b", acento: "#2e8b57", fondo: "#fffaf0", papel: "#ffffff", texto: "#2b1d14", suave: "#7a6553", pie: "#8e2a1f", linea: "#f0e2cc", fuente_titulos: "Playfair Display", fuente_texto: "Lato", para: "Pizza y pasta" },
+    "Mariscos":       { principal: "#0e6e8c", acento: "#f2994a", fondo: "#f2f9fb", papel: "#ffffff", texto: "#12303a", suave: "#5a7782", pie: "#0b4f66", linea: "#d4e9ef", fuente_titulos: "Montserrat", fuente_texto: "Lato", para: "Mariscos y playa" },
+    "Burgers":        { principal: "#1f1f1f", acento: "#f2b705", fondo: "#fffbea", papel: "#ffffff", texto: "#1f1f1f", suave: "#6b6250", pie: "#1f1f1f", linea: "#f0e6c0", fuente_titulos: "Montserrat", fuente_texto: "Lato", para: "Hamburguesas y alitas" },
+    "Lavanda":        { principal: "#6c5ba7", acento: "#f3b562", fondo: "#f7f5fc", papel: "#ffffff", texto: "#27223a", suave: "#6d6785", pie: "#4b3f80", linea: "#e4dff2", fuente_titulos: "Poppins", fuente_texto: "Figtree", para: "Bebidas y snacks" },
+    "Minimal":        { principal: "#111111", acento: "#9a9a9a", fondo: "#ffffff", papel: "#f7f7f7", texto: "#111111", suave: "#666666", pie: "#111111", linea: "#e6e6e6", fuente_titulos: "Poppins", fuente_texto: "Figtree", para: "Moderno y limpio" },
+    "Japonés":        { principal: "#b22234", acento: "#2d2d2d", fondo: "#faf7f2", papel: "#ffffff", texto: "#1d1d1d", suave: "#6b6460", pie: "#1d1d1d", linea: "#ebe4da", fuente_titulos: "Merriweather", fuente_texto: "Figtree", para: "Sushi y ramen" },
+    "Noche":          { principal: "#c9a45c", acento: "#e07a5f", fondo: "#1e1b18", papel: "#2a2622", texto: "#f5efe6", suave: "#b9ad9e", pie: "#e6c88f", linea: "#3d3731", fuente_titulos: "Playfair Display", fuente_texto: "Figtree", para: "Bar y cena" },
+    "Medianoche":     { principal: "#4fb3bf", acento: "#f2c14e", fondo: "#14202b", papel: "#1c2b38", texto: "#eef4f7", suave: "#9fb3c2", pie: "#7fd1da", linea: "#2c3e4e", fuente_titulos: "Montserrat", fuente_texto: "Figtree", para: "Coctelería" }
+  };
+  const CLAVES_TEMA = ["principal", "acento", "fondo", "papel", "texto", "suave", "pie", "linea", "p1", "p2", "p3", "p4", "p5", "p6", "fuente_titulos", "fuente_texto"];
+  const TEMAS = Object.fromEntries(Object.entries(BASE).map(([k, t]) => {
+    const { para, ...col } = t; return [k, { ...pasteles(col), ...col, para }];
+  }));
+  // Colores que se copian al tema de la tienda (sin "para").
+  const colores = nombre => { const { para, ...c } = TEMAS[nombre]; return c; };
+  // ¿Qué tema coincide con lo guardado? (para marcarlo como elegido)
+  const temaActual = tm => Object.keys(TEMAS).find(k => ["principal", "acento", "fondo"].every(c => (tm[c] || "").toLowerCase() === TEMAS[k][c])) || null;
+
+  /* ---------- Estilos del menú ---------- */
+  const ESTILOS = {
+    clasico:    { nombre: "Clásico",        desc: "Foto a un lado, descripción y precio. Funciona para todo." },
+    cuadricula: { nombre: "Cuadrícula",     desc: "Dos columnas con foto grande. Ideal si tienes fotos de casi todo." },
+    fotos:      { nombre: "Fotos grandes",  desc: "Una tarjeta grande por producto, como en Instagram. Para lucir platillos." },
+    lista:      { nombre: "Lista compacta", desc: "Foto chiquita y renglones cortos. Para menús largos." },
+    carta:      { nombre: "Carta elegante", desc: "Sin fotos: nombre, puntitos y precio, como un menú de restaurante." }
+  };
+  // Dibujito de cada estilo con los colores del tema (vista previa en la galería).
+  function miniEstilo(k, t){
+    t = { ...TEMAS["AO Café"], ...(t || {}) };
+    const foto = (w, h, r = 6) => `<i style="width:${w};height:${h};border-radius:${r}px;background:linear-gradient(135deg,${t.acento},${t.principal})"></i>`;
+    const linea = (w, c = t.texto, h = 5) => `<b style="width:${w};height:${h}px;background:${c}"></b>`;
+    const precio = `<b style="width:22%;height:6px;background:${t.principal}"></b>`;
+    const card = (cont, est = "") => `<div class="me-card" style="background:${t.papel};border-color:${t.linea};${est}">${cont}</div>`;
+    let c = "";
+    if (k === "cuadricula") c = `<div class="me-g2">${[0, 1, 2, 3].map(() => card(foto("100%", "34px", 5) + `<div class="me-tx">${linea("80%")}${precio}</div>`, "padding:0;overflow:hidden")).join("")}</div>`;
+    else if (k === "fotos") c = [0, 1].map(() => card(foto("100%", "52px", 0) + `<div class="me-tx">${linea("70%", t.texto, 6)}${linea("90%", t.suave, 4)}${precio}</div>`, "padding:0;overflow:hidden")).join("");
+    else if (k === "lista") c = `<div class="me-card" style="background:${t.papel};border-color:${t.linea};padding:4px 6px">${[0, 1, 2, 3, 4, 5].map(() => `<div class="me-row" style="border-color:${t.linea}">${foto("14px", "14px", 4)}${linea("55%")}<span style="flex:1"></span>${precio}</div>`).join("")}</div>`;
+    else if (k === "carta") c = `<div class="me-cat" style="color:${t.pie}">— Menú —</div>${[0, 1, 2, 3, 4].map(() => `<div class="me-carta">${linea("38%", t.texto, 6)}<span class="me-dots" style="border-color:${t.suave}"></span>${precio}</div><div style="padding:0 0 4px">${linea("60%", t.suave, 3)}</div>`).join("")}`;
+    else c = [0, 1, 2].map(() => card(`<div class="me-row" style="border:0;padding:0">${foto("26px", "26px")}<div class="me-tx" style="flex:1;padding:0">${linea("70%")}${linea("90%", t.suave, 3)}${precio}</div></div>`)).join("");
+    return `<div class="me" style="background:${t.fondo}">${c}</div>`;
+  }
+
+  /* ---------- Galerías (tema y estilo) ---------- */
+  let cssListo = false;
+  function css(){
+    if (cssListo) return; cssListo = true;
+    const s = document.createElement("style");
+    s.textContent = `
+.gal{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.gal-op{border:2px solid var(--line,#eadfcd);border-radius:16px;padding:0;overflow:hidden;background:#fff;text-align:left;cursor:pointer;display:grid;color:inherit;font:inherit;position:relative}
+.gal-op[aria-pressed=true]{border-color:var(--vio,#1f5a57);box-shadow:0 0 0 3px color-mix(in srgb,var(--vio,#1f5a57) 25%,transparent)}
+.gal-op[aria-pressed=true]::after{content:"✓";position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;background:var(--vio,#1f5a57);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
+.gal-op .pie-op{padding:8px 10px 10px;display:grid;gap:2px;background:#fff}
+.gal-op .pie-op b{font-size:14px;color:#2b2118}.gal-op .pie-op small{font-size:12px;color:#7a6a5c;line-height:1.3}
+.tema-prev{padding:12px 10px 10px;display:grid;gap:7px;min-height:96px}
+.tema-prev .tt{font-size:19px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tema-prev .sw{display:flex;gap:4px}.tema-prev .sw i{width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.12)}
+.tema-prev .bt{justify-self:start;border-radius:99px;padding:3px 10px;font-size:11px;font-weight:700;color:#fff}
+.me{height:150px;padding:8px;display:grid;gap:5px;align-content:start;overflow:hidden}
+.me i,.me b{display:block;flex:none}.me b{border-radius:99px}
+.me-card{border:1px solid;border-radius:8px;padding:5px;display:grid;gap:4px}
+.me-tx{display:grid;gap:3px;padding:4px 5px 5px}
+.me-g2{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.me-row{display:flex;gap:6px;align-items:center;padding:3px 0;border-bottom:1px solid}
+.me-row:last-child{border-bottom:0}
+.me-cat{text-align:center;font:600 11px Georgia,serif;letter-spacing:.1em;margin-bottom:2px}
+.me-carta{display:flex;align-items:center;gap:4px}.me-dots{flex:1;border-bottom:2px dotted;height:0;opacity:.6}
+/* Revisar productos leídos de una foto */
+.ia-fondo{position:fixed;inset:0;background:rgba(43,33,24,.55);z-index:60;display:grid;place-items:center;padding:12px}
+.ia-caja{background:#fffaf2;color:#3b2a1e;border-radius:20px;max-width:720px;width:100%;max-height:92vh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;box-shadow:0 20px 50px rgba(0,0,0,.3);overflow:hidden}
+.ia-cab{padding:18px 18px 10px;display:grid;gap:4px}.ia-cab h2{font:600 22px Lora,Georgia,serif;margin:0}
+.ia-cab p{margin:0;color:#7a6555;font-size:14px}.ia-aviso{background:#fff1d6;color:#7a4a00;border-radius:10px;padding:8px 12px;font-size:14px}
+.ia-lista{overflow:auto;padding:0 18px}
+.ia-prod{display:grid;grid-template-columns:28px minmax(0,1fr) 100px;gap:8px 10px;align-items:start;padding:12px 0;border-top:1px solid #eadfcd}
+.ia-prod.off{opacity:.45}
+.ia-prod input[type=checkbox]{width:22px;height:22px;min-height:0;margin-top:10px;accent-color:#1f5a57}
+.ia-prod .c2{display:grid;gap:6px}.ia-prod textarea{min-height:44px}
+.ia-prod .sin-precio{border-color:#e0a040!important;background:#fff6e5!important}
+.ia-prod input,.ia-prod textarea,.ia-prod select{border:1px solid #eadfcd;background:#f7f1e6;border-radius:10px;padding:8px 10px;font:inherit;font-size:15px;width:100%;color:inherit}
+.ia-prod .pr{position:relative}.ia-prod .pr input{padding-left:20px;font-weight:700}.ia-prod .pr::before{content:"$";position:absolute;left:8px;top:10px;color:#7a6555;font-weight:700}
+.ia-pie{padding:12px 18px 16px;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;border-top:1px solid #eadfcd;background:#fffaf2}
+.ia-pie button{border:0;border-radius:99px;min-height:44px;padding:8px 18px;font:700 15px Figtree,system-ui,sans-serif;cursor:pointer}
+.ia-pie .si{background:#1f5a57;color:#fff}.ia-pie .no{background:#f1e4cf;color:#5a3a26}
+.ia-cargando{background:#fffaf2;border-radius:20px;padding:28px 24px;max-width:360px;text-align:center;display:grid;gap:10px;justify-items:center}
+.ia-cargando .rueda{width:42px;height:42px;border-radius:50%;border:4px solid #eadfcd;border-top-color:#1f5a57;animation:iaGira 1s linear infinite}
+@keyframes iaGira{to{transform:rotate(360deg)}}
+@media(max-width:560px){.ia-prod{grid-template-columns:24px minmax(0,1fr)}.ia-prod .pr{grid-column:2}}`;
+    document.head.appendChild(s);
+  }
+  function galeriaTemas(actual){
+    css();
+    return `<div class="gal" role="group" aria-label="Temas de color">${Object.entries(TEMAS).map(([k, t]) => `<button type="button" class="gal-op" data-tema="${esc(k)}" aria-pressed="${k === actual}">
+      <div class="tema-prev" style="background:${t.fondo};color:${t.texto}"><span class="tt" style="font-family:'${t.fuente_titulos}',Georgia,serif;color:${t.pie}">${esc(k)}</span>
+        <span class="sw"><i style="background:${t.principal}"></i><i style="background:${t.acento}"></i><i style="background:${t.p1}"></i><i style="background:${t.p2}"></i><i style="background:${t.papel}"></i></span>
+        <span class="bt" style="background:${t.principal};color:${t.fondo}">Agregar +</span></div>
+      <span class="pie-op"><small>${esc(t.para)}</small></span></button>`).join("")}</div>`;
+  }
+  function galeriaEstilos(actual, tema){
+    css();
+    return `<div class="gal" role="group" aria-label="Estilos del menú">${Object.entries(ESTILOS).map(([k, e]) => `<button type="button" class="gal-op" data-estilo="${k}" aria-pressed="${k === (actual || "clasico")}">
+      ${miniEstilo(k, tema)}<span class="pie-op"><b>${e.nombre}</b><small>${e.desc}</small></span></button>`).join("")}</div>`;
+  }
+  // Carga las letras de los temas para que la galería se vea con su tipografía.
+  function cargarLetras(){
+    if (document.querySelector("link[data-letras-temas]")) return;
+    const f = [...new Set(Object.values(TEMAS).flatMap(t => [t.fuente_titulos, t.fuente_texto]))].map(x => "family=" + x.replace(/ /g, "+") + (x === "Pacifico" ? "" : ":wght@600")).join("&");
+    const l = document.createElement("link"); l.rel = "stylesheet"; l.dataset.letrasTemas = "1"; l.href = "https://fonts.googleapis.com/css2?" + f + "&display=swap"; document.head.appendChild(l);
+  }
+
+  /* ---------- Llenar con una foto ---------- */
+  async function aBase64(file, max){
+    const bmp = await createImageBitmap(file, { imageOrientation: "from-image" }).catch(async () => { const i = new Image(); i.src = URL.createObjectURL(file); await i.decode(); return i; });
+    const k = Math.min(1, max / Math.max(bmp.width, bmp.height)), c = document.createElement("canvas");
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    const cx = c.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, c.width, c.height); cx.drawImage(bmp, 0, 0, c.width, c.height);
+    for (const q of [0.85, 0.75, 0.6]) { const d = c.toDataURL("image/jpeg", q); if (d.length < 4_800_000) return d.split(",")[1]; }
+    return c.toDataURL("image/jpeg", 0.5).split(",")[1];
+  }
+  function cargando(texto){
+    css();
+    const f = document.createElement("div"); f.className = "ia-fondo";
+    f.innerHTML = `<div class="ia-cargando" role="status"><div class="rueda"></div><b>${esc(texto)}</b><small style="color:#7a6555">Esto tarda de 10 a 40 segundos.</small></div>`;
+    document.body.appendChild(f); return () => f.remove();
+  }
+  // Manda la foto a la función "leer-foto". Devuelve { productos, aviso }.
+  async function leerFoto({ sb, tiendaId, file, modo, categorias }){
+    const C = window.PLATAFORMA;
+    const quitar = cargando(modo === "menu" ? "Leyendo tu menú…" : "Viendo tu producto…");
+    try {
+      const imagen = await aBase64(file, modo === "menu" ? 2200 : 1400);
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) throw new Error("Vuelve a iniciar sesión");
+      const r = await fetch(C.supabaseUrl.replace(/\/$/, "") + "/functions/v1/leer-foto", {
+        method: "POST", headers: { "Content-Type": "application/json", apikey: C.supabaseKey, Authorization: "Bearer " + session.access_token },
+        body: JSON.stringify({ tienda_id: tiendaId, modo, tipo: "image/jpeg", imagen, categorias }) });
+      let j = {}; try { j = await r.json(); } catch (e) {}
+      if (r.status === 404) throw new Error("La función de fotos aún no está instalada en el servidor.");
+      if (!r.ok || j.error) throw new Error(j.error || "Error " + r.status);
+      return j;
+    } finally { quitar(); }
+  }
+  // Muestra lo que se leyó para que el dueño lo corrija. Resuelve con la lista elegida o null.
+  function revisar({ productos, aviso, categorias, modo }){
+    css();
+    return new Promise(resolve => {
+      const lista = productos.map(p => ({ ...p, ok: true }));
+      const cats = [...new Set([...(categorias || []), ...lista.map(p => p.categoria).filter(Boolean)])];
+      const f = document.createElement("div"); f.className = "ia-fondo";
+      const pintar = () => {
+        const n = lista.filter(p => p.ok).length;
+        f.innerHTML = `<div class="ia-caja" role="dialog" aria-modal="true" aria-labelledby="iaTit">
+          <div class="ia-cab"><h2 id="iaTit">${lista.length ? (modo === "menu" ? `Encontramos ${lista.length} producto${lista.length === 1 ? "" : "s"}` : "Esto es lo que vimos") : "No encontramos productos"}</h2>
+            <p>Revisa y corrige lo que haga falta. Nada se guarda hasta que toques <b>Agregar</b>.</p>
+            ${aviso ? `<div class="ia-aviso">${esc(aviso)}</div>` : ""}
+            ${lista.some(p => !p.precio_visible) ? `<div class="ia-aviso">Los precios en amarillo no se veían en la foto: escríbelos.</div>` : ""}</div>
+          <div class="ia-lista">${lista.map((p, i) => `<div class="ia-prod${p.ok ? "" : " off"}" data-i="${i}">
+              <input type="checkbox" data-k="ok"${p.ok ? " checked" : ""} aria-label="Agregar ${esc(p.nombre)}">
+              <div class="c2"><input data-k="nombre" value="${esc(p.nombre)}" maxlength="80" aria-label="Nombre">
+                <textarea data-k="descripcion" maxlength="300" placeholder="Descripción (opcional)" aria-label="Descripción">${esc(p.descripcion)}</textarea>
+                <select data-k="categoria" aria-label="Categoría">${cats.map(c => `<option${c === p.categoria ? " selected" : ""}>${esc(c)}</option>`).join("")}${p.categoria ? "" : `<option selected value="">— Categoría —</option>`}</select></div>
+              <div class="pr"><input data-k="precio" inputmode="decimal" value="${p.precio || ""}" placeholder="0" class="${p.precio_visible || p.precio ? "" : "sin-precio"}" aria-label="Precio"></div></div>`).join("")}</div>
+          <div class="ia-pie"><button type="button" class="no" data-ia="no">Cancelar</button>${lista.length ? `<button type="button" class="si" data-ia="si"${n ? "" : " disabled"}>Agregar ${n} al menú</button>` : ""}</div></div>`;
+      };
+      f.addEventListener("input", e => {
+        const el = e.target, fila = el.closest("[data-i]"); if (!fila) return;
+        const p = lista[+fila.dataset.i], k = el.dataset.k;
+        if (k === "ok") { p.ok = el.checked; fila.classList.toggle("off", !p.ok); const b = f.querySelector("[data-ia=si]"), n = lista.filter(x => x.ok).length; b.textContent = `Agregar ${n} al menú`; b.disabled = !n; }
+        else if (k === "precio") { p.precio = Number(String(el.value).replace(/[$,\s]/g, "")) || 0; el.classList.remove("sin-precio"); }
+        else p[k] = el.value;
+      });
+      f.addEventListener("click", e => {
+        const b = e.target.closest("[data-ia]"); if (!b) return;
+        if (b.dataset.ia === "no") { f.remove(); resolve(null); return; }
+        const elegidos = lista.filter(p => p.ok && p.nombre.trim());
+        const sinCat = elegidos.find(p => !p.categoria);
+        if (sinCat) { alert(`Elige la categoría de "${sinCat.nombre}".`); return; }
+        f.remove(); resolve(elegidos.map(({ ok, precio_visible, ...p }) => ({ ...p, nombre: p.nombre.trim(), descripcion: (p.descripcion || "").trim() })));
+      });
+      pintar(); document.body.appendChild(f);
+    });
+  }
+
+  return { TEMAS, ESTILOS, colores, temaActual, galeriaTemas, galeriaEstilos, miniEstilo, cargarLetras, leerFoto, revisar, css, mezcla };
+})();

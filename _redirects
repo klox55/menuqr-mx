@@ -1,0 +1,5 @@
+# Páginas del sitio (antes de la regla de tiendas)
+/unete     /unete.html     200
+/registro  /registro.html  200
+# Netlify / Cloudflare Pages: /nombre-de-tienda abre el menú de esa tienda.
+/:slug  /index.html  200

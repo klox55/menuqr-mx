@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Súper administrador</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fffaf2;--ink:#3b2a1e;--mute:#7a6555;--line:#eadfcd;--soft:#f7f1e6;--vio:#1f5a57;--cafe:#5a3a26;--crema:#f1e4cf;--ok:#2f7a55;--mal:#b3362b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--soft);color:var(--ink);font:15px/1.45 Figtree,system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3{margin:0;line-height:1.2;font-family:Lora,Georgia,serif;font-weight:600}
+:focus-visible{outline:3px solid #d9b38c;outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+header.top{background:var(--vio);color:#fff;position:sticky;top:0;z-index:5}
+header.top .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;min-height:60px;flex-wrap:wrap;padding-block:8px}
+header.top h1{font-size:19px}
+header.top a,header.top button{color:#fff;background:none;border:0;font-weight:600;text-decoration:none;padding:10px 12px}
+main{padding:20px 0 80px}
+.caja{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.caja h2{font-size:19px;margin-bottom:10px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+label{display:grid;gap:4px;font-weight:600;font-size:13px;color:var(--mute)}
+input,select{border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:9px 11px;min-height:42px;font-weight:400;color:var(--ink);width:100%;font-size:15px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));align-items:end}
+.btn{border:0;border-radius:99px;min-height:42px;padding:8px 18px;font-weight:700;background:var(--vio);color:#fff}
+.btn.sec{background:var(--crema);color:var(--cafe);border:1px solid var(--line)}
+.btn.peligro{background:none;color:var(--mal);border:1px solid var(--line)}
+.btn.chico{min-height:34px;padding:5px 12px;font-size:14px}
+.mute{color:var(--mute);font-size:14px}
+.err{color:var(--mal);font-weight:600;font-size:14px;min-height:1em;margin:6px 0 0}
+.login{max-width:380px;margin:10vh auto;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:26px;display:grid;gap:14px}
+.miembro{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center;padding:8px 0;border-top:1px dashed var(--line)}
+.pill{font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--crema);color:var(--cafe)}
+.pill.no{background:#f6d6cf;color:#8a2a1e}
+.switch{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--mute)}
+.switch input{width:20px;height:20px;min-height:0;accent-color:var(--ok)}
+.clave-nueva{background:#fff7e0;border:1px dashed #d9b38c;border-radius:12px;padding:12px 14px;margin:8px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.clave-nueva code{font:700 18px/1 ui-monospace,Menlo,monospace;letter-spacing:.04em;background:#fff;padding:8px 10px;border-radius:8px}
+.slug{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px}.slug input{width:auto;flex:1;min-width:180px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(150%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-weight:600;transition:transform .2s,opacity .2s,visibility 0s .2s;z-index:20;max-width:90vw;opacity:0;visibility:hidden}@media(max-width:700px){.toast{bottom:84px}body{padding-bottom:80px}}
+.toast.ver{transform:translateX(-50%) translateY(0);opacity:1;visibility:visible;transition:transform .2s,opacity .2s,visibility 0s}.toast.mal{background:var(--mal)}
+.tabla{overflow-x:auto;margin:0 -4px}.tabla table{width:100%;border-collapse:collapse;font-size:14px;min-width:720px}
+.tabla th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--mute);padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tabla td{padding:9px 6px;border-bottom:1px dashed var(--line);white-space:nowrap}.tabla td:first-child{white-space:normal;font-weight:700}
+.tabla td.n{text-align:right;font-variant-numeric:tabular-nums}.tabla th.n{text-align:right}
+.tabla a{color:var(--vio)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.kpi b{display:block;font:700 26px Lora,serif;color:var(--cafe)}.kpi span{font-size:13px;color:var(--mute)}
+.pill.ok{background:#d8efe2;color:#1f6b45}.pill.medio{background:#fbecc8;color:#7a5a12}
+.datos{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin:0 0 10px;padding:10px 12px;background:var(--soft);border-radius:12px}.datos b{color:var(--ink)}
+.peligro-zona{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}.peligro-zona summary{color:var(--mal)}
+.modal-fondo{position:fixed;inset:0;background:rgba(43,33,24,.6);z-index:30;display:grid;place-items:center;padding:16px}
+.modal{background:var(--bg);border-radius:20px;max-width:480px;width:100%;padding:22px;display:grid;gap:12px;max-height:90vh;overflow:auto}
+.modal h2{color:var(--mal);font-size:22px}.modal ul{margin:0;padding-left:20px;color:var(--ink)}
+.modal .check{display:flex;gap:10px;align-items:flex-start;font-weight:600;color:var(--ink)}.modal .check input{width:20px;height:20px;min-height:0;flex:none;margin-top:2px}
+.btn.rojo{background:var(--mal);color:#fff}.btn[disabled]{opacity:.45;cursor:not-allowed}
+.msjs{display:grid;gap:10px;margin-top:14px}
+.msjv{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--soft)}
+.msjv h3{font:700 16px Figtree;margin:0 0 4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.msjv p{margin:0 0 6px;white-space:pre-wrap}
+.vistos{display:grid;gap:2px;font-size:13px;margin-top:6px}.vistos span{display:flex;justify-content:space-between;gap:10px;border-top:1px dashed var(--line);padding:4px 0}
+textarea{border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:9px 11px;min-height:90px;font:inherit;width:100%;resize:vertical}
+details summary{cursor:pointer;color:var(--vio);font-weight:700;padding:6px 0}
+@media(max-width:600px){.miembro{grid-template-columns:minmax(0,1fr) auto}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="config.js"></script><script src="api.js"></script>
+<script src="vendor/supabase.js"></script>
+<script>
+(async () => {
+const C = window.PLATAFORMA, esc = API.esc, app = document.getElementById("app");
+const sb = supabase.createClient(C.supabaseUrl, C.supabaseKey);
+let yo = null, tiendas = [], miembros = [], resumen = {}, mensajes = [], orden = "recientes", inicio = null;
+const $ = id => document.getElementById(id);
+function toast(msg, mal){ const t = $("toast"); t.textContent = msg; t.classList.toggle("mal", !!mal); t.classList.add("ver"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("ver"), mal ? 5000 : 2000); }
+const generarClave = () => { const a = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"; const r = crypto.getRandomValues(new Uint32Array(12)); return [...r].map(n => a[n % a.length]).join(""); };
+// Mensaje de WhatsApp con el acceso al panel (al número de la tienda)
+function waAcceso(t, correo, clave){
+  const panel = new URL("./panel.html", location.href).href, menu = new URL("./" + t.slug, location.href).href;
+  const txt = `¡Hola! Estos son los datos para administrar el menú de *${t.nombre}*:\n\n🔐 Panel: ${panel}\n📧 Correo: ${correo}${clave ? `\n🔑 Contraseña: ${clave}` : ""}\n\n📋 Tu menú: ${menu}\n\nGuarda este mensaje para entrar cuando quieras cambiar precios, fotos o promociones.`;
+  return "https://wa.me/" + (t.whatsapp || "") + "?text=" + encodeURIComponent(txt);
+}
+function mostrarClave(caja, correo, clave){
+  const div = document.createElement("div"); div.className = "clave-nueva";
+  const t = tiendas.find(x => x.id === caja.dataset.t);
+  div.innerHTML = `<span>Contraseña de <b>${esc(correo)}</b>:</span><code>${esc(clave)}</code><button class="btn sec chico" type="button">Copiar</button>${t ? `<a class="btn sec chico" href="${esc(waAcceso(t, correo, clave))}" target="_blank" rel="noopener" style="text-decoration:none">📲 Mandar por WhatsApp${t.whatsapp ? "" : " (elige el contacto)"}</a>` : ""}<span class="mute" style="flex-basis:100%">Cópiala y compártela ahora. Por seguridad no se puede volver a ver; si se pierde, genera otra.</span>`;
+  div.querySelector("button").onclick = async () => { try { await navigator.clipboard.writeText(clave); toast("Copiada ✓"); } catch (e) {} };
+  caja.querySelector("h2").after(div);
+}
+const slugDe = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+
+const fecha = d => d ? new Date(d).toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" }) : "—";
+function hace(d){
+  if (!d) return "nunca"; const m = (Date.now() - new Date(d)) / 6e4;
+  if (m < 60) return "hace " + Math.max(1, Math.round(m)) + " min"; if (m < 1440) return "hace " + Math.round(m / 60) + " h";
+  const dd = Math.round(m / 1440); return dd === 1 ? "ayer" : dd < 31 ? "hace " + dd + " días" : fecha(d);
+}
+function uso(r){
+  if (!r) return ["—", ""];
+  const reciente = d => d && Date.now() - new Date(d) < 7 * 864e5;
+  if (r.visitas_7 >= 10 || r.pedidos_30 >= 5) return ["Activa", "ok"];
+  if (r.visitas_7 > 0 || reciente(r.ultima_edicion) || reciente(r.ultimo_acceso)) return ["Poco uso", "medio"];
+  if (r.visitas_30 > 0 || r.productos > 0) return ["Sin uso reciente", "no"];
+  return ["Vacía", "no"];
+}
+function pantallaLogin(msg){
+  app.innerHTML = `<form class="login" id="fLogin"><h1>Súper administrador</h1><p class="mute">Entra con tu correo de administrador.</p>
+    <label>Correo<input type="email" id="lCorreo" autocomplete="email" required></label>
+    <label>Contraseña<input type="password" id="lClave" autocomplete="current-password" required></label>
+    <p class="err" id="lErr">${esc(msg || "")}</p><button class="btn" type="submit">Entrar</button></form>`;
+  $("fLogin").onsubmit = async e => {
+    e.preventDefault();
+    const { error } = await sb.auth.signInWithPassword({ email: $("lCorreo").value.trim(), password: $("lClave").value });
+    if (error) { $("lErr").textContent = "Correo o contraseña incorrectos."; return; }
+    iniciar();
+  };
+}
+
+async function iniciar(){
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return pantallaLogin();
+  const { data: esSuper } = await sb.rpc("es_super");
+  if (!esSuper) return pantallaLogin("Esta cuenta no es de súper administrador. Usa el panel de tu tienda.");
+  yo = session.user;
+  await cargar(); pintar();
+}
+async function cargar(){
+  const [t, m, r, ms, ini] = await Promise.all([sb.from("tiendas").select("id, slug, nombre, activa, whatsapp, creado, origen").order("nombre"), sb.rpc("super_miembros"), sb.rpc("super_resumen"), sb.rpc("super_mensajes"), sb.rpc("super_tienda_inicio")]);
+  const e = t.error || m.error || r.error || ms.error; if (e) toast("No se pudo cargar: " + e.message, true);
+  tiendas = t.data || []; miembros = m.data || []; mensajes = ms.data || []; inicio = ini.error ? undefined : ini.data;
+  resumen = Object.fromEntries((r.data || []).map(x => [x.id, x]));
+}
+async function llamar(cuerpo){
+  const { data: { session } } = await sb.auth.getSession();
+  const r = await fetch(C.supabaseUrl.replace(/\/$/, "") + "/functions/v1/admin-usuarios", {
+    method: "POST", headers: { "Content-Type": "application/json", apikey: C.supabaseKey, Authorization: "Bearer " + session.access_token }, body: JSON.stringify(cuerpo) });
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  if (!r.ok || j.error) throw new Error(j.error || ("Error " + r.status));
+  return j;
+}
+
+function vistaResumen(){
+  const lista = tiendas.map(t => ({ t, r: resumen[t.id] || {} }));
+  const val = { recientes: x => -new Date(x.r.creado || 0), visitas: x => -(x.r.visitas_30 || 0), pedidos: x => -(x.r.pedidos_30 || 0), menos: x => (x.r.visitas_30 || 0) * 100 + (x.r.productos || 0), nombre: null }[orden];
+  lista.sort(val ? (a, b) => val(a) - val(b) : (a, b) => a.t.nombre.localeCompare(b.t.nombre));
+  const mes = Date.now() - 30 * 864e5, R = Object.values(resumen);
+  return `<section class="caja" id="resumen"><h2>Resumen de tiendas <label style="font-size:13px;display:flex;gap:6px;align-items:center;flex-direction:row">Ordenar<select id="ordenR" style="width:auto;min-height:36px;padding:4px 8px">${[["recientes","Más recientes"],["visitas","Más visitas"],["pedidos","Más pedidos"],["menos","Menos uso"],["nombre","Nombre"]].map(([v, n]) => `<option value="${v}"${orden === v ? " selected" : ""}>${n}</option>`).join("")}</select></label></h2>
+    <div class="kpis"><div class="kpi"><b>${tiendas.length}</b><span>tiendas</span></div><div class="kpi"><b>${R.filter(r => new Date(r.creado) > mes).length}</b><span>nuevas en 30 días</span></div>
+      <div class="kpi"><b>${R.filter(r => uso(r)[1] === "ok").length}</b><span>activas esta semana</span></div><div class="kpi"><b>${R.reduce((a, r) => a + (r.visitas_30 || 0), 0)}</b><span>visitas en 30 días</span></div>
+      <div class="kpi"><b>${R.reduce((a, r) => a + (r.pedidos_30 || 0), 0)}</b><span>pedidos en 30 días</span></div></div>
+    <div class="tabla"><table><thead><tr><th>Tienda</th><th>Creada</th><th class="n">Productos</th><th class="n">Visitas 7 d</th><th class="n">Visitas 30 d</th><th class="n">Pedidos 30 d</th><th class="n">Clientes</th><th>Últ. acceso</th><th>Uso</th></tr></thead>
+    <tbody>${lista.map(({ t, r }) => `<tr><td><a href="#" data-ir-t="${t.id}">${esc(t.nombre)}</a>${t.activa ? "" : ` <span class="pill no">Oculta</span>`}</td><td>${fecha(r.creado)}</td><td class="n">${r.productos ?? 0}</td><td class="n">${r.visitas_7 ?? 0}</td><td class="n">${r.visitas_30 ?? 0}</td><td class="n">${r.pedidos_30 ?? 0}</td><td class="n">${r.clientes ?? 0}</td><td>${hace(r.ultimo_acceso)}</td><td><span class="pill ${uso(r)[1]}">${uso(r)[0]}</span></td></tr>`).join("")}</tbody></table></div></section>`;
+}
+function vistaInicio(){
+  const base = new URL("./", location.href).href, act = tiendas.find(t => t.id === inicio);
+  return `<section class="caja" id="inicio"><h2>Página principal</h2>
+    <p class="mute" style="margin:0 0 10px">Qué se abre cuando alguien entra a <b>${esc(base)}</b> sin el nombre de una tienda. Si no eliges ninguna (o está oculta), se abre la página "Crea tu menú".</p>
+    ${inicio === undefined ? `<p class="err">Falta correr la migración 12 en Supabase.</p>` : `<form id="fInicio" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
+      <label style="flex:1;min-width:220px">Tienda de inicio<select id="iTienda"><option value="">— Ninguna: mostrar "Crea tu menú" —</option>${tiendas.map(t => `<option value="${t.id}"${t.id === inicio ? " selected" : ""}>${esc(t.nombre)} (${esc(t.slug)})${t.activa ? "" : " · oculta"}</option>`).join("")}</select></label>
+      <button class="btn" type="submit">Guardar</button><a class="btn sec chico" href="${esc(base)}" target="_blank" rel="noopener" style="text-decoration:none">Probar ↗</a></form>
+      <p class="mute" style="margin:8px 0 0">Ahora: ${act ? `<b>${esc(act.nombre)}</b>${act.activa ? "" : " (oculta, por eso se muestra «Crea tu menú»)"}` : "«Crea tu menú»"}. Si le cambias la dirección a la tienda, sigue funcionando.</p>`}</section>`;
+}
+function vistaCuenta(){
+  return `<section class="caja" id="cuenta"><h2>Mi cuenta</h2>
+    <p class="mute" style="margin:0 0 10px">Entras como <b>${esc((yo && yo.email) || "")}</b>. Esta misma cuenta sirve para el súper panel y para cualquier tienda donde aparezcas como dueño. Para que otra persona administre una tienda, dale acceso con <b>su propio correo</b>.</p>
+    <form id="fClave" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
+      <label style="flex:1;min-width:200px">Contraseña nueva<input id="cNueva" type="password" minlength="8" required autocomplete="new-password" placeholder="mínimo 8 caracteres"></label>
+      <label style="flex:1;min-width:200px">Repítela<input id="cNueva2" type="password" minlength="8" required autocomplete="new-password"></label>
+      <button class="btn" type="submit">Cambiar mi contraseña</button></form></section>`;
+}
+function vistaMensajes(){
+  return `<section class="caja" id="mensajes"><h2>Mensajes a los dueños</h2>
+    <p class="mute" style="margin:0 0 10px">Aparecen como ventana emergente la próxima vez que el dueño entra a su panel. Aquí ves quién ya lo leyó.</p>
+    <form id="fMsj" class="grid" style="grid-template-columns:1fr;align-items:stretch">
+      <label>Para<select id="mPara"><option value="">Todas las tiendas</option>${tiendas.map(t => `<option value="${t.id}">${esc(t.nombre)}</option>`).join("")}</select></label>
+      <label>Título<input id="mTit" required maxlength="120" placeholder="Nueva función: quitar fotos"></label>
+      <label>Mensaje<textarea id="mCue" required maxlength="2000" placeholder="Escribe el aviso para los dueños…"></textarea></label>
+      <div><button class="btn" type="submit">Enviar mensaje</button></div></form>
+    <div class="msjs">${mensajes.map(m => { const d = m.destinatarios || [], v = d.filter(x => x.visto);
+      return `<div class="msjv" data-msj="${m.id}"><h3>${esc(m.titulo)} <span class="pill ${v.length === d.length && d.length ? "ok" : "medio"}">Visto por ${v.length} de ${d.length}</span>${m.activo ? "" : ` <span class="pill no">Desactivado</span>`}</h3>
+        <p>${esc(m.cuerpo)}</p><span class="mute" style="font-size:12px">${fecha(m.creado)} · ${m.tienda_id ? esc((tiendas.find(t => t.id === m.tienda_id) || {}).nombre || "") : "Todas las tiendas"}</span>
+        <details><summary>Ver quién lo leyó</summary><div class="vistos">${d.length ? d.map(x => `<span><span>${esc(x.correo)} <small class="mute">${esc(x.tiendas || "")}</small></span><b style="color:${x.visto ? "var(--ok)" : "var(--mute)"}">${x.visto ? "✓ " + new Date(x.visto).toLocaleString("es-MX", { dateStyle: "short", timeStyle: "short" }) : "Sin ver"}</b></span>`).join("") : `<span class="mute">Ningún dueño recibe este mensaje todavía.</span>`}</div></details>
+        <div style="display:flex;gap:8px;margin-top:8px"><button class="btn sec chico" type="button" data-act>${m.activo ? "Desactivar" : "Volver a activar"}</button><button class="btn peligro chico" type="button" data-bor>Borrar</button></div></div>`; }).join("")}</div></section>`;
+}
+function eliminarTienda(t){
+  const r = resumen[t.id] || {}, fondo = document.createElement("div"); fondo.className = "modal-fondo";
+  fondo.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="eTit"><h2 id="eTit">Eliminar «${esc(t.nombre)}»</h2>
+    <p style="margin:0">Se borrará <b>para siempre</b>:</p>
+    <ul><li>El menú completo: ${r.productos ?? 0} productos, categorías, opciones y promociones</li><li>Todas sus fotos y su logo</li><li>${r.clientes ?? 0} clientes registrados, sus cupones y visitas</li><li>Estadísticas, historial y mensajes</li><li>El acceso de sus dueños a esta tienda (sus cuentas siguen existiendo)</li></ul>
+    <p style="margin:0">La dirección <b>${esc(t.slug)}</b> y sus QR impresos dejarán de funcionar. <b>No se puede deshacer.</b></p>
+    <label>Para confirmar, escribe el nombre de la tienda: <b style="color:var(--ink)">${esc(t.nombre)}</b><input id="eNom" autocomplete="off" spellcheck="false"></label>
+    <label class="check"><input type="checkbox" id="eChk">Entiendo que se perderá toda la información de esta tienda.</label>
+    <p class="err" id="eErr"></p>
+    <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button class="btn sec" type="button" id="eNo">Cancelar</button><button class="btn rojo" type="button" id="eSi" disabled>Eliminar para siempre</button></div></div>`;
+  document.body.appendChild(fondo); $("eNom").focus();
+  const listo = () => $("eSi").disabled = !($("eNom").value.trim() === t.nombre.trim() && $("eChk").checked);
+  $("eNom").oninput = listo; $("eChk").onchange = listo;
+  $("eNo").onclick = () => fondo.remove(); fondo.onclick = e => { if (e.target === fondo) fondo.remove(); };
+  $("eSi").onclick = async () => {
+    const b = $("eSi"); b.disabled = true; b.textContent = "Eliminando…";
+    try {
+      // Fotos primero (con la tienda viva todavía hay permiso); si falla, se sigue con el borrado
+      const carpeta = "t/" + t.id; const l = await sb.storage.from("menu").list(carpeta, { limit: 1000 });
+      if (l.data && l.data.length) await sb.storage.from("menu").remove(l.data.map(f => carpeta + "/" + f.name));
+      const { error } = await sb.rpc("eliminar_tienda", { p_tienda: t.id, p_confirmacion: $("eNom").value });
+      if (error) throw error;
+      fondo.remove(); toast("Tienda eliminada"); await cargar(); pintar();
+    } catch (x) { $("eErr").textContent = x.message || String(x); b.textContent = "Eliminar para siempre"; listo(); }
+  };
+}
+
+function pintar(){
+  const menuUrl = slug => new URL("./" + slug, location.href).href;
+  app.innerHTML = `<header class="top"><div class="wrap"><h1>Súper administrador</h1><nav><a href="panel.html">Ir al panel</a><button id="salir" type="button">Salir</button></nav></div></header>
+  <main class="wrap">
+    ${vistaCuenta()}
+    ${vistaInicio()}
+    ${vistaResumen()}
+    ${vistaMensajes()}
+    <form class="caja" id="fNueva"><h2>Crear tienda</h2><div class="grid">
+      <label>Nombre del negocio<input id="nNombre" required maxlength="60" placeholder="Café La Esquina"></label>
+      <label>Dirección del menú<input id="nSlug" required maxlength="40" pattern="[a-z0-9-]{3,40}" placeholder="cafe-la-esquina"></label>
+      <label>WhatsApp (52 + 10 dígitos)<input id="nWa" inputmode="numeric" placeholder="523111234567"></label>
+      <button class="btn" type="submit">Crear tienda</button></div>
+      <p class="mute" id="nUrl" style="margin:8px 0 0"></p><p class="err" id="nErr"></p></form>
+    ${tiendas.map(t => { const ms = miembros.filter(m => m.tienda_id === t.id); return `<div class="caja" data-t="${t.id}">
+      <h2><span>${esc(t.nombre)} ${t.activa ? "" : `<span class="pill no">Oculta</span>`}</span>
+        <span style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn sec chico" href="${esc(menuUrl(t.slug))}" target="_blank" rel="noopener">Ver menú ↗</a>
+        <label class="switch"><input type="checkbox" data-activa${t.activa ? " checked" : ""}>Visible</label></span></h2>
+      <form class="slug" data-slug><label style="flex:1">Dirección del menú<input name="slug" value="${esc(t.slug)}" pattern="[a-z0-9-]{3,40}" required></label><button class="btn sec chico" type="submit">Cambiar dirección</button></form>
+      <p class="mute" style="margin:0 0 6px">${esc(menuUrl(t.slug))}</p>
+      ${(r => r ? `<div class="datos"><span>Creada <b>${fecha(r.creado)}</b>${r.origen === "registro" ? " · se registró sola" : ""}</span><span><b>${r.productos}</b> productos (${r.con_foto} con foto)</span><span><b>${r.visitas_7}</b> visitas en 7 días · <b>${r.visitas_30}</b> en 30</span><span><b>${r.pedidos_30}</b> pedidos en 30 días</span><span><b>${r.clientes}</b> clientes registrados</span><span>Última edición: <b>${hace(r.ultima_edicion)}</b></span><span>Último acceso al panel: <b>${hace(r.ultimo_acceso)}</b></span><span class="pill ${uso(r)[1]}">${uso(r)[0]}</span></div>` : "")(resumen[t.id])}
+      ${ms.length ? ms.map(m => `<div class="miembro" data-u="${m.user_id}"><span><b>${esc(m.correo)}</b>${yo && m.user_id === yo.id ? ` <span class="pill" title="Es tu propia cuenta de súper administrador">Tú · súper admin</span>` : ""}</span><select data-rol style="width:auto;min-height:34px;padding:4px 8px"><option value="dueno"${m.rol === "dueno" ? " selected" : ""}>Dueño</option><option value="caja"${m.rol === "caja" ? " selected" : ""}>Caja</option></select>
+        <a class="btn sec chico" href="${esc(waAcceso(t, m.correo))}" target="_blank" rel="noopener" style="text-decoration:none" title="Le manda la liga del panel y su correo al WhatsApp de la tienda">📲 Enviar acceso</a>${yo && m.user_id === yo.id ? "" : `<button class="btn sec chico" data-clave type="button">Generar contraseña</button>`}<button class="btn peligro chico" data-quitar type="button">Quitar</button></div>`).join("") : `<p class="mute">Nadie administra esta tienda todavía.</p>`}
+      <details><summary>+ Dar acceso con un correo</summary>
+        <form class="grid" data-asignar style="margin-top:8px">
+          <label>Correo<input name="correo" type="email" required placeholder="duena@negocio.mx"></label>
+          <label>Contraseña inicial, solo si la cuenta es nueva (vacío = la genero yo)<input name="clave" type="text" minlength="8" placeholder="mínimo 8 caracteres" autocomplete="off"></label>
+          <label>Rol<select name="rol"><option value="dueno">Dueño (todo)</option><option value="caja">Caja</option></select></label>
+          <button class="btn" type="submit">Dar acceso</button></form><p class="err" data-aerr></p></details>
+      <details class="peligro-zona"><summary>Zona de peligro</summary><p class="mute">Borra la tienda con todo su menú, fotos, clientes, visitas, estadísticas e historial. No se puede deshacer.</p>
+        <button class="btn peligro chico" type="button" data-eliminar>Eliminar tienda…</button></details>
+    </div>`; }).join("")}
+  </main>`;
+
+  $("salir").onclick = async () => { await sb.auth.signOut(); pantallaLogin(); };
+  $("fClave").onsubmit = async e => {
+    e.preventDefault(); const a = $("cNueva").value, b = $("cNueva2").value;
+    if (a.length < 8) return toast("Mínimo 8 caracteres", true);
+    if (a !== b) return toast("Las contraseñas no coinciden", true);
+    const r = await sb.auth.updateUser({ password: a }); if (r.error) return toast(r.error.message, true);
+    e.target.reset(); toast("Tu contraseña cambió ✓");
+  };
+  if ($("fInicio")) $("fInicio").onsubmit = async e => {
+    e.preventDefault(); const v = $("iTienda").value || null;
+    const r = await sb.rpc("super_fijar_inicio", { p_tienda: v }); if (r.error) return toast(r.error.message, true);
+    toast("Página principal actualizada ✓"); await cargar(); pintar(); document.getElementById("inicio").scrollIntoView();
+  };
+  $("ordenR").onchange = e => { orden = e.target.value; pintar(); document.getElementById("resumen").scrollIntoView(); };
+  app.querySelectorAll("[data-ir-t]").forEach(a => a.onclick = e => { e.preventDefault(); const c = document.querySelector(`[data-t="${a.dataset.irT}"]`); c.scrollIntoView({ behavior: "smooth" }); });
+  $("fMsj").onsubmit = async e => {
+    e.preventDefault(); const b = e.target.querySelector("button"); b.disabled = true;
+    const r = await sb.from("mensajes").insert({ titulo: $("mTit").value.trim(), cuerpo: $("mCue").value.trim(), tienda_id: $("mPara").value || null });
+    b.disabled = false; if (r.error) return toast(r.error.message, true);
+    toast("Mensaje enviado ✓ Lo verán al entrar a su panel"); await cargar(); pintar(); document.getElementById("mensajes").scrollIntoView();
+  };
+  app.querySelectorAll("[data-msj]").forEach(c => {
+    const id = c.dataset.msj, m = mensajes.find(x => x.id === id);
+    c.querySelector("[data-act]").onclick = async () => { const r = await sb.from("mensajes").update({ activo: !m.activo }).eq("id", id); if (r.error) return toast(r.error.message, true); await cargar(); pintar(); document.getElementById("mensajes").scrollIntoView(); };
+    c.querySelector("[data-bor]").onclick = async () => { if (!confirm("¿Borrar este mensaje y su registro de quién lo vio?")) return; const r = await sb.from("mensajes").delete().eq("id", id); if (r.error) return toast(r.error.message, true); await cargar(); pintar(); };
+  });
+  $("nNombre").oninput = () => { if (!$("nSlug").dataset.tocado) $("nSlug").value = slugDe($("nNombre").value); $("nUrl").textContent = $("nSlug").value ? "Quedará en: " + menuUrl($("nSlug").value) : ""; };
+  $("nSlug").oninput = () => { $("nSlug").dataset.tocado = 1; $("nUrl").textContent = "Quedará en: " + menuUrl($("nSlug").value); };
+  $("fNueva").onsubmit = async e => {
+    e.preventDefault(); $("nErr").textContent = "";
+    const slug = slugDe($("nSlug").value), wa = $("nWa").value.replace(/\D/g, "");
+    if (slug.length < 3) { $("nErr").textContent = "La dirección debe tener al menos 3 letras."; return; }
+    if (["panel","admin","tarjeta","aviso","index","img","vendor","unete","registro","api","www","app","login","super","menu","ayuda","soporte","precios","video-promo"].includes(slug)) { $("nErr").textContent = "Esa dirección está reservada."; return; }
+    if (wa && !/^52\d{10}$/.test(wa)) { $("nErr").textContent = "WhatsApp: escribe 52 y los 10 dígitos."; return; }
+    const r = await sb.from("tiendas").insert({ slug, nombre: $("nNombre").value.trim(), whatsapp: wa || null, lema: { es: "" }, horario: { dias: [1,2,3,4,5,6], abre: "08:00", cierra: "21:00", texto: { es: "Lun a Sáb · 8:00 a 21:00" } }, tema: { principal: "#1f5a57", acento: "#b98a5e" } }).select().single();
+    if (r.error) { $("nErr").textContent = /duplicate|unique/i.test(r.error.message) ? "Ya existe una tienda con esa dirección." : r.error.message; return; }
+    await sb.from("categorias").insert({ tienda_id: r.data.id, nombre: { es: "Menú" }, orden: 0 });
+    toast("Tienda creada ✓"); await cargar(); pintar();
+  };
+  app.querySelectorAll("[data-t]").forEach(caja => {
+    const tid = caja.dataset.t, t = tiendas.find(x => x.id === tid);
+    caja.querySelector("[data-eliminar]").onclick = () => eliminarTienda(t);
+    caja.querySelector("[data-activa]").onchange = async e => {
+      const r = await sb.from("tiendas").update({ activa: e.target.checked }).eq("id", tid);
+      if (r.error) { toast(r.error.message, true); e.target.checked = !e.target.checked; } else { toast(e.target.checked ? "Visible ✓" : "Oculta ✓"); t.activa = e.target.checked; }
+    };
+    caja.querySelector("[data-slug]").onsubmit = async e => {
+      e.preventDefault(); const nuevo = slugDe(e.target.slug.value);
+      if (nuevo === t.slug) return;
+      if (nuevo.length < 3 || ["panel","admin","tarjeta","aviso","index","img","vendor","unete","registro","api","www","app","login","super","menu","ayuda","soporte","precios","video-promo"].includes(nuevo)) { toast("Esa dirección no se puede usar", true); return; }
+      if (!confirm(`¿Cambiar la dirección a ${menuUrl(nuevo)}?\n\nLa dirección anterior y los QR impresos dejarán de funcionar; tendrás que imprimir el QR nuevo desde el panel.`)) return;
+      const r = await sb.from("tiendas").update({ slug: nuevo }).eq("id", tid);
+      if (r.error) toast(/duplicate|unique/i.test(r.error.message) ? "Ya existe una tienda con esa dirección" : r.error.message, true); else { toast("Dirección cambiada ✓"); await cargar(); pintar(); }
+    };
+    caja.querySelector("[data-asignar]").onsubmit = async e => {
+      e.preventDefault(); const f = e.target, err = caja.querySelector("[data-aerr]"), b = f.querySelector("button"); err.textContent = "";
+      b.disabled = true;
+      const clave = f.clave.value || generarClave(), correo = f.correo.value.trim();
+      if (yo && correo.toLowerCase() === (yo.email || "").toLowerCase() && !confirm("Ese es tu correo de súper administrador. La tienda quedaría ligada a TU cuenta (misma contraseña).\n\nSi otra persona va a administrarla, usa su propio correo. ¿Ligarla a tu cuenta de todos modos?")) { b.disabled = false; return; }
+      try { const j = await llamar({ accion: "asignar", correo, clave, tienda_id: tid, rol: f.rol.value });
+        toast(j.creada ? "Cuenta creada y ligada ✓" : "Esa cuenta ya existía: le di acceso y su contraseña no cambió ✓"); await cargar(); pintar();
+        if (j.creada) mostrarClave(document.querySelector(`[data-t="${tid}"]`), correo, clave); }
+      catch (x) { err.textContent = x.message; } finally { b.disabled = false; }
+    };
+    caja.querySelectorAll("[data-u]").forEach(fila => {
+      const uid = fila.dataset.u, correo = fila.querySelector("b").textContent;
+      fila.querySelector("[data-quitar]").onclick = async () => {
+        if (!confirm(`¿Quitar a ${correo} de ${t.nombre}? La cuenta sigue existiendo, solo pierde acceso a esta tienda.`)) return;
+        const r = await sb.from("miembros").delete().eq("tienda_id", tid).eq("user_id", uid);
+        if (r.error) toast(r.error.message, true); else { toast("Acceso quitado ✓"); await cargar(); pintar(); }
+      };
+      if (fila.querySelector("[data-clave]")) fila.querySelector("[data-clave]").onclick = async () => {
+        const otras = miembros.filter(x => x.user_id === uid && x.tienda_id !== tid).map(x => (tiendas.find(y => y.id === x.tienda_id) || {}).nombre).filter(Boolean);
+        if (!confirm(`¿Generar una contraseña nueva para ${correo}? La anterior dejará de funcionar.${otras.length ? `\n\nOjo: esta misma cuenta también entra a ${otras.join(", ")}. La contraseña nueva aplica para todas.` : ""}`)) return;
+        const c = generarClave();
+        try { await llamar({ accion: "cambiar_clave", user_id: uid, clave: c }); toast("Contraseña cambiada ✓"); mostrarClave(caja, correo, c); } catch (x) { toast(x.message, true); }
+      };
+      fila.querySelector("[data-rol]").onchange = async e => {
+        const r = await sb.from("miembros").update({ rol: e.target.value }).eq("tienda_id", tid).eq("user_id", uid);
+        if (r.error) { toast(r.error.message, true); await cargar(); pintar(); } else toast("Rol cambiado ✓");
+      };
+    });
+  });
+}
+iniciar();
+})();
+</script>
+</body>
+</html>
