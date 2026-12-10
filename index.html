@@ -235,7 +235,29 @@ body.con-pedido .invita{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 112p
 /* Foto ampliada */
 .lupa-velo{position:fixed;inset:0;z-index:20;background:rgba(20,14,9,.92);display:none;flex-direction:column;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));gap:14px}
 .lupa-velo.ver{display:flex}
-.lupa-velo img{max-width:min(92vw,720px);max-height:66vh;border-radius:18px;object-fit:contain;background:#fff}
+.lupa-velo .lupa-zoom{max-width:96vw;max-height:72vh;overflow:hidden;border-radius:18px;touch-action:pan-x pan-y pinch-zoom;-webkit-overflow-scrolling:touch}
+.lupa-velo .lupa-zoom.zoom{overflow:auto;width:96vw;height:72vh;background:#fff}
+.lupa-velo img{display:block;max-width:min(96vw,1100px);max-height:72vh;border-radius:18px;object-fit:contain;background:#fff;cursor:zoom-in}
+.lupa-velo .lupa-zoom.zoom img{max-width:none;max-height:none;border-radius:0;cursor:zoom-out}
+.lupa-velo .lupa-hd{color:#fff;opacity:.85;font-size:14px;display:flex;gap:16px;align-items:center}
+.lupa-velo .lupa-hd a{color:#fff;font-weight:700}
+.ubi{border:1px dashed var(--line);border-radius:14px;padding:12px;margin:4px 0 12px;display:grid;gap:8px;background:var(--papel)}
+.ubi b{font-size:15px}.ubi small{color:var(--mute)}
+.ubi .ubi-ok{color:#1d7a46;font-weight:700}
+.ubi-botones{display:flex;gap:8px;flex-wrap:wrap}
+.ubi-botones button{border:1px solid var(--top);background:#fff;color:var(--top);border-radius:999px;min-height:42px;padding:6px 14px;font-weight:700}
+.ubi-velo{position:fixed;inset:0;z-index:30;background:rgba(20,14,9,.6);display:none;align-items:flex-end;justify-content:center}
+.ubi-velo.ver{display:flex}
+.ubi-hoja{background:var(--papel,#fff);width:min(100%,640px);border-radius:22px 22px 0 0;padding:16px 16px max(16px,env(safe-area-inset-bottom));display:grid;gap:10px}
+.ubi-hoja h3{margin:0;font-family:var(--f-tit,Lora),serif}
+.ubi-hoja p{margin:0;color:var(--mute);font-size:14px}
+.ubi-mapa{position:relative;height:min(52vh,420px);border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#e8e4dc}
+.ubi-mapa .ubi-pin{position:absolute;left:50%;top:50%;z-index:500;transform:translate(-50%,-100%);font-size:40px;line-height:1;pointer-events:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+.ubi-hoja .acc{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ubi-estado{font-size:13px;color:var(--mute);min-height:18px}
+body:has(.hoja.ver) .mesa-chip,body:has(.lupa-velo.ver) .mesa-chip,body:has(.ubi-velo.ver) .mesa-chip{display:none}
+.mesa-chip{position:fixed;left:12px;top:max(12px,env(safe-area-inset-top));z-index:15;background:var(--top);color:#fff;border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+@media(min-width:900px){.ubi-velo{align-items:center}.ubi-hoja{border-radius:22px}}
 .lupa-velo .info{color:#fff;text-align:center;max-width:560px;display:grid;gap:6px}
 .lupa-velo .info p{margin:0;opacity:.85;font-size:15px}
 .lupa-velo .cerrar{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;background:rgba(255,255,255,.15);color:#fff}
@@ -420,9 +442,22 @@ body.estilo-carta .paso button{width:34px;height:34px}
 <!-- Foto ampliada -->
 <div class="lupa-velo" id="lupa" role="dialog" aria-modal="true" aria-label="Foto del producto">
   <button class="cerrar" id="lupaCerrar" type="button" aria-label="Cerrar">×</button>
-  <img id="lupaImg" alt="">
+  <div class="lupa-zoom" id="lupaZoom"><img id="lupaImg" alt=""></div>
+  <div class="lupa-hd"><span id="lupaPista">Toca la foto para acercar</span><a id="lupaHD" href="#" target="_blank" rel="noopener">Ver en alta calidad ↗</a></div>
   <div class="info"><h2 id="lupaTit"></h2><p id="lupaDesc"></p></div>
   <button class="btn pri" id="lupaAgregar" type="button"></button>
+</div>
+
+<!-- Ubicación de entrega -->
+<div class="ubi-velo" id="ubiVelo" role="dialog" aria-modal="true" aria-labelledby="ubiTit">
+  <div class="ubi-hoja">
+    <h3 id="ubiTit">¿Dónde te lo entregamos?</h3>
+    <p id="ubiTxt">Mueve el mapa hasta que el pin quede en tu casa o negocio.</p>
+    <div class="ubi-mapa"><div id="ubiMapa" style="position:absolute;inset:0"></div><span class="ubi-pin" aria-hidden="true">📍</span></div>
+    <div class="ubi-estado" id="ubiEstado" role="status"></div>
+    <div class="acc"><button class="btn sec" id="ubiGps" type="button">🎯 Usar mi ubicación</button><button class="btn pri" id="ubiListo" type="button">Listo</button></div>
+    <button class="btn sec" id="ubiCerrar" type="button" style="min-height:40px">Cancelar</button>
+  </div>
 </div>
 
 <div class="invita" id="invita" role="dialog" aria-labelledby="invTit">
@@ -487,8 +522,13 @@ const PAQ = (DATA.paquetes || []).map(k => {
 const M = { categorias: (PAQ.length ? [{ id: "promos", nombre: { es: "Promociones", en: "Deals" }, platillos: PAQ }] : []).concat(DATA.categorias) };
 const N = { nombre: TI.nombre, lema: TI.lema, zona: TI.zona, whatsapp: TI.whatsapp || "", horario: TI.horario, aviso: TI.aviso || "", redes: TI.redes || {}, apertura: TI.apertura || "auto", zonaH: TI.zona_horaria || "America/Mexico_City", direccion: TI.direccion || "" };
 const VISTA = new URLSearchParams(location.search).has("vista");          // vista previa dentro del panel
+// QR por mesa: el código de cada mesa abre el menú con ?mesa=N y el pedido ya lleva la mesa
+const MESA = (() => { const m = new URLSearchParams(location.search).get("mesa"); return /^\d{1,3}$/.test(m || "") && +m > 0 ? String(+m) : ""; })();
+// Punto exacto de la tienda en el mapa (lo pone el dueño en su panel)
+const UBI_T = TI.ubicacion && isFinite(TI.ubicacion.lat) && isFinite(TI.ubicacion.lng) ? TI.ubicacion : null;
+const mapsDe = (lat, lng) => "https://www.google.com/maps/search/?api=1&query=" + (+lat).toFixed(6) + "," + (+lng).toFixed(6);
 const PEDIDOS = TI.pedidos_activos !== false && (TI.entregas || ["domicilio"]).length > 0;
-const urlMapa = () => /^https:\/\//i.test(N.redes.mapa || "") ? N.redes.mapa : (N.direccion || N.zona) ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(N.nombre + " " + (N.direccion || N.zona)) : null;
+const urlMapa = () => UBI_T ? mapsDe(UBI_T.lat, UBI_T.lng) : /^https:\/\//i.test(N.redes.mapa || "") ? N.redes.mapa : (N.direccion || N.zona) ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(N.nombre + " " + (N.direccion || N.zona)) : null;
 const SES = (() => { try { let x = sessionStorage.getItem("ses"); if (!x) { x = Math.random().toString(36).slice(2) + Date.now().toString(36); sessionStorage.setItem("ses", x); } return x; } catch (e) { return null; } })();
 function ev(tipo, ref, valor, meta){ if (VISTA) return; API.rpc("registrar_evento", { p_slug: SLUG, p_tipo: tipo, p_ref: ref || null, p_valor: valor ?? null, p_meta: meta || null, p_sesion: SES }).catch(() => {}); }
 const ENTREGAS = (TI.entregas && TI.entregas.length ? TI.entregas : ["domicilio"]);
@@ -517,7 +557,12 @@ const T = {
          pTit:"Datos para tu transferencia",pBanco:"Banco",pTitular:"A nombre de",pClabe:"CLABE",pCuenta:"Cuenta",pTarjeta:"Tarjeta (depósito o transferencia)",pMonto:"Monto a pagar",
          pCopiar:"Copiar",pCopiado:"Copiado ✓",pSinDatos:"Te enviaremos los datos para transferir por WhatsApp.",pNota:"Al terminar, manda tu comprobante por WhatsApp.",
          pLinkTit:"Paga con tarjeta en línea",pLinkBtn:"Pagar ahora ↗",pLinkNota:"Se abre la página de pago segura. Después envía tu pedido por WhatsApp.",cambio:"¿Con cuánto pagas? (para llevar cambio)",mesa:"Número de mesa",
-         quien:"Nombre de quien pasará a recoger",hora:"¿A qué hora pasas?",pronto:"Lo antes posible",notas:"Notas",notasPh:"Sin hielo, poco dulce, timbre que no funciona…",opc:"opcional"},
+         quien:"Nombre de quien pasará a recoger",
+         envioDist:(b,k,p,m)=>`${b}${k ? ` hasta ${k} km` : ""}${p ? ` + ${p} por km extra` : ""}${m ? ` · entregamos hasta ${m} km` : ""}`,envioMarca:"Marca tu ubicación",
+         ubiObl:"Marca tu ubicación en el mapa para calcular el envío.",fuera:(k,m)=>`Estás a ${k} de la tienda y entregamos hasta ${m} km. Puedes elegir pasar a recoger.`,ubiKm:(k,c)=>`Estás a ${k} · envío ${c}`,
+         ubi:"📍 Tu ubicación en el mapa",ubiAyuda:"Así llegamos directo a tu puerta.",ubiGps:"📍 Compartir mi ubicación",ubiMapa:"🗺️ Marcarla en el mapa",ubiLista:"✓ Ubicación guardada",ubiCambiar:"Cambiar",ubiVer:"Ver",ubiQuitar:"Quitar",
+         ubiTit:"¿Dónde te lo entregamos?",ubiTxt:"Mueve el mapa hasta que el pin quede en tu casa o negocio.",ubiBusca:"Buscando tu ubicación…",ubiNo:"No pudimos obtener tu ubicación. Revisa que el permiso esté activado o marca el punto a mano.",ubiUsar:"🎯 Usar mi ubicación",ubiOk:"Listo",ubiCancelar:"Cancelar",ubiCargando:"Cargando mapa…",ubiMapaMal:"No se pudo cargar el mapa. Escribe bien tu dirección y referencias.",
+         llegar:"Cómo llegar",hora:"¿A qué hora pasas?",pronto:"Lo antes posible",notas:"Notas",notasPh:"Sin hielo, poco dulce, timbre que no funciona…",opc:"opcional"},
       eFalta:"Completa los datos marcados para enviar tu pedido.",tel10:"El teléfono debe tener 10 dígitos."},
   en:{buscar:"Search the menu…",ver:"View my order",tu:"Your order",total:"Total",agregar:"Add",elegir:"Choose",quitar:"Remove",
       abierto:"Open now",cerrado:"Closed now",nada:"We couldn't find that item.",cTit:"We're closed right now",cTxt:"Thanks for stopping by. Feel free to browse and build your order; send it when we're open.",cHoras:"Our hours",cOk:"See the menu",cEnviar:"We're closed right now. See you during our hours.",oferta:"Deal",paquete:"Bundle",hasta:f=>`Until ${f}`,incluye:"Includes",
@@ -535,7 +580,12 @@ const T = {
          pTit:"Bank transfer details",pBanco:"Bank",pTitular:"Account holder",pClabe:"CLABE",pCuenta:"Account",pTarjeta:"Card (deposit or transfer)",pMonto:"Amount to pay",
          pCopiar:"Copy",pCopiado:"Copied ✓",pSinDatos:"We'll send you the transfer details on WhatsApp.",pNota:"When you're done, send us your receipt on WhatsApp.",
          pLinkTit:"Pay by card online",pLinkBtn:"Pay now ↗",pLinkNota:"A secure payment page will open. Then send your order on WhatsApp.",cambio:"Paying with how much? (for change)",mesa:"Table number",
-         quien:"Name of who picks up",hora:"Pick-up time",pronto:"As soon as possible",notas:"Notes",notasPh:"No ice, less sugar, doorbell broken…",opc:"optional"},
+         quien:"Name of who picks up",
+         envioDist:(b,k,p,m)=>`${b}${k ? ` up to ${k} km` : ""}${p ? ` + ${p} per extra km` : ""}${m ? ` · we deliver up to ${m} km` : ""}`,envioMarca:"Pin your location",
+         ubiObl:"Pin your location on the map to calculate delivery.",fuera:(k,m)=>`You're ${k} away and we deliver up to ${m} km. You can choose pick up instead.`,ubiKm:(k,c)=>`You're ${k} away · delivery ${c}`,
+         ubi:"📍 Your location on the map",ubiAyuda:"So we can get right to your door.",ubiGps:"📍 Share my location",ubiMapa:"🗺️ Pin it on the map",ubiLista:"✓ Location saved",ubiCambiar:"Change",ubiVer:"View",ubiQuitar:"Remove",
+         ubiTit:"Where should we deliver?",ubiTxt:"Move the map until the pin is on your home or business.",ubiBusca:"Finding your location…",ubiNo:"We couldn't get your location. Check the permission or set the pin by hand.",ubiUsar:"🎯 Use my location",ubiOk:"Done",ubiCancelar:"Cancel",ubiCargando:"Loading map…",ubiMapaMal:"The map couldn't load. Please write your address and directions.",
+         llegar:"Get directions",hora:"Pick-up time",pronto:"As soon as possible",notas:"Notes",notasPh:"No ice, less sugar, doorbell broken…",opc:"optional"},
       eFalta:"Fill in the highlighted fields to send your order.",tel10:"The phone number must have 10 digits."}
 };
 const $ = id => document.getElementById(id);
@@ -551,6 +601,7 @@ const todos = {}; M.categorias.forEach(c => c.platillos.forEach(p => todos[p.id]
 let pedido = store.get(clave+"-pedido2", []).filter(l => todos[l.pid] && l.sel.every(s => opcion(l.pid, s.g, s.o)));
 let modo = store.get(clave+"-modo", ENTREGAS[0]); if (!ENTREGAS.includes(modo)) modo = ENTREGAS[0];
 let datos = store.get(clave+"-datos", {});
+if (MESA && ENTREGAS.includes("mesa")) { modo = "mesa"; datos.mesa = MESA; }
 
 function opcion(pid, gid, oid){ const g = (todos[pid].grupos || []).find(x => x.id === gid); return g && g.opciones.find(o => o.id === oid); }
 const precioDe = p => p.oferta != null ? Number(p.oferta) : Number(p.precio);
@@ -772,7 +823,9 @@ function lupa(pid, desdeProd){
   const p = todos[pid], t = T[lang];
   if (!p.foto) { if (!desdeProd) accionAgregar(pid); return; }
   if (!p.paquete) ev("foto", pid);
-  $("lupaImg").src = p.foto; $("lupaImg").alt = tx(p.nombre);
+  $("lupaZoom").classList.remove("zoom"); $("lupaImg").style.width = "";
+  $("lupaImg").src = p.foto; $("lupaImg").alt = tx(p.nombre); $("lupaHD").href = p.foto;
+  $("lupaHD").textContent = lang === "en" ? "View full quality ↗" : "Ver en alta calidad ↗"; $("lupaPista").textContent = lang === "en" ? "Tap the photo to zoom" : "Toca la foto para acercar";
   $("lupaTit").textContent = tx(p.nombre) + " · " + dinero(precioDe(p)); $("lupaDesc").textContent = tx(p.desc);
   $("lupaAgregar").hidden = !!desdeProd; $("lupaAgregar").dataset.pid = pid;
   $("lupaAgregar").textContent = (p.grupos || []).length ? t.elegir : t.agregar;
@@ -780,6 +833,15 @@ function lupa(pid, desdeProd){
 }
 function cerrarLupa(){ $("lupa").classList.remove("ver"); if (!document.querySelector(".hoja.ver")) document.body.style.overflow = ""; }
 $("lupaCerrar").onclick = cerrarLupa;
+// Tocar la foto la acerca (al doble) justo donde tocaste; tocar otra vez la regresa
+$("lupaImg").addEventListener("click", e => {
+  const z = $("lupaZoom"), img = $("lupaImg");
+  if (z.classList.contains("zoom")) { z.classList.remove("zoom"); img.style.width = ""; return; }
+  const r = img.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+  const ancho = Math.max(r.width * 2.4, Math.min(img.naturalWidth || 0, r.width * 4));
+  z.classList.add("zoom"); img.style.width = ancho + "px";
+  requestAnimationFrame(() => { z.scrollLeft = fx * img.offsetWidth - z.clientWidth / 2; z.scrollTop = fy * img.offsetHeight - z.clientHeight / 2; });
+});
 $("lupa").addEventListener("click", e => { if (e.target === $("lupa")) cerrarLupa(); });
 $("lupaAgregar").onclick = () => { const pid = $("lupaAgregar").dataset.pid; cerrarLupa(); accionAgregar(pid); };
 function accionAgregar(pid){ if ((todos[pid].grupos || []).length) abrirProducto(pid); else agregarLinea(pid, [], 1); }
@@ -792,17 +854,37 @@ function campo(id, etiqueta, req, extra = ""){
 /* Costo de envío y envío gratis (Mi tienda → Formas de entrega; tiendas.envio) */
 const ENVIO = (() => { const e = TI.envio || {}, num = v => Number(v) > 0 ? Number(v) : 0;
   const regla = ["monto", "piezas"].includes(e.gratis) ? e.gratis : "no";
-  return { costo: num(e.costo), regla, monto: num(e.desde_monto), piezas: Math.floor(num(e.desde_piezas)) }; })();
+  const r = { costo: num(e.costo), regla, monto: num(e.desde_monto), piezas: Math.floor(num(e.desde_piezas)) };
+  // Envío según la distancia: base que cubre "km_base" km + "por_km" por cada km extra, hasta "max_km"
+  r.dist = e.modo === "distancia" && !!UBI_T && (r.costo > 0 || num(e.por_km) > 0);
+  r.porKm = num(e.por_km); r.kmBase = num(e.km_base); r.maxKm = num(e.max_km);
+  r.activo = r.costo > 0 || (r.dist && r.porKm > 0);
+  return r; })();
+// Distancia en línea recta entre la tienda y el pin del cliente (km)
+function kmCliente(){
+  if (!UBI_T || !ubiValida(datos.ubi)) return null;
+  const rad = x => x * Math.PI / 180, dLa = rad(datos.ubi.lat - UBI_T.lat), dLo = rad(datos.ubi.lng - UBI_T.lng);
+  const a = Math.sin(dLa / 2) ** 2 + Math.cos(rad(UBI_T.lat)) * Math.cos(rad(datos.ubi.lat)) * Math.sin(dLo / 2) ** 2;
+  return Math.round(6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) * 10) / 10;
+}
+const kmTxt = km => km.toLocaleString("es-MX", { maximumFractionDigits: 1 }) + " km";
+// Precio del envío sin contar envío gratis (null = falta la ubicación del cliente)
+function precioEnvio(){
+  if (!ENVIO.dist) return ENVIO.costo;
+  const km = kmCliente(); if (km === null) return null;
+  return Math.ceil(ENVIO.costo + Math.max(0, km - ENVIO.kmBase) * ENVIO.porKm);
+}
+const fueraDeZona = () => { const km = kmCliente(); return ENVIO.dist && ENVIO.maxKm > 0 && km !== null && km > ENVIO.maxKm; };
 const HAY_DOMICILIO = PEDIDOS && ENTREGAS.includes("domicilio");
-const CON_GRATIS = ENVIO.costo > 0 && ((ENVIO.regla === "monto" && ENVIO.monto > 0) || (ENVIO.regla === "piezas" && ENVIO.piezas > 0));
+const CON_GRATIS = ENVIO.activo && ((ENVIO.regla === "monto" && ENVIO.monto > 0) || (ENVIO.regla === "piezas" && ENVIO.piezas > 0));
 // Lo que falta para el envío gratis (0 = ya es gratis; null = no aplica)
 function faltaGratis(n, s){
   if (!CON_GRATIS) return null;
   return ENVIO.regla === "monto" ? Math.max(0, Math.round((ENVIO.monto - s) * 100) / 100) : Math.max(0, ENVIO.piezas - n);
 }
 function costoEnvio(){
-  if (modo !== "domicilio" || !PEDIDOS || !ENVIO.costo) return 0;
-  const { n, s } = cuentas(); return faltaGratis(n, s) === 0 ? 0 : ENVIO.costo;
+  if (modo !== "domicilio" || !PEDIDOS || !ENVIO.activo) return 0;
+  const { n, s } = cuentas(); return faltaGratis(n, s) === 0 ? 0 : (precioEnvio() || 0);
 }
 const totalFinal = () => cuentas().s + costoEnvio();
 const pagoElegido = () => METODOS.includes(datos.pago) ? datos.pago : METODOS[0];
@@ -838,14 +920,16 @@ function formEntrega(){
   if (modo === "domicilio") {
     h = campo("nombre", f.nombre, true, 'autocomplete="name" maxlength="50"') + campo("tel", f.tel, true, 'type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="14"')
       + campo("calle", f.calle, true, 'autocomplete="address-line1" maxlength="80"') + campo("colonia", f.colonia, true, 'maxlength="60"') + campo("ref", f.ref, false, 'maxlength="120"')
+      + cajaUbicacion()
       + selectorPago()
       + (pagoElegido() === "efectivo" ? campo("cambio", f.cambio, false, 'inputmode="decimal" maxlength="8" placeholder="$500"') : "")
-      + (ENVIO.costo || TI.envio_nota ? `<p class="nota-envio">${ENVIO.costo ? `🚚 ${f.envio}: ${dinero(ENVIO.costo)}${CON_GRATIS ? " · " + (ENVIO.regla === "monto" ? f.gratisDesdeMonto(dinero(ENVIO.monto)) : f.gratisDesdePiezas(ENVIO.piezas)).toLowerCase() : ""}${TI.envio_nota ? "<br>" : ""}` : ""}${esc(TI.envio_nota || "")}</p>` : "");
+      + (ENVIO.activo || TI.envio_nota ? `<p class="nota-envio">${ENVIO.activo ? `🚚 ${f.envio}: ${ENVIO.dist ? f.envioDist(dinero(ENVIO.costo), ENVIO.kmBase, dinero(ENVIO.porKm), ENVIO.maxKm) : dinero(ENVIO.costo)}${CON_GRATIS ? " · " + (ENVIO.regla === "monto" ? f.gratisDesdeMonto(dinero(ENVIO.monto)) : f.gratisDesdePiezas(ENVIO.piezas)).toLowerCase() : ""}${TI.envio_nota ? "<br>" : ""}` : ""}${esc(TI.envio_nota || "")}</p>` : "");
   } else if (modo === "mesa") {
-    h = campo("mesa", f.mesa, true, 'inputmode="numeric" maxlength="4"') + campo("nombre", f.nombre, false, 'autocomplete="given-name" maxlength="50"');
+    h = campo("mesa", f.mesa, true, 'inputmode="numeric" maxlength="4"' + (MESA && datos.mesa === MESA ? " readonly" : "")) + campo("nombre", f.nombre, false, 'autocomplete="given-name" maxlength="50"');
   } else {
     const dir = N.direccion || N.zona, um = urlMapa();
-    if (dir || um) h += `<div class="recoger-mapa">${dir ? `<iframe loading="lazy" title="Mapa" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${encodeURIComponent(N.nombre + ", " + dir)}&output=embed"></iframe>` : ""}<div><span>📍 ${esc(dir || N.nombre)}</span>${um ? `<a href="${esc(um)}" target="_blank" rel="noopener">${lang === "en" ? "Open in Maps" : "Abrir en Maps"}</a>` : ""}</div></div>`;
+    const qMapa = UBI_T ? (+UBI_T.lat).toFixed(6) + "," + (+UBI_T.lng).toFixed(6) : dir ? N.nombre + ", " + dir : "";
+    if (dir || um) h += `<div class="recoger-mapa">${qMapa ? `<iframe loading="lazy" title="Mapa" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${encodeURIComponent(qMapa)}&z=16&output=embed"></iframe>` : ""}<div><span>📍 ${esc(dir || N.nombre)}</span>${um ? `<a href="${esc(um)}" target="_blank" rel="noopener">${f.llegar} ↗</a>` : ""}</div></div>`;
     h += campo("quien", f.quien, true, 'autocomplete="name" maxlength="50"') + campo("tel", f.tel, false, 'type="tel" inputmode="numeric" maxlength="14"')
       + `<label class="campo"><span>${f.hora}</span><input id="f_hora" data-f="hora" type="time" value="${esc(datos.hora || "")}"><small style="color:var(--mute)">${f.pronto} si lo dejas vacío</small></label>`
       + (METODOS.length > 1 || METODOS[0] !== "efectivo" ? selectorPago() : "");
@@ -853,9 +937,76 @@ function formEntrega(){
   h += `<label class="campo"><span>${f.notas} <small style="font-weight:400;color:var(--mute)">(${f.opc})</small></span><textarea id="f_notas" data-f="notas" rows="2" maxlength="200" placeholder="${f.notasPh}">${esc(datos.notas || "")}</textarea></label>`;
   $("entrega").innerHTML = h;
 }
+/* ---------- Ubicación de entrega en el mapa ---------- */
+const ubiValida = u => !!u && isFinite(u.lat) && isFinite(u.lng) && Math.abs(u.lat) <= 90 && Math.abs(u.lng) <= 180;
+function cajaUbicacion(){
+  const f = T[lang].f, u = datos.ubi;
+  const km = kmCliente(), pe = precioEnvio();
+  return `<div class="ubi"${ENVIO.dist ? ' id="ubiCaja"' : ""}><b>${f.ubi}${ENVIO.dist ? " <em style=\"color:var(--mal,#b3362b)\">*</em>" : ` <small style="font-weight:400">(${f.opc})</small>`}</b>`
+    + (ubiValida(u)
+      ? `<span class="ubi-ok">${f.ubiLista}</span>${ENVIO.dist && km !== null ? `<small${fueraDeZona() ? ' style="color:#b3362b;font-weight:700"' : ""}>${fueraDeZona() ? f.fuera(kmTxt(km), ENVIO.maxKm) : f.ubiKm(kmTxt(km), dinero(pe))}</small>` : ""}<div class="ubi-botones"><button type="button" data-ubi="mapa">${f.ubiCambiar}</button><a class="btn sec chico" style="min-height:42px;display:inline-grid;place-items:center;padding:0 14px;border-radius:999px" href="${esc(mapsDe(u.lat, u.lng))}" target="_blank" rel="noopener">${f.ubiVer} ↗</a><button type="button" data-ubi="quitar">${f.ubiQuitar}</button></div>`
+      : `<small>${ENVIO.dist ? f.ubiObl : f.ubiAyuda}</small><div class="ubi-botones"><button type="button" data-ubi="gps">${f.ubiGps}</button><button type="button" data-ubi="mapa">${f.ubiMapa}</button></div>`)
+    + `</div>`;
+}
+let leafletListo = null, ubiMapa = null;
+function cargarLeaflet(){
+  if (leafletListo) return leafletListo;
+  leafletListo = new Promise((ok, mal) => {
+    const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "vendor/leaflet/leaflet.css"; document.head.appendChild(css);
+    const js = document.createElement("script"); js.src = "vendor/leaflet/leaflet.js"; js.onload = () => ok(window.L); js.onerror = () => { leafletListo = null; mal(new Error("mapa")); }; document.head.appendChild(js);
+  });
+  return leafletListo;
+}
+function pedirGps(){
+  return new Promise((ok, mal) => {
+    if (!navigator.geolocation) return mal(new Error("sin_gps"));
+    navigator.geolocation.getCurrentPosition(p => ok({ lat: p.coords.latitude, lng: p.coords.longitude, prec: p.coords.accuracy }), mal, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+  });
+}
+function guardarUbi(u){ datos.ubi = { lat: +(+u.lat).toFixed(6), lng: +(+u.lng).toFixed(6) }; store.set(clave+"-datos", datos); formEntrega(); pedidoUI(); }
+async function abrirUbi(conGps){
+  const f = T[lang].f, est = $("ubiEstado");
+  $("ubiTit").textContent = f.ubiTit; $("ubiTxt").textContent = f.ubiTxt; $("ubiGps").textContent = f.ubiUsar; $("ubiListo").textContent = f.ubiOk; $("ubiCerrar").textContent = f.ubiCancelar;
+  $("ubiVelo").classList.add("ver"); document.body.style.overflow = "hidden"; est.textContent = f.ubiCargando;
+  let L; try { L = await cargarLeaflet(); } catch (e) { est.textContent = f.ubiMapaMal; return; }
+  const inicio = ubiValida(datos.ubi) ? [datos.ubi.lat, datos.ubi.lng] : UBI_T ? [UBI_T.lat, UBI_T.lng] : [23.6, -102.5];
+  const zoom = ubiValida(datos.ubi) || UBI_T ? 16 : 5;
+  if (!ubiMapa) {
+    ubiMapa = L.map("ubiMapa", { zoomControl: true, attributionControl: true }).setView(inicio, zoom);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(ubiMapa);
+  } else ubiMapa.setView(inicio, zoom);
+  setTimeout(() => ubiMapa.invalidateSize(), 60);
+  est.textContent = "";
+  if (conGps || (!ubiValida(datos.ubi) && !UBI_T)) usarGps(conGps);
+}
+async function usarGps(avisar = true){
+  const f = T[lang].f, est = $("ubiEstado"); est.textContent = f.ubiBusca;
+  try { const u = await pedirGps(); if (ubiMapa) ubiMapa.setView([u.lat, u.lng], 17); est.textContent = ""; }
+  catch (e) { est.textContent = avisar ? f.ubiNo : ""; }
+}
+function cerrarUbi(){ $("ubiVelo").classList.remove("ver"); if (!document.querySelector(".hoja.ver")) document.body.style.overflow = ""; }
+$("ubiGps").onclick = () => usarGps(true);
+$("ubiCerrar").onclick = cerrarUbi;
+$("ubiVelo").addEventListener("click", e => { if (e.target === $("ubiVelo")) cerrarUbi(); });
+$("ubiListo").onclick = () => { if (ubiMapa) { const c = ubiMapa.getCenter(); guardarUbi({ lat: c.lat, lng: c.lng }); } cerrarUbi(); };
+$("entrega").addEventListener("click", async e => {
+  const b = e.target.closest("[data-ubi]"); if (!b) return; e.preventDefault();
+  const que = b.dataset.ubi, f = T[lang].f;
+  if (que === "quitar") { delete datos.ubi; store.set(clave+"-datos", datos); formEntrega(); pedidoUI(); return; }
+  if (que === "mapa") return abrirUbi(false);
+  // GPS directo: guarda y luego deja ajustar en el mapa
+  b.disabled = true; b.textContent = f.ubiBusca;
+  try { const u = await pedirGps(); guardarUbi(u); abrirUbi(false); }
+  catch (x) { b.disabled = false; b.textContent = f.ubiGps; abrirUbi(false).then(() => { $("ubiEstado").textContent = f.ubiNo; }); }
+});
+
 function validar(marcar){
   let ok = true, msg = "";
   $("entrega").querySelectorAll("[data-req]").forEach(i => { const malo = !i.value.trim(); if (marcar) i.setAttribute("aria-invalid", malo); if (malo) ok = false; });
+  if (modo === "domicilio" && ENVIO.dist && PEDIDOS) {
+    if (!ubiValida(datos.ubi)) { if (ok) msg = T[lang].f.ubiObl; ok = false; if (marcar) $("ubiCaja")?.scrollIntoView({ block: "center", behavior: "smooth" }); }
+    else if (fueraDeZona()) { ok = false; msg = T[lang].f.fuera(kmTxt(kmCliente()), ENVIO.maxKm); }
+  }
   const tel = $("f_tel");
   if (tel && tel.value.trim() && tel.value.replace(/\D/g, "").replace(/^52/, "").length !== 10) { ok = false; msg = T[lang].tel10; if (marcar) tel.setAttribute("aria-invalid", true); }
   return { ok, msg: msg || T[lang].eFalta };
@@ -875,18 +1026,20 @@ function mensaje(){
     (p.grupos || []).forEach(g => { const xs = l.sel.filter(x => x.g === g.id); if (xs.length) r.push(`   • ${etiquetaGrupo(g.nombre.es)}: ${xs.map(x => opcion(l.pid, x.g, x.o).nombre.es + (x.n > 1 ? " ×" + x.n : "")).join(", ")}`); });
   });
   const ce = costoEnvio();
-  if (modo === "domicilio" && ENVIO.costo) r.push("", "Subtotal: " + dinero(s), "Envío: " + (ce ? dinero(ce) : "gratis"), "Total: " + dinero(s + ce), "");
+  if (modo === "domicilio" && ENVIO.activo) r.push("", "Subtotal: " + dinero(s), "Envío: " + (ce ? dinero(ce) : "gratis") + (ENVIO.dist && kmCliente() !== null ? " (" + kmTxt(kmCliente()) + ")" : ""), "Total: " + dinero(s + ce), "");
   else r.push("", "Total: " + dinero(s), "");
   r.push("Entrega: " + T.es.modos[modo]);
   if (modo === "domicilio") {
     r.push("Nombre: " + (d.nombre || ""), "Teléfono: " + (d.tel || ""), "Dirección: " + (d.calle || "") + ", col. " + (d.colonia || ""));
     if (d.ref) r.push("Referencias: " + d.ref);
+    if (ubiValida(d.ubi)) r.push("📍 Ubicación: " + mapsDe(d.ubi.lat, d.ubi.lng));
     r.push(lineaPago(f, d));
   } else if (modo === "mesa") {
     r.push("Mesa: " + (d.mesa || "")); if (d.nombre) r.push("Nombre: " + d.nombre);
   } else {
     r.push("Pasa a recoger: " + (d.quien || "")); if (d.tel) r.push("Teléfono: " + d.tel);
     r.push("Hora: " + (d.hora || f.pronto));
+    if (urlMapa()) r.push("📍 Ubicación de la tienda: " + urlMapa());
     if (METODOS.length > 1 || METODOS[0] !== "efectivo") r.push(lineaPago(f, d));
   }
   if (d.notas) r.push("Notas: " + d.notas);
@@ -896,9 +1049,9 @@ function pedidoUI(){
   const {n, s} = cuentas(), t = T[lang];
   const ce = costoEnvio(), f = t.f, falta = faltaGratis(n, s);
   $("cuenta").textContent = n; $("flotaTotal").textContent = dinero(s); $("total").textContent = dinero(s + ce);
-  const conEnvio = modo === "domicilio" && PEDIDOS && ENVIO.costo > 0;
+  const conEnvio = modo === "domicilio" && PEDIDOS && ENVIO.activo;
   $("desglose").hidden = !conEnvio;
-  $("desglose").innerHTML = conEnvio ? `<div><span>${f.subtotal}</span><span>${dinero(s)}</span></div><div><span>${f.envio}</span>${ce ? `<span>${dinero(ce)}</span>` : `<span class="gratis">${f.envioGratis}</span>`}</div>` : "";
+  $("desglose").innerHTML = conEnvio ? `<div><span>${f.subtotal}</span><span>${dinero(s)}</span></div><div><span>${f.envio}${ENVIO.dist && kmCliente() !== null ? ` · ${kmTxt(kmCliente())}` : ""}</span>${ENVIO.dist && precioEnvio() === null && faltaGratis(n, s) !== 0 ? `<span class="gratis" style="color:var(--mute)">${f.envioMarca}</span>` : ce ? `<span>${dinero(ce)}</span>` : `<span class="gratis">${f.envioGratis}</span>`}</div>` : "";
   const textoFalta = falta === null ? "" : falta === 0 ? f.logrado : ENVIO.regla === "monto" ? f.faltaMonto(dinero(falta)) : f.faltaPiezas(falta);
   const avance = falta === null ? 0 : ENVIO.regla === "monto" ? Math.min(1, s / ENVIO.monto) : Math.min(1, n / ENVIO.piezas);
   $("envioMeta").innerHTML = HAY_DOMICILIO && modo === "domicilio" && falta !== null && n ? `<div class="envio-meta${falta === 0 ? " lograda" : ""}">🚚 ${textoFalta}${falta ? `<i><b style="width:${Math.round(avance * 100)}%"></b></i>` : ""}</div>` : "";
@@ -931,7 +1084,7 @@ $("entrega").addEventListener("input", e => {
 $("wa").addEventListener("click", e => {
   if (abierto() === false) { e.preventDefault(); $("eError").textContent = T[lang].cEnviar; avisarCerrado(); return; }
   const v = validar(true);
-  if (v.ok) ev("pedido", null, cuentas().s, { modo, piezas: cuentas().n });
+  if (v.ok) { const meta = { modo, piezas: cuentas().n }; if (modo === "mesa" && /^\d{1,3}$/.test(String(datos.mesa || "").trim())) meta.mesa = +String(datos.mesa).trim(); ev("pedido", null, cuentas().s, meta); }
   if (!v.ok) { e.preventDefault(); $("eError").textContent = v.msg; $("entrega").querySelector('[aria-invalid="true"]')?.focus(); }
 });
 $("copiar").onclick = async () => { const v = validar(true); if (!v.ok) { $("eError").textContent = v.msg; return; } try { await navigator.clipboard.writeText(mensaje()); $("copiar").textContent = T[lang].copiado; setTimeout(() => $("copiar").textContent = T[lang].copiar, 2000); } catch(err) {} };
@@ -1085,7 +1238,8 @@ if (hayRegalo && !miTarjeta && !store.get(clave + "-invitado", false))
 
 
 portada(); menu(); pedidoUI(); regTextos();
-ev("visita");
+ev("visita", null, null, MESA ? { mesa: +MESA } : null);
+if (MESA && !VISTA) { const c = document.createElement("div"); c.className = "mesa-chip"; c.textContent = "🪑 " + (lang === "en" ? "Table " : "Mesa ") + MESA; document.body.appendChild(c); }
 if (VISTA) window.addEventListener("message", e => {
   if (e.origin !== location.origin || !e.data || e.data.tipo !== "tema") return;
   TI.tema = e.data.tema; API.tema(TI); portada();
