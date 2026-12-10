@@ -586,14 +586,16 @@ function guiaPrimerosPasos(){
 function cajaFotoIA(){
   const cam = esMovil ? ' capture="environment"' : "";
   return `<div class="caja ia-box"><h2>✨ Agrega productos con una foto</h2>
-    <p class="mute" style="margin:0">Toma una foto y llenamos nombre, descripción, precio y categoría por ti. Tú revisas antes de guardar.</p>
+    <p class="mute" style="margin:0">Toma una foto o sube tu menú en PDF y llenamos nombre, descripción, precio y categoría por ti. Tú revisas antes de guardar.</p>
     <div class="ia-botones">
       <label class="ia-boton"><span class="ico">🍰</span><b>Foto de un producto</b><small>Un platillo o bebida. Usamos la foto en tu menú.</small><input type="file" accept="image/*"${cam} data-ia-modo="producto"></label>
-      <label class="ia-boton"><span class="ico">📄</span><b>Foto de tu menú impreso</b><small>Carta, pizarrón o lista de precios. Agrega muchos de golpe.</small><input type="file" accept="image/*"${cam} data-ia-modo="menu"></label>
+      <label class="ia-boton"><span class="ico">📄</span><b>Foto o PDF de tu menú</b><small>Carta, pizarrón, lista de precios o tu menú en PDF. Agrega muchos de golpe.</small><input type="file" accept="image/*,application/pdf,.pdf" data-ia-modo="menu"></label>
     </div></div>`;
 }
 async function agregarDesdeFoto(file, modo){
-  if (!file || !/^image\//.test(file.type)) { toast("Elige una imagen", true); return; }
+  const pdf = CATALOGO.esPdf(file);
+  if (!file || !(/^image\//.test(file.type) || pdf)) { toast("Elige una foto o un PDF", true); return; }
+  if (pdf) modo = "menu";
   let res;
   try { res = await CATALOGO.leerFoto({ sb, tiendaId: tienda.id, file, modo, categorias: cats.map(c => c.nombre.es) }); }
   catch (x) { toast(x.message || String(x), true); return; }

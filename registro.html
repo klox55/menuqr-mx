@@ -390,9 +390,9 @@ function pasoProductos(){
     const lista = nombresCat();
     marco(`<h1>Tus productos</h1><p class="intro">Agrega al menos uno. Empieza con tus más vendidos; puedes agregar el resto después desde tu panel.</p>
       <div class="ayuda"><span>Primero crea tus <b>categorías</b> (por ejemplo: Cafés, Postres, Tacos). Luego cada producto con su precio. La foto es opcional: toca el cuadrito 📷 para tomarla o elegirla.</span></div>
-      <h3 style="font-size:17px;margin-bottom:8px">✨ Más rápido: con una foto</h3>
+      <h3 style="font-size:17px;margin-bottom:8px">✨ Más rápido: con una foto o PDF</h3>
       <div class="ia-reg">
-        <label><span class="ico">📄</span><b>Foto de tu menú impreso</b><small>Carta, pizarrón o lista de precios: llenamos todo por ti.</small><input type="file" accept="image/*" data-ia-modo="menu" hidden></label>
+        <label><span class="ico">📄</span><b>Foto o PDF de tu menú</b><small>Carta, pizarrón, lista de precios o tu menú en PDF: llenamos todo por ti.</small><input type="file" accept="image/*,application/pdf,.pdf" data-ia-modo="menu" hidden></label>
         <label><span class="ico">🍰</span><b>Foto de un producto</b><small>Proponemos nombre, descripción y categoría.</small><input type="file" accept="image/*" data-ia-modo="producto" hidden></label>
       </div>
       <h3 style="font-size:17px;margin-bottom:8px">Categorías</h3>
@@ -419,7 +419,8 @@ function pasoProductos(){
       try { n.foto = await subirFoto(f); toast("Foto lista ✓"); dibujar(); } catch (x) { toast("No se pudo subir: " + msgError(x), true); }
     });
     app.querySelectorAll("[data-ia-modo]").forEach(inp => inp.onchange = async () => {
-      const f = inp.files[0], modo = inp.dataset.iaModo; inp.value = ""; if (!f) return; leer();
+      const f = inp.files[0]; let modo = inp.dataset.iaModo; inp.value = ""; if (!f) return; leer();
+      if (CATALOGO.esPdf(f)) modo = "menu";
       let res; try { res = await CATALOGO.leerFoto({ sb, tiendaId: tienda.id, file: f, modo, categorias: nombresCat() }); }
       catch (x) { toast(x.message || String(x), true); return; }
       const elegidos = await CATALOGO.revisar({ ...res, modo, categorias: nombresCat() }); if (!elegidos || !elegidos.length) return;
