@@ -141,6 +141,11 @@ window.CATALOGO = (() => {
     for (const q of [0.85, 0.75, 0.6]) { const d = c.toDataURL("image/jpeg", q); if (d.length < 4_800_000) return d.split(",")[1]; }
     return c.toDataURL("image/jpeg", 0.5).split(",")[1];
   }
+  const esPdf = f => f && (f.type === "application/pdf" || /\.pdf$/i.test(f.name || ""));
+  function pdfABase64(file){
+    return new Promise((ok, mal) => { const r = new FileReader();
+      r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = () => mal(new Error("No se pudo abrir el PDF")); r.readAsDataURL(file); });
+  }
   function cargando(texto){
     css();
     const f = document.createElement("div"); f.className = "ia-fondo";
@@ -150,14 +155,17 @@ window.CATALOGO = (() => {
   // Manda la foto a la función "leer-foto". Devuelve { productos, aviso }.
   async function leerFoto({ sb, tiendaId, file, modo, categorias }){
     const C = window.PLATAFORMA;
-    const quitar = cargando(modo === "menu" ? "Leyendo tu menú…" : "Viendo tu producto…");
+    const pdf = esPdf(file);
+    if (pdf && file.size > 10 * 1024 * 1024) throw new Error("El PDF pesa más de 10 MB. Súbelo por partes o como fotos.");
+    if (pdf) modo = "menu";
+    const quitar = cargando(pdf ? "Leyendo tu PDF… puede tardar un minuto" : modo === "menu" ? "Leyendo tu menú…" : "Viendo tu producto…");
     try {
-      const imagen = await aBase64(file, modo === "menu" ? 2200 : 1400);
+      const imagen = pdf ? await pdfABase64(file) : await aBase64(file, modo === "menu" ? 2200 : 1400);
       const { data: { session } } = await sb.auth.getSession();
       if (!session) throw new Error("Vuelve a iniciar sesión");
       const r = await fetch(C.supabaseUrl.replace(/\/$/, "") + "/functions/v1/leer-foto", {
         method: "POST", headers: { "Content-Type": "application/json", apikey: C.supabaseKey, Authorization: "Bearer " + session.access_token },
-        body: JSON.stringify({ tienda_id: tiendaId, modo, tipo: "image/jpeg", imagen, categorias }) });
+        body: JSON.stringify({ tienda_id: tiendaId, modo, tipo: pdf ? "application/pdf" : "image/jpeg", imagen, categorias }) });
       let j = {}; try { j = await r.json(); } catch (e) {}
       if (r.status === 404) throw new Error("La función de fotos aún no está instalada en el servidor.");
       if (!r.ok || j.error) throw new Error(j.error || "Error " + r.status);
@@ -205,5 +213,5 @@ window.CATALOGO = (() => {
     });
   }
 
-  return { TEMAS, ESTILOS, colores, temaActual, galeriaTemas, galeriaEstilos, miniEstilo, cargarLetras, leerFoto, revisar, css, mezcla };
+  return { TEMAS, ESTILOS, colores, temaActual, galeriaTemas, galeriaEstilos, miniEstilo, cargarLetras, leerFoto, revisar, css, mezcla, esPdf };
 })();

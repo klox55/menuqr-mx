@@ -78,7 +78,7 @@ details summary{cursor:pointer;color:var(--vio);font-weight:700;padding:6px 0}
 (async () => {
 const C = window.PLATAFORMA, esc = API.esc, app = document.getElementById("app");
 const sb = supabase.createClient(C.supabaseUrl, C.supabaseKey);
-let yo = null, tiendas = [], miembros = [], resumen = {}, mensajes = [], orden = "recientes", inicio = null;
+let yo = null, tiendas = [], miembros = [], resumen = {}, mensajes = [], orden = "recientes", inicio = null, comentarios = null, filtroBuzon = "pendientes";
 const $ = id => document.getElementById(id);
 function toast(msg, mal){ const t = $("toast"); t.textContent = msg; t.classList.toggle("mal", !!mal); t.classList.add("ver"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("ver"), mal ? 5000 : 2000); }
 const generarClave = () => { const a = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"; const r = crypto.getRandomValues(new Uint32Array(12)); return [...r].map(n => a[n % a.length]).join(""); };
@@ -133,8 +133,9 @@ async function iniciar(){
   await cargar(); pintar();
 }
 async function cargar(){
-  const [t, m, r, ms, ini] = await Promise.all([sb.from("tiendas").select("id, slug, nombre, activa, whatsapp, creado, origen").order("nombre"), sb.rpc("super_miembros"), sb.rpc("super_resumen"), sb.rpc("super_mensajes"), sb.rpc("super_tienda_inicio")]);
+  const [t, m, r, ms, ini, cm] = await Promise.all([sb.from("tiendas").select("id, slug, nombre, activa, whatsapp, creado, origen").order("nombre"), sb.rpc("super_miembros"), sb.rpc("super_resumen"), sb.rpc("super_mensajes"), sb.rpc("super_tienda_inicio"), sb.rpc("super_comentarios")]);
   const e = t.error || m.error || r.error || ms.error; if (e) toast("No se pudo cargar: " + e.message, true);
+  comentarios = cm.error ? null : (cm.data || []);
   tiendas = t.data || []; miembros = m.data || []; mensajes = ms.data || []; inicio = ini.error ? undefined : ini.data;
   resumen = Object.fromEntries((r.data || []).map(x => [x.id, x]));
 }
@@ -175,6 +176,24 @@ function vistaCuenta(){
       <label style="flex:1;min-width:200px">Contraseña nueva<input id="cNueva" type="password" minlength="8" required autocomplete="new-password" placeholder="mínimo 8 caracteres"></label>
       <label style="flex:1;min-width:200px">Repítela<input id="cNueva2" type="password" minlength="8" required autocomplete="new-password"></label>
       <button class="btn" type="submit">Cambiar mi contraseña</button></form></section>`;
+}
+const TIPO_COM = { problema: ["🐞", "Problema"], mejora: ["💡", "Mejora"], contacto: ["💬", "Contacto"] };
+function vistaBuzon(){
+  if (comentarios === null) return `<section class="caja" id="buzon"><h2>Buzón de las tiendas</h2><p class="err">Falta correr la migración 14 en Supabase.</p></section>`;
+  const nuevos = comentarios.filter(c => c.estado === "nuevo").length, pend = comentarios.filter(c => c.estado !== "resuelto").length;
+  const lista = comentarios.filter(c => filtroBuzon === "todos" ? true : filtroBuzon === "pendientes" ? c.estado !== "resuelto" : c.tipo === filtroBuzon);
+  return `<section class="caja" id="buzon"><h2>Buzón de las tiendas ${nuevos ? `<span class="pill medio">${nuevos} nuevo${nuevos === 1 ? "" : "s"}</span>` : ""}
+      <select id="fBuzon" style="width:auto;min-height:36px;padding:4px 8px;font-size:13px">${[["pendientes", `Pendientes (${pend})`], ["todos", `Todos (${comentarios.length})`], ["problema", "🐞 Problemas"], ["mejora", "💡 Mejoras"], ["contacto", "💬 Contacto"]].map(([v, n]) => `<option value="${v}"${v === filtroBuzon ? " selected" : ""}>${n}</option>`).join("")}</select></h2>
+    <p class="mute" style="margin:0 0 10px">Lo que los dueños envían desde el botón <b>💬 Contacto</b> de su panel. Tu respuesta les aparece ahí mismo.</p>
+    <div class="msjs">${lista.length ? lista.map(c => `<div class="msjv" data-com="${c.id}"><h3>${TIPO_COM[c.tipo][0]} ${TIPO_COM[c.tipo][1]} · ${esc(c.tienda || "Sin tienda")}
+        <span class="pill ${c.estado === "resuelto" ? "ok" : c.estado === "visto" ? "" : "medio"}">${{ nuevo: "Nuevo", visto: "En revisión", resuelto: "Resuelto" }[c.estado]}</span></h3>
+      <p style="white-space:pre-wrap">${esc(c.texto)}</p>
+      <span class="mute" style="font-size:12px">${new Date(c.creado).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" })} · ${esc(c.correo || "")}${c.pagina ? " · desde " + esc(c.pagina) : ""}</span>
+      <details${c.estado === "nuevo" ? " open" : ""}><summary>Responder o cambiar estado</summary>
+        <label style="margin-top:8px">Respuesta (la verá el dueño en su panel)<textarea data-resp maxlength="2000" placeholder="Gracias, ya lo revisamos…">${esc(c.respuesta || "")}</textarea></label>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn chico" type="button" data-est="resuelto">Guardar y marcar resuelto</button><button class="btn sec chico" type="button" data-est="visto">Guardar · en revisión</button>${c.estado !== "nuevo" ? `<button class="btn sec chico" type="button" data-est="nuevo">Marcar como nuevo</button>` : ""}
+        ${c.whatsapp ? `<a class="btn sec chico" style="text-decoration:none;display:inline-grid;place-items:center" target="_blank" rel="noopener" href="https://wa.me/${esc(c.whatsapp)}?text=${encodeURIComponent("Hola, te escribo por tu mensaje en el panel de " + (c.tienda || "tu menú") + ": ")}">WhatsApp de la tienda ↗</a>` : ""}
+        ${c.correo ? `<a class="btn sec chico" style="text-decoration:none;display:inline-grid;place-items:center" href="mailto:${esc(c.correo)}">Correo ↗</a>` : ""}</div></details></div>`).join("") : `<p class="mute">No hay mensajes ${filtroBuzon === "pendientes" ? "pendientes" : "aquí"}.</p>`}</div></section>`;
 }
 function vistaMensajes(){
   return `<section class="caja" id="mensajes"><h2>Mensajes a los dueños</h2>
@@ -223,6 +242,7 @@ function pintar(){
   <main class="wrap">
     ${vistaCuenta()}
     ${vistaInicio()}
+    ${vistaBuzon()}
     ${vistaResumen()}
     ${vistaMensajes()}
     <form class="caja" id="fNueva"><h2>Crear tienda</h2><div class="grid">
@@ -266,6 +286,13 @@ function pintar(){
   };
   $("ordenR").onchange = e => { orden = e.target.value; pintar(); document.getElementById("resumen").scrollIntoView(); };
   app.querySelectorAll("[data-ir-t]").forEach(a => a.onclick = e => { e.preventDefault(); const c = document.querySelector(`[data-t="${a.dataset.irT}"]`); c.scrollIntoView({ behavior: "smooth" }); });
+  if ($("fBuzon")) $("fBuzon").onchange = e => { filtroBuzon = e.target.value; pintar(); $("buzon").scrollIntoView(); };
+  app.querySelectorAll("[data-com]").forEach(caja => caja.querySelectorAll("[data-est]").forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    const r = await sb.rpc("super_comentario", { p_id: +caja.dataset.com, p_estado: b.dataset.est, p_respuesta: caja.querySelector("[data-resp]").value });
+    if (r.error) { b.disabled = false; return toast(r.error.message, true); }
+    toast("Guardado ✓"); await cargar(); pintar(); $("buzon").scrollIntoView();
+  }));
   $("fMsj").onsubmit = async e => {
     e.preventDefault(); const b = e.target.querySelector("button"); b.disabled = true;
     const r = await sb.from("mensajes").insert({ titulo: $("mTit").value.trim(), cuerpo: $("mCue").value.trim(), tienda_id: $("mPara").value || null });
