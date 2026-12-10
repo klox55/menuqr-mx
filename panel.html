@@ -96,7 +96,10 @@ h3.sub{font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:var(--
 .apertura label{display:flex;flex-direction:row;align-items:center;gap:8px;border:1px solid var(--line);border-radius:99px;padding:8px 14px;background:var(--soft);color:var(--ink);font-size:15px;cursor:pointer}
 .apertura label:has(input:checked){background:var(--vio);border-color:var(--vio);color:#fff}
 .apertura input{width:18px;height:18px;min-height:0;accent-color:#fff}
-@media(max-width:700px){.desc-fila{grid-template-columns:1fr}main{padding-bottom:110px}.aviso-guardado{bottom:84px}}
+@media(max-width:700px){.desc-fila{grid-template-columns:1fr}main{padding-bottom:110px}
+  /* En celular el aviso va ARRIBA: abajo lo tapa el teclado */
+  .aviso-guardado{bottom:auto;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%) translateY(-160%);z-index:60;max-width:92vw;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+  .aviso-guardado.ver{transform:translateX(-50%) translateY(0)}}
 .diseno{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start}
 .diseno .previa{position:sticky;top:76px}
 .colores{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
@@ -259,7 +262,10 @@ document.addEventListener("click", async e => {
 });
 document.addEventListener("input", e => { const t = e.target; if (t.matches && t.matches('.foto-campo input[type="url"]')) { const q = t.closest(".foto-campo").querySelector("[data-quitar]"); if (q) q.hidden = !t.value.trim(); } });
 
-function toast(msg, mal){ const t = document.getElementById("toast"); t.textContent = msg; t.classList.toggle("mal", !!mal); t.classList.add("ver"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("ver"), mal ? 4000 : 1600); }
+/* Con el teclado abierto, la pantalla visible se recorre: ponemos el aviso arriba de lo que sí se ve. */
+function arribaDelTeclado(t){ const vv = window.visualViewport; t.style.marginTop = vv && matchMedia("(max-width:700px)").matches ? Math.max(0, vv.offsetTop) + "px" : ""; }
+if (window.visualViewport) ["scroll", "resize"].forEach(ev => visualViewport.addEventListener(ev, () => arribaDelTeclado(document.getElementById("toast"))));
+function toast(msg, mal){ const t = document.getElementById("toast"); arribaDelTeclado(t); t.textContent = msg; t.classList.toggle("mal", !!mal); t.classList.add("ver"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("ver"), mal ? 4000 : 1600); }
 const ok = ({ error }) => { if (error) { toast("No se guardó: " + error.message, true); return false; } toast("Guardado ✓"); return true; };
 
 /* ---------- Sesión ---------- */
