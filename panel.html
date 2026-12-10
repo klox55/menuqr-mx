@@ -136,6 +136,15 @@ input[type=range]{padding:0;min-height:30px;accent-color:var(--vio);background:n
 .guia-lista li.hecho{opacity:.6}.guia-lista li.hecho b{text-decoration:line-through}
 .guia-ico{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;color:#fff}
 .guia-lista li.hecho .guia-ico{background:var(--vio);border-color:var(--vio)}
+.caja-busca{display:flex;gap:8px}.caja-busca input{flex:1;font:700 20px ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase}
+.caja-res{display:grid;gap:12px}
+.caja-alerta{border-radius:14px;padding:12px 14px;font-weight:700}
+.caja-alerta.ok{background:#dff5e7;color:#14653a}.caja-alerta.mal{background:#fde3e0;color:var(--mal)}.caja-alerta.info{background:var(--soft);color:var(--cafe)}
+.regalo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff}
+.regalo.marcado{border:2px solid var(--vio)}
+.regalo code{font:700 16px ui-monospace,Menlo,monospace;letter-spacing:.1em;color:var(--vio)}
+.regalo small{color:var(--mute);grid-column:1}
+.sellos-caja{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.sellos-caja i{width:28px;height:28px;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;font-style:normal;font-size:14px}.sellos-caja i.on{background:var(--vio);border:2px solid var(--vio);color:#fff}
 .btn-link{border:0;background:none;color:var(--mute);text-decoration:underline;margin-top:8px;padding:6px 0;font-size:13px}
 .hist-dia{font:700 13px Figtree;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin:16px 0 6px}
 .hist{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0;border-top:1px dashed var(--line)}
@@ -374,7 +383,7 @@ function pintar(){
       <h1>${tiendas.length > 1 ? `<select id="selTienda" aria-label="Tienda">${tiendas.map(t => `<option value="${t.id}"${t.id === tienda.id ? " selected" : ""}>${esc(t.nombre)}</option>`).join("")}</select>` : esc(tienda.nombre)}</h1>
       <div class="acciones-top"><button type="button" class="ayuda" id="ayudaBtn" title="Ver cómo funciona esta sección">❓ Ayuda</button>${soySuper ? `<a href="admin.html">Súper admin</a>` : ""}<button id="salir" type="button">Salir</button></div>
       <div class="tabs-caja"><button type="button" class="tabs-flecha izq" aria-label="Ver secciones anteriores">‹</button>
-      <nav class="tabs" role="tablist">${[["menu","Menú y precios"],["opciones","Opciones"],["promos","Promociones"],["diseno","Diseño"],["tienda","Mi tienda"],["clientes","Clientes"],["publicar","Publicar"],["stats","Estadísticas"],["historial","Historial"]].map(([k, v]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${v}</button>`).join("")}</nav>
+      <nav class="tabs" role="tablist">${[["menu","Menú y precios"],["opciones","Opciones"],["promos","Promociones"],["diseno","Diseño"],["tienda","Mi tienda"],["caja","Caja · regalos"],["clientes","Clientes"],["publicar","Publicar"],["stats","Estadísticas"],["historial","Historial"]].map(([k, v]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${v}</button>`).join("")}</nav>
       <button type="button" class="tabs-flecha der" aria-label="Ver más secciones">›</button></div></div></header>
     <main class="wrap" id="cuerpo"></main>`;
   document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { tab = b.dataset.tab; pintar(); });
@@ -390,7 +399,7 @@ function pintar(){
   const sel = document.getElementById("selTienda");
   if (sel) sel.onchange = async () => { sel.disabled = true; tienda = tiendas.find(t => t.id === sel.value); localStorage.setItem("panel-tienda", tienda.id); await cargarMenu(); pintar(); };
   const cu = document.getElementById("cuerpo"); cu.oninput = null;
-  ({ menu: vistaMenu, opciones: vistaOpciones, promos: vistaPromos, diseno: vistaDiseno, tienda: vistaTienda, clientes: vistaClientes, publicar: vistaPublicar, stats: vistaEstadisticas, historial: vistaHistorial })[tab]();
+  ({ menu: vistaMenu, opciones: vistaOpciones, promos: vistaPromos, diseno: vistaDiseno, tienda: vistaTienda, caja: vistaCaja, clientes: vistaClientes, publicar: vistaPublicar, stats: vistaEstadisticas, historial: vistaHistorial })[tab]();
   guiaDe(tab, false);
 }
 
@@ -436,6 +445,10 @@ const GUIAS = {
     { sel: "#fEntregas", titulo: "Formas de entrega y envío", texto: "Elige si haces envíos, servicio en mesa o para recoger, el costo de envío y desde cuánto es gratis." },
     { sel: "#fPago", titulo: "Formas de pago", texto: "Elige cómo te pagan. Si aceptas transferencia, pon tu CLABE y el cliente la podrá copiar." },
     { sel: "#fLealtad", titulo: "Regalos", texto: "Define el regalo por registrarse, el de cumpleaños y la cortesía por visitas." }
+  ],
+  caja: [
+    { titulo: "Caja: regalos y visitas", texto: "Cuando un cliente te enseñe su código, escríbelo aquí para ver si es válido y marcarlo como usado. También aquí sumas sus visitas." },
+    { sel: "#fCaja", titulo: "Buscar", texto: "Escribe el código del regalo (6 letras), el código de su tarjeta o su celular." }
   ],
   clientes: [
     { titulo: "Tus clientes", texto: "Aquí ves quién se registró en tu menú para recibir regalos." },
@@ -1338,6 +1351,69 @@ function vistaTienda(){
     const r = await sb.from("tiendas").update(cambio).eq("id", tienda.id).select().single();
     if (ok(r)) { Object.assign(tienda, r.data); if (cambio.nombre) pintar(); }
   };
+}
+
+/* ---------- Caja: validar y canjear regalos, sumar visitas ---------- */
+const TIPO_REGALO = { bienvenida: "🎁 Regalo de bienvenida", cumple: "🎂 Regalo de cumpleaños", cortesia: "☕ Cortesía por visitas", promo: "🏷️ Promoción" };
+const ERR_CAJA = { ya_canjeado: "Ese regalo ya se había usado.", cupon_vencido: "Ese regalo ya venció.", visita_reciente: "Ya se registró una visita de este cliente hace menos de 2 horas.", texto_corto: "Escribe el código completo o los 10 dígitos del celular.", sin_permiso: "No tienes permiso para esta tienda." };
+const errCaja = e => { const m = (e && e.message) || String(e); return ERR_CAJA[m] || (/function .*caja_|Could not find the function/i.test(m) ? "Falta activar la sección Caja en la base de datos (archivo 13_caja_cupones_y_visitas.sql)." : m); };
+async function vistaCaja(){
+  const cuerpo = document.getElementById("cuerpo");
+  cuerpo.onchange = cuerpo.onclick = null;
+  const fecha = f => f ? new Date(String(f).length === 10 ? f + "T12:00:00" : f).toLocaleDateString("es-MX", { day: "numeric", month: "long" }) : "";
+  cuerpo.innerHTML = `<div class="caja"><h2>Caja: regalos y visitas</h2>
+      <p class="mute" style="margin-top:0">Cuando un cliente te enseñe el código de su regalo, escríbelo aquí. Verás si es válido y lo marcas como usado para que no se use dos veces. También puedes buscar por su celular o el código de su tarjeta para sumarle una visita.</p>
+      <form id="fCaja" class="caja-busca" autocomplete="off"><input id="cajaTxt" maxlength="20" placeholder="Código o celular" aria-label="Código del regalo, código de tarjeta o celular" autocapitalize="characters" spellcheck="false"><button class="btn" type="submit">Buscar</button></form></div>
+    <div id="cajaRes" class="caja-res" aria-live="polite"></div>
+    <div class="caja"><h2>¿Cómo funciona?</h2><ol class="mute" style="margin:0;padding-left:20px;display:grid;gap:4px">
+      <li>El cliente se registra en tu menú y recibe un código de 6 letras con su regalo de bienvenida (${esc(tienda.regalo_bienvenida || "configúralo en Mi tienda → Regalos")}).</li>
+      <li>Lo enseña al pagar. Tú lo buscas aquí y tocas <b>Canjear</b>.</li>
+      <li>Cada vez que te visita tocas <b>Sumar visita</b>.${tienda.visitas_para_cortesia ? ` Al llegar a ${tienda.visitas_para_cortesia} visitas se le crea solo: ${esc(tienda.cortesia || "su cortesía")}.` : ""}</li>
+      <li>En el mes de su cumpleaños le aparece solo su regalo de cumpleaños${tienda.regalo_cumple ? ` (${esc(tienda.regalo_cumple)})` : ""}.</li></ol></div>`;
+  const res = document.getElementById("cajaRes"), txt = document.getElementById("cajaTxt");
+  let ultimo = "";
+  const pintarFicha = (c, marcado, alerta) => {
+    const N = c.visitas_para_cortesia, v = N ? c.visitas % N : 0;
+    res.innerHTML = `${alerta || ""}<div class="caja"><h2>${esc(c.nombre)} <span class="pill">${c.celular.slice(2).replace(/(\d{3})(\d{3})(\d{4})/, "$1 $2 $3")}</span></h2>
+      <p class="mute" style="margin:0">Cumpleaños: ${c.cumple_dia}/${c.cumple_mes} · Visitas: <b>${c.visitas}</b>${c.ultima_visita ? ` · Última: ${fecha(c.ultima_visita)}` : ""}</p>
+      ${N ? `<div class="sellos-caja" aria-label="${v} de ${N} visitas para su cortesía">${Array.from({ length: N }, (_, i) => `<i class="${i < v ? "on" : ""}">${i < v ? "★" : ""}</i>`).join("")}</div>` : ""}
+      <button class="btn sec" type="button" data-visita="${c.id}">☕ Sumar visita</button></div>
+      <div class="caja"><h2>Regalos por usar</h2>${c.pendientes.length ? c.pendientes.map(u => `<div class="regalo${u.id === marcado ? " marcado" : ""}"><span><b>${esc(u.descripcion)}</b><br><code>${esc(u.codigo)}</code></span>
+        <button class="btn chico" type="button" data-canjear="${u.id}" data-desc="${esc(u.descripcion)}">Canjear</button><small>${TIPO_REGALO[u.tipo] || ""}${u.vence ? " · vence el " + fecha(u.vence) : ""}</small></div>`).join("") : `<p class="mute" style="margin:0">No tiene regalos pendientes.</p>`}
+      ${c.usados.length ? `<p class="mute" style="margin:12px 0 4px">Usados recientemente:</p>${c.usados.map(u => `<p style="margin:2px 0;font-size:14px">✓ ${esc(u.descripcion)} <span class="mute">(${esc(u.codigo)}, ${fecha(u.canjeado_en)})</span></p>`).join("")}` : ""}</div>`;
+  };
+  const alerta = (clase, t) => `<div class="caja-alerta ${clase}">${t}</div>`;
+  document.getElementById("fCaja").onsubmit = async e => {
+    e.preventDefault(); const q = txt.value.trim(); if (!q) return; ultimo = q;
+    res.innerHTML = `<p class="mute">Buscando…</p>`;
+    const { data, error } = await sb.rpc("caja_buscar", { p_tienda: tienda.id, p_texto: q });
+    if (error) { res.innerHTML = alerta("mal", esc(errCaja(error))); return; }
+    if (!data.encontrado) { res.innerHTML = alerta("mal", "No encontramos ese código ni ese celular en tu tienda. Revisa que esté bien escrito."); return; }
+    const u = data.cupon;
+    let a = "";
+    if (u && u.canjeado_en) a = alerta("mal", `✗ Este regalo (${esc(u.descripcion)}) ya se usó el ${fecha(u.canjeado_en)}.`);
+    else if (u && u.vencido) a = alerta("mal", `✗ Este regalo (${esc(u.descripcion)}) venció el ${fecha(u.vence)}.`);
+    else if (u) a = alerta("ok", `✓ Código válido: <b>${esc(u.descripcion)}</b>. Entrégalo y toca <b>Canjear</b>.`);
+    pintarFicha(data.cliente, u && !u.canjeado_en && !u.vencido ? u.id : null, a);
+  };
+  res.onclick = async e => {
+    const bc = e.target.closest("[data-canjear]"), bv = e.target.closest("[data-visita]");
+    if (bc) {
+      if (!confirm(`¿Marcar como usado "${bc.dataset.desc}"? Ya no se podrá volver a usar.`)) return;
+      bc.disabled = true; toast("Guardando…");
+      const { data, error } = await sb.rpc("caja_canjear", { p_cupon: bc.dataset.canjear });
+      if (error) { bc.disabled = false; toast(errCaja(error), true); return; }
+      toast("Regalo canjeado ✓"); pintarFicha(data, null, alerta("ok", `✓ Listo: ${esc(bc.dataset.desc)} quedó marcado como usado.`));
+    } else if (bv) {
+      bv.disabled = true; toast("Guardando…");
+      const { data, error } = await sb.rpc("caja_visita", { p_cliente: bv.dataset.visita });
+      if (error) { bv.disabled = false; toast(errCaja(error), true); return; }
+      const n = data.cortesia_nueva;
+      toast("Visita sumada ✓");
+      pintarFicha(data.cliente, null, n ? alerta("ok", `🎉 ¡Completó sus visitas! Ganó: <b>${esc(n.descripcion)}</b> (código ${esc(n.codigo)}). Puedes canjearlo ahora o en su próxima visita.`) : alerta("info", "☕ Visita sumada."));
+    }
+  };
+  setTimeout(() => txt.focus(), 50);
 }
 
 /* ---------- Clientes ---------- */
