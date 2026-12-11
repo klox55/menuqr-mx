@@ -96,7 +96,8 @@ begin
 end $$;
 
 -- Limpia lo que el cliente manda como "datos": solo campos conocidos y cortos.
-create or replace function public.cuenta_limpia_datos(d jsonb) returns jsonb
+-- {calle, colonia, ref, ubi:{lat,lng}, direcciones:[hasta 3 direcciones anteriores con esos mismos campos]}
+create or replace function public.cuenta_limpia_dir(d jsonb) returns jsonb
 language plpgsql immutable set search_path = public as $$
 declare r jsonb := '{}'::jsonb; k text; lat numeric; lng numeric;
 begin
@@ -110,6 +111,21 @@ begin
       r := r || jsonb_build_object('ubi', jsonb_build_object('lat', round(lat, 6), 'lng', round(lng, 6)));
     end if;
   exception when others then null; end;
+  return r;
+end $$;
+
+create or replace function public.cuenta_limpia_datos(d jsonb) returns jsonb
+language plpgsql immutable set search_path = public as $$
+declare r jsonb := public.cuenta_limpia_dir(d); lista jsonb := '[]'::jsonb; x jsonb; i int := 0;
+begin
+  if d is not null and jsonb_typeof(d -> 'direcciones') = 'array' then
+    for x in select * from jsonb_array_elements(d -> 'direcciones') loop
+      exit when i >= 3;
+      x := public.cuenta_limpia_dir(x);
+      if x ? 'calle' then lista := lista || jsonb_build_array(x); i := i + 1; end if;
+    end loop;
+    if i > 0 then r := r || jsonb_build_object('direcciones', lista); end if;
+  end if;
   return r;
 end $$;
 
