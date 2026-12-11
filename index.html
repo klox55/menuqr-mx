@@ -245,6 +245,9 @@ body.con-pedido .invita{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 112p
 .ubi b{font-size:15px}.ubi small{color:var(--mute)}
 .ubi .ubi-ok{color:#1d7a46;font-weight:700}
 .ubi-botones{display:flex;gap:8px;flex-wrap:wrap}
+.ubi-botones button.pri{background:var(--top);color:#fff}
+.ubi-dir{font-size:14px;min-height:20px}.ubi-dir small{color:var(--mute)}
+.dir-auto{margin:-2px 0 0;font-size:13.5px;color:#1d7a46;background:#e9f6ee;border-radius:10px;padding:8px 12px}
 .ubi-botones button{border:1px solid var(--top);background:#fff;color:var(--top);border-radius:999px;min-height:42px;padding:6px 14px;font-weight:700}
 .ubi-velo{position:fixed;inset:0;z-index:30;background:rgba(20,14,9,.6);display:none;align-items:flex-end;justify-content:center}
 .ubi-velo.ver{display:flex}
@@ -309,6 +312,29 @@ body:has(.hoja.ver) .invita,body:has(.lupa-velo.ver) .invita,body:has(.cerrado-m
 .recoger-mapa iframe{display:block;width:100%;height:170px;border:0}
 .recoger-mapa div{padding:10px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:14px}
 .recoger-mapa a{color:var(--top);font-weight:700;white-space:nowrap}
+/* ---------- Cuenta del cliente y datos recordados ---------- */
+.cta-barra{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;background:var(--soft);border-radius:14px;padding:10px 12px;margin:12px 0 4px;font-size:14px}
+.cta-barra span{display:grid;gap:2px}.cta-barra small{color:var(--mute);font-size:13px;line-height:1.35}
+.cta-barra .cta-bots{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.cta-barra button{border:1px solid var(--top);background:#fff;color:var(--top);border-radius:999px;min-height:40px;padding:4px 14px;font-weight:700;font-size:14px}
+.cta-barra button.pri{background:var(--top);color:#fff}
+@media(max-width:420px){.cta-barra{grid-template-columns:1fr}.cta-barra .cta-bots{justify-content:flex-start}}
+.recordar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;margin:4px 0 8px}
+.recordar .check{margin:6px 0}
+button.link{border:0;background:none;color:var(--top);font-weight:700;text-decoration:underline;padding:6px 0;font-size:14px;min-height:36px}
+.cta-velo{z-index:31}
+.cta-hoja{max-height:92vh;overflow:auto}
+.cta-cab{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.cta-hoja .cerrar{border:0;background:var(--soft);border-radius:50%;width:40px;height:40px;font-size:24px;line-height:1;color:var(--ink)}
+.cta-sub{margin:4px 0 0;color:var(--mute);font-size:14px}
+.cta-hoja .btn{width:100%}
+.cta-hoja input.pin{letter-spacing:.6em;font-size:22px;font-weight:700;max-width:180px}
+.cta-links{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;margin-top:6px}
+.cta-yo{display:grid;gap:4px;background:var(--soft);border-radius:14px;padding:12px 14px}.cta-yo b{font-size:18px}
+.cta-sec small{color:var(--mute);font-weight:700;text-transform:uppercase;font-size:12px;letter-spacing:.04em}.cta-sec p{margin:4px 0 0}
+.cta-sec ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}.cta-sec li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0}
+.cta-acc{display:grid;grid-template-columns:1fr 1fr;gap:8px}.btn.peligro{color:#b3362b}
+.cta-toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:40;background:var(--ink,#2b2118);color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:calc(100% - 32px);text-align:center}
 .solo-ver{background:var(--p1);border-radius:14px;padding:14px 16px;color:var(--cafe);font-weight:600;margin:12px 0;white-space:pre-line}
 .meta a.mapa-link{color:var(--top);font-weight:700;text-decoration:none}
 @media(prefers-reduced-motion:reduce){.flota,.hoja,.invita,.grupo-cuerpo,.foto img{transition:none}.marca img,.marca h1,.marca .lema,.marca .meta,.marca .regalo,.marca .redes,.vitrina .vit,.marca .logo-caja::after{animation:none}}
@@ -428,6 +454,7 @@ body.estilo-carta .paso button{width:34px;height:34px}
   <div class="desglose" id="desglose" hidden></div>
   <div class="total"><span id="totalTxt"></span><span id="total"></span></div>
   <div id="envioMeta"></div>
+  <div id="cuentaBar"></div>
   <div id="modos"></div>
   <form id="entrega" novalidate></form>
   <p class="error" id="eError" role="alert"></p>
@@ -454,11 +481,15 @@ body.estilo-carta .paso button{width:34px;height:34px}
     <h3 id="ubiTit">¿Dónde te lo entregamos?</h3>
     <p id="ubiTxt">Mueve el mapa hasta que el pin quede en tu casa o negocio.</p>
     <div class="ubi-mapa"><div id="ubiMapa" style="position:absolute;inset:0"></div><span class="ubi-pin" aria-hidden="true">📍</span></div>
+    <div class="ubi-dir" id="ubiDir" aria-live="polite"></div>
     <div class="ubi-estado" id="ubiEstado" role="status"></div>
     <div class="acc"><button class="btn sec" id="ubiGps" type="button">🎯 Usar mi ubicación</button><button class="btn pri" id="ubiListo" type="button">Listo</button></div>
     <button class="btn sec" id="ubiCerrar" type="button" style="min-height:40px">Cancelar</button>
   </div>
 </div>
+
+<!-- Cuenta del cliente (celular + PIN) -->
+<div class="ubi-velo cta-velo" id="ctaVelo" role="dialog" aria-modal="true" aria-labelledby="ctaTit"><div class="ubi-hoja cta-hoja" id="ctaHoja"></div></div>
 
 <div class="invita" id="invita" role="dialog" aria-labelledby="invTit">
   <b id="invTit"></b><p id="invTxt"></p>
@@ -560,8 +591,8 @@ const T = {
          quien:"Nombre de quien pasará a recoger",
          envioDist:(b,k,p,m)=>`${b}${k ? ` hasta ${k} km` : ""}${p ? ` + ${p} por km extra` : ""}${m ? ` · entregamos hasta ${m} km` : ""}`,envioMarca:"Marca tu ubicación",
          ubiObl:"Marca tu ubicación en el mapa para calcular el envío.",fuera:(k,m)=>`Estás a ${k} de la tienda y entregamos hasta ${m} km. Puedes elegir pasar a recoger.`,ubiKm:(k,c)=>`Estás a ${k} · envío ${c}`,
-         ubi:"📍 Tu ubicación en el mapa",ubiAyuda:"Así llegamos directo a tu puerta.",ubiGps:"📍 Compartir mi ubicación",ubiMapa:"🗺️ Marcarla en el mapa",ubiLista:"✓ Ubicación guardada",ubiCambiar:"Cambiar",ubiVer:"Ver",ubiQuitar:"Quitar",
-         ubiTit:"¿Dónde te lo entregamos?",ubiTxt:"Mueve el mapa hasta que el pin quede en tu casa o negocio.",ubiBusca:"Buscando tu ubicación…",ubiNo:"No pudimos obtener tu ubicación. Revisa que el permiso esté activado o marca el punto a mano.",ubiUsar:"🎯 Usar mi ubicación",ubiOk:"Listo",ubiCancelar:"Cancelar",ubiCargando:"Cargando mapa…",ubiMapaMal:"No se pudo cargar el mapa. Escribe bien tu dirección y referencias.",
+         ubi:"📍 ¿A dónde te lo llevamos?",ubiAyuda:"Comparte tu ubicación y llenamos tu dirección por ti. Solo revisa que esté bien.",ubiGps:"📍 Usar mi ubicación",dirAuto:"Llenamos tu dirección con el pin. Revísala y agrega tu número o referencias si hace falta.",ubiDirBusca:"Buscando la dirección…",ubiAqui:"Estás aquí:",ubiMapa:"🗺️ Marcar en el mapa",ubiLista:"✓ Ubicación guardada",ubiCambiar:"Cambiar",ubiVer:"Ver",ubiQuitar:"Quitar",
+         ubiTit:"¿Dónde te lo entregamos?",ubiTxt:"Confirma que el pin esté justo en tu casa o negocio. Si no, mueve el mapa.",ubiBusca:"Buscando tu ubicación…",ubiNo:"No pudimos obtener tu ubicación. Revisa que el permiso esté activado o marca el punto a mano.",ubiUsar:"🎯 Usar mi ubicación",ubiOk:"Listo",ubiCancelar:"Cancelar",ubiCargando:"Cargando mapa…",ubiMapaMal:"No se pudo cargar el mapa. Escribe bien tu dirección y referencias.",
          llegar:"Cómo llegar",hora:"¿A qué hora pasas?",pronto:"Lo antes posible",notas:"Notas",notasPh:"Sin hielo, poco dulce, timbre que no funciona…",opc:"opcional"},
       eFalta:"Completa los datos marcados para enviar tu pedido.",tel10:"El teléfono debe tener 10 dígitos."},
   en:{buscar:"Search the menu…",ver:"View my order",tu:"Your order",total:"Total",agregar:"Add",elegir:"Choose",quitar:"Remove",
@@ -583,7 +614,7 @@ const T = {
          quien:"Name of who picks up",
          envioDist:(b,k,p,m)=>`${b}${k ? ` up to ${k} km` : ""}${p ? ` + ${p} per extra km` : ""}${m ? ` · we deliver up to ${m} km` : ""}`,envioMarca:"Pin your location",
          ubiObl:"Pin your location on the map to calculate delivery.",fuera:(k,m)=>`You're ${k} away and we deliver up to ${m} km. You can choose pick up instead.`,ubiKm:(k,c)=>`You're ${k} away · delivery ${c}`,
-         ubi:"📍 Your location on the map",ubiAyuda:"So we can get right to your door.",ubiGps:"📍 Share my location",ubiMapa:"🗺️ Pin it on the map",ubiLista:"✓ Location saved",ubiCambiar:"Change",ubiVer:"View",ubiQuitar:"Remove",
+         ubi:"📍 Where should we deliver?",ubiAyuda:"Share your location and we'll fill in your address. Just check it's right.",ubiGps:"📍 Use my location",dirAuto:"We filled in your address from the pin. Check it and add your number or directions if needed.",ubiDirBusca:"Looking up the address…",ubiAqui:"You're here:",ubiMapa:"🗺️ Pin it on the map",ubiLista:"✓ Location saved",ubiCambiar:"Change",ubiVer:"View",ubiQuitar:"Remove",
          ubiTit:"Where should we deliver?",ubiTxt:"Move the map until the pin is on your home or business.",ubiBusca:"Finding your location…",ubiNo:"We couldn't get your location. Check the permission or set the pin by hand.",ubiUsar:"🎯 Use my location",ubiOk:"Done",ubiCancelar:"Cancel",ubiCargando:"Loading map…",ubiMapaMal:"The map couldn't load. Please write your address and directions.",
          llegar:"Get directions",hora:"Pick-up time",pronto:"As soon as possible",notas:"Notes",notasPh:"No ice, less sugar, doorbell broken…",opc:"optional"},
       eFalta:"Fill in the highlighted fields to send your order.",tel10:"The phone number must have 10 digits."}
@@ -602,6 +633,52 @@ let pedido = store.get(clave+"-pedido2", []).filter(l => todos[l.pid] && l.sel.e
 let modo = store.get(clave+"-modo", ENTREGAS[0]); if (!ENTREGAS.includes(modo)) modo = ENTREGAS[0];
 let datos = store.get(clave+"-datos", {});
 if (MESA && ENTREGAS.includes("mesa")) { modo = "mesa"; datos.mesa = MESA; }
+
+/* ---------- Datos del cliente que se recuerdan ----------
+   Nombre, teléfono, dirección y pin del mapa se guardan en este teléfono (para todas las tiendas),
+   y en su cuenta si tiene una. Notas, hora, pago y mesa se quedan solo en esta tienda. */
+const CAMPOS_P = ["nombre", "tel", "calle", "colonia", "ref", "ubi", "quien", "auto"], PERFIL_K = "menuqr-perfil";
+let recordar = store.get("menuqr-recordar", true);
+let perfil = store.get(PERFIL_K, null);
+if (!perfil) { perfil = {}; CAMPOS_P.forEach(k => { if (datos[k]) perfil[k] = datos[k]; }); if (recordar && Object.keys(perfil).length) store.set(PERFIL_K, perfil); }
+CAMPOS_P.forEach(k => { if (perfil[k]) datos[k] = perfil[k]; });
+const VOLVIO = !!(perfil.nombre || perfil.quien);   // ya había pedido antes desde este teléfono
+const DISP = (() => { let x = store.get("menuqr-disp", null); if (!x) { x = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36)).replace(/-/g, "").slice(0, 32); store.set("menuqr-disp", x); } return x; })();
+let CTA = store.get("menuqr-cuenta", null);   // { token, nombre, celular, pedidos, tiendas, datos }
+function guardarDatos(){
+  const local = {}; Object.keys(datos).forEach(k => { if (!CAMPOS_P.includes(k)) local[k] = datos[k]; });
+  store.set(clave+"-datos", local);
+  if (recordar) { perfil = {}; CAMPOS_P.forEach(k => { if (datos[k]) perfil[k] = datos[k]; }); store.set(PERFIL_K, perfil); }
+  if (CTA) sincronizarCuenta();
+}
+let tSync = null;
+function sincronizarCuenta(){
+  clearTimeout(tSync);
+  tSync = setTimeout(() => { if (!CTA) return;
+    const d = { calle: datos.calle || "", colonia: datos.colonia || "", ref: datos.ref || "", ubi: datos.ubi || null };
+    API.rpc("cuenta_guardar", { p_token: CTA.token, p_nombre: datos.nombre || datos.quien || CTA.nombre, p_datos: d })
+      .then(f => { if (f) { CTA = Object.assign({}, CTA, f); store.set("menuqr-cuenta", CTA); } })
+      .catch(e => { if (/sesion_vencida/.test(e.message)) cerrarSesionLocal(); });
+  }, 1200);
+}
+// Pasa los datos de la cuenta al formulario. "pisar" = true al entrar; false al abrir la página (solo llena vacíos).
+function datosDeCuenta(f, pisar){
+  if (!f) return;
+  const cel = f.celular ? String(f.celular).replace(/^52/, "") : "", d = f.datos || {};
+  const poner = (k, v) => { if (v && (pisar || !datos[k])) datos[k] = v; };
+  poner("nombre", f.nombre); poner("quien", f.nombre); poner("tel", cel);
+  poner("calle", d.calle); poner("colonia", d.colonia); poner("ref", d.ref);
+  if (d.ubi && isFinite(d.ubi.lat) && isFinite(d.ubi.lng) && (pisar || !datos.ubi)) datos.ubi = { lat: +d.ubi.lat, lng: +d.ubi.lng };
+}
+function cerrarSesionLocal(){ CTA = null; try { localStorage.removeItem("menuqr-cuenta"); } catch (e) {} if (typeof formEntrega === "function") { formEntrega(); } }
+if (CTA && CTA.token && API.listo && !VISTA) {
+  datosDeCuenta(CTA, false);
+  API.rpc("cuenta_yo", { p_token: CTA.token }).then(f => {
+    if (!f) { cerrarSesionLocal(); return; }
+    CTA = Object.assign({}, CTA, f); store.set("menuqr-cuenta", CTA); datosDeCuenta(f, false);
+    if ($("hoja").classList.contains("ver")) formEntrega();
+  }).catch(() => {});
+}
 
 function opcion(pid, gid, oid){ const g = (todos[pid].grupos || []).find(x => x.id === gid); return g && g.opciones.find(o => o.id === oid); }
 const precioDe = p => p.oferta != null ? Number(p.oferta) : Number(p.precio);
@@ -910,17 +987,22 @@ function cajaPago(){
 function formEntrega(){
   const t = T[lang], f = t.f;
   if (!PEDIDOS) {
+    $("cuentaBar").innerHTML = "";
     $("modos").innerHTML = ""; $("entrega").innerHTML = `<div class="solo-ver">${esc(TI.pedidos_aviso || AVISO_SOLO_VER[lang])}</div>`;
     $("wa").hidden = true; $("copiar").hidden = true; $("waNota").hidden = true; return;
   }
+  if (!datos.quien && datos.nombre) datos.quien = datos.nombre;
+  if (!datos.nombre && datos.quien) datos.nombre = datos.quien;
+  $("cuentaBar").innerHTML = barraCuenta();
   $("modos").innerHTML = ENTREGAS.length > 1
     ? `<div class="modo" role="group">${ENTREGAS.map(m => `<button type="button" data-m="${m}" aria-pressed="${m === modo}">${t.modos[m]}</button>`).join("")}</div>`
     : `<div class="modo-unico">${t.modos[modo]}</div>`;
   let h = "";
   if (modo === "domicilio") {
-    h = campo("nombre", f.nombre, true, 'autocomplete="name" maxlength="50"') + campo("tel", f.tel, true, 'type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="14"')
+    h = cajaUbicacion()
+      + (datos.auto && datos.calle && datos.calle === datos.auto.calle ? `<p class="dir-auto">✨ ${f.dirAuto}</p>` : "")
       + campo("calle", f.calle, true, 'autocomplete="address-line1" maxlength="80"') + campo("colonia", f.colonia, true, 'maxlength="60"') + campo("ref", f.ref, false, 'maxlength="120"')
-      + cajaUbicacion()
+      + campo("nombre", f.nombre, true, 'autocomplete="name" maxlength="50"') + campo("tel", f.tel, true, 'type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="14"')
       + selectorPago()
       + (pagoElegido() === "efectivo" ? campo("cambio", f.cambio, false, 'inputmode="decimal" maxlength="8" placeholder="$500"') : "")
       + (ENVIO.activo || TI.envio_nota ? `<p class="nota-envio">${ENVIO.activo ? `🚚 ${f.envio}: ${ENVIO.dist ? f.envioDist(dinero(ENVIO.costo), ENVIO.kmBase, dinero(ENVIO.porKm), ENVIO.maxKm) : dinero(ENVIO.costo)}${CON_GRATIS ? " · " + (ENVIO.regla === "monto" ? f.gratisDesdeMonto(dinero(ENVIO.monto)) : f.gratisDesdePiezas(ENVIO.piezas)).toLowerCase() : ""}${TI.envio_nota ? "<br>" : ""}` : ""}${esc(TI.envio_nota || "")}</p>` : "");
@@ -935,6 +1017,7 @@ function formEntrega(){
       + (METODOS.length > 1 || METODOS[0] !== "efectivo" ? selectorPago() : "");
   }
   h += `<label class="campo"><span>${f.notas} <small style="font-weight:400;color:var(--mute)">(${f.opc})</small></span><textarea id="f_notas" data-f="notas" rows="2" maxlength="200" placeholder="${f.notasPh}">${esc(datos.notas || "")}</textarea></label>`;
+  if (modo !== "mesa" || datos.nombre) h += cajaRecordar();
   $("entrega").innerHTML = h;
 }
 /* ---------- Ubicación de entrega en el mapa ---------- */
@@ -945,7 +1028,7 @@ function cajaUbicacion(){
   return `<div class="ubi"${ENVIO.dist ? ' id="ubiCaja"' : ""}><b>${f.ubi}${ENVIO.dist ? " <em style=\"color:var(--mal,#b3362b)\">*</em>" : ` <small style="font-weight:400">(${f.opc})</small>`}</b>`
     + (ubiValida(u)
       ? `<span class="ubi-ok">${f.ubiLista}</span>${ENVIO.dist && km !== null ? `<small${fueraDeZona() ? ' style="color:#b3362b;font-weight:700"' : ""}>${fueraDeZona() ? f.fuera(kmTxt(km), ENVIO.maxKm) : f.ubiKm(kmTxt(km), dinero(pe))}</small>` : ""}<div class="ubi-botones"><button type="button" data-ubi="mapa">${f.ubiCambiar}</button><a class="btn sec chico" style="min-height:42px;display:inline-grid;place-items:center;padding:0 14px;border-radius:999px" href="${esc(mapsDe(u.lat, u.lng))}" target="_blank" rel="noopener">${f.ubiVer} ↗</a><button type="button" data-ubi="quitar">${f.ubiQuitar}</button></div>`
-      : `<small>${ENVIO.dist ? f.ubiObl : f.ubiAyuda}</small><div class="ubi-botones"><button type="button" data-ubi="gps">${f.ubiGps}</button><button type="button" data-ubi="mapa">${f.ubiMapa}</button></div>`)
+      : `<small>${ENVIO.dist ? f.ubiObl : f.ubiAyuda}</small><div class="ubi-botones"><button type="button" class="pri" data-ubi="gps">${f.ubiGps}</button><button type="button" data-ubi="mapa">${f.ubiMapa}</button></div>`)
     + `</div>`;
 }
 let leafletListo = null, ubiMapa = null;
@@ -963,21 +1046,64 @@ function pedirGps(){
     navigator.geolocation.getCurrentPosition(p => ok({ lat: p.coords.latitude, lng: p.coords.longitude, prec: p.coords.accuracy }), mal, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
   });
 }
-function guardarUbi(u){ datos.ubi = { lat: +(+u.lat).toFixed(6), lng: +(+u.lng).toFixed(6) }; store.set(clave+"-datos", datos); formEntrega(); pedidoUI(); }
-async function abrirUbi(conGps){
+function guardarUbi(u){ const antes = datos.ubi; datos.ubi = { lat: +(+u.lat).toFixed(6), lng: +(+u.lng).toFixed(6) }; guardarDatos(); formEntrega(); pedidoUI(); autollenarDireccion(datos.ubi, antes); }
+async function abrirUbi(conGps, centro){
   const f = T[lang].f, est = $("ubiEstado");
   $("ubiTit").textContent = f.ubiTit; $("ubiTxt").textContent = f.ubiTxt; $("ubiGps").textContent = f.ubiUsar; $("ubiListo").textContent = f.ubiOk; $("ubiCerrar").textContent = f.ubiCancelar;
   $("ubiVelo").classList.add("ver"); document.body.style.overflow = "hidden"; est.textContent = f.ubiCargando;
   let L; try { L = await cargarLeaflet(); } catch (e) { est.textContent = f.ubiMapaMal; return; }
-  const inicio = ubiValida(datos.ubi) ? [datos.ubi.lat, datos.ubi.lng] : UBI_T ? [UBI_T.lat, UBI_T.lng] : [23.6, -102.5];
-  const zoom = ubiValida(datos.ubi) || UBI_T ? 16 : 5;
+  const inicio = centro ? [centro.lat, centro.lng] : ubiValida(datos.ubi) ? [datos.ubi.lat, datos.ubi.lng] : UBI_T ? [UBI_T.lat, UBI_T.lng] : [23.6, -102.5];
+  const zoom = centro ? 18 : ubiValida(datos.ubi) || UBI_T ? 16 : 5;
   if (!ubiMapa) {
     ubiMapa = L.map("ubiMapa", { zoomControl: true, attributionControl: true }).setView(inicio, zoom);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(ubiMapa);
+    ubiMapa.on("moveend", previaDireccion);
   } else ubiMapa.setView(inicio, zoom);
+  previaDireccion();
   setTimeout(() => ubiMapa.invalidateSize(), 60);
   est.textContent = "";
-  if (conGps || (!ubiValida(datos.ubi) && !UBI_T)) usarGps(conGps);
+  if (!centro && (conGps || (!ubiValida(datos.ubi) && !UBI_T))) usarGps(conGps);
+}
+/* Dirección a partir del pin (geocodificación inversa). Por defecto OpenStreetMap (Nominatim, gratis);
+   en config.js se puede poner otro compatible, p. ej. LocationIQ con su clave: geocoder: { url, key }. */
+const GEO = Object.assign({ url: "https://nominatim.openstreetmap.org/reverse", key: "" }, (window.PLATAFORMA || {}).geocoder || {});
+const geoCache = {};
+async function direccionDe(lat, lng){
+  const k = (+lat).toFixed(5) + "," + (+lng).toFixed(5);
+  if (geoCache[k]) return geoCache[k];
+  const u = new URL(GEO.url);
+  const q = { format: "jsonv2", lat: (+lat).toFixed(6), lon: (+lng).toFixed(6), zoom: "18", addressdetails: "1", "accept-language": lang === "en" ? "en,es" : "es" };
+  if (GEO.key) q.key = GEO.key;
+  Object.entries(q).forEach(([a, b]) => u.searchParams.set(a, b));
+  const r = await fetch(u.href); if (!r.ok) throw new Error("geo_" + r.status);
+  const a = (await r.json()).address || {};
+  const calle = [a.road || a.pedestrian || a.residential || a.footway || a.path || "", a.house_number || ""].join(" ").trim();
+  const colonia = a.neighbourhood || a.suburb || a.quarter || a.city_block || a.city_district || a.hamlet || a.village || "";
+  const ciudad = a.city || a.town || a.village || a.municipality || "";
+  return geoCache[k] = { calle, colonia, ciudad };
+}
+let tPrevia = null, nPrevia = 0;
+function previaDireccion(){
+  clearTimeout(tPrevia); const caja = $("ubiDir"); if (!ubiMapa || !caja) return;
+  const f = T[lang].f; caja.textContent = f.ubiDirBusca; const yo = ++nPrevia;
+  tPrevia = setTimeout(async () => {   // espera a que deje de mover el mapa (el servicio pide máximo 1 consulta por segundo)
+    if (ubiMapa.getZoom() < 15) { caja.textContent = ""; return; }
+    const c = ubiMapa.getCenter();
+    try { const d = await direccionDe(c.lat, c.lng); if (yo !== nPrevia) return;
+      const t = [d.calle, d.colonia, d.ciudad].filter(Boolean).join(", ");
+      caja.innerHTML = t ? `<small>${f.ubiAqui}</small> <b>${esc(t)}</b>` : ""; }
+    catch (e) { if (yo === nPrevia) caja.textContent = ""; }
+  }, 900);
+}
+// Al confirmar el pin: llena calle y colonia. No pisa lo que el cliente escribió, salvo que haya movido el pin lejos (otra casa).
+async function autollenarDireccion(u, antes){
+  let d; try { d = await direccionDe(u.lat, u.lng); } catch (e) { return; }
+  const lejos = !ubiValida(antes) || Math.hypot((u.lat - antes.lat) * 111, (u.lng - antes.lng) * 104) > 0.15;
+  const prev = datos.auto || {}, cambio = {};
+  ["calle", "colonia"].forEach(k => { if (d[k] && (!datos[k] || datos[k] === prev[k] || lejos)) cambio[k] = d[k]; });
+  if (!Object.keys(cambio).length) return;
+  Object.assign(datos, cambio); datos.auto = { calle: datos.calle, colonia: datos.colonia };
+  guardarDatos(); formEntrega(); pedidoUI();
 }
 async function usarGps(avisar = true){
   const f = T[lang].f, est = $("ubiEstado"); est.textContent = f.ubiBusca;
@@ -992,13 +1118,181 @@ $("ubiListo").onclick = () => { if (ubiMapa) { const c = ubiMapa.getCenter(); gu
 $("entrega").addEventListener("click", async e => {
   const b = e.target.closest("[data-ubi]"); if (!b) return; e.preventDefault();
   const que = b.dataset.ubi, f = T[lang].f;
-  if (que === "quitar") { delete datos.ubi; store.set(clave+"-datos", datos); formEntrega(); pedidoUI(); return; }
+  if (que === "quitar") { delete datos.ubi; guardarDatos(); formEntrega(); pedidoUI(); return; }
   if (que === "mapa") return abrirUbi(false);
   // GPS directo: guarda y luego deja ajustar en el mapa
   b.disabled = true; b.textContent = f.ubiBusca;
-  try { const u = await pedirGps(); guardarUbi(u); abrirUbi(false); }
+  try { const u = await pedirGps(); b.disabled = false; b.textContent = f.ubiGps; abrirUbi(false, u); }
   catch (x) { b.disabled = false; b.textContent = f.ubiGps; abrirUbi(false).then(() => { $("ubiEstado").textContent = f.ubiNo; }); }
 });
+
+/* ---------- Cuenta del cliente: celular + PIN de 4 números (opcional) ---------- */
+const CT = {
+  es:{hola:n=>`Hola, ${n}`,enCuenta:"Tus datos se guardan en tu cuenta.",miCuenta:"Mi cuenta",
+      volviste:n=>`👋 ¡Qué gusto verte${n ? ", " + n : ""}! Ya llenamos tus datos.`,
+      invita:"¿Pides seguido? Con una cuenta tus datos te esperan en cualquier teléfono.",entrar:"Entrar",crear:"Crear cuenta",
+      recordar:"Recordar mis datos en este teléfono",olvidar:"Borrar mis datos de este teléfono",olvidado:"Listo, borramos tus datos de este teléfono.",
+      tEntrar:"Entra a tu cuenta",tCrear:"Crea tu cuenta",tOlvide:"Crear un PIN nuevo",tYo:"Mi cuenta",
+      sCrear:"Así no vuelves a escribir tu nombre, teléfono ni dirección, en ningún teléfono. Sin correo ni contraseñas: solo tu celular y un PIN de 4 números.",
+      sEntrar:"Escribe tu celular y tu PIN de 4 números.",
+      sOlvide:"Por tu seguridad, al crear un PIN nuevo se borran los datos que tenías guardados en tu cuenta. Los escribes una vez más y listo.",
+      nombre:"Tu nombre",cel:"Celular (10 dígitos)",pin:"PIN de 4 números",pinNuevo:"Inventa un PIN de 4 números",pinAyuda:"Lo vas a usar para entrar desde otro teléfono. Evita 1234 o 0000.",
+      aviso:u=>`Acepto el <a href="${u}" target="_blank" rel="noopener">aviso de privacidad</a>`,
+      bEntrar:"Entrar",bCrear:"Crear mi cuenta",bOlvide:"Crear PIN nuevo",cargando:"Un momento…",
+      aCrear:"¿No tienes cuenta? Crea una",aEntrar:"¿Ya tienes cuenta? Entra",aOlvide:"Olvidé mi PIN",cerrar:"Cerrar",
+      bienvenida:n=>`¡Listo, ${n}! Tus datos quedaron guardados en tu cuenta.`,
+      pedidos:n=>n === 1 ? "1 pedido" : `${n} pedidos`,tusTiendas:"Dónde has pedido",sinPedidos:"Aún no hay pedidos con tu cuenta.",
+      guardado:"Dirección guardada",sinDir:"Aún no tienes dirección guardada. Se guarda sola cuando la escribes en tu pedido.",
+      salir:"Salir en este teléfono",borrar:"Borrar mi cuenta",borrarSeguro:"Toca otra vez para borrarla para siempre",borrada:"Tu cuenta se borró.",
+      e:{celular_invalido:"Revisa tu celular: deben ser 10 dígitos.",pin_invalido:"El PIN debe tener 4 números.",pin_facil:"Ese PIN es muy fácil de adivinar. Elige otro.",
+         nombre_invalido:"Escribe tu nombre.",falta_aviso:"Para crear tu cuenta necesitas aceptar el aviso de privacidad.",
+         ya_existe:"Ese celular ya tiene cuenta. Entra con tu PIN.",no_existe:"No encontramos una cuenta con ese celular. Puedes crearla.",
+         bloqueada:"Por seguridad, la cuenta está pausada 15 minutos por varios intentos. Mientras, puedes pedir sin cuenta.",
+         pin_incorrecto:q=>q > 0 ? `PIN incorrecto. Te quedan ${q} intento${q === 1 ? "" : "s"}.` : "PIN incorrecto. La cuenta se pausó 15 minutos.",
+         sesion_vencida:"Tu sesión terminó. Vuelve a entrar.",red:"No pudimos conectar. Revisa tu internet e intenta otra vez."}},
+  en:{hola:n=>`Hi, ${n}`,enCuenta:"Your details are saved in your account.",miCuenta:"My account",
+      volviste:n=>`👋 Welcome back${n ? ", " + n : ""}! We filled in your details.`,
+      invita:"Order often? With an account your details are ready on any phone.",entrar:"Sign in",crear:"Create account",
+      recordar:"Remember my details on this phone",olvidar:"Erase my details from this phone",olvidado:"Done, your details were erased from this phone.",
+      tEntrar:"Sign in",tCrear:"Create your account",tOlvide:"Create a new PIN",tYo:"My account",
+      sCrear:"Never type your name, phone or address again, on any phone. No email or passwords: just your cell number and a 4-digit PIN.",
+      sEntrar:"Enter your cell number and your 4-digit PIN.",
+      sOlvide:"For your security, creating a new PIN erases the details saved in your account. You type them once more and that's it.",
+      nombre:"Your name",cel:"Cell number (10 digits)",pin:"4-digit PIN",pinNuevo:"Make up a 4-digit PIN",pinAyuda:"You'll use it to sign in from another phone. Avoid 1234 or 0000.",
+      aviso:u=>`I accept the <a href="${u}" target="_blank" rel="noopener">privacy notice</a>`,
+      bEntrar:"Sign in",bCrear:"Create my account",bOlvide:"Create new PIN",cargando:"One moment…",
+      aCrear:"No account? Create one",aEntrar:"Have an account? Sign in",aOlvide:"I forgot my PIN",cerrar:"Close",
+      bienvenida:n=>`All set, ${n}! Your details are saved in your account.`,
+      pedidos:n=>n === 1 ? "1 order" : `${n} orders`,tusTiendas:"Where you've ordered",sinPedidos:"No orders with your account yet.",
+      guardado:"Saved address",sinDir:"No saved address yet. It's saved when you type it in your order.",
+      salir:"Sign out on this phone",borrar:"Delete my account",borrarSeguro:"Tap again to delete it forever",borrada:"Your account was deleted.",
+      e:{celular_invalido:"Check your number: it must be 10 digits.",pin_invalido:"The PIN must be 4 digits.",pin_facil:"That PIN is too easy to guess. Pick another.",
+         nombre_invalido:"Please enter your name.",falta_aviso:"You need to accept the privacy notice to create your account.",
+         ya_existe:"That number already has an account. Sign in with your PIN.",no_existe:"We couldn't find an account with that number. You can create one.",
+         bloqueada:"For security, the account is paused for 15 minutes after several attempts. You can still order without an account.",
+         pin_incorrecto:q=>q > 0 ? `Wrong PIN. ${q} attempt${q === 1 ? "" : "s"} left.` : "Wrong PIN. The account was paused for 15 minutes.",
+         sesion_vencida:"Your session ended. Please sign in again.",red:"We couldn't connect. Check your internet and try again."}}
+};
+const CUENTAS_ON = API.listo && !VISTA && TI.cuentas_activas !== false;
+const celBonito = c => String(c || "").replace(/^52/, "").replace(/(\d{3})(\d{3})(\d{4})/, "$1 $2 $3");
+function barraCuenta(){
+  if (!CUENTAS_ON) return "";
+  const c = CT[lang];
+  if (CTA) return `<div class="cta-barra"><span><b>👤 ${esc(c.hola((CTA.nombre || "").split(" ")[0]))}</b><small>${c.enCuenta}</small></span><button type="button" data-cta="yo">${c.miCuenta}</button></div>`;
+  const nom = (datos.nombre || datos.quien || "").split(" ")[0];
+  return `<div class="cta-barra">${VOLVIO && nom ? `<span><b>${esc(c.volviste(nom))}</b><small>${c.invita}</small></span>` : `<span><small>${c.invita}</small></span>`}`
+    + `<span class="cta-bots"><button type="button" data-cta="entrar">${c.entrar}</button><button type="button" class="pri" data-cta="crear">${c.crear}</button></span></div>`;
+}
+function cajaRecordar(){
+  if (CTA && CUENTAS_ON) return "";
+  const c = CT[lang], hay = CAMPOS_P.some(k => datos[k]);
+  return `<div class="recordar"><label class="check"><input type="checkbox" id="fRecordar"${recordar ? " checked" : ""}><span>💾 ${c.recordar}</span></label>${hay ? `<button type="button" class="link" data-cta="olvidar">${c.olvidar}</button>` : ""}</div>`;
+}
+let vistaCta = "entrar", borrarArmado = false;
+function abrirCuenta(v){
+  vistaCta = v; borrarArmado = false; pintarCuenta();
+  $("ctaVelo").classList.add("ver"); document.body.style.overflow = "hidden";
+  setTimeout(() => { const i = $("ctaHoja").querySelector("input:not([type=checkbox]):not([value]), input:not([type=checkbox])"); if (i && v !== "yo") i.focus(); }, 60);
+}
+function cerrarCuenta(){ $("ctaVelo").classList.remove("ver"); if (!document.querySelector(".hoja.ver")) document.body.style.overflow = ""; }
+function pintarCuenta(msg){
+  const c = CT[lang], v = vistaCta, H = $("ctaHoja");
+  const cel = datos.tel ? String(datos.tel).replace(/\D/g, "").replace(/^52/, "").slice(0, 10) : "";
+  const cab = t => `<header class="cta-cab"><h3 id="ctaTit">${t}</h3><button class="cerrar" type="button" data-cta="cerrar" aria-label="${c.cerrar}">×</button></header>`;
+  if (v === "yo" && CTA) {
+    const d = CTA.datos || {}, dir = [d.calle, d.colonia && ("col. " + d.colonia)].filter(Boolean).join(", ");
+    H.innerHTML = cab(c.tYo) + `<div class="cta-yo"><b>${esc(CTA.nombre || "")}</b><span>📱 ${esc(celBonito(CTA.celular))}</span><span>🧾 ${c.pedidos(CTA.pedidos || 0)}</span></div>`
+      + `<div class="cta-sec"><small>${c.guardado}</small><p>${dir ? esc(dir) + (d.ubi ? " · 📍" : "") : c.sinDir}</p></div>`
+      + `<div class="cta-sec"><small>${c.tusTiendas}</small>${(CTA.tiendas || []).length ? `<ul>${CTA.tiendas.map(t => `<li><span>${esc(t.nombre)}</span><b>${c.pedidos(t.pedidos)}</b></li>`).join("")}</ul>` : `<p>${c.sinPedidos}</p>`}</div>`
+      + `<p class="error" role="alert">${msg || ""}</p>`
+      + `<div class="cta-acc"><button class="btn sec" type="button" data-cta="salir">${c.salir}</button><button class="btn sec peligro" type="button" data-cta="borrar">${borrarArmado ? c.borrarSeguro : c.borrar}</button></div>`;
+    return;
+  }
+  const pinCampo = (lbl, ayuda, ver) => `<label class="campo"><span>${lbl}</span><input id="cPin" type="${ver ? "tel" : "password"}" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="${ver ? "new-password" : "current-password"}" class="pin">${ayuda ? `<small style="color:var(--mute);font-weight:400">${ayuda}</small>` : ""}</label>`;
+  const celCampo = `<label class="campo"><span>${c.cel}</span><input id="cCel" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="14" placeholder="311 123 4567" value="${esc(cel)}"></label>`;
+  const nomCampo = `<label class="campo"><span>${c.nombre}</span><input id="cNom" maxlength="60" autocomplete="name" value="${esc(datos.nombre || datos.quien || "")}"></label>`;
+  const avisoCampo = `<label class="check"><input type="checkbox" id="cAviso"><span>${c.aviso(esc(urlAviso))}</span></label>`;
+  if (v === "entrar") H.innerHTML = cab(c.tEntrar) + `<form id="ctaForm" novalidate><p class="cta-sub">${c.sEntrar}</p>${celCampo}${pinCampo(c.pin)}<p class="error" id="cErr" role="alert">${msg || ""}</p>
+      <button class="btn pri" type="submit">${c.bEntrar}</button><div class="cta-links"><button type="button" class="link" data-cta="crear">${c.aCrear}</button><button type="button" class="link" data-cta="olvide">${c.aOlvide}</button></div></form>`;
+  else if (v === "crear") H.innerHTML = cab(c.tCrear) + `<form id="ctaForm" novalidate><p class="cta-sub">${c.sCrear}</p>${nomCampo}${celCampo}${pinCampo(c.pinNuevo, c.pinAyuda, true)}${avisoCampo}<p class="error" id="cErr" role="alert">${msg || ""}</p>
+      <button class="btn pri" type="submit">${c.bCrear}</button><div class="cta-links"><button type="button" class="link" data-cta="entrar">${c.aEntrar}</button></div></form>`;
+  else H.innerHTML = cab(c.tOlvide) + `<form id="ctaForm" novalidate><p class="cta-sub">${c.sOlvide}</p>${nomCampo}${celCampo}${pinCampo(c.pinNuevo, c.pinAyuda, true)}${avisoCampo}<p class="error" id="cErr" role="alert">${msg || ""}</p>
+      <button class="btn pri" type="submit">${c.bOlvide}</button><div class="cta-links"><button type="button" class="link" data-cta="entrar">${c.aEntrar}</button></div></form>`;
+}
+function errCuenta(m, quedan){ const e = CT[lang].e; if (m === "pin_incorrecto") return e.pin_incorrecto(quedan); return e[m] || e.red; }
+function entrarCon(res, nueva){
+  CTA = Object.assign({ token: res.token }, res.cuenta); store.set("menuqr-cuenta", CTA);
+  datosDeCuenta(res.cuenta, !nueva);
+  guardarDatos(); formEntrega(); pedidoUI();
+}
+$("ctaVelo").addEventListener("click", e => { if (e.target === $("ctaVelo")) cerrarCuenta(); });
+$("ctaHoja").addEventListener("input", () => { const x = $("cErr"); if (x) x.textContent = ""; });
+$("ctaHoja").addEventListener("submit", async e => {
+  e.preventDefault();
+  const c = CT[lang], err = (m, q) => { $("cErr").textContent = errCuenta(m, q); };
+  const cel = ($("cCel")?.value || "").replace(/\D/g, ""), pin = ($("cPin")?.value || "").trim(), nom = ($("cNom")?.value || "").trim();
+  if (!(cel.length === 10 || (cel.length === 12 && cel.startsWith("52")))) return err("celular_invalido");
+  if (!/^\d{4}$/.test(pin)) return err("pin_invalido");
+  if (vistaCta !== "entrar") { if (!nom) return err("nombre_invalido"); if (!$("cAviso").checked) return err("falta_aviso"); }
+  const b = $("ctaForm").querySelector("button[type=submit]"), txt = b.textContent; b.disabled = true; b.textContent = c.cargando;
+  try {
+    let res;
+    if (vistaCta === "entrar") {
+      res = await API.rpc("cuenta_entrar", { p_celular: cel, p_pin: pin });
+      if (res && res.error) { b.disabled = false; b.textContent = txt; $("cPin").value = ""; return err(res.error, res.quedan); }
+      entrarCon(res, false);
+    } else {
+      if (!datos.nombre) datos.nombre = nom;
+      if (!datos.tel) datos.tel = cel.slice(-10);
+      const d = { calle: datos.calle || "", colonia: datos.colonia || "", ref: datos.ref || "", ubi: datos.ubi || null };
+      res = await API.rpc(vistaCta === "crear" ? "cuenta_crear" : "cuenta_reiniciar", { p_celular: cel, p_pin: pin, p_nombre: nom, p_datos: d, p_acepta_aviso: true });
+      entrarCon(res, true);
+    }
+    vistaCta = "yo"; pintarCuenta(); cerrarCuenta();
+    $("eError").textContent = ""; avisoCuenta(c.bienvenida((CTA.nombre || "").split(" ")[0]));
+  } catch (x) {
+    b.disabled = false; b.textContent = txt;
+    const m = (x.message || "").match(/[a-z_]+/); err(m ? m[0] : "red");
+  }
+});
+function avisoCuenta(t){ const a = document.createElement("div"); a.className = "cta-toast"; a.setAttribute("role", "status"); a.textContent = t; document.body.appendChild(a); setTimeout(() => a.remove(), 3500); }
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-cta]"); if (!b) return;
+  const que = b.dataset.cta, c = CT[lang];
+  if (que === "entrar" || que === "crear" || que === "olvide") { e.preventDefault(); return abrirCuenta(que); }
+  if (que === "yo") { e.preventDefault(); abrirCuenta("yo"); API.rpc("cuenta_yo", { p_token: CTA.token }).then(f => { if (!f) { cerrarSesionLocal(); cerrarCuenta(); return; } CTA = Object.assign({}, CTA, f); store.set("menuqr-cuenta", CTA); if (vistaCta === "yo") pintarCuenta(); }).catch(() => {}); return; }
+  if (que === "cerrar") return cerrarCuenta();
+  if (que === "olvidar") {
+    CAMPOS_P.forEach(k => delete datos[k]); perfil = {};
+    try { localStorage.removeItem(PERFIL_K); } catch (x) {}
+    guardarDatos(); formEntrega(); pedidoUI(); avisoCuenta(c.olvidado); return;
+  }
+  if (que === "salir") {
+    const tok = CTA && CTA.token; API.rpc("cuenta_salir", { p_token: tok }).catch(() => {});
+    cerrarSesionLocal(); cerrarCuenta(); return;
+  }
+  if (que === "borrar") {
+    if (!borrarArmado) { borrarArmado = true; pintarCuenta(); return; }
+    b.disabled = true;
+    try { await API.rpc("cuenta_borrar", { p_token: CTA.token }); cerrarSesionLocal(); cerrarCuenta(); avisoCuenta(c.borrada); }
+    catch (x) { b.disabled = false; pintarCuenta(errCuenta((x.message || "").match(/[a-z_]+/)?.[0] || "red")); }
+  }
+});
+$("entrega").addEventListener("change", e => {
+  if (e.target.id !== "fRecordar") return;
+  recordar = e.target.checked; store.set("menuqr-recordar", recordar);
+  if (recordar) guardarDatos(); else { perfil = {}; try { localStorage.removeItem(PERFIL_K); } catch (x) {} }
+});
+// Registro del pedido (para que la tienda vea clientes frecuentes). Sin cuenta: anónimo.
+function registrarPedido(){
+  if (VISTA || !API.listo) return;
+  const { n, s } = cuentas(), u = datos.ubi, mesa = String(datos.mesa || "").trim();
+  API.rpc("registrar_pedido", { p_slug: SLUG, p_token: CTA && CUENTAS_ON ? CTA.token : null, p_dispositivo: DISP, p_modo: modo,
+    p_total: s + (modo === "domicilio" ? costoEnvio() : 0), p_envio: modo === "domicilio" && ENVIO.activo ? costoEnvio() : null, p_piezas: n,
+    p_mesa: modo === "mesa" && /^\d{1,4}$/.test(mesa) ? +mesa : null, p_colonia: modo === "domicilio" ? (datos.colonia || null) : null,
+    p_lat: modo === "domicilio" && ubiValida(u) ? u.lat : null, p_lng: modo === "domicilio" && ubiValida(u) ? u.lng : null })
+    .then(() => { if (CTA) { CTA.pedidos = (CTA.pedidos || 0) + 1; store.set("menuqr-cuenta", CTA); } }).catch(() => {});
+}
 
 function validar(marcar){
   let ok = true, msg = "";
@@ -1076,7 +1370,8 @@ $("lineas").addEventListener("click", e => {
 $("modos").addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (!b) return; modo = b.dataset.m; store.set(clave+"-modo", modo); $("eError").textContent = ""; formEntrega(); pedidoUI(); });
 $("entrega").addEventListener("input", e => {
   const el = e.target; if (!el.dataset.f) return;
-  datos[el.dataset.f] = el.value; store.set(clave+"-datos", datos);
+  datos[el.dataset.f] = el.value; guardarDatos();
+  if ((el.dataset.f === "calle" || el.dataset.f === "colonia") && datos.auto) $("entrega").querySelector(".dir-auto")?.remove();
   el.removeAttribute("aria-invalid"); $("eError").textContent = "";
   if (el.dataset.f === "pago") formEntrega();
   pedidoUI();
@@ -1084,7 +1379,7 @@ $("entrega").addEventListener("input", e => {
 $("wa").addEventListener("click", e => {
   if (abierto() === false) { e.preventDefault(); $("eError").textContent = T[lang].cEnviar; avisarCerrado(); return; }
   const v = validar(true);
-  if (v.ok) { const meta = { modo, piezas: cuentas().n }; if (modo === "mesa" && /^\d{1,3}$/.test(String(datos.mesa || "").trim())) meta.mesa = +String(datos.mesa).trim(); ev("pedido", null, cuentas().s, meta); }
+  if (v.ok) { const meta = { modo, piezas: cuentas().n }; if (modo === "mesa" && /^\d{1,3}$/.test(String(datos.mesa || "").trim())) meta.mesa = +String(datos.mesa).trim(); ev("pedido", null, cuentas().s, meta); registrarPedido(); }
   if (!v.ok) { e.preventDefault(); $("eError").textContent = v.msg; $("entrega").querySelector('[aria-invalid="true"]')?.focus(); }
 });
 $("copiar").onclick = async () => { const v = validar(true); if (!v.ok) { $("eError").textContent = v.msg; return; } try { await navigator.clipboard.writeText(mensaje()); $("copiar").textContent = T[lang].copiado; setTimeout(() => $("copiar").textContent = T[lang].copiar, 2000); } catch(err) {} };
@@ -1187,6 +1482,10 @@ function abrirReg(si){
   if (si && miTarjeta) { location.href = urlTarjeta(miTarjeta); return; }
   $("invita").classList.remove("ver");
   $("reg").classList.toggle("ver", si); $("velo").classList.toggle("ver", si); document.body.style.overflow = si ? "hidden" : "";
+  if (si) {   // ya conocemos su nombre y celular: no los vuelve a escribir
+    if (!$("rNom").value && (datos.nombre || datos.quien)) $("rNom").value = datos.nombre || datos.quien;
+    if (!$("rCel").value && datos.tel) $("rCel").value = String(datos.tel).replace(/\D/g, "").replace(/^52/, "").slice(0, 10);
+  }
   if (si) setTimeout(() => $("rNom").focus(), 50);
 }
 
@@ -1216,6 +1515,7 @@ $("regForm").addEventListener("submit", async e => {
   try {
     const res = await API.rpc("registrar_cliente", { p_tienda: SLUG, p_celular: cel, p_nombre: nom, p_dia: dia, p_mes: mes, p_acepta_aviso: true, p_acepta_promos: $("rPromos").checked });
     if (res.nuevo) { miTarjeta = res.tarjeta; store.set(clave + "-tarjeta", miTarjeta); ev("registro"); }
+    if (!datos.nombre) datos.nombre = nom; if (!datos.tel) datos.tel = cel.slice(-10); guardarDatos();
     store.set(clave + "-invitado", true);
     mostrarListo(res); regTextos();
   } catch (x) { err(x.message); }

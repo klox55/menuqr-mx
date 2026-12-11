@@ -78,7 +78,7 @@ details summary{cursor:pointer;color:var(--vio);font-weight:700;padding:6px 0}
 (async () => {
 const C = window.PLATAFORMA, esc = API.esc, app = document.getElementById("app");
 const sb = supabase.createClient(C.supabaseUrl, C.supabaseKey);
-let yo = null, tiendas = [], miembros = [], resumen = {}, mensajes = [], orden = "recientes", inicio = null, comentarios = null, filtroBuzon = "pendientes";
+let yo = null, tiendas = [], miembros = [], resumen = {}, mensajes = [], orden = "recientes", inicio = null, comentarios = null, filtroBuzon = "pendientes", supCli = undefined, diasSup = 30;
 const $ = id => document.getElementById(id);
 function toast(msg, mal){ const t = $("toast"); t.textContent = msg; t.classList.toggle("mal", !!mal); t.classList.add("ver"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("ver"), mal ? 5000 : 2000); }
 const generarClave = () => { const a = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"; const r = crypto.getRandomValues(new Uint32Array(12)); return [...r].map(n => a[n % a.length]).join(""); };
@@ -138,6 +138,21 @@ async function cargar(){
   comentarios = cm.error ? null : (cm.data || []);
   tiendas = t.data || []; miembros = m.data || []; mensajes = ms.data || []; inicio = ini.error ? undefined : ini.data;
   resumen = Object.fromEntries((r.data || []).map(x => [x.id, x]));
+  await cargarSupCli();
+}
+async function cargarSupCli(){ const sc = await sb.rpc("super_clientes", { p_dias: diasSup }); supCli = sc.error ? null : sc.data; }
+// Clientes con cuenta y pedidos de toda la plataforma (SQL 15)
+function vistaClientes(){
+  if (supCli === null) return `<section class="caja" id="clientesSup"><h2>Clientes y pedidos</h2><p class="err">Falta correr la migración 15 en Supabase.</p></section>`;
+  if (!supCli) return "";
+  const d = supCli, cel = c => String(c).slice(2).replace(/(\d{3})(\d{3})(\d{4})/, "$1 $2 $3"), $$ = n => n != null ? "$" + Number(n).toLocaleString("es-MX") : "";
+  return `<section class="caja" id="clientesSup"><h2>Clientes y pedidos <select id="diasSup" style="width:auto;min-height:36px;padding:4px 8px">${[[7,"7 días"],[30,"30 días"],[90,"3 meses"],[365,"1 año"]].map(([v, n]) => `<option value="${v}"${diasSup === v ? " selected" : ""}>${n}</option>`).join("")}</select></h2>
+    <div class="kpis"><div class="kpi"><b>${d.pedidos}</b><span>pedidos enviados</span></div><div class="kpi"><b>${d.con_cuenta}</b><span>con cuenta</span></div>
+      <div class="kpi"><b>${d.cuentas}</b><span>cuentas de clientes</span></div><div class="kpi"><b>${d.cuentas_nuevas}</b><span>cuentas nuevas</span></div></div>
+    ${d.tiendas.length ? `<div class="tabla"><table><thead><tr><th>Tienda</th><th class="n">Pedidos</th><th class="n">Con cuenta</th><th class="n">Clientes con cuenta</th><th class="n">Teléfonos distintos</th><th class="n">Total</th></tr></thead>
+      <tbody>${d.tiendas.map(t => `<tr><td>${esc(t.nombre)}</td><td class="n">${t.pedidos}</td><td class="n">${t.con_cuenta}</td><td class="n">${t.clientes}</td><td class="n">${t.telefonos}</td><td class="n">${$$(t.total)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="mute">Sin pedidos en este periodo.</p>`}
+    ${d.top.length ? `<h3 style="margin:16px 0 6px">Clientes que más piden</h3><div class="tabla"><table><thead><tr><th>Cliente</th><th>Celular</th><th class="n">Pedidos</th><th class="n">Total</th><th>Dónde</th><th>Último</th></tr></thead>
+      <tbody>${d.top.map(c => `<tr><td>${esc(c.nombre)}</td><td>${cel(c.celular)}</td><td class="n">${c.pedidos}</td><td class="n">${$$(c.total)}</td><td>${esc(c.tiendas)}</td><td>${hace(c.ultimo)}</td></tr>`).join("")}</tbody></table></div>` : ""}</section>`;
 }
 async function llamar(cuerpo){
   const { data: { session } } = await sb.auth.getSession();
@@ -244,6 +259,7 @@ function pintar(){
     ${vistaInicio()}
     ${vistaBuzon()}
     ${vistaResumen()}
+    ${vistaClientes()}
     ${vistaMensajes()}
     <form class="caja" id="fNueva"><h2>Crear tienda</h2><div class="grid">
       <label>Nombre del negocio<input id="nNombre" required maxlength="60" placeholder="Café La Esquina"></label>
@@ -284,6 +300,7 @@ function pintar(){
     const r = await sb.rpc("super_fijar_inicio", { p_tienda: v }); if (r.error) return toast(r.error.message, true);
     toast("Página principal actualizada ✓"); await cargar(); pintar(); document.getElementById("inicio").scrollIntoView();
   };
+  if ($("diasSup")) $("diasSup").onchange = async e => { diasSup = +e.target.value; await cargarSupCli(); pintar(); document.getElementById("clientesSup").scrollIntoView(); };
   $("ordenR").onchange = e => { orden = e.target.value; pintar(); document.getElementById("resumen").scrollIntoView(); };
   app.querySelectorAll("[data-ir-t]").forEach(a => a.onclick = e => { e.preventDefault(); const c = document.querySelector(`[data-t="${a.dataset.irT}"]`); c.scrollIntoView({ behavior: "smooth" }); });
   if ($("fBuzon")) $("fBuzon").onchange = e => { filtroBuzon = e.target.value; pintar(); $("buzon").scrollIntoView(); };

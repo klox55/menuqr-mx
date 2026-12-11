@@ -470,6 +470,7 @@ const OPCIONES = [
   ["Redes sociales", "redes instagram facebook tiktok didi sitio web", "tienda", "#fRedes"],
   ["Productos del encabezado", "encabezado vitrina destacados portada", "tienda", "#fVitrina"],
   ["Recibir pedidos por WhatsApp", "pedidos activar desactivar recibir whatsapp", "tienda", '[data-bool="pedidos_activos"]'],
+  ["Cuentas de clientes", "cuentas clientes pin celular recordar datos frecuentes", "tienda", '[data-bool="cuentas_activas"]'],
   ["Formas de entrega", "entrega domicilio mesa recoger llevar", "tienda", "#fEntregas"],
   ["Costo de envío", "envio costo domicilio delivery precio reparto", "tienda", ".envio-conf"],
   ["Envío según la distancia", "envio distancia km kilometro zona reparto lejos", "tienda", ".envio-conf"],
@@ -691,7 +692,7 @@ const H_CAMPOS = { nombre: "Nombre", precio: "Precio", precio_oferta: "Precio de
   etiquetas: "Etiquetas", oferta_modo: "Modo de oferta", oferta_desde: "Oferta desde", oferta_hasta: "Oferta hasta", oferta_dias: "Días de oferta", minimo: "Mínimo", maximo: "Máximo", exclusiva: "Exclusiva",
   slug: "Dirección del menú", whatsapp: "WhatsApp", zona: "Zona", lema: "Frase corta", horario: "Horario", tema: "Diseño", aviso: "Aviso", apertura: "Abierto/cerrado", redes: "Redes sociales",
   entregas: "Formas de entrega", envio_nota: "Nota de envío", regalo_bienvenida: "Regalo de bienvenida", regalo_cumple: "Regalo de cumpleaños", visitas_para_cortesia: "Visitas para cortesía", cortesia: "Cortesía",
-  registro_activo: "Registro de clientes", pago: "Formas de pago", envio: "Costo de envío", vitrina: "Productos destacados", pedidos_activos: "Recibir pedidos", pedidos_aviso: "Aviso de pedidos", pie_titulo: "Título del pie", pie_texto: "Texto del pie",
+  registro_activo: "Registro de clientes", cuentas_activas: "Cuentas de clientes", pago: "Formas de pago", envio: "Costo de envío", vitrina: "Productos destacados", pedidos_activos: "Recibir pedidos", pedidos_aviso: "Aviso de pedidos", pie_titulo: "Título del pie", pie_texto: "Texto del pie",
   direccion: "Dirección", activa: "Visible", rol: "Rol", canjeado_en: "Canjeado", personalizable: "Personalizable", items: "Productos", acepta_promos: "Acepta promociones", celular: "Celular" };
 function hValor(k, v){
   if (v === null || v === undefined || v === "") return "(vacío)";
@@ -1495,6 +1496,8 @@ function vistaTienda(){
       <div class="vit-sel">${plats.filter(p => p.foto).map(p => `<label><input type="checkbox" data-vit="${p.id}"${(t.vitrina || []).includes(p.id) ? " checked" : ""}>${esc(p.nombre.es)}</label>`).join("") || `<span class="mute">Agrega fotos a tus productos para elegirlos.</span>`}</div></form>
     <form class="caja" id="fEntregas"><h2>Formas de entrega</h2>
       <label class="switch" style="font-size:15px;color:var(--ink);margin-bottom:10px"><input type="checkbox" data-bool="pedidos_activos"${t.pedidos_activos !== false ? " checked" : ""}>Recibir pedidos por WhatsApp</label>
+      <label class="switch" style="font-size:15px;color:var(--ink);margin-bottom:4px"><input type="checkbox" data-bool="cuentas_activas"${t.cuentas_activas !== false ? " checked" : ""}>Ofrecer cuentas a mis clientes (celular + PIN)</label>
+      <p class="mute" style="margin:0 0 12px">Con cuenta, tu cliente no vuelve a escribir sus datos en ningún teléfono y tú ves en <b>Clientes</b> cuántas veces te pide y a dónde. Aunque lo apagues, el menú recuerda los datos en el teléfono del cliente.</p>
       <label style="margin-bottom:12px">Leyenda cuando no recibes pedidos (el cliente solo ve su lista)<textarea data-t="pedidos_aviso" maxlength="200" placeholder="Por ahora no recibimos pedidos en línea. Muestra esta lista en el mostrador.">${esc(t.pedidos_aviso || "")}</textarea></label>
       <p class="mute" style="margin-top:0">Elige cómo pueden pedir tus clientes. El botón de WhatsApp pide los datos de la forma que el cliente escoja.</p>
       <div class="entregas">${[["domicilio","Envío a domicilio","Pide nombre, teléfono, dirección y forma de pago"],["mesa","Estoy en mesa","Pide el número de mesa"],["recoger","Para recoger","Pide quién pasa y a qué hora"]].map(([k, n, d]) => `<label><input type="checkbox" data-entrega="${k}"${(t.entregas || ["domicilio"]).includes(k) ? " checked" : ""}><span>${n}<small>${d}</small></span></label>`).join("")}</div>
@@ -1810,16 +1813,38 @@ async function vistaCaja(){
 }
 
 /* ---------- Clientes ---------- */
+// Clientes que piden por el menú (con cuenta) y teléfonos anónimos que repiten. SQL 15.
+function bloquePedidosClientes(rp, dias, cel){
+  const sel = `<select id="diasCli" style="width:auto;min-height:36px;padding:4px 8px" aria-label="Periodo">${[[30,"30 días"],[90,"3 meses"],[365,"1 año"]].map(([v, n]) => `<option value="${v}"${dias === v ? " selected" : ""}>${n}</option>`).join("")}</select>`;
+  if (rp.error) return `<div class="caja"><h2>Clientes que te piden</h2><p class="mute" style="margin:0">${/clientes_pedidos|Could not find the function/i.test(rp.error.message) ? "Falta activar esta sección en la base de datos (archivo 15_cuentas_y_pedidos_de_clientes.sql)." : esc(rp.error.message)}</p></div>`;
+  const d = rp.data, L = d.lista || [], fecha = f => new Date(f).toLocaleDateString("es-MX", { day: "numeric", month: "short" });
+  const mapa = u => u ? `<a href="https://www.google.com/maps/search/?api=1&query=${u.lat},${u.lng}" target="_blank" rel="noopener">📍 Ver</a>` : "";
+  const MODO = { domicilio: "🛵 Domicilio", recoger: "🛍️ Recoger", mesa: "🪑 Mesa" };
+  return `<div class="kpis">
+      <div class="kpi"><b>${d.pedidos}</b><span>pedidos enviados</span></div>
+      <div class="kpi"><b>${d.clientes_cuenta}</b><span>clientes con cuenta${d.repiten_cuenta ? ` · ${d.repiten_cuenta} repiten` : ""}</span></div>
+      <div class="kpi"><b>${d.repiten_anonimos}</b><span>teléfonos sin cuenta que repiten (de ${d.telefonos_anonimos})</span></div></div>
+    <div class="caja"><h2>Clientes que te piden ${sel} <button class="btn sec chico" id="csvPed" type="button"${L.length ? "" : " disabled"}>Descargar Excel (CSV)</button></h2>
+      <p class="mute" style="margin-top:0">Se cuenta cada vez que un cliente toca <b>Enviar pedido por WhatsApp</b>. Los clientes con cuenta aparecen con nombre, cuántas veces te han pedido y a dónde. Quien pide sin cuenta se cuenta de forma anónima.</p>
+      ${L.length ? `<div class="tabla"><table><thead><tr><th>Cliente</th><th>Celular</th><th>Pedidos</th><th>Total</th><th>Último</th><th>A dónde</th><th></th></tr></thead><tbody>
+        ${L.map(c => `<tr><td>${esc(c.nombre)}${c.pedidos >= 2 ? ` <span class="pill si">Frecuente</span>` : ""}${c.regalos ? ` <span class="pill" title="Está en tu programa de regalos">🎁 ${c.regalos.visitas} visitas</span>` : ""}</td><td>${cel(c.celular)}</td><td><b>${c.pedidos}</b></td><td>${c.total != null ? "$" + Number(c.total).toLocaleString("es-MX") : ""}</td><td>${fecha(c.ultimo)}</td>
+          <td>${MODO[c.modo] || ""}${c.colonia ? `<br><small class="mute">${esc(c.colonia)}</small>` : ""} ${mapa(c.ubi)}</td><td><a class="wa-btn" href="https://wa.me/${esc(c.celular)}" target="_blank" rel="noopener">WhatsApp</a></td></tr>`).join("")}
+      </tbody></table></div>` : `<p class="mute" style="margin:0">Aún no hay pedidos de clientes con cuenta en este periodo.</p>`}
+      ${(d.colonias || []).length ? `<p class="mute" style="margin:14px 0 4px">Colonias que más te piden:</p><p style="margin:0">${d.colonias.map(x => `<span class="pill">${esc(x.colonia)} · ${x.n}</span>`).join(" ")}</p>` : ""}</div>`;
+}
 async function vistaClientes(){
   const cuerpo = document.getElementById("cuerpo");
   cuerpo.onchange = cuerpo.onclick = null;
   cuerpo.innerHTML = `<p class="mute">Cargando…</p>`;
-  const { data, error } = await sb.from("clientes").select("nombre, celular, cumple_dia, cumple_mes, acepta_promos, creado").eq("tienda_id", tienda.id).order("creado", { ascending: false });
+  const diasCli = +(localStorage.getItem("dias-clientes") || 90);
+  const [{ data, error }, rp] = await Promise.all([
+    sb.from("clientes").select("nombre, celular, cumple_dia, cumple_mes, acepta_promos, creado").eq("tienda_id", tienda.id).order("creado", { ascending: false }),
+    sb.rpc("clientes_pedidos", { p_tienda: tienda.id, p_dias: diasCli })]);
   if (error) { cuerpo.innerHTML = `<p class="err">${esc(error.message)}</p>`; return; }
   const hoy = new Date(), mes = hoy.getMonth() + 1;
   const meses = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
   const cel = c => c.slice(2).replace(/(\d{3})(\d{3})(\d{4})/, "$1 $2 $3");
-  cuerpo.innerHTML = `<div class="kpis">
+  cuerpo.innerHTML = bloquePedidosClientes(rp, diasCli, cel) + `<h2 style="margin:22px 0 8px">Programa de regalos</h2><div class="kpis">
       <div class="kpi"><b>${data.length}</b><span>clientes registrados</span></div>
       <div class="kpi"><b>${data.filter(c => c.acepta_promos).length}</b><span>aceptan promociones</span></div>
       <div class="kpi"><b>${data.filter(c => c.cumple_mes === mes).length}</b><span>cumplen años este mes</span></div></div>
@@ -1831,6 +1856,12 @@ async function vistaClientes(){
       ${data.map(c => `<tr><td>${esc(c.nombre)}</td><td>${cel(c.celular)}</td><td>${c.cumple_dia} ${meses[c.cumple_mes - 1]}</td><td>${c.acepta_promos ? `<span class="pill si">Sí</span>` : `<span class="pill">No</span>`}</td><td>${new Date(c.creado).toLocaleDateString("es-MX")}</td><td>${c.acepta_promos ? `<a class="wa-btn" data-wa="${esc(c.celular)}" data-nom="${esc(c.nombre)}" href="#" target="_blank" rel="noopener">WhatsApp</a>` : ""}</td></tr>`).join("")}
     </tbody></table></div>` : `<p class="mute">Aún no hay clientes registrados. Comparte tu QR para empezar.</p>`}
     <p class="mute">Estos datos son personales: úsalos solo para lo que dice tu aviso de privacidad y manda promociones solo a quien aceptó.</p></div>`;
+  const selD = document.getElementById("diasCli"); if (selD) selD.onchange = () => { localStorage.setItem("dias-clientes", selD.value); vistaClientes(); };
+  const csvP = document.getElementById("csvPed"); if (csvP) csvP.onclick = () => {
+    const L = rp.data.lista, filas = [["Nombre","Celular","Pedidos","Total","Primer pedido","Ultimo pedido","Colonia","Ubicacion"], ...L.map(c => [c.nombre, c.celular, c.pedidos, c.total ?? "", String(c.primero).slice(0, 10), String(c.ultimo).slice(0, 10), c.colonia || "", c.ubi ? `https://www.google.com/maps/search/?api=1&query=${c.ubi.lat},${c.ubi.lng}` : ""])];
+    const csv = "\ufeff" + filas.map(f => f.map(v => `"${String(v).replace(/^([=+\-@])/, "'$1").replace(/"/g, '""')}"`).join(",")).join("\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "clientes-frecuentes-" + tienda.slug + ".csv"; a.click();
+  };
   const promo = document.getElementById("promoTxt");
   const enlaces = () => cuerpo.querySelectorAll("[data-wa]").forEach(a => a.href = "https://wa.me/" + a.dataset.wa + "?text=" + encodeURIComponent(promo.value.replace(/\{nombre\}/gi, a.dataset.nom.split(" ")[0])));
   promo.oninput = () => { localStorage.setItem("promo-" + tienda.id, promo.value); enlaces(); }; enlaces();
