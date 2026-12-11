@@ -1849,7 +1849,7 @@ async function vistaClientes(){
       <div class="kpi"><b>${data.filter(c => c.acepta_promos).length}</b><span>aceptan promociones</span></div>
       <div class="kpi"><b>${data.filter(c => c.cumple_mes === mes).length}</b><span>cumplen años este mes</span></div></div>
     <div class="caja"><h2>Mensaje de promoción</h2>
-      <label>Escribe tu promoción. {nombre} se cambia por el nombre del cliente.<textarea id="promoTxt" maxlength="500">${esc(localStorage.getItem("promo-" + tienda.id) || `¡Hola {nombre}! En ${tienda.nombre} hoy tenemos 2x1 en lattes ☕. Te esperamos.`)}</textarea></label>
+      <label>Escribe tu promoción. {nombre} se cambia por el nombre del cliente.<textarea id="promoTxt" maxlength="500">${esc(localStorage.getItem("promo-" + tienda.id) || `¡Hola {nombre}! 👋 En ${tienda.nombre} tenemos una promoción especial para ti esta semana. Pásate a visitarnos o pídenos por WhatsApp. ¡Te esperamos!`)}</textarea></label>
       <p class="mute" style="margin-bottom:0">Toca <b>WhatsApp</b> junto a cada cliente: se abre tu WhatsApp con el mensaje listo y tú lo envías. Solo aparece en quienes aceptaron recibir promociones.</p></div>
     <div class="caja"><h2>Clientes <button class="btn sec chico" id="csv" type="button"${data.length ? "" : " disabled"}>Descargar Excel (CSV)</button></h2>
     ${data.length ? `<div class="tabla"><table><thead><tr><th>Nombre</th><th>Celular</th><th>Cumpleaños</th><th>Promos</th><th>Registro</th><th></th></tr></thead><tbody>
