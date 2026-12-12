@@ -22,12 +22,19 @@
 alter table public.tiendas add column if not exists funciones jsonb not null default '{}'::jsonb;
 alter table public.tiendas add column if not exists mensajes_pedido jsonb not null default '{}'::jsonb;
 alter table public.tiendas add column if not exists resenas_activas boolean not null default true;
+-- pedido_config: {directo: true} = el menú muestra "Realizar pedido" (sin WhatsApp) y el cliente recibe su link;
+--   estados: {preparando: {on: false}, listo: {nombre: "Ya puedes pasar"}} = pasos del seguimiento de cada tienda.
+alter table public.tiendas add column if not exists pedido_config jsonb not null default '{}'::jsonb;
 do $$ begin
   alter table public.tiendas add constraint tiendas_funciones_chk check (jsonb_typeof(funciones) = 'object');
 exception when duplicate_object then null; end $$;
 do $$ begin
   alter table public.tiendas add constraint tiendas_mensajes_pedido_chk
     check (jsonb_typeof(mensajes_pedido) = 'object' and pg_column_size(mensajes_pedido) < 8000);
+exception when duplicate_object then null; end $$;
+do $$ begin
+  alter table public.tiendas add constraint tiendas_pedido_config_chk
+    check (jsonb_typeof(pedido_config) = 'object' and pg_column_size(pedido_config) < 4000);
 exception when duplicate_object then null; end $$;
 
 -- Solo el súper admin cambia las funciones de una tienda (el dueño puede editar lo demás).
@@ -185,6 +192,7 @@ begin
     'chat', public.funcion_on(t.funciones, 'seguimiento'),
     'opiniones', public.funcion_on(t.funciones, 'opiniones'),
     'resenas', public.funcion_on(t.funciones, 'opiniones') and t.resenas_activas,
+    'config', coalesce(t.pedido_config, '{}'::jsonb),
     'encuesta', (select json_build_object('estrellas', e.estrellas) from public.encuestas e where e.pedido_id = p.id),
     'mensajes', coalesce((select json_agg(json_build_object('de', m.de, 'texto', m.texto, 'creado', m.creado) order by m.creado)
                           from public.pedido_mensajes m where m.pedido_id = p.id), '[]'::json));

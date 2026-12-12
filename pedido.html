@@ -89,9 +89,6 @@ const ESTADOS = {
   entregado: ["🎉", "Entregado", "¡Que lo disfrutes!"],
   cancelado: ["✖️", "Pedido cancelado", "Si tienes dudas, escríbele a la tienda."]
 };
-const PASOS = { domicilio: [["aceptado", "Aceptado"], ["preparando", "Preparando"], ["en_camino", "En camino"], ["entregado", "Entregado"]],
-                recoger: [["aceptado", "Aceptado"], ["preparando", "Preparando"], ["listo", "Listo"], ["entregado", "Entregado"]],
-                mesa: [["aceptado", "Aceptado"], ["preparando", "Preparando"], ["listo", "Listo"], ["entregado", "Servido"]] };
 const dinero = n => n == null ? "" : "$" + Number(n).toLocaleString("es-MX", { minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: 2 });
 const hora = d => { const x = new Date(d), h = new Date(); return x.toDateString() === h.toDateString() ? x.toLocaleTimeString("es-MX", { hour: "numeric", minute: "2-digit" }) : x.toLocaleString("es-MX", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }); };
 if (!/^[A-Za-z0-9]{16,32}$/.test(COD) || !API.listo) { app.innerHTML = `<div class="caja" style="margin-top:40px;text-align:center"><h2>No encontramos tu pedido</h2><p class="mute">Revisa que el link esté completo.</p></div>`; return; }
@@ -103,8 +100,11 @@ async function cargar(){
 }
 function pintar(){
   if (!P || P.error) { app.innerHTML = `<div class="caja" style="margin-top:40px;text-align:center"><h2>${P && P.error ? "No pudimos cargar tu pedido" : "No encontramos tu pedido"}</h2><p class="mute">${P && P.error ? "Revisa tu conexión e inténtalo de nuevo." : "Puede que el link esté incompleto o que el pedido todavía se esté guardando. Inténtalo en unos segundos."}</p><button class="btn" type="button" onclick="location.reload()">Reintentar</button></div>`; return; }
-  const t = P.tienda || {}, e = ESTADOS[P.estado] || ESTADOS.nuevo, pasos = PASOS[P.modo] || PASOS.recoger;
-  const idx = pasos.findIndex(([k]) => k === P.estado), tm = t.tema || {};
+  const t = P.tienda || {}, cfg = P.config || {}, pasos = API.pasosPedido(cfg, P.modo).map(k => [k, API.nombrePaso(cfg, k, P.modo)]);
+  const e0 = ESTADOS[P.estado] || ESTADOS.nuevo, propio = cfg.estados && cfg.estados[P.estado] && String(cfg.estados[P.estado].nombre || "").trim();
+  const e = [e0[0], propio || (P.estado === "entregado" && P.modo === "mesa" ? "Servido" : e0[1]), (cfg.estados && cfg.estados[P.estado] && String(cfg.estados[P.estado].texto || "").trim()) || e0[2]];
+  let idx = pasos.findIndex(([k]) => k === P.estado); const tm = t.tema || {};
+  if (idx < 0 && P.estado !== "nuevo") { const orden = API.PASOS_BASE[P.modo] || API.PASOS_BASE.recoger, j = orden.indexOf(P.estado); idx = pasos.filter(([k]) => orden.indexOf(k) <= j).length - 1; }
   API.tema({ tema: tm }); document.title = "Pedido #" + P.id + " · " + t.nombre;
   const chatEl = $("txt"); if (chatEl) borrador = chatEl.value;
   const opinion = P.opiniones && !P.encuesta && !enviada && P.estado !== "cancelado" && (P.estado === "entregado" || Date.now() - new Date(P.creado) > 2 * 36e5);
@@ -112,7 +112,7 @@ function pintar(){
   const wa = t.whatsapp ? "https://wa.me/" + t.whatsapp + "?text=" + encodeURIComponent("Hola " + t.nombre + ", te escribo sobre mi pedido #" + P.id + ".") : "";
   app.innerHTML = `<header class="cab">${tm.logo ? `<img src="${esc(tm.logo)}" alt="${esc(t.nombre)}">` : ""}<h1>${esc(t.nombre)}</h1><p class="mute" style="margin:2px 0 0">Pedido #${P.id} · ${hora(P.creado)}</p></header>
     <section class="caja estado" aria-live="polite"><span class="ico">${e[0]}</span><h2>${e[1]}</h2><p>${e[2]}</p>
-      ${P.estado === "cancelado" ? "" : `<div class="pasos">${pasos.map(([k, n], i) => `<span class="${i <= idx ? "hecho" : ""}${i === idx ? " ahora" : ""}"><i>${i < idx || (i === idx && k === "entregado") ? "✓" : i + 1}</i>${n}</span>`).join("")}</div>`}</section>
+      ${P.estado === "cancelado" ? "" : `<div class="pasos" style="grid-template-columns:repeat(${pasos.length},1fr)">${pasos.map(([k, n], i) => `<span class="${i <= idx ? "hecho" : ""}${i === idx ? " ahora" : ""}"><i>${i < idx || (i === idx && k === "entregado") ? "✓" : i + 1}</i>${n}</span>`).join("")}</div>`}</section>
     ${opinion ? seccionOpinion(conPid) : ""}
     ${P.encuesta || enviada ? `<section class="caja gracias" id="opinion"><b>${"★".repeat((P.encuesta && P.encuesta.estrellas) || resp.estrellas)}</b><p>¡Gracias por tu opinión! Nos ayuda mucho a mejorar. 💛</p></section>` : ""}
     ${P.chat ? `<section class="caja"><h2>💬 Escríbele a ${esc(t.nombre)}</h2>

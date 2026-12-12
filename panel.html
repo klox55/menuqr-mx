@@ -272,6 +272,8 @@ header.top .tabs{flex-wrap:wrap;overflow:visible;width:100%;margin:0!important;p
 .aviso-funciones{background:#fff7e0;border-color:#efd9a6}
 /* Pestañas por categoría */
 .grupos-tab{display:none}
+.pasos-cfg{display:grid;gap:8px}.paso-cfg{display:flex;gap:10px;align-items:center}.paso-cfg .sw{display:flex;align-items:center;gap:6px;flex:none;min-width:64px;font-size:18px}.paso-cfg input[type=text]{flex:1;min-width:0}
+#cfgPedidos .fun{display:flex;gap:10px;align-items:flex-start;padding:0}#cfgPedidos input[type=checkbox]{width:22px;height:22px;accent-color:var(--vio);flex:none;margin:2px 0 0}#cfgPedidos .fun small{display:block;color:var(--mute);font-weight:400;margin-top:2px}
 header.top .tabs .tg{display:inline-flex;align-items:center;color:rgba(255,255,255,.62);font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;padding:0 6px 0 12px;margin-left:6px;border-left:1px solid rgba(255,255,255,.22);white-space:nowrap;min-height:44px}
 header.top .tabs .tg:first-child{border-left:0;margin-left:0;padding-left:4px}
 .cuenta-tab{font-style:normal;margin-left:6px;background:#f2b84b;color:#2b2118;border-radius:99px;font-size:11px;font-weight:800;padding:1px 7px;line-height:1.5}
@@ -2063,7 +2065,8 @@ async function vistaClientes(){
 
 /* ---------- Pedidos: administrador con estados, chat y mensajes predefinidos ---------- */
 const ESTADOS_PED = { nuevo: ["🆕", "Nuevo"], aceptado: ["👍", "Aceptado"], preparando: ["👩‍🍳", "En preparación"], listo: ["✅", "Listo"], en_camino: ["🛵", "En camino"], entregado: ["🎉", "Entregado"], cancelado: ["✖️", "Cancelado"] };
-const PASOS_PED = { domicilio: ["aceptado", "preparando", "en_camino", "entregado"], recoger: ["aceptado", "preparando", "listo", "entregado"], mesa: ["aceptado", "preparando", "listo", "entregado"] };
+const cfgPed = () => (tienda && tienda.pedido_config) || {};
+const nomEst = (k, modo) => k === "nuevo" ? "Nuevo" : API.nombrePaso(cfgPed(), k, modo);
 const MODO_PED = { domicilio: "🛵 A domicilio", recoger: "🛍️ Para recoger", mesa: "🍽️ En mesa" };
 // Textos de la plataforma: cada tienda los puede cambiar (tiendas.mensajes_pedido) y regresar al original.
 const MSJ_PEDIDO = {
@@ -2100,17 +2103,37 @@ async function vistaPedidos(){
   cuerpo.innerHTML = `<div class="caja"><h2>Pedidos ${data.nuevos ? `<span class="pill nuevo-p">${data.nuevos} nuevo${data.nuevos === 1 ? "" : "s"}</span>` : ""}
       <span class="ped-tools"><select id="pedFiltro" aria-label="Qué pedidos ver">${[["pendientes", "Pendientes"], ["hoy", "De hoy"], ["entregados", "Entregados"], ["todos", "Todos (60 días)"]].map(([v, n]) => `<option value="${v}"${filtroPed === v ? " selected" : ""}>${n}</option>`).join("")}</select>
       <button type="button" class="btn sec chico" id="pedRecargar" title="Actualizar">🔄</button></span></h2>
-    <p class="mute" style="margin-top:0">Cada pedido que te mandan por WhatsApp aparece aquí. Ábrelo para cambiar su estado y avisarle al cliente; él lo ve en su link de seguimiento.</p>
+    <p class="mute" style="margin-top:0">${cfgPed().directo ? "Los clientes hacen su pedido desde tu menú y llega directo aquí (no por WhatsApp). Deja esta pestaña abierta para escuchar el aviso." : "Cada pedido que te mandan por WhatsApp aparece aquí."} Ábrelo para cambiar su estado y avisarle al cliente; él lo ve en su link de seguimiento.</p>
     <div class="ped-lista" id="pedLista">${L.length ? L.map(p => `<button type="button" class="ped-item est-${p.estado}${p.sin_leer ? " con-msj" : ""}" data-ped="${p.id}">
-        <span class="ped-top"><b>#${p.id} · ${esc(p.cliente_nombre || "Cliente")}</b><span class="pill est est-${p.estado}">${ESTADOS_PED[p.estado][0]} ${ESTADOS_PED[p.estado][1]}</span></span>
+        <span class="ped-top"><b>#${p.id} · ${esc(p.cliente_nombre || "Cliente")}</b><span class="pill est est-${p.estado}">${ESTADOS_PED[p.estado][0]} ${esc(nomEst(p.estado, p.modo))}</span></span>
         <span class="ped-sub">${MODO_PED[p.modo] || ""}${p.mesa ? " " + p.mesa : ""}${p.colonia ? " · " + esc(p.colonia) : ""} · ${p.piezas || 0} pza${p.piezas === 1 ? "" : "s"} · <b>${$$p(p.total)}</b></span>
         <span class="ped-sub"><span>🕒 ${horaCorta(p.creado)}</span>${p.sin_leer ? `<span class="msj-n">💬 ${p.sin_leer} mensaje${p.sin_leer === 1 ? "" : "s"} nuevo${p.sin_leer === 1 ? "" : "s"}</span>` : ""}${p.estrellas ? `<span>${"⭐".repeat(p.estrellas)}</span>` : ""}</span></button>`).join("")
       : `<p class="mute">${filtroPed === "pendientes" ? "No tienes pedidos pendientes. 🎉" : "No hay pedidos en este filtro."}</p>`}</div></div>
+    <details class="caja" id="cfgPedidos"${cfgPed().directo === undefined ? " open" : ""}><summary><b>⚙️ Cómo recibes pedidos y pasos del seguimiento</b></summary>
+      <label class="fun" style="margin-top:10px"><input type="checkbox" id="pedDirecto"${cfgPed().directo ? " checked" : ""}><span><b>Recibir pedidos directo aquí, sin WhatsApp</b><small>El botón del menú dice "Realizar pedido". El cliente ve su link de seguimiento al instante y a ti te llega a esta pestaña con sonido${"Notification" in window ? " y notificación" : ""}.</small></span></label>
+      ${"Notification" in window ? `<p style="margin:8px 0 0"><button type="button" class="btn sec chico" id="pedNotif"${Notification.permission === "granted" ? " disabled" : ""}>${Notification.permission === "granted" ? "🔔 Notificaciones activadas" : "🔔 Activar notificaciones de pedidos"}</button></p>` : ""}
+      <h3 style="margin:16px 0 4px;font-size:15px">Pasos que ve tu cliente</h3>
+      <p class="mute" style="margin:0 0 8px">Apaga los que no uses y cámbiales el nombre si quieres. "En camino" es para domicilio; "Listo" para recoger y mesa.</p>
+      <div class="pasos-cfg">${["aceptado", "preparando", "listo", "en_camino", "entregado"].map(k => { const c = (cfgPed().estados || {})[k] || {}; return `<div class="paso-cfg"><label class="sw"><input type="checkbox" data-paso-on="${k}"${k === "entregado" ? " checked disabled" : API.pasoOn(cfgPed(), k) ? " checked" : ""}><span>${ESTADOS_PED[k][0]}</span></label><input type="text" data-paso-nom="${k}" maxlength="30" placeholder="${esc(API.NOMBRE_PASO[k])}" value="${esc(c.nombre || "")}" aria-label="Nombre del paso ${esc(API.NOMBRE_PASO[k])}"></div>`; }).join("")}</div>
+    </details>
     <details class="caja" id="msjPedidos"><summary><b>✏️ Mensajes de pedidos</b> <span class="mute">· los textos que se mandan en cada estado</span></summary>
       <p class="mute">Puedes usar <b>{nombre}</b>, <b>{pedido}</b>, <b>{total}</b>, <b>{tienda}</b> y <b>{link}</b> (el link donde el cliente sigue su pedido y te escribe). Se guardan solos.</p>
       <div class="msj-edit">${Object.entries(MSJ_PEDIDO).map(([k, [n]]) => `<label>${n}<textarea data-msj="${k}" maxlength="500" rows="2">${esc(textoMsj(k))}</textarea><button type="button" class="btn texto" data-restaurar="${k}"${textoMsj(k) === MSJ_PEDIDO[k][1] ? " hidden" : ""}>↺ Regresar al texto original</button></label>`).join("")}</div></details>`;
   document.getElementById("pedFiltro").onchange = e => { filtroPed = e.target.value; localStorage.setItem("filtro-pedidos", filtroPed); vistaPedidos(); };
   document.getElementById("pedRecargar").onclick = () => vistaPedidos();
+  const nb = document.getElementById("pedNotif");
+  if (nb) nb.onclick = async () => { const r = await Notification.requestPermission(); if (r === "granted") { nb.disabled = true; nb.textContent = "🔔 Notificaciones activadas"; toast("Te avisaremos de cada pedido ✓"); } else toast("El navegador no dio permiso para notificaciones", true); };
+  let tC = null;
+  async function guardarCfg(){
+    const c = { ...cfgPed(), directo: document.getElementById("pedDirecto").checked, estados: {} };
+    cuerpo.querySelectorAll("[data-paso-nom]").forEach(i => { const k = i.dataset.pasoNom, on = cuerpo.querySelector(`[data-paso-on="${k}"]`).checked, n = i.value.trim().slice(0, 30);
+      if (!on && k !== "entregado" || n) c.estados[k] = { ...(on || k === "entregado" ? {} : { on: false }), ...(n ? { nombre: n } : {}) }; });
+    const r = await sb.from("tiendas").update({ pedido_config: c }).eq("id", tienda.id).select().single();
+    if (r.error) return toast("No se guardó: " + (/pedido_config/.test(r.error.message) ? "falta correr la migración 16 en Supabase." : r.error.message), true);
+    Object.assign(tienda, r.data); toast("Guardado ✓");
+  }
+  document.getElementById("cfgPedidos").addEventListener("change", e => { if (e.target.matches("#pedDirecto,[data-paso-on]")) { guardarCfg().then(() => { if (e.target.id === "pedDirecto") vistaPedidos(); }); } });
+  document.getElementById("cfgPedidos").addEventListener("input", e => { if (e.target.matches("[data-paso-nom]")) { clearTimeout(tC); tC = setTimeout(guardarCfg, 800); } });
   cuerpo.onclick = e => {
     const b = e.target.closest("[data-ped]"); if (b) return abrirPedido(+b.dataset.ped);
     const r = e.target.closest("[data-restaurar]"); if (r) { const ta = cuerpo.querySelector(`[data-msj="${r.dataset.restaurar}"]`); ta.value = MSJ_PEDIDO[r.dataset.restaurar][1]; guardarMsjs(); r.hidden = true; }
@@ -2137,12 +2160,15 @@ async function revisarPedidos(){
   const n = data.nuevos + data.sin_leer; marcarPedidos(n);
   if (pedAntes !== null && (data.nuevos > pedAntes.nuevos || data.sin_leer > pedAntes.sin_leer)) {
     sonar(); avisoAccion(data.nuevos > pedAntes.nuevos ? "🛒 ¡Llegó un pedido nuevo!" : "💬 Un cliente te escribió", "Ver pedidos", () => { tab = "pedidos"; pintar(); });
+    if ("Notification" in window && Notification.permission === "granted" && document.visibilityState !== "visible") {
+      try { const nt = new Notification(data.nuevos > pedAntes.nuevos ? "🛒 Pedido nuevo en " + tienda.nombre : "💬 Un cliente te escribió", { body: "Ábrelo en tu panel → Pedidos", tag: "pedidos-" + tienda.id }); nt.onclick = () => { focus(); tab = "pedidos"; pintar(); nt.close(); }; } catch (e) {}
+    }
     if (tab === "pedidos" && !document.querySelector(".ped-fondo")) vistaPedidos();
   }
   pedAntes = data;
 }
 function sonar(){ try { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.connect(g); g.connect(a.destination); o.frequency.value = 880; g.gain.setValueAtTime(.001, a.currentTime); g.gain.exponentialRampToValueAtTime(.2, a.currentTime + .02); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .5); o.start(); o.stop(a.currentTime + .5); } catch (e) {} }
-setInterval(() => { if (document.visibilityState === "visible") revisarPedidos(); }, 60000);
+setInterval(() => { if (document.visibilityState === "visible" || ("Notification" in window && Notification.permission === "granted")) revisarPedidos(); }, cfgPed().directo ? 30000 : 60000);
 
 let tDet = null;
 async function abrirPedido(id){
@@ -2161,17 +2187,18 @@ async function abrirPedido(id){
   }
   function pintarP(){
     const chatEl = hoja.querySelector("#pedChatTxt"); if (chatEl) borrador = chatEl.value;
-    const pasos = PASOS_PED[p.modo] || PASOS_PED.recoger, i = pasos.indexOf(p.estado);
+    const pasos = API.pasosPedido(cfgPed(), p.modo), orden = API.PASOS_BASE[p.modo] || API.PASOS_BASE.recoger;
+    let i = pasos.indexOf(p.estado); if (i < 0 && p.estado !== "nuevo" && p.estado !== "cancelado") i = pasos.filter(k => orden.indexOf(k) <= orden.indexOf(p.estado)).length - 1;
     const dir = p.modo === "domicilio" ? [p.direccion, p.referencia && "Ref: " + p.referencia].filter(Boolean).join(" · ") : "";
     const mapa = p.lat && p.lng ? `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}` : p.direccion ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(p.direccion) : "";
     hoja.innerHTML = `<header class="ped-cab"><div><h2>Pedido #${p.id}</h2><p class="mute" style="margin:2px 0 0">${horaCorta(p.creado)} · ${MODO_PED[p.modo] || ""}${p.mesa ? " " + p.mesa : ""}</p></div><button type="button" class="cerrar-x" data-x aria-label="Cerrar">×</button></header>
-      <div class="pasos-ped">${pasos.map((k, n) => `<span class="${n <= i ? "hecho" : ""}${k === p.estado ? " ahora" : ""}">${ESTADOS_PED[k][0]}<small>${ESTADOS_PED[k][1]}</small></span>`).join("")}</div>
+      <div class="pasos-ped">${pasos.map((k, n) => `<span class="${n <= i ? "hecho" : ""}${k === p.estado ? " ahora" : ""}">${ESTADOS_PED[k][0]}<small>${esc(nomEst(k, p.modo))}</small></span>`).join("")}</div>
       ${p.estado === "cancelado" ? `<p class="ped-cancel">✖️ Este pedido está cancelado</p>` : ""}
       <section class="ped-sec"><h3>Cliente</h3><p><b>${esc(p.nombre || "Sin nombre")}</b>${p.tel ? ` · <a href="tel:${esc(p.tel)}">${esc(p.tel)}</a> · <a href="${esc(waCliente(p.tel, "Hola " + (p.nombre || "").split(" ")[0] + ", te escribo de " + tienda.nombre + " sobre tu pedido #" + p.id + "."))}" target="_blank" rel="noopener">WhatsApp ↗</a>` : ""}</p>
         ${dir ? `<p>📍 ${esc(dir)}${mapa ? ` · <a href="${esc(mapa)}" target="_blank" rel="noopener">Abrir mapa ↗</a>` : ""}</p>` : ""}${p.pago ? `<p>💳 ${esc(p.pago)}</p>` : ""}${p.notas ? `<p>📝 ${esc(p.notas)}</p>` : ""}</section>
       <section class="ped-sec"><h3>Productos</h3><ul class="ped-items">${(p.items || []).map(x => `<li><span><b>${x.cant || 1} ×</b> ${esc(x.nombre)}${x.opciones ? `<small>${esc(x.opciones)}</small>` : ""}</span><span>${x.precio != null ? $$p(x.precio * (x.cant || 1)) : ""}</span></li>`).join("")}</ul>
         <p class="ped-total">${p.envio ? `<span>Envío ${$$p(p.envio)}</span>` : ""}<b>Total ${$$p(p.total)}</b></p></section>
-      <section class="ped-sec"><h3>Cambiar estado y avisar</h3><div class="est-btns">${[...pasos, "cancelado"].map(k => `<button type="button" class="btn ${k === p.estado ? "" : "sec "}chico" data-est="${k}">${ESTADOS_PED[k][0]} ${ESTADOS_PED[k][1]}</button>`).join("")}
+      <section class="ped-sec"><h3>Cambiar estado y avisar</h3><div class="est-btns">${[...pasos, "cancelado"].map(k => `<button type="button" class="btn ${k === p.estado ? "" : "sec "}chico" data-est="${k}">${ESTADOS_PED[k][0]} ${esc(nomEst(k, p.modo))}</button>`).join("")}
         ${p.estado === "entregado" && fOn("opiniones") && !p.encuesta ? `<button type="button" class="btn sec chico" data-est="opinion">⭐ Pedir opinión</button>` : ""}</div>
         <div class="est-aviso" id="estAviso" hidden></div>
         ${p.encuesta ? `<p class="mute">Calificó su pedido: ${"⭐".repeat(p.encuesta.estrellas)}${p.encuesta.comentario ? ` · "${esc(p.encuesta.comentario)}"` : ""}</p>` : ""}</section>
@@ -2195,7 +2222,7 @@ async function abrirPedido(id){
   function prepararAviso(est){
     const caja = hoja.querySelector("#estAviso"), txt = llenarMsj(textoMsj(est), p), wa = !!p.tel;
     caja.hidden = false;
-    caja.innerHTML = `<label><span>${est === "opinion" ? "Mensaje para pedir su opinión" : "Cambiar a <b>" + ESTADOS_PED[est][1] + "</b> y avisarle:"}</span><textarea id="estTxt" rows="3" maxlength="1000">${esc(txt)}</textarea></label>
+    caja.innerHTML = `<label><span>${est === "opinion" ? "Mensaje para pedir su opinión" : "Cambiar a <b>" + esc(nomEst(est, p.modo)) + "</b> y avisarle:"}</span><textarea id="estTxt" rows="3" maxlength="1000">${esc(txt)}</textarea></label>
       <div class="est-acc">${wa ? `<button type="button" class="btn" data-avisar="wa">📲 Guardar y mandar por WhatsApp</button>` : ""}<button type="button" class="btn ${wa ? "sec" : ""}" data-avisar="chat">${est === "opinion" ? "Mandar al chat" : "Guardar y avisar en su link"}</button><button type="button" class="btn texto" data-avisar="no">Cancelar</button></div>`;
     caja.scrollIntoView({ block: "nearest", behavior: "smooth" });
     caja.querySelectorAll("[data-avisar]").forEach(b => b.onclick = async () => {
@@ -2205,7 +2232,7 @@ async function abrirPedido(id){
       b.disabled = true;
       const r = est === "opinion" ? await sb.rpc("tienda_pedido_escribir", { p_id: p.id, p_texto: v }) : await sb.rpc("tienda_pedido_estado", { p_id: p.id, p_estado: est, p_mensaje: v });
       if (r.error) { b.disabled = false; return toast(r.error.message, true); }
-      toast(est === "opinion" ? "Listo, le pedimos su opinión ✓" : "Estado: " + ESTADOS_PED[est][1] + " ✓");
+      toast(est === "opinion" ? "Listo, le pedimos su opinión ✓" : "Estado: " + nomEst(est, p.modo) + " ✓");
       if (await cargar()) pintarP();
     });
   }

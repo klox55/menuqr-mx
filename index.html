@@ -241,6 +241,10 @@ body.con-pedido .invita{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 112p
 .acciones{display:grid;gap:10px;margin-top:16px}
 .btn{display:flex;justify-content:center;align-items:center;gap:10px;border:0;border-radius:14px;min-height:52px;font-weight:700;font-size:17px;text-decoration:none;padding:0 16px}
 .btn.wa{background:var(--wa);color:#fff}
+.ok-fondo{position:fixed;inset:0;z-index:80;background:rgba(20,14,8,.55);display:grid;place-items:center;padding:18px}
+.ok-hoja{background:var(--papel);border-radius:22px;padding:24px 20px 18px;max-width:400px;width:100%;display:grid;gap:10px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.ok-hoja h2{margin:0;font-size:24px}.ok-hoja p{margin:0}.ok-ico{font-size:44px;line-height:1}
+.ok-mute{color:var(--mute);font-size:14px}.ok-link{font-size:13px;background:var(--soft);border-radius:10px;padding:8px 10px;word-break:break-all;color:var(--ink)}
 .btn.pri{background:var(--top);color:#fff}
 .btn.pri:disabled{opacity:.45;cursor:not-allowed}
 .btn.sec{background:var(--soft);color:var(--ink);font-size:15px;min-height:46px}
@@ -827,8 +831,8 @@ function portada(){
   const rd = redesHTML(); ["redesTop","redesPie"].forEach(id => { $(id).innerHTML = rd; $(id).hidden = !rd; });
   $("buscar").placeholder = t.buscar; $("buscar").setAttribute("aria-label", t.buscar);
   $("verTxt").textContent = t.ver; $("hojaTit").textContent = t.tu; $("totalTxt").textContent = t.total;
-  $("waTxt").textContent = t.wa; $("copiar").textContent = t.copiar; $("vaciar").textContent = t.vaciar;
-  $("waNota").textContent = N.whatsapp ? t.waReal : t.waDemo;
+  $("copiar").textContent = t.copiar; $("vaciar").textContent = t.vaciar;
+  botonPedido();
   $("pieTit").textContent = TI.pie_titulo || t.pieTit; $("pieTxt").textContent = TI.pie_texto || (N.whatsapp ? t.pieWa(N.whatsapp.replace(/^52/, "").replace(/(\d{3})(\d{3})(\d{4})/, "$1 $2 $3")) : t.pieTxt);
   document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === lang));
   // Vitrina: hasta 3 productos con foto, como en el cartel
@@ -1092,7 +1096,7 @@ function formEntrega(){
     const dir = N.direccion || N.zona, um = urlMapa();
     const qMapa = UBI_T ? (+UBI_T.lat).toFixed(6) + "," + (+UBI_T.lng).toFixed(6) : dir ? N.nombre + ", " + dir : "";
     if (dir || um) h += `<div class="recoger-mapa">${qMapa ? `<iframe loading="lazy" title="Mapa" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${encodeURIComponent(qMapa)}&z=16&output=embed"></iframe>` : ""}<div><span>📍 ${esc(dir || N.nombre)}</span>${um ? `<a href="${esc(um)}" target="_blank" rel="noopener">${f.llegar} ↗</a>` : ""}</div></div>`;
-    h += campo("quien", f.quien, true, 'autocomplete="name" maxlength="50"') + campo("tel", f.tel, false, 'type="tel" inputmode="numeric" maxlength="14"')
+    h += campo("quien", f.quien, true, 'autocomplete="name" maxlength="50"') + campo("tel", f.tel, DIRECTO, 'type="tel" inputmode="numeric" maxlength="14"')
       + `<label class="campo"><span>${f.hora}</span><input id="f_hora" data-f="hora" type="time" value="${esc(datos.hora || "")}"><small style="color:var(--mute)">${f.pronto} si lo dejas vacío</small></label>`
       + (METODOS.length > 1 || METODOS[0] !== "efectivo" ? selectorPago() : "");
   }
@@ -1411,7 +1415,7 @@ function registrarPedido(){
     p_total: s + ce, p_envio: modo === "domicilio" && ENVIO.activo ? ce : null, p_piezas: n,
     p_mesa: modo === "mesa" && /^\d{1,4}$/.test(mesa) ? +mesa : null, p_colonia: modo === "domicilio" ? (datos.colonia || null) : null,
     p_lat: modo === "domicilio" && ubiValida(u) ? u.lat : null, p_lng: modo === "domicilio" && ubiValida(u) ? u.lng : null }).then(listo).catch(() => {});
-  if (!CON16) return viejo();
+  if (!CON16) return DIRECTO ? Promise.resolve(null) : viejo();
   const f = T.es.f, cod = CODIGO;
   const datosP = { modo, total: s + ce, envio: modo === "domicilio" && ENVIO.activo ? ce : null, piezas: n,
     mesa: modo === "mesa" && /^\d{1,4}$/.test(mesa) ? +mesa : null, colonia: modo === "domicilio" ? (datos.colonia || null) : null,
@@ -1421,10 +1425,11 @@ function registrarPedido(){
     referencia: modo === "domicilio" ? (datos.ref || "") : modo === "recoger" ? "Hora: " + (datos.hora || f.pronto) : "",
     pago: modo === "mesa" ? "" : lineaPago(f, datos).replace(/^Pago: /, ""), notas: datos.notas || "",
     items: pedido.map(l => { const p = todos[l.pid]; return { pid: p.paquete ? null : l.pid, nombre: (p.paquete ? "Paquete " : "") + p.nombre.es, opciones: opcionesES(l), cant: l.cant, precio: unitario(l) }; }) };
-  API.rpc("registrar_pedido2", { p_slug: SLUG, p_token: CTA && CUENTAS_ON ? CTA.token : null, p_dispositivo: DISP, p_codigo: cod, p_datos: datosP })
-    .then(r => { listo(); if (r && r.codigo) recordarPedido(r.codigo, s + ce); })
-    .catch(e => { if (/registrar_pedido2|Could not find|404/.test(e.message)) viejo(); });
-  setTimeout(() => { CODIGO = nuevoCodigo(); pedidoUI(); }, 1500);   // el siguiente pedido lleva otro código
+  const pr = API.rpc("registrar_pedido2", { p_slug: SLUG, p_token: CTA && CUENTAS_ON ? CTA.token : null, p_dispositivo: DISP, p_codigo: cod, p_datos: datosP })
+    .then(r => { if (r && r.codigo) { listo(); recordarPedido(r.codigo, s + ce); } return r || null; })
+    .catch(e => { if (!DIRECTO && /registrar_pedido2|Could not find|404/.test(e.message)) viejo(); return null; });
+  setTimeout(() => { CODIGO = nuevoCodigo(); pedidoUI(); }, DIRECTO ? 0 : 1500);   // el siguiente pedido lleva otro código
+  return pr;
 }
 // "Mi pedido": los pedidos recientes de este teléfono, para volver a su link de seguimiento
 function recordarPedido(c, total){
@@ -1463,6 +1468,33 @@ function lineaPago(f, d){
 const nuevoCodigo = () => { const a = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789", r = crypto.getRandomValues(new Uint32Array(20)); return [...r].map(n => a[n % a.length]).join(""); };
 let CODIGO = nuevoCodigo();
 const SEGUIR = API.listo && !VISTA && CON16 && FON("seguimiento");
+// La tienda decide: pedido por WhatsApp (como siempre) o "Realizar pedido" directo a su panel con link de seguimiento.
+let DIRECTO = SEGUIR && PEDIDOS && !!(TI.pedido_config && TI.pedido_config.directo);
+function botonPedido(){
+  const t = T[lang], b = $("wa");
+  b.classList.toggle("wa", !DIRECTO); b.classList.toggle("pri", DIRECTO); b.querySelector("svg").style.display = DIRECTO ? "none" : "";
+  $("waTxt").textContent = DIRECTO ? (lang === "en" ? "Place order" : "Realizar pedido") : t.wa;
+  $("waNota").textContent = DIRECTO ? (lang === "en" ? "Your order goes straight to " + N.nombre + " and you get a link to follow it." : "Tu pedido llega directo a " + N.nombre + " y te damos un link para ver cómo va.") : N.whatsapp ? t.waReal : t.waDemo;
+  if (DIRECTO) b.removeAttribute("target"); else b.target = "_blank";
+  if (PEDIDOS) $("copiar").hidden = DIRECTO;
+}
+function confirmarPedido(r){
+  const en = lang === "en", link = linkSeguir(r.codigo), d = document.createElement("div");
+  d.className = "ok-fondo";
+  d.innerHTML = `<div class="ok-hoja" role="dialog" aria-modal="true" aria-labelledby="okTit"><span class="ok-ico" aria-hidden="true">🎉</span>
+    <h2 id="okTit">${en ? "Order placed!" : "¡Pedido realizado!"}</h2>
+    <p>${en ? esc(N.nombre) + " received your order <b>#" + r.id + "</b>." : esc(N.nombre) + " ya recibió tu pedido <b>#" + r.id + "</b>."}</p>
+    <p class="ok-mute">${en ? "Follow its status and chat with the store at this link. Save it!" : "En este link ves cómo va y puedes escribirle a la tienda. ¡Guárdalo!"}</p>
+    <div class="ok-link">${esc(link)}</div>
+    <a class="btn pri" href="${esc(link)}">${en ? "Track my order" : "Ver mi pedido"}</a>
+    <button type="button" class="btn sec" data-ok-copiar>${en ? "Copy link" : "Copiar link"}</button>
+    <button type="button" class="btn sec" data-ok-cerrar>${en ? "Back to menu" : "Volver al menú"}</button></div>`;
+  document.body.appendChild(d); document.body.style.overflow = "hidden";
+  const cerrar = () => { d.remove(); document.body.style.overflow = ""; };
+  d.querySelector("[data-ok-cerrar]").onclick = cerrar;
+  d.querySelector("[data-ok-copiar]").onclick = async e => { try { await navigator.clipboard.writeText(link); e.target.textContent = en ? "Link copied ✓" : "Link copiado ✓"; } catch (x) {} };
+  setTimeout(() => d.querySelector("a.btn").focus(), 60);
+}
 const linkSeguir = (c = CODIGO) => new URL("/pedido?c=" + c, location.origin).href;
 function opcionesES(l){
   const p = todos[l.pid];
@@ -1515,7 +1547,7 @@ function pedidoUI(){
   $("lineas").innerHTML = pedido.map((l, i) => { const p = todos[l.pid], r = resumenSel(l);
     return `<div class="linea"><span>${esc(tx(p.nombre))}${r ? `<small>${esc(r)}</small>` : ""}</span><div class="paso"><button type="button" data-lmenos="${i}" aria-label="${t.quitar}">−</button><b>${l.cant}</b><button type="button" data-lmas="${i}" aria-label="${t.agregar}">+</button></div><span class="precio">${dinero(l.cant * unitario(l))}</span></div>`; }).join("");
   if ($("pagoMonto")) $("pagoMonto").textContent = dinero(s + ce);
-  $("wa").href = "https://wa.me/" + encodeURIComponent(N.whatsapp || "") + "?text=" + encodeURIComponent(mensaje());
+  $("wa").href = DIRECTO ? "#" : "https://wa.me/" + encodeURIComponent(N.whatsapp || "") + "?text=" + encodeURIComponent(mensaje());
   if (!n) mostrar("hoja", false);
   store.set(clave+"-pedido2", pedido);
 }
@@ -1535,9 +1567,30 @@ $("entrega").addEventListener("input", e => {
   if (el.dataset.f === "pago") formEntrega();
   pedidoUI();
 });
+let enviando = false;
 $("wa").addEventListener("click", e => {
   if (abierto() === false) { e.preventDefault(); $("eError").textContent = T[lang].cEnviar; avisarCerrado(); return; }
   const v = validar(true);
+  if (DIRECTO) {
+    e.preventDefault();
+    if (!v.ok) { $("eError").textContent = v.msg; $("entrega").querySelector('[aria-invalid="true"]')?.focus(); return; }
+    if (enviando) return; enviando = true;
+    const b = $("wa"), en = lang === "en"; b.setAttribute("aria-disabled", "true"); b.style.opacity = ".6"; $("waTxt").textContent = en ? "Sending…" : "Enviando…";
+    const meta = { modo, piezas: cuentas().n }; if (modo === "mesa" && /^\d{1,3}$/.test(String(datos.mesa || "").trim())) meta.mesa = +String(datos.mesa).trim();
+    const tot = cuentas().s;
+    registrarPedido().then(r => {
+      enviando = false; b.removeAttribute("aria-disabled"); b.style.opacity = "";
+      if (r && r.codigo) {
+        ev("pedido", null, tot, meta); recordarDireccion();
+        pedido = []; refrescarControles(); pedidoUI(); mostrar("hoja", false); botonPedido(); confirmarPedido(r);
+      } else {
+        // Si no se pudo guardar, que no se pierda el pedido: se manda por WhatsApp
+        DIRECTO = false; botonPedido(); pedidoUI();
+        $("eError").textContent = en ? "We couldn't place your order here. Tap the button to send it on WhatsApp." : "No pudimos enviar tu pedido por aquí. Toca el botón para mandarlo por WhatsApp.";
+      }
+    });
+    return;
+  }
   if (v.ok) { const meta = { modo, piezas: cuentas().n }; if (modo === "mesa" && /^\d{1,3}$/.test(String(datos.mesa || "").trim())) meta.mesa = +String(datos.mesa).trim(); ev("pedido", null, cuentas().s, meta); registrarPedido(); recordarDireccion(); }
   if (!v.ok) { e.preventDefault(); $("eError").textContent = v.msg; $("entrega").querySelector('[aria-invalid="true"]')?.focus(); }
 });

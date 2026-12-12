@@ -72,5 +72,13 @@ window.API = (() => {
   ];
   const fOn = (t, k) => !t || !t.funciones || t.funciones[k] !== false;
 
-  return { listo, slug, rpc, tema, esc, FUENTES: Object.keys(FUENTES), FUNCIONES, fOn };
+  // Pasos del seguimiento de un pedido. Cada tienda puede apagar pasos intermedios o cambiarles el nombre
+  // (tiendas.pedido_config.estados = { preparando: { on: false }, listo: { nombre: "Ya puedes pasar" } }).
+  const PASOS_BASE = { domicilio: ["aceptado", "preparando", "en_camino", "entregado"], recoger: ["aceptado", "preparando", "listo", "entregado"], mesa: ["aceptado", "preparando", "listo", "entregado"] };
+  const NOMBRE_PASO = { nuevo: "Recibido", aceptado: "Aceptado", preparando: "En preparación", listo: "Listo", en_camino: "En camino", entregado: "Entregado", cancelado: "Cancelado" };
+  const cfgEstado = (cfg, k) => (cfg && cfg.estados && typeof cfg.estados[k] === "object" && cfg.estados[k]) || {};
+  const pasoOn = (cfg, k) => k === "entregado" || cfgEstado(cfg, k).on !== false;
+  const nombrePaso = (cfg, k, modo) => { const n = String(cfgEstado(cfg, k).nombre || "").trim(); return n || (k === "entregado" && modo === "mesa" ? "Servido" : NOMBRE_PASO[k] || k); };
+  const pasosPedido = (cfg, modo) => (PASOS_BASE[modo] || PASOS_BASE.recoger).filter(k => pasoOn(cfg, k));
+  return { listo, slug, rpc, tema, esc, FUENTES: Object.keys(FUENTES), FUNCIONES, fOn, PASOS_BASE, NOMBRE_PASO, pasoOn, nombrePaso, pasosPedido };
 })();
