@@ -3,6 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="/img/icono.svg" type="image/svg+xml">
+<link rel="icon" href="/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta name="description" content="Mira el menú, arma tu pedido y envíalo por WhatsApp.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Menú QR">
+<meta property="og:title" content="Menú digital">
+<meta property="og:description" content="Mira el menú, arma tu pedido y envíalo por WhatsApp.">
+<meta property="og:image" content="https://menuqr-mx.netlify.app/img/og-menuqr.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="es_MX">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f7f1e6">
 <title>Menú</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -51,6 +64,8 @@ img{display:block}
 .redes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
 .redes a{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:7px 12px;background:var(--papel);border:1px solid var(--line);color:var(--cafe);font-weight:600;font-size:14px;text-decoration:none;min-height:40px}
 .redes a svg{width:18px;height:18px;fill:currentColor}
+.redes a.red-wa{background:#1f9d55;border-color:#1f9d55;color:#fff}
+.pie .redes a.red-wa{background:#1f9d55;border-color:#1f9d55}
 .pie .redes a{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff}
 @media(min-width:900px){.marca .redes{justify-content:flex-start}}
 .antes{color:var(--mute);text-decoration:line-through;font-weight:500;font-size:14px;margin-right:6px}
@@ -205,6 +220,9 @@ section.cat h2{font-size:calc(28px*var(--esc-tit,1));margin-bottom:12px;color:va
 .modo-unico{background:color-mix(in srgb,var(--top) 10%,#fff);color:var(--top);border-radius:12px;padding:12px 14px;font-weight:700}
 .campo{display:grid;gap:6px;margin:12px 0;font-weight:600;font-size:15px}
 .campo em{font-style:normal;color:#9a4a16}
+.sin-num{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin:6px 0 2px;cursor:pointer}.sin-num input{width:20px;height:20px;accent-color:var(--cafe);margin:0}
+.campo input:disabled{background:var(--papel);color:var(--mute)}
+.fila-dir{display:grid;grid-template-columns:minmax(0,1fr) 34%;gap:0 10px}.fila-dir .campo{margin-bottom:0}
 .campo input,.campo textarea,.campo select{border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 14px;font-size:16px;min-height:46px;font-weight:400}
 .campo input[aria-invalid=true]{border-color:#c0262d;background:#fff6f5}
 .fila{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -578,6 +596,13 @@ const METODOS = (Array.isArray(PAGO.metodos) && PAGO.metodos.length ? PAGO.metod
 if (!METODOS.length) METODOS.push("efectivo");
 const AVISO_SOLO_VER = { es: "Por ahora no recibimos pedidos en línea. Muestra esta lista en el mostrador y con gusto te atendemos.", en: "We're not taking online orders yet. Show this list at the counter and we'll be happy to help." };
 document.title = N.nombre + " · Menú";
+{ // Pestaña y barra del celular con la identidad de la tienda
+  const col = v => typeof v === "string" && /^#[0-9a-f]{3,8}$/i.test(v);
+  if (col(TM.fondo)) document.querySelector('meta[name="theme-color"]')?.setAttribute("content", TM.fondo);
+  if (TM.logo && /^(https:\/\/|data:image\/|[^:]+$)/i.test(TM.logo)) document.querySelectorAll('link[rel="icon"]').forEach((l, i) => { if (i) l.remove(); else { l.href = TM.logo; l.removeAttribute("type"); } });
+  const ds = (typeof TI.lema === "string" ? TI.lema : (TI.lema && TI.lema.es)) || "";
+  document.querySelector('meta[name="description"]')?.setAttribute("content", (ds ? ds + " · " : "") + "Mira el menú de " + N.nombre + " y pide por WhatsApp.");
+}
 
 const T = {
   es:{buscar:"Buscar en el menú…",ver:"Ver mi pedido",tu:"Tu pedido",total:"Total",agregar:"Agregar",elegir:"Elegir",quitar:"Quitar",
@@ -588,7 +613,7 @@ const T = {
       opcional:"Opcional",obligatorio:"Obligatorio",hasta:n=>`hasta ${n}`,elige:n=>n>1?`Elige hasta ${n}`:"Elige una opción",eligeMin:n=>`Elige ${n}`,noGracias:"No, gracias",listo:"Listo",
       noCombina:"No se combina con otros",falta:g=>`Falta elegir: ${g}`,agregarPor:p=>`Agregar · ${p}`,verFoto:"Ver foto",
       modos:{domicilio:"A domicilio",mesa:"Estoy en mesa",recoger:"Paso a recoger"},
-      f:{nombre:"Tu nombre",tel:"Teléfono (10 dígitos)",calle:"Calle y número",colonia:"Colonia",ref:"Referencias (color de casa, entre calles…)",pago:"¿Cómo vas a pagar?",
+      f:{nombre:"Tu nombre",tel:"Teléfono (10 dígitos)",calle:"Calle",num:"Número",numPh:"Ej. 123 o 45-B",sinNum:"Sin número (hospital, plaza, oficina…)",refSn:"Referencia para encontrarte",refSnPh:"Ej. Entrada de urgencias, edificio B",colonia:"Colonia",ref:"Referencias (color de casa, entre calles…)",pago:"¿Cómo vas a pagar?",
          efectivo:"Efectivo",transferencia:"Transferencia",tarjeta:"Tarjeta (terminal a la entrega)",link:"Tarjeta en línea (link de pago)",
          subtotal:"Subtotal",envio:"Envío a domicilio",envioGratis:"¡Gratis!",
          faltaMonto:m=>`Te faltan ${m} para envío gratis`,faltaPiezas:n=>`Agrega ${n} artículo${n === 1 ? "" : "s"} más y el envío es gratis`,logrado:"🎉 ¡Tu envío a domicilio es gratis!",
@@ -599,7 +624,7 @@ const T = {
          quien:"Nombre de quien pasará a recoger",
          envioDist:(b,k,p,m)=>`${b}${k ? ` hasta ${k} km` : ""}${p ? ` + ${p} por km extra` : ""}${m ? ` · entregamos hasta ${m} km` : ""}`,envioMarca:"Marca tu ubicación",
          ubiObl:"Marca tu ubicación en el mapa para calcular el envío.",fuera:(k,m)=>`Estás a ${k} de la tienda y entregamos hasta ${m} km. Puedes elegir pasar a recoger.`,ubiKm:(k,c)=>`Estás a ${k} · envío ${c}`,
-         ubi:"📍 ¿A dónde te lo llevamos?",ubiAyuda:"Comparte tu ubicación y llenamos tu dirección por ti. Solo revisa que esté bien.",ubiGps:"📍 Usar mi ubicación",dirAuto:"Llenamos tu dirección con el pin. Revísala y agrega tu número o referencias si hace falta.",ubiDirBusca:"Buscando la dirección…",ubiAqui:"Estás aquí:",ubiMapa:"🗺️ Marcar en el mapa",ubiLista:"✓ Ubicación guardada",ubiCambiar:"Cambiar",ubiVer:"Ver",ubiQuitar:"Quitar",
+         ubi:"📍 ¿A dónde te lo llevamos?",ubiAyuda:"Comparte tu ubicación y llenamos tu dirección por ti. Solo revisa que esté bien.",ubiGps:"📍 Usar mi ubicación",dirAuto:"Llenamos la calle y la colonia con el pin. Revísalas y escribe tu número exterior.",ubiDirBusca:"Buscando la dirección…",ubiAqui:"Estás aquí:",ubiMapa:"🗺️ Marcar en el mapa",ubiLista:"✓ Ubicación guardada",ubiCambiar:"Cambiar",ubiVer:"Ver",ubiQuitar:"Quitar",
          ubiTit:"¿Dónde te lo entregamos?",ubiTxt:"Confirma que el pin esté justo en tu casa o negocio. Si no, mueve el mapa.",ubiBusca:"Buscando tu ubicación…",ubiNo:"No pudimos obtener tu ubicación. Revisa que el permiso esté activado o marca el punto a mano.",ubiUsar:"🎯 Usar mi ubicación",ubiOk:"Listo",ubiCancelar:"Cancelar",ubiCargando:"Cargando mapa…",ubiMapaMal:"No se pudo cargar el mapa. Escribe bien tu dirección y referencias.",
          llegar:"Cómo llegar",hora:"¿A qué hora pasas?",pronto:"Lo antes posible",notas:"Notas",notasPh:"Sin hielo, poco dulce, timbre que no funciona…",opc:"opcional"},
       eFalta:"Completa los datos marcados para enviar tu pedido.",tel10:"El teléfono debe tener 10 dígitos."},
@@ -611,7 +636,7 @@ const T = {
       opcional:"Optional",obligatorio:"Required",hasta:n=>`up to ${n}`,elige:n=>n>1?`Choose up to ${n}`:"Choose one",eligeMin:n=>`Choose ${n}`,noGracias:"No, thanks",listo:"Done",
       noCombina:"Can't be combined",falta:g=>`Still to choose: ${g}`,agregarPor:p=>`Add · ${p}`,verFoto:"See photo",
       modos:{domicilio:"Delivery",mesa:"I'm at a table",recoger:"Pick up"},
-      f:{nombre:"Your name",tel:"Phone (10 digits)",calle:"Street and number",colonia:"Neighborhood",ref:"Directions (house color, cross streets…)",pago:"How will you pay?",
+      f:{nombre:"Your name",tel:"Phone (10 digits)",calle:"Street",num:"Number",numPh:"e.g. 123 or 45-B",sinNum:"No number (hospital, mall, office…)",refSn:"Landmark to find you",refSnPh:"e.g. ER entrance, building B",colonia:"Neighborhood",ref:"Directions (house color, cross streets…)",pago:"How will you pay?",
          efectivo:"Cash",transferencia:"Bank transfer",tarjeta:"Card (terminal on delivery)",link:"Card online (payment link)",
          subtotal:"Subtotal",envio:"Delivery",envioGratis:"Free!",
          faltaMonto:m=>`${m} more for free delivery`,faltaPiezas:n=>`Add ${n} more item${n === 1 ? "" : "s"} for free delivery`,logrado:"🎉 Your delivery is free!",
@@ -622,7 +647,7 @@ const T = {
          quien:"Name of who picks up",
          envioDist:(b,k,p,m)=>`${b}${k ? ` up to ${k} km` : ""}${p ? ` + ${p} per extra km` : ""}${m ? ` · we deliver up to ${m} km` : ""}`,envioMarca:"Pin your location",
          ubiObl:"Pin your location on the map to calculate delivery.",fuera:(k,m)=>`You're ${k} away and we deliver up to ${m} km. You can choose pick up instead.`,ubiKm:(k,c)=>`You're ${k} away · delivery ${c}`,
-         ubi:"📍 Where should we deliver?",ubiAyuda:"Share your location and we'll fill in your address. Just check it's right.",ubiGps:"📍 Use my location",dirAuto:"We filled in your address from the pin. Check it and add your number or directions if needed.",ubiDirBusca:"Looking up the address…",ubiAqui:"You're here:",ubiMapa:"🗺️ Pin it on the map",ubiLista:"✓ Location saved",ubiCambiar:"Change",ubiVer:"View",ubiQuitar:"Remove",
+         ubi:"📍 Where should we deliver?",ubiAyuda:"Share your location and we'll fill in your address. Just check it's right.",ubiGps:"📍 Use my location",dirAuto:"We filled in the street and neighborhood from the pin. Check them and type your house number.",ubiDirBusca:"Looking up the address…",ubiAqui:"You're here:",ubiMapa:"🗺️ Pin it on the map",ubiLista:"✓ Location saved",ubiCambiar:"Change",ubiVer:"View",ubiQuitar:"Remove",
          ubiTit:"Where should we deliver?",ubiTxt:"Move the map until the pin is on your home or business.",ubiBusca:"Finding your location…",ubiNo:"We couldn't get your location. Check the permission or set the pin by hand.",ubiUsar:"🎯 Use my location",ubiOk:"Done",ubiCancelar:"Cancel",ubiCargando:"Loading map…",ubiMapaMal:"The map couldn't load. Please write your address and directions.",
          llegar:"Get directions",hora:"Pick-up time",pronto:"As soon as possible",notas:"Notes",notasPh:"No ice, less sugar, doorbell broken…",opc:"optional"},
       eFalta:"Fill in the highlighted fields to send your order.",tel10:"The phone number must have 10 digits."}
@@ -645,11 +670,19 @@ if (MESA && ENTREGAS.includes("mesa")) { modo = "mesa"; datos.mesa = MESA; }
 /* ---------- Datos del cliente que se recuerdan ----------
    Nombre, teléfono, dirección y pin del mapa se guardan en este teléfono (para todas las tiendas),
    y en su cuenta si tiene una. Notas, hora, pago y mesa se quedan solo en esta tienda. */
-const CAMPOS_P = ["nombre", "tel", "calle", "colonia", "ref", "ubi", "quien", "auto", "direcciones"], PERFIL_K = "menuqr-perfil";
+const CAMPOS_P = ["nombre", "tel", "calle", "num", "colonia", "ref", "ubi", "quien", "auto", "direcciones"], PERFIL_K = "menuqr-perfil";
+// Calle y número van en campos separados en el formulario; en lo guardado (cuenta y direcciones) van juntos.
+const unirDir = (calle, num) => [String(calle || "").trim(), String(num || "").trim()].filter(Boolean).join(" ");
+function partirDir(txt){
+  const t = String(txt || "").trim(), m = t.match(/^(.*?)[\s,]+((?:#|no\.?|núm\.?|num\.?)?\s*\d+[a-z]?(?:\s*[-/]\s*\w+)?(?:\s*(?:int\.?|interior|depto\.?|dpto\.?)\s*\w+)?|s\s*\/\s*n|sin\s+n[uú]mero)$/i);
+  return m && m[1] ? { calle: m[1].trim(), num: m[2].trim() } : { calle: t, num: "" };
+}
+const sinNumero = () => /^s\s*\/\s*n$|^sin\s+n[uú]mero$/i.test(String(datos.num || "").trim());
 let recordar = store.get("menuqr-recordar", true);
 let perfil = store.get(PERFIL_K, null);
 if (!perfil) { perfil = {}; CAMPOS_P.forEach(k => { if (datos[k]) perfil[k] = datos[k]; }); if (recordar && Object.keys(perfil).length) store.set(PERFIL_K, perfil); }
 CAMPOS_P.forEach(k => { if (perfil[k]) datos[k] = perfil[k]; });
+if (datos.calle && !datos.num) Object.assign(datos, partirDir(datos.calle));   // datos de antes, cuando calle y número iban juntos
 const VOLVIO = !!(perfil.nombre || perfil.quien);   // ya había pedido antes desde este teléfono
 const DISP = (() => { let x = store.get("menuqr-disp", null); if (!x) { x = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36)).replace(/-/g, "").slice(0, 32); store.set("menuqr-disp", x); } return x; })();
 let CTA = store.get("menuqr-cuenta", null);   // { token, nombre, celular, pedidos, tiendas, datos }
@@ -663,7 +696,7 @@ let tSync = null;
 function sincronizarCuenta(){
   clearTimeout(tSync);
   tSync = setTimeout(() => { if (!CTA) return;
-    const d = { calle: datos.calle || "", colonia: datos.colonia || "", ref: datos.ref || "", ubi: datos.ubi || null, direcciones: datos.direcciones || [] };
+    const d = { calle: unirDir(datos.calle, datos.num), colonia: datos.colonia || "", ref: datos.ref || "", ubi: datos.ubi || null, direcciones: datos.direcciones || [] };
     API.rpc("cuenta_guardar", { p_token: CTA.token, p_nombre: datos.nombre || datos.quien || CTA.nombre, p_datos: d })
       .then(f => { if (f) { CTA = Object.assign({}, CTA, f); store.set("menuqr-cuenta", CTA); } })
       .catch(e => { if (/sesion_vencida/.test(e.message)) cerrarSesionLocal(); });
@@ -675,7 +708,8 @@ function datosDeCuenta(f, pisar){
   const cel = f.celular ? String(f.celular).replace(/^52/, "") : "", d = f.datos || {};
   const poner = (k, v) => { if (v && (pisar || !datos[k])) datos[k] = v; };
   poner("nombre", f.nombre); poner("quien", f.nombre); poner("tel", cel);
-  poner("calle", d.calle); poner("colonia", d.colonia); poner("ref", d.ref);
+  if (d.calle && (pisar || !datos.calle)) Object.assign(datos, partirDir(d.calle));
+  poner("colonia", d.colonia); poner("ref", d.ref);
   if (Array.isArray(d.direcciones) && d.direcciones.length && (pisar || !(datos.direcciones || []).length)) datos.direcciones = d.direcciones;
   if (d.ubi && isFinite(d.ubi.lat) && isFinite(d.ubi.lng) && (pisar || !datos.ubi)) datos.ubi = { lat: +d.ubi.lat, lng: +d.ubi.lng };
 }
@@ -689,7 +723,7 @@ if (CTA && CTA.token && API.listo && !VISTA) {
   }).catch(() => {});
 }
 // Quien ya tenía una dirección guardada (de antes de la lista de direcciones) la ve como su primera opción.
-if (!(datos.direcciones || []).length && datos.calle) datos.direcciones = [Object.assign({ calle: datos.calle, colonia: datos.colonia || "", ref: datos.ref || "" }, datos.ubi ? { ubi: datos.ubi } : {})];
+if (!(datos.direcciones || []).length && datos.calle) datos.direcciones = [Object.assign({ calle: unirDir(datos.calle, datos.num), colonia: datos.colonia || "", ref: datos.ref || "" }, datos.ubi ? { ubi: datos.ubi } : {})];
 
 function opcion(pid, gid, oid){ const g = (todos[pid].grupos || []).find(x => x.id === gid); return g && g.opciones.find(o => o.id === oid); }
 const precioDe = p => p.oferta != null ? Number(p.oferta) : Number(p.precio);
@@ -742,9 +776,16 @@ const ICONOS = {
   mapa: '<svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>'
 };
 const NOM_RED = { instagram: "Instagram", facebook: "Facebook", tiktok: "TikTok", didi: "DiDi Food", web: "Sitio web", mapa: "Cómo llegar" };
+const ICONO_WA = '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>';
+// Botón directo para preguntar dudas por WhatsApp (usa el número que la tienda ya tiene registrado)
+function botonContacto(){
+  if (!N.whatsapp) return "";
+  const txt = lang === "en" ? `Hi ${N.nombre}! I have a question about the menu.` : `¡Hola ${N.nombre}! Tengo una duda sobre el menú.`;
+  return `<a class="red-wa" href="https://wa.me/${encodeURIComponent(N.whatsapp)}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">${ICONO_WA}${lang === "en" ? "Message us" : "Escríbenos"}</a>`;
+}
 function redesHTML(){
   const R2 = { ...N.redes }; if (!/^https:\/\//i.test(R2.mapa || "") && urlMapa()) R2.mapa = urlMapa();
-  return Object.keys(ICONOS).filter(k => /^https:\/\//i.test(R2[k] || "")).map(k => `<a href="${esc(R2[k])}" target="_blank" rel="noopener">${ICONOS[k]}${lang === "en" && k === "mapa" ? "Directions" : lang === "en" && k === "web" ? "Website" : NOM_RED[k]}</a>`).join("");
+  return botonContacto() + Object.keys(ICONOS).filter(k => /^https:\/\//i.test(R2[k] || "")).map(k => `<a href="${esc(R2[k])}" target="_blank" rel="noopener">${ICONOS[k]}${lang === "en" && k === "mapa" ? "Directions" : lang === "en" && k === "web" ? "Website" : NOM_RED[k]}</a>`).join("");
 }
 function avisarCerrado(){
   const t = T[lang], h = N.horario || {};
@@ -1014,7 +1055,9 @@ function formEntrega(){
     if (dirs.length && !dirElegida) h = cajaElegirDir(dirs);
     else h = (dirs.length ? `<button type="button" class="link dir-otra" data-dir="lista">↩︎ ${CT[lang].dirOtraGuardada}</button>` : "") + cajaUbicacion()
       + (datos.auto && datos.calle && datos.calle === datos.auto.calle ? `<p class="dir-auto">✨ ${f.dirAuto}</p>` : "")
-      + campo("calle", f.calle, true, 'autocomplete="address-line1" maxlength="80"') + campo("colonia", f.colonia, true, 'maxlength="60"') + campo("ref", f.ref, false, 'maxlength="120"')
+      + `<div class="fila-dir">${campo("calle", f.calle, true, 'autocomplete="address-line1" maxlength="70"')}${campo("num", f.num, true, `maxlength="15" autocomplete="off" placeholder="${f.numPh}"${sinNumero() ? " disabled" : ""}`)}</div>`
+      + `<label class="sin-num"><input type="checkbox" id="fSinNum"${sinNumero() ? " checked" : ""}> ${f.sinNum}</label>`
+      + campo("colonia", f.colonia, true, 'maxlength="60"') + (sinNumero() ? campo("ref", f.refSn, true, `maxlength="120" placeholder="${f.refSnPh}"`) : campo("ref", f.ref, false, 'maxlength="120"'))
     h += campo("nombre", f.nombre, true, 'autocomplete="name" maxlength="50"') + campo("tel", f.tel, true, 'type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="14"')
       + selectorPago()
       + (pagoElegido() === "efectivo" ? campo("cambio", f.cambio, false, 'inputmode="decimal" maxlength="8" placeholder="$500"') : "")
@@ -1090,10 +1133,10 @@ async function direccionDe(lat, lng){
   Object.entries(q).forEach(([a, b]) => u.searchParams.set(a, b));
   const r = await fetch(u.href); if (!r.ok) throw new Error("geo_" + r.status);
   const a = (await r.json()).address || {};
-  const calle = [a.road || a.pedestrian || a.residential || a.footway || a.path || "", a.house_number || ""].join(" ").trim();
+  const calle = (a.road || a.pedestrian || a.residential || a.footway || a.path || "").trim(), num = (a.house_number || "").trim();
   const colonia = a.neighbourhood || a.suburb || a.quarter || a.city_block || a.city_district || a.hamlet || a.village || "";
   const ciudad = a.city || a.town || a.village || a.municipality || "";
-  return geoCache[k] = { calle, colonia, ciudad };
+  return geoCache[k] = { calle, num, colonia, ciudad };
 }
 let tPrevia = null, nPrevia = 0;
 function previaDireccion(){
@@ -1103,7 +1146,7 @@ function previaDireccion(){
     if (ubiMapa.getZoom() < 15) { caja.textContent = ""; return; }
     const c = ubiMapa.getCenter();
     try { const d = await direccionDe(c.lat, c.lng); if (yo !== nPrevia) return;
-      const t = [d.calle, d.colonia, d.ciudad].filter(Boolean).join(", ");
+      const t = [unirDir(d.calle, d.num), d.colonia, d.ciudad].filter(Boolean).join(", ");
       caja.innerHTML = t ? `<small>${f.ubiAqui}</small> <b>${esc(t)}</b>` : ""; }
     catch (e) { if (yo === nPrevia) caja.textContent = ""; }
   }, 900);
@@ -1114,6 +1157,8 @@ async function autollenarDireccion(u, antes){
   const lejos = !ubiValida(antes) || Math.hypot((u.lat - antes.lat) * 111, (u.lng - antes.lng) * 104) > 0.15;
   const prev = datos.auto || {}, cambio = {};
   ["calle", "colonia"].forEach(k => { if (d[k] && (!datos[k] || datos[k] === prev[k] || lejos)) cambio[k] = d[k]; });
+  // El número casi nunca viene en el mapa: solo se llena si el mapa lo trae; si cambió de calle, se borra para que lo escriban
+  if (d.num && (!datos.num || lejos)) cambio.num = d.num; else if (cambio.calle && cambio.calle !== datos.calle && lejos) cambio.num = "";
   if (!Object.keys(cambio).length) return;
   Object.assign(datos, cambio); datos.auto = { calle: datos.calle, colonia: datos.colonia };
   guardarDatos(); formEntrega(); pedidoUI();
@@ -1154,7 +1199,7 @@ function cajaElegirDir(dirs){
 // Al enviar un pedido a domicilio, la dirección usada queda primero en la lista (máximo 3).
 function recordarDireccion(){
   if (modo !== "domicilio" || !datos.calle) return;
-  const cur = { calle: datos.calle, colonia: datos.colonia || "", ref: datos.ref || "" }; if (ubiValida(datos.ubi)) cur.ubi = datos.ubi;
+  const cur = { calle: unirDir(datos.calle, datos.num), colonia: datos.colonia || "", ref: datos.ref || "" }; if (ubiValida(datos.ubi)) cur.ubi = datos.ubi;
   datos.direcciones = [cur, ...(datos.direcciones || []).filter(d => d && d.calle && claveDir(d) !== claveDir(cur))].slice(0, 3);
   guardarDatos();
 }
@@ -1162,8 +1207,8 @@ $("entrega").addEventListener("click", e => {
   const b = e.target.closest("[data-dir]"); if (!b) return; e.preventDefault();
   const v = b.dataset.dir;
   if (v === "lista") { dirElegida = false; formEntrega(); $("dirElegir")?.scrollIntoView({ block: "center", behavior: "smooth" }); return; }
-  if (v === "nueva") { ["calle", "colonia", "ref", "ubi", "auto"].forEach(k => delete datos[k]); }
-  else { const d = dirsGuardadas()[+v]; if (!d) return; delete datos.auto; datos.calle = d.calle || ""; datos.colonia = d.colonia || ""; datos.ref = d.ref || ""; if (ubiValida(d.ubi)) datos.ubi = d.ubi; else delete datos.ubi; }
+  if (v === "nueva") { ["calle", "num", "colonia", "ref", "ubi", "auto"].forEach(k => delete datos[k]); }
+  else { const d = dirsGuardadas()[+v]; if (!d) return; delete datos.auto; Object.assign(datos, partirDir(d.calle)); datos.colonia = d.colonia || ""; datos.ref = d.ref || ""; if (ubiValida(d.ubi)) datos.ubi = d.ubi; else delete datos.ubi; }
   dirElegida = true; $("eError").textContent = ""; guardarDatos(); formEntrega(); pedidoUI();
   if (v === "nueva") $("entrega").querySelector('[data-ubi="gps"]')?.focus();
 });
@@ -1290,7 +1335,7 @@ $("ctaHoja").addEventListener("submit", async e => {
     } else {
       if (!datos.nombre) datos.nombre = nom;
       if (!datos.tel) datos.tel = cel.slice(-10);
-      const d = { calle: datos.calle || "", colonia: datos.colonia || "", ref: datos.ref || "", ubi: datos.ubi || null, direcciones: datos.direcciones || [] };
+      const d = { calle: unirDir(datos.calle, datos.num), colonia: datos.colonia || "", ref: datos.ref || "", ubi: datos.ubi || null, direcciones: datos.direcciones || [] };
       res = await API.rpc(vistaCta === "crear" ? "cuenta_crear" : "cuenta_reiniciar", { p_celular: cel, p_pin: pin, p_nombre: nom, p_datos: d, p_acepta_aviso: true });
       entrarCon(res, true);
     }
@@ -1325,6 +1370,10 @@ document.addEventListener("click", async e => {
   }
 });
 $("entrega").addEventListener("change", e => {
+  if (e.target.id === "fSinNum") {   // Lugares sin número (hospital, IMSS…): se manda "S/N" y se pide una referencia
+    datos.num = e.target.checked ? "S/N" : ""; guardarDatos(); formEntrega(); pedidoUI();
+    $(e.target.checked ? "f_ref" : "f_num")?.focus(); return;
+  }
   if (e.target.id !== "fRecordar") return;
   recordar = e.target.checked; store.set("menuqr-recordar", recordar);
   if (recordar) guardarDatos(); else { perfil = {}; try { localStorage.removeItem(PERFIL_K); } catch (x) {} }
@@ -1373,7 +1422,7 @@ function mensaje(){
   else r.push("", "Total: " + dinero(s), "");
   r.push("Entrega: " + T.es.modos[modo]);
   if (modo === "domicilio") {
-    r.push("Nombre: " + (d.nombre || ""), "Teléfono: " + (d.tel || ""), "Dirección: " + (d.calle || "") + ", col. " + (d.colonia || ""));
+    r.push("Nombre: " + (d.nombre || ""), "Teléfono: " + (d.tel || ""), "Dirección: " + unirDir(d.calle, d.num) + ", col. " + (d.colonia || ""));
     if (d.ref) r.push("Referencias: " + d.ref);
     if (ubiValida(d.ubi)) r.push("📍 Ubicación: " + mapsDe(d.ubi.lat, d.ubi.lng));
     r.push(lineaPago(f, d));

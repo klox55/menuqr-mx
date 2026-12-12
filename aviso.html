@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/img/icono.svg" type="image/svg+xml">
+<link rel="icon" href="/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta name="theme-color" content="#1f5a57">
+<meta name="robots" content="noindex">
 <title>Aviso de privacidad</title>
 <style>
 :root{color-scheme:light;--bg:#fffaf2;--ink:#3b2a1e;--mute:#7a6555;--line:#eadfcd;--soft:#f7f1e6;--top:#1f5a57;--vio:#1f5a57;--mango:#d9b38c}
@@ -10,7 +15,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans
 main{max-width:720px;margin:0 auto;padding:28px 18px 60px}
 h1{font-size:28px;line-height:1.2;margin:0 0 4px}h2{font-size:19px;margin:28px 0 6px;color:var(--vio)}
 .meta{color:var(--mute);font-size:14px}
-.borrador{background:#fff1d1;color:#5a3a00;border-radius:12px;padding:10px 14px;font-size:14px;margin:16px 0}
 ul{padding-left:20px}a{color:var(--vio)}
 </style>
 </head>
@@ -32,7 +36,6 @@ ul{padding-left:20px}a{color:var(--vio)}
   app.innerHTML = `
   <h1>Aviso de privacidad integral</h1>
   <p class="meta">${esc(t.nombre)} · Versión ${esc(t.aviso_version)}</p>
-  ${t.demo ? `<p class="borrador">Negocio ficticio de demostración. Este texto es una plantilla y debe revisarse con un abogado antes de usarse.</p>` : ""}
 
   <h2>¿Quién es responsable de tus datos?</h2>
   <p><b>${resp}</b>, con domicilio en ${dom}, es responsable del tratamiento de tus datos personales, conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares.</p>
