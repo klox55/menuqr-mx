@@ -57,5 +57,20 @@ window.API = (() => {
 
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  return { listo, slug, rpc, tema, esc, FUENTES: Object.keys(FUENTES) };
+  // Funciones que el súper admin puede prender o apagar por tienda (tiendas.funciones). Lo que no aparece está prendido.
+  const FUNCIONES = [
+    ["pedidos", "🛒 Pedidos por WhatsApp", "El menú deja armar y enviar pedidos"],
+    ["domicilio", "🛵 Entrega a domicilio", "Opción de envío a domicilio y costo de envío"],
+    ["mesas", "🍽️ Pedidos en mesa", "QR por mesa y pedidos desde la mesa"],
+    ["cuentas", "👤 Cuentas de clientes", "Celular + PIN para recordar sus datos"],
+    ["regalos", "🎁 Registro, regalos y caja", "Regalo de bienvenida, cumpleaños, visitas y caja"],
+    ["promos", "🏷️ Promociones y paquetes", "Descuentos, ofertas, combos y 2x1"],
+    ["seguimiento", "📦 Administrador de pedidos y chat", "Pestaña Pedidos, link de seguimiento y chat con el cliente"],
+    ["opiniones", "⭐ Encuestas y calificaciones", "Encuesta de satisfacción y estrellas en los productos"],
+    ["ia", "✨ Productos con foto (IA)", "Llenar productos desde una foto o PDF"],
+    ["stats", "📊 Estadísticas", "Visitas, pedidos y productos más vistos"]
+  ];
+  const fOn = (t, k) => !t || !t.funciones || t.funciones[k] !== false;
+
+  return { listo, slug, rpc, tema, esc, FUENTES: Object.keys(FUENTES), FUNCIONES, fOn };
 })();

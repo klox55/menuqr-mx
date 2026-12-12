@@ -6,7 +6,7 @@ import type { Context } from "https://edge.netlify.com";
 const SB = "https://rikegvkuwhxeomkusxgk.supabase.co";
 const KEY = "sb_publishable_MQe_eHXBf783VsozH6rSgA_cAo5RjHs"; // clave pública (la misma de config.js)
 const ROBOT = /bot|crawl|spider|slurp|facebookexternalhit|facebookcatalog|meta-externalagent|whatsapp|telegram|slack|discord|linkedin|pinterest|skype|embedly|preview|vkshare|quora|applebot|google-inspectiontool|iframely|snapchat|viber|line\//i;
-const PAGINAS = new Set(["unete", "registro", "panel", "admin", "tarjeta", "aviso", "index"]);
+const PAGINAS = new Set(["unete", "registro", "panel", "admin", "tarjeta", "aviso", "index", "pedido"]);
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 const texto = (v: unknown) => (typeof v === "string" ? v : v && typeof v === "object" ? String((v as Record<string, unknown>).es || "") : "").trim();
 

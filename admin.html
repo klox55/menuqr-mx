@@ -71,6 +71,12 @@ input,select{border:1px solid var(--line);background:var(--soft);border-radius:1
 textarea{border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:9px 11px;min-height:90px;font:inherit;width:100%;resize:vertical}
 details summary{cursor:pointer;color:var(--vio);font-weight:700;padding:6px 0}
 header.top nav{display:flex;align-items:center;flex-wrap:wrap}
+.funciones-t{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}
+.fun-grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.fun{display:flex!important;flex-direction:row!important;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--soft);color:var(--ink)!important;font-size:14px!important;cursor:pointer}
+.fun input{width:20px;height:20px;min-height:0;accent-color:var(--ok);flex:none;margin-top:2px}
+.fun small{display:block;color:var(--mute);font-weight:400;font-size:12.5px}
+.fun:has(input:not(:checked)){background:#fbeeea;border-color:#efcfc6}
 .buzon-link{position:relative}.cuenta-n{font-style:normal;margin-left:6px;background:#f2b84b;color:#2b2118;border-radius:99px;font-size:11px;font-weight:800;padding:1px 7px;line-height:1.5}
 @media(max-width:600px){.miembro{grid-template-columns:minmax(0,1fr) auto}}
 /* Pulido: transiciones suaves, foco visible en campos y sombras ligeras */
@@ -156,7 +162,7 @@ async function iniciar(){
   }, 120000);
 }
 async function cargar(){
-  const [t, m, r, ms, ini, cm] = await Promise.all([sb.from("tiendas").select("id, slug, nombre, activa, whatsapp, creado, origen").order("nombre"), sb.rpc("super_miembros"), sb.rpc("super_resumen"), sb.rpc("super_mensajes"), sb.rpc("super_tienda_inicio"), sb.rpc("super_comentarios")]);
+  const [t, m, r, ms, ini, cm] = await Promise.all([sb.from("tiendas").select("id, slug, nombre, activa, whatsapp, creado, origen, funciones").order("nombre").then(r => r.error && /funciones/.test(r.error.message) ? sb.from("tiendas").select("id, slug, nombre, activa, whatsapp, creado, origen").order("nombre") : r), sb.rpc("super_miembros"), sb.rpc("super_resumen"), sb.rpc("super_mensajes"), sb.rpc("super_tienda_inicio"), sb.rpc("super_comentarios")]);
   const e = t.error || m.error || r.error || ms.error; if (e) toast("No se pudo cargar: " + e.message, true);
   comentarios = cm.error ? null : (cm.data || []);
   { const n = (comentarios || []).filter(c => c.estado === "nuevo").length; document.title = (n ? `(${n}) ` : "") + "Súper administrador"; }
@@ -313,6 +319,9 @@ function pintar(){
           <label>Contraseña inicial, solo si la cuenta es nueva (vacío = la genero yo)<input name="clave" type="text" minlength="8" placeholder="mínimo 8 caracteres" autocomplete="off"></label>
           <label>Rol<select name="rol"><option value="dueno">Dueño (todo)</option><option value="caja">Caja</option></select></label>
           <button class="btn" type="submit">Dar acceso</button></form><p class="err" data-aerr></p></details>
+      ${"funciones" in t ? `<details class="funciones-t"><summary>⚙️ Funciones de esta tienda${Object.values(t.funciones || {}).filter(v => v === false).length ? ` <span class="pill no">${Object.values(t.funciones).filter(v => v === false).length} apagada${Object.values(t.funciones).filter(v => v === false).length === 1 ? "" : "s"}</span>` : ""}</summary>
+        <p class="mute" style="margin:4px 0 8px">Lo que apagues desaparece del panel de la tienda y de su menú. Se guarda al momento.</p>
+        <div class="fun-grid">${API.FUNCIONES.map(([k, n, d]) => `<label class="fun"><input type="checkbox" data-fun="${k}"${API.fOn(t, k) ? " checked" : ""}><span><b>${n}</b><small>${d}</small></span></label>`).join("")}</div></details>` : ""}
       <details class="peligro-zona"><summary>Zona de peligro</summary><p class="mute">Borra la tienda con todo su menú, fotos, clientes, visitas, estadísticas e historial. No se puede deshacer.</p>
         <button class="btn peligro chico" type="button" data-eliminar>Eliminar tienda…</button></details>
     </div>`; }).join("")}
@@ -366,6 +375,15 @@ function pintar(){
     toast("Tienda creada ✓"); await cargar(); pintar();
   };
   app.querySelectorAll("[data-t]").forEach(caja => {
+    caja.querySelectorAll("[data-fun]").forEach(ch => ch.onchange = async () => {
+      const t = tiendas.find(x => x.id === caja.dataset.t), f = { ...(t.funciones || {}) };
+      if (ch.checked) delete f[ch.dataset.fun]; else f[ch.dataset.fun] = false;
+      const r = await sb.from("tiendas").update({ funciones: f }).eq("id", t.id).select("funciones").single();
+      if (r.error || JSON.stringify(r.data.funciones) !== JSON.stringify(f)) { ch.checked = !ch.checked; return toast(r.error ? r.error.message : "No se guardó: solo el súper admin puede cambiar funciones", true); }
+      t.funciones = r.data.funciones; toast((ch.checked ? "Prendida: " : "Apagada: ") + API.FUNCIONES.find(x => x[0] === ch.dataset.fun)[1] + " ✓");
+      const pill = caja.querySelector(".funciones-t summary .pill"), n = Object.values(t.funciones).filter(v => v === false).length;
+      if (pill) { pill.hidden = !n; pill.textContent = n + (n === 1 ? " apagada" : " apagadas"); } else if (n) caja.querySelector(".funciones-t summary").insertAdjacentHTML("beforeend", ` <span class="pill no">${n} apagada${n === 1 ? "" : "s"}</span>`);
+    });
     const tid = caja.dataset.t, t = tiendas.find(x => x.id === tid);
     caja.querySelector("[data-eliminar]").onclick = () => eliminarTienda(t);
     caja.querySelector("[data-activa]").onchange = async e => {
