@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/img/icono.svg" type="image/svg+xml">
+<link rel="icon" href="/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="manifest" href="/panel.webmanifest">
+<meta name="theme-color" content="#1f5a57">
+<meta name="apple-mobile-web-app-title" content="Mi panel">
 <meta name="robots" content="noindex">
 <title>Panel de mi tienda</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -213,6 +219,33 @@ header.top .tabs{flex-wrap:wrap;overflow:visible;width:100%;margin:0!important;p
   .tabs-flecha[disabled]{opacity:0;pointer-events:none}
   header.top .acciones-top a,header.top .acciones-top button{padding:8px 9px;font-size:13px}
 }
+/* Avisos y menú ☰ del encabezado */
+header.top .acciones-top .mas-btn,header.top .acciones-top .busca-btn{display:none}
+header.top .acciones-top{position:relative}
+.mas-menu{position:absolute;right:0;top:calc(100% + 8px);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 40px rgba(0,0,0,.22);padding:6px;min-width:220px;z-index:40;display:grid;gap:2px;animation:menuEntra .16s ease-out}
+header.top .mas-menu a,header.top .mas-menu button{color:var(--ink);background:none;border:0;justify-content:flex-start;width:100%;font-size:15px;padding:10px 12px;border-radius:10px;min-height:44px;display:flex;gap:8px;align-items:center;text-decoration:none;font-weight:600}
+header.top .mas-menu a:hover,header.top .mas-menu button:hover{background:var(--soft)}
+.mas-menu .nuevo{margin-left:auto;font-size:11px;background:#f2b84b;color:#2b2118;border-radius:99px;padding:2px 8px;font-weight:800}
+@keyframes menuEntra{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.mas-btn,.super-link{position:relative}
+.mas-btn .punto{position:absolute;top:4px;right:4px;width:10px;height:10px;border-radius:50%;background:#f2b84b;box-shadow:0 0 0 2px var(--vio)}
+.cuenta-n{font-style:normal;margin-left:6px;background:#f2b84b;color:#2b2118;border-radius:99px;font-size:11px;font-weight:800;padding:1px 7px;line-height:1.5}
+.aviso-accion{position:fixed;left:50%;bottom:16px;transform:translate(-50%,160%);z-index:60;background:var(--ink);color:#fff;border-radius:16px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 14px 36px rgba(0,0,0,.3);max-width:calc(100vw - 24px);width:max-content;font-weight:600;transition:transform .3s cubic-bezier(.2,.9,.3,1.2)}
+.aviso-accion.ver{transform:translate(-50%,0)}
+.aviso-accion span{flex:1 1 auto}.aviso-accion .btn{background:#f2b84b;color:#2b2118;white-space:nowrap;flex:none}.aviso-accion .cerrar{flex:none}
+.aviso-accion .cerrar{background:none;border:0;color:#fff;opacity:.7;font-size:16px;min-width:36px;min-height:36px;border-radius:99px}
+@media(max-width:700px){
+  .quita-movil{display:none!important}
+  header.top .acciones-top .mas-btn,header.top .acciones-top .busca-btn{display:inline-grid;place-items:center;width:42px;height:42px;padding:0;font-size:19px;background:rgba(255,255,255,.12);margin-left:4px}
+  header.top .acciones-top{gap:0}
+  header.top .wrap{padding-block:6px 4px;gap:4px 8px}
+  header.top h1{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  header.top h1 select{min-height:40px;padding:6px 10px;font-size:15px;font-weight:600}
+  .busca-op{display:none;order:4;margin:2px 0 4px}
+  .busca-op.abierto{display:block;animation:menuEntra .16s ease-out}
+  header.top .acciones-top .ayuda{padding:8px 12px}
+}
+@media(prefers-reduced-motion:reduce){.mas-menu,.busca-op.abierto{animation:none}.aviso-accion{transition:none}}
 .ia-box{border-color:#c9b6e8;background:linear-gradient(135deg,#fbf8ff,#fffaf2)}
 .ia-botones{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:10px}
 .ia-boton{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff;cursor:pointer;color:var(--ink);text-align:left}
@@ -228,6 +261,13 @@ details.fino{border-top:1px solid var(--line);margin-top:16px;padding-top:6px}de
 @media(max-width:700px){.acciones-d{padding-bottom:66px}}
 @media(max-width:700px){.grupo .opc{grid-template-columns:76px auto auto auto;row-gap:6px;justify-content:space-between}.grupo .opc>input:first-child{grid-column:1/4;grid-row:1}.grupo .opc .peligro{grid-column:4;grid-row:1;justify-self:end}.grupo .cat-cab{grid-template-columns:auto auto minmax(0,1fr)}.grupo .cat-cab input{grid-column:1/-1}.grupo .cat-cab .peligro{justify-self:end}}
 @media(max-width:600px){.plat{grid-template-columns:minmax(0,1fr) 96px}.plat .switch,.plat .borrar{grid-row:2}.cat-cab{grid-template-columns:minmax(0,1fr) auto}.qr{grid-template-columns:1fr}}
+/* Pulido: transiciones suaves, foco visible en campos y sombras ligeras */
+.btn,.tabs button,header.top .acciones-top a,header.top .acciones-top button{transition:transform .12s ease,filter .15s ease,background-color .15s ease,color .15s ease,box-shadow .15s ease}
+@media(hover:hover){.btn:hover{filter:brightness(1.07)}.tabs button:hover:not([aria-selected=true]),header.top .acciones-top a:hover,header.top .acciones-top button:not(.ayuda):hover{background:rgba(255,255,255,.12)}}
+.btn:active,.tabs button:active,header.top .acciones-top button:active{transform:scale(.97)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--vio);box-shadow:0 0 0 3px rgba(31,90,87,.18)}
+.caja{box-shadow:0 1px 2px rgba(59,42,30,.04),0 8px 22px rgba(59,42,30,.05)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -369,16 +409,17 @@ async function iniciar(){
   if (RECUPERANDO) return pantallaNuevaClave();
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return pantallaLogin(ERROR_ENLACE ? "Ese enlace ya caducó o ya se usó. Pide uno nuevo con \"¿Olvidaste tu contraseña?\"." : "");
+  if ((await sb.auth.getUser()).error) { await sb.auth.signOut({ scope: "local" }); return pantallaLogin("Tu sesión expiró o se cerró en otro dispositivo. Vuelve a entrar."); }
   const { data: m, error } = await sb.from("miembros").select("rol, tiendas(*)").eq("user_id", session.user.id);
   if (error) return pantallaLogin("No pudimos cargar tus tiendas: " + error.message);
   tiendas = (m || []).filter(x => x.rol === "dueno" && x.tiendas).map(x => x.tiendas);
   soySuper = !!(await sb.rpc("es_super")).data;
   if (soySuper) { const r = await sb.from("tiendas").select("*"); if (r.data) tiendas = r.data; }
   tiendas.sort((a, b) => a.nombre.localeCompare(b.nombre));
-  if (!tiendas.length) { app.innerHTML = `<div class="login"><h1>Aún no tienes tienda</h1><p class="mute">Tu cuenta todavía no administra ninguna tienda. Créala gratis en unos minutos; te guiamos paso a paso.</p><a class="btn" href="registro.html?otra=1" style="text-align:center;text-decoration:none;display:grid;place-items:center">Crear mi tienda</a><button class="btn sec" type="button" id="salirSin">Usar otra cuenta</button></div>`; document.getElementById("salirSin").onclick = async () => { await sb.auth.signOut(); pantallaLogin(); }; return; }
+  if (!tiendas.length) { app.innerHTML = `<div class="login"><h1>Aún no tienes tienda</h1><p class="mute">Tu cuenta todavía no administra ninguna tienda. Créala gratis en unos minutos; te guiamos paso a paso.</p><a class="btn" href="registro.html?otra=1" style="text-align:center;text-decoration:none;display:grid;place-items:center">Crear mi tienda</a><button class="btn sec" type="button" id="salirSin">Usar otra cuenta</button></div>`; document.getElementById("salirSin").onclick = async () => { await sb.auth.signOut({ scope: "local" }); pantallaLogin(); }; return; }
   const guardada = localStorage.getItem("panel-tienda");
   tienda = tiendas.find(t => t.id === guardada) || tiendas[0];
-  await cargarMenu(); pintar(); verMensajes(); revisarRespuestas();
+  await cargarMenu(); pintar(); verMensajes(); revisarRespuestas(); revisarBuzonSuper();
 }
 
 /* ---------- Mensajes del administrador (ventana emergente con "visto") ---------- */
@@ -417,7 +458,9 @@ function pintar(){
   app.innerHTML = `<header class="top"><div class="wrap">
       <h1>${tiendas.length > 1 ? `<select id="selTienda" aria-label="Tienda">${tiendas.map(t => `<option value="${t.id}"${t.id === tienda.id ? " selected" : ""}>${esc(t.nombre)}</option>`).join("")}</select>` : esc(tienda.nombre)}</h1>
       <div class="busca-op" role="search"><input id="buscaOp" type="search" autocomplete="off" placeholder="🔍 Buscar una opción (ej. costo de envío)" aria-label="Buscar una opción del panel" aria-controls="buscaRes" aria-expanded="false"><div class="busca-res" id="buscaRes" role="listbox" hidden></div></div>
-      <div class="acciones-top"><button type="button" class="ayuda contacto-btn" id="contactoBtn" title="Reportar un problema, pedir una mejora o contactarnos">💬 Contacto${avisoRespuesta ? '<i class="punto" aria-label="Tienes una respuesta nueva"></i>' : ""}</button><button type="button" class="ayuda" id="ayudaBtn" title="Ver cómo funciona esta sección">❓ Ayuda</button>${soySuper ? `<a href="admin.html">Súper admin</a>` : ""}<button id="salir" type="button">Salir</button></div>
+      <div class="acciones-top"><button type="button" class="busca-btn" id="buscaBtn" aria-label="Buscar una opción" aria-expanded="false" aria-controls="buscaOp">🔍</button><button type="button" class="ayuda contacto-btn quita-movil" id="contactoBtn" title="Reportar un problema, pedir una mejora o contactarnos">💬 Contacto${avisoRespuesta ? PUNTO : ""}</button><button type="button" class="ayuda" id="ayudaBtn" title="Ver cómo funciona esta sección">❓ Ayuda</button>${soySuper ? `<a class="quita-movil super-link" href="admin.html">Súper admin${avisoSuper ? `<i class="cuenta-n" aria-label="${avisoSuper} mensajes nuevos en el buzón">${avisoSuper}</i>` : ""}</a>` : ""}<button id="salir" type="button" class="quita-movil">Salir</button>
+        <button type="button" class="mas-btn" id="masBtn" aria-haspopup="true" aria-expanded="false" aria-controls="masMenu" aria-label="Más opciones">☰${avisoRespuesta || avisoSuper ? PUNTO : ""}</button>
+        <div class="mas-menu" id="masMenu" hidden><button type="button" data-mas="contacto">💬 Contacto${avisoRespuesta ? ' <b class="nuevo">Te contestaron</b>' : ""}</button>${soySuper ? `<a href="admin.html">🛡️ Súper admin${avisoSuper ? ` <b class="nuevo">${avisoSuper} nuevo${avisoSuper === 1 ? "" : "s"}</b>` : ""}</a>` : ""}<button type="button" data-mas="salir">🚪 Salir</button></div></div>
       <div class="tabs-caja"><button type="button" class="tabs-flecha izq" aria-label="Ver secciones anteriores">‹</button>
       <nav class="tabs" role="tablist">${[["menu","Menú y precios"],["opciones","Opciones"],["promos","Promociones"],["diseno","Diseño"],["tienda","Mi tienda"],["caja","Caja · regalos"],["clientes","Clientes"],["publicar","Publicar"],["stats","Estadísticas"],["historial","Historial"]].map(([k, v]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${v}</button>`).join("")}</nav>
       <button type="button" class="tabs-flecha der" aria-label="Ver más secciones">›</button></div></div></header>
@@ -432,8 +475,8 @@ function pintar(){
     nav.addEventListener("wheel", e => { if (nav.scrollWidth > nav.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); nav.scrollLeft += e.deltaY; } }, { passive: false }); }
   document.getElementById("ayudaBtn").onclick = () => guiaDe(tab, true);
   document.getElementById("contactoBtn").onclick = () => abrirContacto();
-  activarBuscador();
-  document.getElementById("salir").onclick = async () => { await sb.auth.signOut(); pantallaLogin(); };
+  activarBuscador(); activarMenuMas();
+  document.getElementById("salir").onclick = async () => { await sb.auth.signOut({ scope: "local" }); pantallaLogin(); };
   const sel = document.getElementById("selTienda");
   if (sel) sel.onchange = async () => { sel.disabled = true; tienda = tiendas.find(t => t.id === sel.value); localStorage.setItem("panel-tienda", tienda.id); await cargarMenu(); pintar(); };
   const cu = document.getElementById("cuerpo"); cu.oninput = null;
@@ -525,6 +568,16 @@ function irAOpcion(o){
     if (el.matches("input,select,textarea")) setTimeout(() => el.focus({ preventScroll: true }), 500);
   })();
 }
+// Celular: los botones secundarios viven en el menú ☰ y el buscador se abre con 🔍
+function activarMenuMas(){
+  const btn = document.getElementById("masBtn"), menu = document.getElementById("masMenu"), lupa = document.getElementById("buscaBtn"), busca = document.querySelector(".busca-op");
+  const abrir = si => { menu.hidden = !si; btn.setAttribute("aria-expanded", String(si)); };
+  btn.onclick = e => { e.stopPropagation(); abrir(menu.hidden); };
+  menu.onclick = e => { const b = e.target.closest("[data-mas]"); if (!b) return; abrir(false); if (b.dataset.mas === "contacto") abrirContacto(); else document.getElementById("salir").click(); };
+  document.addEventListener("click", e => { if (!menu.hidden && !menu.contains(e.target)) abrir(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !menu.hidden) { abrir(false); btn.focus(); } });
+  lupa.onclick = () => { const ver = !busca.classList.contains("abierto"); busca.classList.toggle("abierto", ver); lupa.setAttribute("aria-expanded", String(ver)); if (ver) document.getElementById("buscaOp").focus(); };
+}
 function activarBuscador(){
   const inp = document.getElementById("buscaOp"), res = document.getElementById("buscaRes"); let lista = [], sel = 0;
   const pintarRes = () => {
@@ -547,7 +600,8 @@ function activarBuscador(){
 }
 
 /* ---------- Contacto: reportar problemas, pedir mejoras y ver respuestas ---------- */
-let avisoRespuesta = false;
+let avisoRespuesta = false, avisoSuper = 0;
+const PUNTO = '<i class="punto" aria-label="Tienes un aviso nuevo"></i>';
 const TIPO_COM = { problema: ["🐞", "Reportar un problema"], mejora: ["💡", "Pedir una mejora"], contacto: ["💬", "Contactar al equipo"] };
 const ESTADO_COM = { nuevo: "Enviado", visto: "Lo estamos revisando", resuelto: "Resuelto ✓" };
 async function revisarRespuestas(){
@@ -555,8 +609,41 @@ async function revisarRespuestas(){
   const { data } = await sb.from("comentarios").select("id, actualizado, respuesta").eq("user_id", uid).not("respuesta", "is", null).order("actualizado", { ascending: false }).limit(1);
   const ult = data && data[0], visto = localStorage.getItem("buzon-visto") || "";
   const antes = avisoRespuesta; avisoRespuesta = !!(ult && ult.actualizado > visto);
-  if (avisoRespuesta !== antes) { const b = document.getElementById("contactoBtn"); if (b && avisoRespuesta && !b.querySelector(".punto")) b.insertAdjacentHTML("beforeend", '<i class="punto" aria-label="Tienes una respuesta nueva"></i>'); }
+  if (avisoRespuesta && !antes) {
+    if (document.getElementById("contactoBtn")) pintarAvisos();
+    if (sessionStorage.getItem("aviso-resp") !== ult.actualizado) { sessionStorage.setItem("aviso-resp", ult.actualizado); avisoAccion("💬 Te contestaron tu mensaje", "Ver respuesta", () => abrirContacto()); }
+  }
 }
+// Súper admin: cuántos mensajes nuevos hay en el buzón de las tiendas
+async function revisarBuzonSuper(){
+  if (!soySuper) return;
+  const { data, error } = await sb.rpc("super_comentarios"); if (error || !data) return;
+  const n = data.filter(c => c.estado === "nuevo").length, antes = avisoSuper; avisoSuper = n;
+  if (n !== antes && document.getElementById("contactoBtn")) pintarAvisos();
+  if (n > antes && sessionStorage.getItem("aviso-super") !== String(n)) { sessionStorage.setItem("aviso-super", String(n)); avisoAccion(`📬 ${n} mensaje${n === 1 ? "" : "s"} nuevo${n === 1 ? "" : "s"} de las tiendas`, "Ver buzón", () => { location.href = "admin.html#buzon"; }); }
+}
+// Vuelve a dibujar puntos y contadores del encabezado sin recargar la sección
+function pintarAvisos(){
+  const c = document.getElementById("contactoBtn"), m = document.getElementById("masBtn"), menu = document.getElementById("masMenu"); if (!c) return;
+  c.querySelector(".punto")?.remove(); m.querySelector(".punto")?.remove();
+  if (avisoRespuesta) c.insertAdjacentHTML("beforeend", PUNTO);
+  if (avisoRespuesta || avisoSuper) m.insertAdjacentHTML("beforeend", PUNTO);
+  const it = menu.querySelector("[data-mas=contacto]"); it.querySelector(".nuevo")?.remove(); if (avisoRespuesta) it.insertAdjacentHTML("beforeend", ' <b class="nuevo">Te contestaron</b>');
+  const sl = document.querySelector(".super-link"), sm = menu.querySelector("a[href='admin.html']");
+  if (sl) { sl.querySelector(".cuenta-n")?.remove(); if (avisoSuper) sl.insertAdjacentHTML("beforeend", `<i class="cuenta-n" aria-label="${avisoSuper} mensajes nuevos en el buzón">${avisoSuper}</i>`); }
+  if (sm) { sm.querySelector(".nuevo")?.remove(); if (avisoSuper) sm.insertAdjacentHTML("beforeend", ` <b class="nuevo">${avisoSuper} nuevo${avisoSuper === 1 ? "" : "s"}</b>`); }
+}
+// Aviso flotante con botón (no se va solo hasta que lo cierras o lo abres)
+function avisoAccion(texto, boton, alTocar){
+  document.querySelector(".aviso-accion")?.remove();
+  const d = document.createElement("div"); d.className = "aviso-accion"; d.setAttribute("role", "status");
+  d.innerHTML = `<span>${esc(texto)}</span><button type="button" class="btn chico" data-a="ir">${esc(boton)}</button><button type="button" class="cerrar" data-a="x" aria-label="Cerrar aviso">✕</button>`;
+  d.onclick = e => { const b = e.target.closest("[data-a]"); if (!b) return; d.remove(); if (b.dataset.a === "ir") alTocar(); };
+  document.body.appendChild(d); requestAnimationFrame(() => d.classList.add("ver"));
+}
+// Revisa avisos nuevos cada 2 minutos y al volver a la pestaña
+setInterval(() => { if (document.visibilityState === "visible" && tienda) { revisarRespuestas(); revisarBuzonSuper(); } }, 120000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && tienda) { revisarRespuestas(); revisarBuzonSuper(); } });
 async function abrirContacto(tipo = "problema"){
   const fondo = document.createElement("div"); fondo.className = "msj-fondo"; document.body.appendChild(fondo);
   const cerrar = () => { fondo.remove(); document.removeEventListener("keydown", esc_); };
@@ -583,7 +670,7 @@ async function abrirContacto(tipo = "problema"){
       <div style="white-space:pre-wrap;margin-top:4px">${esc(c.texto)}</div><small class="mute">${new Date(c.creado).toLocaleString("es-MX", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}${c.tienda_nombre ? " · " + esc(c.tienda_nombre) : ""}</small>
       ${c.respuesta ? `<div class="resp"><b>Respuesta del equipo:</b><div style="white-space:pre-wrap">${esc(c.respuesta)}</div></div>` : ""}</div>`).join("") : "";
     if (data.length) localStorage.setItem("buzon-visto", data.reduce((m, c) => c.actualizado > m ? c.actualizado : m, ""));
-    avisoRespuesta = false; document.querySelector("#contactoBtn .punto")?.remove();
+    avisoRespuesta = false; pintarAvisos();
   };
   previos();
   document.getElementById("fContacto").onsubmit = async e => {
@@ -604,6 +691,8 @@ const GUIAS = {
     { titulo: "¡Bienvenido a tu panel! 👋", texto: "Te enseñamos en un minuto cómo funciona. Toca <b>Siguiente</b> o en cualquier parte de la pantalla." },
     { sel: ".tabs-caja", titulo: "Las secciones", texto: "Aquí cambias entre tu menú, opciones, promociones, diseño, datos de la tienda y más. Cada sección tiene su propia guía." },
     { sel: "#ayudaBtn", titulo: "¿Dudas? Toca Ayuda", texto: "En cualquier sección, este botón vuelve a mostrar la guía." },
+    { sel: "#buscaBtn", titulo: "Busca cualquier opción 🔍", texto: "Toca la lupa y escribe lo que quieres cambiar, por ejemplo <b>costo de envío</b>, y te llevamos directo ahí." },
+    { sel: "#masBtn", titulo: "Más opciones ☰", texto: "Aquí están <b>Contacto</b> (para reportarnos algo o pedir una mejora) y <b>Salir</b>. Si ves un punto amarillo, tienes un aviso nuevo." },
     { sel: "#buscaOp", titulo: "Busca cualquier opción 🔍", texto: "Escribe lo que quieres cambiar, por ejemplo <b>costo de envío</b>, y te llevamos directo ahí." },
     { sel: "#contactoBtn", titulo: "¿Algo falla o tienes una idea?", texto: "Desde aquí nos reportas un problema o nos pides una mejora. Te respondemos en el mismo lugar." },
     { sel: ".guia", titulo: "Primeros pasos", texto: "Tu lista de pendientes para dejar listo el menú. Toca <b>Ir</b> para saltar a cada uno." },
@@ -1849,7 +1938,7 @@ async function vistaClientes(){
       <div class="kpi"><b>${data.filter(c => c.acepta_promos).length}</b><span>aceptan promociones</span></div>
       <div class="kpi"><b>${data.filter(c => c.cumple_mes === mes).length}</b><span>cumplen años este mes</span></div></div>
     <div class="caja"><h2>Mensaje de promoción</h2>
-      <label>Escribe tu promoción. {nombre} se cambia por el nombre del cliente.<textarea id="promoTxt" maxlength="500">${esc(localStorage.getItem("promo-" + tienda.id) || `¡Hola {nombre}! En ${tienda.nombre} hoy tenemos 2x1 en lattes ☕. Te esperamos.`)}</textarea></label>
+      <label>Escribe tu promoción. {nombre} se cambia por el nombre del cliente.<textarea id="promoTxt" maxlength="500">${esc(localStorage.getItem("promo-" + tienda.id) || `¡Hola {nombre}! En ${tienda.nombre} tenemos una promoción especial para ti esta semana. Pásate a visitarnos o pídenos por WhatsApp. ¡Te esperamos! 👋`)}</textarea></label>
       <p class="mute" style="margin-bottom:0">Toca <b>WhatsApp</b> junto a cada cliente: se abre tu WhatsApp con el mensaje listo y tú lo envías. Solo aparece en quienes aceptaron recibir promociones.</p></div>
     <div class="caja"><h2>Clientes <button class="btn sec chico" id="csv" type="button"${data.length ? "" : " disabled"}>Descargar Excel (CSV)</button></h2>
     ${data.length ? `<div class="tabla"><table><thead><tr><th>Nombre</th><th>Celular</th><th>Cumpleaños</th><th>Promos</th><th>Registro</th><th></th></tr></thead><tbody>

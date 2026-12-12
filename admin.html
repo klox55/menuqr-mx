@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/img/icono.svg" type="image/svg+xml">
+<link rel="icon" href="/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta name="theme-color" content="#1f5a57">
 <meta name="robots" content="noindex">
 <title>Súper administrador</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -66,7 +70,16 @@ input,select{border:1px solid var(--line);background:var(--soft);border-radius:1
 .vistos{display:grid;gap:2px;font-size:13px;margin-top:6px}.vistos span{display:flex;justify-content:space-between;gap:10px;border-top:1px dashed var(--line);padding:4px 0}
 textarea{border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:9px 11px;min-height:90px;font:inherit;width:100%;resize:vertical}
 details summary{cursor:pointer;color:var(--vio);font-weight:700;padding:6px 0}
+header.top nav{display:flex;align-items:center;flex-wrap:wrap}
+.buzon-link{position:relative}.cuenta-n{font-style:normal;margin-left:6px;background:#f2b84b;color:#2b2118;border-radius:99px;font-size:11px;font-weight:800;padding:1px 7px;line-height:1.5}
 @media(max-width:600px){.miembro{grid-template-columns:minmax(0,1fr) auto}}
+/* Pulido: transiciones suaves, foco visible en campos y sombras ligeras */
+.btn,.tabs button,header.top .acciones-top a,header.top .acciones-top button{transition:transform .12s ease,filter .15s ease,background-color .15s ease,color .15s ease,box-shadow .15s ease}
+@media(hover:hover){.btn:hover{filter:brightness(1.07)}.tabs button:hover:not([aria-selected=true]),header.top .acciones-top a:hover,header.top .acciones-top button:not(.ayuda):hover{background:rgba(255,255,255,.12)}}
+.btn:active,.tabs button:active,header.top .acciones-top button:active{transform:scale(.97)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--vio);box-shadow:0 0 0 3px rgba(31,90,87,.18)}
+.caja{box-shadow:0 1px 2px rgba(59,42,30,.04),0 8px 22px rgba(59,42,30,.05)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -127,15 +140,26 @@ function pantallaLogin(msg){
 async function iniciar(){
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return pantallaLogin();
+  // La sesión guardada puede haberse cerrado desde otro dispositivo: confírmala con el servidor
+  if ((await sb.auth.getUser()).error) { await sb.auth.signOut({ scope: "local" }); return pantallaLogin("Tu sesión expiró o se cerró en otro dispositivo. Vuelve a entrar."); }
   const { data: esSuper } = await sb.rpc("es_super");
   if (!esSuper) return pantallaLogin("Esta cuenta no es de súper administrador. Usa el panel de tu tienda.");
   yo = session.user;
   await cargar(); pintar();
+  if (location.hash === "#buzon") $("buzon")?.scrollIntoView();
+  // Revisa el buzón cada 2 minutos: si llega algo nuevo, avisa y actualiza el contador
+  if (!iniciar.vigila) iniciar.vigila = setInterval(async () => {
+    if (document.visibilityState !== "visible" || !yo || document.querySelector(".modal-fondo") || document.activeElement?.matches("input,textarea,select")) return;
+    const r = await sb.rpc("super_comentarios"); if (r.error || !r.data) return;
+    const antes = (comentarios || []).filter(c => c.estado === "nuevo").length, n = r.data.filter(c => c.estado === "nuevo").length;
+    if (n > antes) { const y = scrollY; await cargar(); pintar(); scrollTo(0, y); toast(`📬 ${n - antes} mensaje${n - antes === 1 ? "" : "s"} nuevo${n - antes === 1 ? "" : "s"} en el buzón`); }
+  }, 120000);
 }
 async function cargar(){
   const [t, m, r, ms, ini, cm] = await Promise.all([sb.from("tiendas").select("id, slug, nombre, activa, whatsapp, creado, origen").order("nombre"), sb.rpc("super_miembros"), sb.rpc("super_resumen"), sb.rpc("super_mensajes"), sb.rpc("super_tienda_inicio"), sb.rpc("super_comentarios")]);
   const e = t.error || m.error || r.error || ms.error; if (e) toast("No se pudo cargar: " + e.message, true);
   comentarios = cm.error ? null : (cm.data || []);
+  { const n = (comentarios || []).filter(c => c.estado === "nuevo").length; document.title = (n ? `(${n}) ` : "") + "Súper administrador"; }
   tiendas = t.data || []; miembros = m.data || []; mensajes = ms.data || []; inicio = ini.error ? undefined : ini.data;
   resumen = Object.fromEntries((r.data || []).map(x => [x.id, x]));
   await cargarSupCli();
@@ -154,11 +178,18 @@ function vistaClientes(){
     ${d.top.length ? `<h3 style="margin:16px 0 6px">Clientes que más piden</h3><div class="tabla"><table><thead><tr><th>Cliente</th><th>Celular</th><th class="n">Pedidos</th><th class="n">Total</th><th>Dónde</th><th>Último</th></tr></thead>
       <tbody>${d.top.map(c => `<tr><td>${esc(c.nombre)}</td><td>${cel(c.celular)}</td><td class="n">${c.pedidos}</td><td class="n">${$$(c.total)}</td><td>${esc(c.tiendas)}</td><td>${hace(c.ultimo)}</td></tr>`).join("")}</tbody></table></div>` : ""}</section>`;
 }
+// Antes de cada acción renueva la sesión; si ya no es válida, regresa a la pantalla de entrada
+async function sesionVigente(){
+  const { data, error } = await sb.auth.refreshSession();
+  if (error || !data.session) { await sb.auth.signOut({ scope: "local" }); pantallaLogin("Tu sesión expiró o se cerró en otro dispositivo. Vuelve a entrar."); throw new Error("Tu sesión expiró. Vuelve a entrar."); }
+  return data.session;
+}
 async function llamar(cuerpo){
-  const { data: { session } } = await sb.auth.getSession();
+  const session = await sesionVigente();
   const r = await fetch(C.supabaseUrl.replace(/\/$/, "") + "/functions/v1/admin-usuarios", {
     method: "POST", headers: { "Content-Type": "application/json", apikey: C.supabaseKey, Authorization: "Bearer " + session.access_token }, body: JSON.stringify(cuerpo) });
   let j = {}; try { j = await r.json(); } catch (e) {}
+  if (r.status === 401 || /sesi[oó]n no v[aá]lida/i.test(j.error || "")) { await sb.auth.signOut({ scope: "local" }); pantallaLogin("Tu sesión expiró o se cerró en otro dispositivo. Vuelve a entrar."); throw new Error("Tu sesión expiró. Vuelve a entrar."); }
   if (!r.ok || j.error) throw new Error(j.error || ("Error " + r.status));
   return j;
 }
@@ -253,7 +284,7 @@ function eliminarTienda(t){
 
 function pintar(){
   const menuUrl = slug => new URL("./" + slug, location.href).href;
-  app.innerHTML = `<header class="top"><div class="wrap"><h1>Súper administrador</h1><nav><a href="panel.html">Ir al panel</a><button id="salir" type="button">Salir</button></nav></div></header>
+  app.innerHTML = `<header class="top"><div class="wrap"><h1>Súper administrador</h1><nav>${(() => { const n = (comentarios || []).filter(c => c.estado === "nuevo").length; return `<a href="#buzon" class="buzon-link">📬 Buzón${n ? `<i class="cuenta-n" aria-label="${n} mensajes nuevos">${n}</i>` : ""}</a>`; })()}<a href="panel.html">Ir al panel</a><button id="salir" type="button">Salir</button></nav></div></header>
   <main class="wrap">
     ${vistaCuenta()}
     ${vistaInicio()}
@@ -287,7 +318,7 @@ function pintar(){
     </div>`; }).join("")}
   </main>`;
 
-  $("salir").onclick = async () => { await sb.auth.signOut(); pantallaLogin(); };
+  $("salir").onclick = async () => { await sb.auth.signOut({ scope: "local" }); pantallaLogin(); };
   $("fClave").onsubmit = async e => {
     e.preventDefault(); const a = $("cNueva").value, b = $("cNueva2").value;
     if (a.length < 8) return toast("Mínimo 8 caracteres", true);

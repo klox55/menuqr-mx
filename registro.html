@@ -3,6 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/img/icono.svg" type="image/svg+xml">
+<link rel="icon" href="/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta name="description" content="Crea el menú digital de tu negocio con QR y pedidos por WhatsApp, sin comisiones.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Menú QR">
+<meta property="og:title" content="Crea tu menú digital gratis · Menú QR">
+<meta property="og:description" content="Crea el menú digital de tu negocio con QR y pedidos por WhatsApp, sin comisiones.">
+<meta property="og:image" content="https://menuqr-mx.netlify.app/img/og-menuqr.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="es_MX">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1f5a57">
 <title>Crea tu tienda · Menú QR</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -261,7 +275,7 @@ function avisoSuper(user){
     <p class="intro">Entraste con <b>${esc(user.email)}</b>. Si creas la tienda con esta cuenta, quedará ligada a tu súper admin: <b>es la misma cuenta y la misma contraseña</b>. Si después le cambias la contraseña "al dueño", también cambia la tuya.</p>
     <div class="ayuda"><span>¿La tienda es para otra persona? Toca <b>Usar otro correo</b> y crea la cuenta con el correo de esa persona (o créala desde el súper panel con "Dar acceso con un correo").</span></div>
     <div class="nav-pasos"><button class="btn" type="button" id="otroCorreo">Usar otro correo</button><button class="btn sec" type="button" id="conMiCuenta">Crearla con mi cuenta</button></div>`);
-  $("otroCorreo").onclick = async () => { await sb.auth.signOut(); pasoCuenta("nuevo"); };
+  $("otroCorreo").onclick = async () => { await sb.auth.signOut({ scope: "local" }); pasoCuenta("nuevo"); };
   $("conMiCuenta").onclick = () => { sessionStorage.setItem("registro-super-ok", user.id); despuesDeEntrar(); };
 }
 function yaTieneTienda(lista){
@@ -271,7 +285,7 @@ function yaTieneTienda(lista){
     <div class="nav-pasos"><a class="btn" href="panel.html">Ir a mi panel</a><button class="btn sec" type="button" id="otra">Crear otra tienda</button></div>
     <p style="margin-top:16px"><button class="btn texto" type="button" id="salir">Usar otra cuenta</button></p>`);
   $("otra").onclick = () => ir(1);
-  $("salir").onclick = async () => { await sb.auth.signOut(); pasoCuenta("entrar"); };
+  $("salir").onclick = async () => { await sb.auth.signOut({ scope: "local" }); pasoCuenta("entrar"); };
 }
 
 function ir(n){ paso = n; guardarAvance(); [pasoCuenta, pasoNegocio, pasoEstilo, pasoProductos, pasoOpciones, pasoPedidos, pasoListo][n](); }
