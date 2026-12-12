@@ -341,11 +341,11 @@ begin
         from public.encuestas e join public.pedidos p on p.id = e.pedido_id
         where e.tienda_id = p_tienda and e.creado >= desde order by e.creado desc limit 60) x), '[]'::json),
     'productos', coalesce((select json_agg(x order by x.prom desc, x.n desc) from (
-        select r.platillo_id, pl.nombre, round(avg(r.estrellas), 1) as prom, count(*) as n
+        select r.platillo_id, coalesce(pl.nombre->>'es', pl.nombre#>>'{}') as nombre, round(avg(r.estrellas), 1) as prom, count(*) as n
         from public.resenas r join public.platillos pl on pl.id = r.platillo_id
         where r.tienda_id = p_tienda and not r.oculta group by r.platillo_id, pl.nombre) x), '[]'::json),
     'resenas', coalesce((select json_agg(x order by x.creado desc) from (
-        select r.id, r.platillo_id, pl.nombre as producto, r.opcion, r.estrellas, r.comentario, r.nombre, r.oculta, r.creado
+        select r.id, r.platillo_id, coalesce(pl.nombre->>'es', pl.nombre#>>'{}') as producto, r.opcion, r.estrellas, r.comentario, r.nombre, r.oculta, r.creado
         from public.resenas r join public.platillos pl on pl.id = r.platillo_id
         where r.tienda_id = p_tienda and r.creado >= desde order by r.creado desc limit 80) x), '[]'::json));
 end $$;
