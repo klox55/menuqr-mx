@@ -219,6 +219,74 @@ header.top .tabs{flex-wrap:wrap;overflow:visible;width:100%;margin:0!important;p
   .tabs-flecha[disabled]{opacity:0;pointer-events:none}
   header.top .acciones-top a,header.top .acciones-top button{padding:8px 9px;font-size:13px}
 }
+/* Pedidos */
+.ped-tools{display:flex;gap:6px;align-items:center}.ped-tools select{width:auto;min-height:36px;padding:4px 8px;font-size:14px}
+.pill.nuevo-p{background:#f2b84b;color:#2b2118}
+.ped-lista{display:grid;gap:8px}
+.ped-item{display:grid;gap:4px;text-align:left;width:100%;border:1px solid var(--line);background:var(--soft);border-radius:14px;padding:12px 14px;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .12s}
+.ped-item:hover{border-color:#d9c6a5;box-shadow:0 6px 16px rgba(59,42,30,.08)}.ped-item:active{transform:scale(.99)}
+.ped-item.est-nuevo{border-left:5px solid #f2b84b;background:#fffaf0}.ped-item.con-msj{border-left:5px solid var(--vio)}
+.ped-top{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.ped-sub{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--mute);font-size:13.5px}.ped-sub b{color:var(--ink)}
+.msj-n{color:var(--vio);font-weight:700}
+.pill.est{font-size:12px}.pill.est-nuevo{background:#fbecc8;color:#7a5a12}.pill.est-aceptado,.pill.est-preparando{background:#e3eefc;color:#1f4f8a}.pill.est-listo,.pill.est-en_camino{background:#dff5e7;color:#14653a}.pill.est-entregado{background:#eee6da;color:#5a3a26}.pill.est-cancelado{background:#f6d6cf;color:#8a2a1e}
+.ped-fondo{position:fixed;inset:0;background:rgba(43,33,24,.55);z-index:45;display:grid;place-items:center;padding:12px;animation:menuEntra .15s ease-out}
+.ped-hoja{background:var(--bg);border-radius:20px;width:100%;max-width:640px;max-height:92vh;overflow:auto;padding:18px 18px 22px;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+@media(max-width:700px){.ped-fondo{padding:0;place-items:end stretch}.ped-hoja{max-height:94vh;border-radius:20px 20px 0 0}}
+.ped-cab{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;position:sticky;top:-18px;background:var(--bg);padding:4px 0 8px;z-index:2}
+.ped-cab h2{font-size:22px}
+.cerrar-x{border:0;background:var(--soft);border-radius:50%;width:40px;height:40px;font-size:24px;line-height:1;color:var(--ink);flex:none}
+.pasos-ped{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:8px 0 4px}
+.pasos-ped span{display:grid;justify-items:center;gap:2px;font-size:20px;padding:8px 2px;border-radius:12px;background:var(--soft);opacity:.55;text-align:center}
+.pasos-ped span small{font-size:11.5px;font-weight:700;color:var(--mute)}
+.pasos-ped span.hecho{opacity:1;background:#e8f3ee}.pasos-ped span.ahora{box-shadow:0 0 0 2px var(--vio)}
+.ped-cancel{background:#f6d6cf;color:#8a2a1e;border-radius:12px;padding:8px 12px;font-weight:700}
+.ped-sec{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}.ped-sec h3{font:700 15px Figtree,system-ui,sans-serif;margin:0 0 8px;color:var(--cafe)}.ped-sec p{margin:4px 0}
+.ped-sec a{color:var(--vio);font-weight:600}
+.ped-items{list-style:none;margin:0;padding:0;display:grid;gap:6px}.ped-items li{display:flex;justify-content:space-between;gap:10px}.ped-items small{display:block;color:var(--mute);font-size:13px}
+.ped-total{display:flex;justify-content:flex-end;gap:14px;align-items:baseline;font-size:16px;margin-top:8px!important}.ped-total span{color:var(--mute);font-size:14px}
+.est-btns{display:flex;flex-wrap:wrap;gap:6px}
+.est-aviso{margin-top:10px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:8px}
+.est-acc{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chat{display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto;background:var(--soft);border-radius:14px;padding:10px;margin-bottom:8px}
+.burbuja{max-width:82%;padding:8px 12px;border-radius:14px;display:grid;gap:2px;font-size:14.5px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.burbuja small{font-size:11px;color:var(--mute)}
+.burbuja.cliente{align-self:flex-start;background:#fff;border-bottom-left-radius:4px}
+.burbuja.tienda{align-self:flex-end;background:#dcefe8;border-bottom-right-radius:4px}
+.rapidas{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.rapidas::-webkit-scrollbar{display:none}
+.chip-r{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:6px 12px;font-size:13px;color:var(--cafe);white-space:nowrap}
+.chat-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}.chat-form textarea{min-height:44px;max-height:120px}
+.msj-edit{display:grid;gap:12px}.msj-edit textarea{min-height:56px}
+#msjPedidos summary{cursor:pointer;list-style:none}#msjPedidos summary::-webkit-details-marker{display:none}
+/* Opiniones */
+.op-top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
+.op-prom{display:grid;justify-items:center;gap:2px;padding:6px 14px}.op-prom b{font:700 44px/1 Lora,serif;color:var(--cafe)}.op-prom span{color:#e0a21b;font-size:18px;letter-spacing:2px}.op-prom small{color:var(--mute)}
+.op-barras{display:grid;gap:4px}.op-barras div{display:grid;grid-template-columns:36px minmax(0,1fr) 30px;gap:8px;align-items:center;font-size:13px;color:var(--mute)}
+.op-barras i{height:8px;background:var(--soft);border-radius:99px;overflow:hidden}.op-barras i b{display:block;height:100%;background:#e0a21b;border-radius:99px}
+.op-lista{display:grid;gap:8px}.op-item{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--soft);display:grid;gap:4px}
+.op-item p{margin:2px 0}.op-item.baja{border-left:5px solid var(--mal);background:#fff6f4}.op-item.oculta{opacity:.6}
+.op-item .btn.texto{justify-self:start}
+@media(max-width:520px){.op-top{grid-template-columns:1fr}}
+/* Funciones apagadas por el súper admin */
+.sin-f-ia .ia-box,.sin-f-regalos #fLealtad,.sin-f-mesas #fMesas{display:none!important}
+.aviso-funciones{background:#fff7e0;border-color:#efd9a6}
+/* Pestañas por categoría */
+.grupos-tab{display:none}
+.pasos-cfg{display:grid;gap:8px}.paso-cfg{display:flex;gap:10px;align-items:center}.paso-cfg .sw{display:flex;align-items:center;gap:6px;flex:none;min-width:64px;font-size:18px}.paso-cfg input[type=text]{flex:1;min-width:0}
+#cfgPedidos .fun{display:flex;gap:10px;align-items:flex-start;padding:0}#cfgPedidos input[type=checkbox]{width:22px;height:22px;accent-color:var(--vio);flex:none;margin:2px 0 0}#cfgPedidos .fun small{display:block;color:var(--mute);font-weight:400;margin-top:2px}
+header.top .tabs .tg{display:inline-flex;align-items:center;color:rgba(255,255,255,.62);font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;padding:0 6px 0 12px;margin-left:6px;border-left:1px solid rgba(255,255,255,.22);white-space:nowrap;min-height:44px}
+header.top .tabs .tg:first-child{border-left:0;margin-left:0;padding-left:4px}
+.cuenta-tab{font-style:normal;margin-left:6px;background:#f2b84b;color:#2b2118;border-radius:99px;font-size:11px;font-weight:800;padding:1px 7px;line-height:1.5}
+@media(max-width:700px){
+  .grupos-tab{display:flex;gap:5px;grid-column:1/-1;order:5;overflow-x:auto;scrollbar-width:none;margin:2px -16px 0;padding:0 16px}.grupos-tab::-webkit-scrollbar{display:none}
+  .grupos-tab button{flex:none;border:1px solid rgba(255,255,255,.28);background:none;color:#fff;border-radius:99px;padding:5px 10px;font-weight:700;font-size:13px;min-height:38px;display:inline-flex;gap:4px;align-items:center;transition:background-color .15s,color .15s}
+  @media (max-width:420px){.grupos-tab .g-largo{display:none}}
+  .grupos-tab button[aria-pressed=true]{background:#fff;color:var(--vio);border-color:#fff}
+  header.top .tabs-caja{order:6}
+  header.top .tabs .tg{display:none}
+  header.top .tabs[data-gm="menu"] [data-g]:not([data-g="menu"]),header.top .tabs[data-gm="tienda"] [data-g]:not([data-g="tienda"]),header.top .tabs[data-gm="ventas"] [data-g]:not([data-g="ventas"]){display:none}
+  header.top .tabs button{padding:8px 12px;min-height:40px;font-size:14px}
+}
 /* Avisos y menú ☰ del encabezado */
 header.top .acciones-top .mas-btn,header.top .acciones-top .busca-btn{display:none}
 header.top .acciones-top{position:relative}
@@ -286,6 +354,19 @@ const ERROR_ENLACE = HASH.get("error_description") || new URLSearchParams(locati
 const sb = supabase.createClient(C.supabaseUrl, C.supabaseKey);
 sb.auth.onAuthStateChange(ev => { if (ev === "PASSWORD_RECOVERY") { RECUPERANDO = true; setTimeout(pantallaNuevaClave, 0); } });
 let tiendas = [], tienda = null, cats = [], plats = [], grupos = [], paquetes = [], paquetesListos = false, soySuper = false, tab = "menu";
+/* Pestañas agrupadas por categoría. En computadora se ven todas (con su categoría); en celular, primero eliges la categoría. */
+const GRUPOS_TAB = [
+  ["menu", "🍽️ Mi menú", [["menu", "Menú y precios"], ["opciones", "Opciones"], ["promos", "Promociones"]]],
+  ["tienda", "🏪 Mi tienda", [["tienda", "Mi tienda"], ["diseno", "Diseño"], ["publicar", "Publicar"], ["historial", "Historial"]]],
+  ["ventas", "📈 Ventas y clientes", [["pedidos", "Pedidos"], ["caja", "Caja · regalos"], ["clientes", "Clientes"], ["opiniones", "Opiniones"], ["stats", "Estadísticas"]]]
+];
+const TAB_FUNCION = { promos: "promos", caja: "regalos", pedidos: "seguimiento", opiniones: "opiniones", stats: "stats" };
+const fOn = k => API.fOn(tienda, k);
+// Pedidos y Opiniones necesitan la migración 16 (columna "funciones" en tiendas)
+const conPedidos = () => !!tienda && "funciones" in tienda;
+const tabVisible = k => (!TAB_FUNCION[k] || fOn(TAB_FUNCION[k])) && (!["pedidos", "opiniones"].includes(k) || conPedidos());
+const grupoDeTab = k => (GRUPOS_TAB.find(g => g[2].some(([x]) => x === k)) || GRUPOS_TAB[0])[0];
+let avisoPedidos = 0;
 
 /* ---------- Fotos: subir desde el equipo o tomar con la cámara ---------- */
 const esMovil = matchMedia("(pointer:coarse)").matches;
@@ -419,7 +500,7 @@ async function iniciar(){
   if (!tiendas.length) { app.innerHTML = `<div class="login"><h1>Aún no tienes tienda</h1><p class="mute">Tu cuenta todavía no administra ninguna tienda. Créala gratis en unos minutos; te guiamos paso a paso.</p><a class="btn" href="registro.html?otra=1" style="text-align:center;text-decoration:none;display:grid;place-items:center">Crear mi tienda</a><button class="btn sec" type="button" id="salirSin">Usar otra cuenta</button></div>`; document.getElementById("salirSin").onclick = async () => { await sb.auth.signOut({ scope: "local" }); pantallaLogin(); }; return; }
   const guardada = localStorage.getItem("panel-tienda");
   tienda = tiendas.find(t => t.id === guardada) || tiendas[0];
-  await cargarMenu(); pintar(); verMensajes(); revisarRespuestas(); revisarBuzonSuper();
+  await cargarMenu(); pintar(); verMensajes(); revisarRespuestas(); revisarBuzonSuper(); revisarPedidos();
 }
 
 /* ---------- Mensajes del administrador (ventana emergente con "visto") ---------- */
@@ -455,17 +536,21 @@ async function cargarMenu(){
 
 /* ---------- Estructura ---------- */
 function pintar(){
+  if (!tabVisible(tab)) tab = "menu";
+  API.FUNCIONES.forEach(([k]) => document.body.classList.toggle("sin-f-" + k, !fOn(k)));
   app.innerHTML = `<header class="top"><div class="wrap">
       <h1>${tiendas.length > 1 ? `<select id="selTienda" aria-label="Tienda">${tiendas.map(t => `<option value="${t.id}"${t.id === tienda.id ? " selected" : ""}>${esc(t.nombre)}</option>`).join("")}</select>` : esc(tienda.nombre)}</h1>
       <div class="busca-op" role="search"><input id="buscaOp" type="search" autocomplete="off" placeholder="🔍 Buscar una opción (ej. costo de envío)" aria-label="Buscar una opción del panel" aria-controls="buscaRes" aria-expanded="false"><div class="busca-res" id="buscaRes" role="listbox" hidden></div></div>
       <div class="acciones-top"><button type="button" class="busca-btn" id="buscaBtn" aria-label="Buscar una opción" aria-expanded="false" aria-controls="buscaOp">🔍</button><button type="button" class="ayuda contacto-btn quita-movil" id="contactoBtn" title="Reportar un problema, pedir una mejora o contactarnos">💬 Contacto${avisoRespuesta ? PUNTO : ""}</button><button type="button" class="ayuda" id="ayudaBtn" title="Ver cómo funciona esta sección">❓ Ayuda</button>${soySuper ? `<a class="quita-movil super-link" href="admin.html">Súper admin${avisoSuper ? `<i class="cuenta-n" aria-label="${avisoSuper} mensajes nuevos en el buzón">${avisoSuper}</i>` : ""}</a>` : ""}<button id="salir" type="button" class="quita-movil">Salir</button>
         <button type="button" class="mas-btn" id="masBtn" aria-haspopup="true" aria-expanded="false" aria-controls="masMenu" aria-label="Más opciones">☰${avisoRespuesta || avisoSuper ? PUNTO : ""}</button>
         <div class="mas-menu" id="masMenu" hidden><button type="button" data-mas="contacto">💬 Contacto${avisoRespuesta ? ' <b class="nuevo">Te contestaron</b>' : ""}</button>${soySuper ? `<a href="admin.html">🛡️ Súper admin${avisoSuper ? ` <b class="nuevo">${avisoSuper} nuevo${avisoSuper === 1 ? "" : "s"}</b>` : ""}</a>` : ""}<button type="button" data-mas="salir">🚪 Salir</button></div></div>
+      <div class="grupos-tab" role="group" aria-label="Categorías del panel">${GRUPOS_TAB.filter(([, , ts]) => ts.some(([k]) => tabVisible(k))).map(([g, n]) => `<button type="button" data-grupo="${g}" aria-pressed="${grupoDeTab(tab) === g}">${n.replace(" y clientes", '<span class="g-largo"> y clientes</span>')}${g === "ventas" ? `<i class="cuenta-tab" id="cuentaVentas"${avisoPedidos ? "" : " hidden"}>${avisoPedidos || ""}</i>` : ""}</button>`).join("")}</div>
       <div class="tabs-caja"><button type="button" class="tabs-flecha izq" aria-label="Ver secciones anteriores">‹</button>
-      <nav class="tabs" role="tablist">${[["menu","Menú y precios"],["opciones","Opciones"],["promos","Promociones"],["diseno","Diseño"],["tienda","Mi tienda"],["caja","Caja · regalos"],["clientes","Clientes"],["publicar","Publicar"],["stats","Estadísticas"],["historial","Historial"]].map(([k, v]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${v}</button>`).join("")}</nav>
+      <nav class="tabs" role="tablist" data-gm="${grupoDeTab(tab)}">${GRUPOS_TAB.map(([g, n, ts]) => { const vis = ts.filter(([k]) => tabVisible(k)); return vis.length ? `<span class="tg" data-g="${g}" aria-hidden="true">${n}</span>` + vis.map(([k, v]) => `<button role="tab" data-tab="${k}" data-g="${g}" aria-selected="${tab === k}">${v}${k === "pedidos" ? `<i class="cuenta-tab" id="cuentaPed"${avisoPedidos ? "" : " hidden"}>${avisoPedidos || ""}</i>` : ""}</button>`).join("") : ""; }).join("")}</nav>
       <button type="button" class="tabs-flecha der" aria-label="Ver más secciones">›</button></div></div></header>
     <main class="wrap" id="cuerpo"></main>`;
   document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { tab = b.dataset.tab; pintar(); });
+  document.querySelectorAll("[data-grupo]").forEach(b => b.onclick = () => { const g = GRUPOS_TAB.find(x => x[0] === b.dataset.grupo); const k = g && g[2].find(([k]) => tabVisible(k)); if (k) { tab = k[0]; pintar(); } });
   { const nav = app.querySelector(".tabs"), sb2 = nav && nav.querySelector("[aria-selected=true]"), [fi, fd] = app.querySelectorAll(".tabs-flecha");
     const flechas = () => { const max = nav.scrollWidth - nav.clientWidth; fi.disabled = nav.scrollLeft <= 4; fd.disabled = nav.scrollLeft >= max - 4; };
     if (sb2 && nav.scrollWidth > nav.clientWidth) { nav.style.scrollBehavior = "auto"; nav.scrollLeft = sb2.offsetLeft - nav.offsetLeft - (nav.clientWidth - sb2.offsetWidth) / 2; nav.style.scrollBehavior = ""; }
@@ -478,9 +563,9 @@ function pintar(){
   activarBuscador(); activarMenuMas();
   document.getElementById("salir").onclick = async () => { await sb.auth.signOut({ scope: "local" }); pantallaLogin(); };
   const sel = document.getElementById("selTienda");
-  if (sel) sel.onchange = async () => { sel.disabled = true; tienda = tiendas.find(t => t.id === sel.value); localStorage.setItem("panel-tienda", tienda.id); await cargarMenu(); pintar(); };
+  if (sel) sel.onchange = async () => { sel.disabled = true; tienda = tiendas.find(t => t.id === sel.value); localStorage.setItem("panel-tienda", tienda.id); pedAntes = null; avisoPedidos = 0; await cargarMenu(); pintar(); revisarPedidos(); };
   const cu = document.getElementById("cuerpo"); cu.oninput = null;
-  ({ menu: vistaMenu, opciones: vistaOpciones, promos: vistaPromos, diseno: vistaDiseno, tienda: vistaTienda, caja: vistaCaja, clientes: vistaClientes, publicar: vistaPublicar, stats: vistaEstadisticas, historial: vistaHistorial })[tab]();
+  ({ menu: vistaMenu, opciones: vistaOpciones, promos: vistaPromos, diseno: vistaDiseno, tienda: vistaTienda, caja: vistaCaja, clientes: vistaClientes, publicar: vistaPublicar, stats: vistaEstadisticas, historial: vistaHistorial, pedidos: vistaPedidos, opiniones: vistaOpiniones })[tab]();
   guiaDe(tab, false);
 }
 
@@ -523,6 +608,10 @@ const OPCIONES = [
   ["Link de pago", "link pago mercado pago clip tarjeta en linea", "tienda", '[data-pago="link"]'],
   ["Regalos y lealtad", "regalo bienvenida cumpleanos cortesia visitas lealtad", "tienda", "#fLealtad"],
   ["Aviso de privacidad", "privacidad datos personales responsable", "tienda", "#fPriv"],
+  ["Pedidos de clientes", "pedidos ordenes nuevos aceptar listo entregado estado chat", "pedidos", "#pedFiltro"],
+  ["Mensajes predefinidos de pedidos", "mensajes predefinidos plantillas aceptado listo camino entregado respuesta rapida", "pedidos", "#msjPedidos"],
+  ["Encuestas y opiniones", "encuesta opinion satisfaccion calificacion estrellas reseñas resenas comentarios", "opiniones", "#opResumen"],
+  ["Estrellas en el menú", "estrellas calificaciones resenas mostrar menu ranking", "opiniones", "#opMostrar"],
   ["Canjear regalo en caja", "caja canjear validar codigo cupon visita sello", "caja", "#fCaja"],
   ["Lista de clientes", "clientes registrados lista excel csv descargar", "clientes", "#csv"],
   ["Mensaje de promoción a clientes", "promocion mensaje clientes enviar whatsapp", "clientes", "#promoTxt"],
@@ -536,7 +625,7 @@ const OPCIONES = [
   ["Ver la guía de esta sección", "ayuda guia tutorial como funciona", "_ayuda", ""],
   ["Cerrar sesión", "salir cerrar sesion logout", "_salir", ""]
 ];
-const NOMBRE_TAB = { menu: "Menú y precios", opciones: "Opciones", promos: "Promociones", diseno: "Diseño", tienda: "Mi tienda", caja: "Caja · regalos", clientes: "Clientes", publicar: "Publicar", stats: "Estadísticas", historial: "Historial", _contacto: "Contacto", _ayuda: "Ayuda", _salir: "Cuenta" };
+const NOMBRE_TAB = { pedidos: "Pedidos", opiniones: "Opiniones", menu: "Menú y precios", opciones: "Opciones", promos: "Promociones", diseno: "Diseño", tienda: "Mi tienda", caja: "Caja · regalos", clientes: "Clientes", publicar: "Publicar", stats: "Estadísticas", historial: "Historial", _contacto: "Contacto", _ayuda: "Ayuda", _salir: "Cuenta" };
 const sinAcentos = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 function buscarOpciones(q){
   const ps = sinAcentos(q).split(/[^a-z0-9ñ]+/).filter(w => w.length > 1 && !["de", "la", "el", "los", "las", "en", "mi", "mis", "por", "para", "con", "un", "una", "y", "del", "al", "como"].includes(w));
@@ -689,7 +778,8 @@ async function abrirContacto(tipo = "problema"){
 const GUIAS = {
   menu: [
     { titulo: "¡Bienvenido a tu panel! 👋", texto: "Te enseñamos en un minuto cómo funciona. Toca <b>Siguiente</b> o en cualquier parte de la pantalla." },
-    { sel: ".tabs-caja", titulo: "Las secciones", texto: "Aquí cambias entre tu menú, opciones, promociones, diseño, datos de la tienda y más. Cada sección tiene su propia guía." },
+    { sel: ".grupos-tab", titulo: "Las categorías", texto: "Tu panel está ordenado en 3 grupos: <b>Mi menú</b>, <b>Mi tienda</b> y <b>Ventas y clientes</b>. Toca uno para ver sus secciones." },
+    { sel: ".tabs-caja", titulo: "Las secciones", texto: "Aquí cambias entre tu menú, opciones, promociones, diseño, pedidos, opiniones y más. Cada sección tiene su propia guía." },
     { sel: "#ayudaBtn", titulo: "¿Dudas? Toca Ayuda", texto: "En cualquier sección, este botón vuelve a mostrar la guía." },
     { sel: "#buscaBtn", titulo: "Busca cualquier opción 🔍", texto: "Toca la lupa y escribe lo que quieres cambiar, por ejemplo <b>costo de envío</b>, y te llevamos directo ahí." },
     { sel: "#masBtn", titulo: "Más opciones ☰", texto: "Aquí están <b>Contacto</b> (para reportarnos algo o pedir una mejora) y <b>Salir</b>. Si ves un punto amarillo, tienes un aviso nuevo." },
@@ -734,6 +824,16 @@ const GUIAS = {
     { sel: "#fEntregas", titulo: "Formas de entrega y envío", texto: "Elige si haces envíos, servicio en mesa o para recoger, el costo de envío y desde cuánto es gratis." },
     { sel: "#fPago", titulo: "Formas de pago", texto: "Elige cómo te pagan. Si aceptas transferencia, pon tu CLABE y el cliente la podrá copiar." },
     { sel: "#fLealtad", titulo: "Regalos", texto: "Define el regalo por registrarse, el de cumpleaños y la cortesía por visitas." }
+  ],
+  pedidos: [
+    { titulo: "Tus pedidos 📦", texto: "Aquí llega cada pedido que te mandan por WhatsApp, con productos, datos del cliente y dirección." },
+    { sel: "#pedFiltro", titulo: "Filtros", texto: "Pendientes, los de hoy o los ya entregados." },
+    { sel: ".ped-item", titulo: "Abre un pedido", texto: "Cámbiale el estado (Aceptado, Listo, En camino…). El cliente lo ve en su link y le puedes avisar por WhatsApp con un toque." },
+    { sel: "#msjPedidos", titulo: "Tus mensajes", texto: "Personaliza los textos que se mandan en cada estado." }
+  ],
+  opiniones: [
+    { titulo: "Opiniones ⭐", texto: "Lo que tus clientes calificaron: el pedido en general y cada producto." },
+    { sel: "#opMostrar", titulo: "Estrellas en tu menú", texto: "Prende o apaga las calificaciones que ven tus clientes en el menú." }
   ],
   caja: [
     { titulo: "Caja: regalos y visitas", texto: "Cuando un cliente te enseñe su código, escríbelo aquí para ver si es válido y marcarlo como usado. También aquí sumas sus visitas." },
@@ -1532,7 +1632,8 @@ function cajaPagos(){
 function vistaTienda(){
   const t = tienda, h = t.horario || {}, tm = t.tema || {};
   const campo = (k, etiqueta, v, extra = "") => `<label>${etiqueta}<input data-t="${k}" value="${esc(v ?? "")}" ${extra}></label>`;
-  document.getElementById("cuerpo").innerHTML = `
+  const apagadas = API.FUNCIONES.filter(([k]) => !fOn(k));
+  document.getElementById("cuerpo").innerHTML = (apagadas.length ? `<div class="caja aviso-funciones"><b>🔒 Funciones no disponibles en tu plan</b><p class="mute" style="margin:6px 0 0">${apagadas.map(([, n]) => esc(n)).join(" · ")}</p><p class="mute" style="margin:6px 0 0;font-size:13px">Si las necesitas, escríbenos desde 💬 Contacto.</p></div>` : "") + `
     <div class="caja" id="cajaQR"><h2>Código QR de tu menú</h2><div class="qr"><canvas id="qr" width="320" height="320"></canvas>
       <div><p style="margin:0 0 6px"><b>${esc(urlMenu())}</b></p><p class="mute">Imprímelo en las mesas y el mostrador. Este enlace no cambia aunque actualices precios.</p>
       <div class="botones-qr"><button class="btn sec chico" id="bajarQr" type="button">Descargar solo el QR (PNG)</button></div></div></div>
@@ -1960,6 +2061,222 @@ async function vistaClientes(){
     const csv = "﻿" + filas.map(f => f.map(v => `"${String(v).replace(/^([=+\-@])/, "'$1").replace(/"/g, '""')}"`).join(",")).join("\n");
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "clientes-" + tienda.slug + ".csv"; a.click();
   };
+}
+
+/* ---------- Pedidos: administrador con estados, chat y mensajes predefinidos ---------- */
+const ESTADOS_PED = { nuevo: ["🆕", "Nuevo"], aceptado: ["👍", "Aceptado"], preparando: ["👩‍🍳", "En preparación"], listo: ["✅", "Listo"], en_camino: ["🛵", "En camino"], entregado: ["🎉", "Entregado"], cancelado: ["✖️", "Cancelado"] };
+const cfgPed = () => (tienda && tienda.pedido_config) || {};
+const nomEst = (k, modo) => k === "nuevo" ? "Nuevo" : API.nombrePaso(cfgPed(), k, modo);
+const MODO_PED = { domicilio: "🛵 A domicilio", recoger: "🛍️ Para recoger", mesa: "🍽️ En mesa" };
+// Textos de la plataforma: cada tienda los puede cambiar (tiendas.mensajes_pedido) y regresar al original.
+const MSJ_PEDIDO = {
+  aceptado: ["👍 Aceptado", "¡Hola {nombre}! 👋 Recibimos tu pedido #{pedido} en {tienda} y ya lo estamos tomando. Total: {total}. Puedes seguirlo aquí: {link}"],
+  preparando: ["👩‍🍳 En preparación", "{nombre}, tu pedido #{pedido} ya se está preparando 👩‍🍳"],
+  listo: ["✅ Listo", "¡{nombre}, tu pedido #{pedido} está listo! 🎉 Ya puedes pasar por él."],
+  en_camino: ["🛵 En camino", "{nombre}, tu pedido #{pedido} ya va en camino 🛵. Llega en unos minutos."],
+  entregado: ["🎉 Entregado", "¡Gracias por tu compra, {nombre}! 💛 Esperamos que lo disfrutes."],
+  cancelado: ["✖️ Cancelado", "{nombre}, lo sentimos: tuvimos que cancelar tu pedido #{pedido}. Escríbenos si tienes dudas."],
+  opinion: ["⭐ Pedir opinión", "{nombre}, ¿qué tal estuvo tu pedido? ⭐ Nos ayudas mucho calificándolo aquí, toma 30 segundos: {link}#opinion"],
+  rapido1: ["💬 Respuesta rápida 1", "Tu pedido llega en unos 15 minutos 🛵"],
+  rapido2: ["💬 Respuesta rápida 2", "¿Nos confirmas tu dirección, por favor? 🙏"],
+  rapido3: ["💬 Respuesta rápida 3", "Se nos terminó un producto de tu pedido. ¿Te lo cambiamos por otro?"]
+};
+const textoMsj = k => { const m = tienda.mensajes_pedido || {}; return typeof m[k] === "string" && m[k].trim() ? m[k] : MSJ_PEDIDO[k][1]; };
+const linkPedido = c => new URL("./pedido?c=" + encodeURIComponent(c), location.href).href;
+const $$p = n => n == null ? "" : "$" + Number(n).toLocaleString("es-MX", { minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: 2 });
+function llenarMsj(txt, p){
+  return txt.replace(/\{nombre\}/gi, (p.nombre || p.cliente_nombre || "").split(" ")[0] || "")
+    .replace(/\{pedido\}/gi, p.id).replace(/\{tienda\}/gi, tienda.nombre).replace(/\{total\}/gi, $$p(p.total))
+    .replace(/\{link\}/gi, linkPedido(p.codigo)).replace(/ ,/g, ",").replace(/¡Hola !/g, "¡Hola!").trim();
+}
+const waCliente = (tel, txt) => { const t = String(tel || "").replace(/\D/g, ""); return t ? "https://wa.me/" + (t.length === 10 ? "52" + t : t) + "?text=" + encodeURIComponent(txt) : ""; };
+const horaCorta = d => { const x = new Date(d), hoy = new Date(); return x.toDateString() === hoy.toDateString() ? x.toLocaleTimeString("es-MX", { hour: "numeric", minute: "2-digit" }) : x.toLocaleString("es-MX", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }); };
+let filtroPed = localStorage.getItem("filtro-pedidos") || "pendientes", tPed = null;
+async function vistaPedidos(){
+  const cuerpo = document.getElementById("cuerpo"); cuerpo.onchange = cuerpo.onclick = null; clearInterval(tPed);
+  if (!cuerpo.querySelector("#pedLista")) cuerpo.innerHTML = `<p class="mute">Cargando pedidos…</p>`;
+  const { data, error } = await sb.rpc("tienda_pedidos", { p_tienda: tienda.id, p_filtro: filtroPed, p_limite: 150 });
+  if (tab !== "pedidos") return;
+  if (error) { cuerpo.innerHTML = `<div class="caja"><h2>Pedidos</h2><p class="err">${/tienda_pedidos|Could not find/.test(error.message) ? "Falta correr la migración 16 en Supabase." : esc(error.message)}</p></div>`; return; }
+  marcarPedidos(data.nuevos + data.sin_leer);
+  const L = data.lista || [];
+  cuerpo.innerHTML = `<div class="caja"><h2>Pedidos ${data.nuevos ? `<span class="pill nuevo-p">${data.nuevos} nuevo${data.nuevos === 1 ? "" : "s"}</span>` : ""}
+      <span class="ped-tools"><select id="pedFiltro" aria-label="Qué pedidos ver">${[["pendientes", "Pendientes"], ["hoy", "De hoy"], ["entregados", "Entregados"], ["todos", "Todos (60 días)"]].map(([v, n]) => `<option value="${v}"${filtroPed === v ? " selected" : ""}>${n}</option>`).join("")}</select>
+      <button type="button" class="btn sec chico" id="pedRecargar" title="Actualizar">🔄</button></span></h2>
+    <p class="mute" style="margin-top:0">${cfgPed().directo ? "Los clientes hacen su pedido desde tu menú y llega directo aquí (no por WhatsApp). Deja esta pestaña abierta para escuchar el aviso." : "Cada pedido que te mandan por WhatsApp aparece aquí."} Ábrelo para cambiar su estado y avisarle al cliente; él lo ve en su link de seguimiento.</p>
+    <div class="ped-lista" id="pedLista">${L.length ? L.map(p => `<button type="button" class="ped-item est-${p.estado}${p.sin_leer ? " con-msj" : ""}" data-ped="${p.id}">
+        <span class="ped-top"><b>#${p.id} · ${esc(p.cliente_nombre || "Cliente")}</b><span class="pill est est-${p.estado}">${ESTADOS_PED[p.estado][0]} ${esc(nomEst(p.estado, p.modo))}</span></span>
+        <span class="ped-sub">${MODO_PED[p.modo] || ""}${p.mesa ? " " + p.mesa : ""}${p.colonia ? " · " + esc(p.colonia) : ""} · ${p.piezas || 0} pza${p.piezas === 1 ? "" : "s"} · <b>${$$p(p.total)}</b></span>
+        <span class="ped-sub"><span>🕒 ${horaCorta(p.creado)}</span>${p.sin_leer ? `<span class="msj-n">💬 ${p.sin_leer} mensaje${p.sin_leer === 1 ? "" : "s"} nuevo${p.sin_leer === 1 ? "" : "s"}</span>` : ""}${p.estrellas ? `<span>${"⭐".repeat(p.estrellas)}</span>` : ""}</span></button>`).join("")
+      : `<p class="mute">${filtroPed === "pendientes" ? "No tienes pedidos pendientes. 🎉" : "No hay pedidos en este filtro."}</p>`}</div></div>
+    <details class="caja" id="cfgPedidos"${cfgPed().directo === undefined ? " open" : ""}><summary><b>⚙️ Cómo recibes pedidos y pasos del seguimiento</b></summary>
+      <label class="fun" style="margin-top:10px"><input type="checkbox" id="pedDirecto"${cfgPed().directo ? " checked" : ""}><span><b>Recibir pedidos directo aquí, sin WhatsApp</b><small>El botón del menú dice "Realizar pedido". El cliente ve su link de seguimiento al instante y a ti te llega a esta pestaña con sonido${"Notification" in window ? " y notificación" : ""}.</small></span></label>
+      ${"Notification" in window ? `<p style="margin:8px 0 0"><button type="button" class="btn sec chico" id="pedNotif"${Notification.permission === "granted" ? " disabled" : ""}>${Notification.permission === "granted" ? "🔔 Notificaciones activadas" : "🔔 Activar notificaciones de pedidos"}</button></p>` : ""}
+      <h3 style="margin:16px 0 4px;font-size:15px">Pasos que ve tu cliente</h3>
+      <p class="mute" style="margin:0 0 8px">Apaga los que no uses y cámbiales el nombre si quieres. "En camino" es para domicilio; "Listo" para recoger y mesa.</p>
+      <div class="pasos-cfg">${["aceptado", "preparando", "listo", "en_camino", "entregado"].map(k => { const c = (cfgPed().estados || {})[k] || {}; return `<div class="paso-cfg"><label class="sw"><input type="checkbox" data-paso-on="${k}"${k === "entregado" ? " checked disabled" : API.pasoOn(cfgPed(), k) ? " checked" : ""}><span>${ESTADOS_PED[k][0]}</span></label><input type="text" data-paso-nom="${k}" maxlength="30" placeholder="${esc(API.NOMBRE_PASO[k])}" value="${esc(c.nombre || "")}" aria-label="Nombre del paso ${esc(API.NOMBRE_PASO[k])}"></div>`; }).join("")}</div>
+    </details>
+    <details class="caja" id="msjPedidos"><summary><b>✏️ Mensajes de pedidos</b> <span class="mute">· los textos que se mandan en cada estado</span></summary>
+      <p class="mute">Puedes usar <b>{nombre}</b>, <b>{pedido}</b>, <b>{total}</b>, <b>{tienda}</b> y <b>{link}</b> (el link donde el cliente sigue su pedido y te escribe). Se guardan solos.</p>
+      <div class="msj-edit">${Object.entries(MSJ_PEDIDO).map(([k, [n]]) => `<label>${n}<textarea data-msj="${k}" maxlength="500" rows="2">${esc(textoMsj(k))}</textarea><button type="button" class="btn texto" data-restaurar="${k}"${textoMsj(k) === MSJ_PEDIDO[k][1] ? " hidden" : ""}>↺ Regresar al texto original</button></label>`).join("")}</div></details>`;
+  document.getElementById("pedFiltro").onchange = e => { filtroPed = e.target.value; localStorage.setItem("filtro-pedidos", filtroPed); vistaPedidos(); };
+  document.getElementById("pedRecargar").onclick = () => vistaPedidos();
+  const nb = document.getElementById("pedNotif");
+  if (nb) nb.onclick = async () => { const r = await Notification.requestPermission(); if (r === "granted") { nb.disabled = true; nb.textContent = "🔔 Notificaciones activadas"; toast("Te avisaremos de cada pedido ✓"); } else toast("El navegador no dio permiso para notificaciones", true); };
+  let tC = null;
+  async function guardarCfg(){
+    const c = { ...cfgPed(), directo: document.getElementById("pedDirecto").checked, estados: {} };
+    cuerpo.querySelectorAll("[data-paso-nom]").forEach(i => { const k = i.dataset.pasoNom, on = cuerpo.querySelector(`[data-paso-on="${k}"]`).checked, n = i.value.trim().slice(0, 30);
+      if (!on && k !== "entregado" || n) c.estados[k] = { ...(on || k === "entregado" ? {} : { on: false }), ...(n ? { nombre: n } : {}) }; });
+    const r = await sb.from("tiendas").update({ pedido_config: c }).eq("id", tienda.id).select().single();
+    if (r.error) return toast("No se guardó: " + (/pedido_config/.test(r.error.message) ? "falta correr la migración 16 en Supabase." : r.error.message), true);
+    Object.assign(tienda, r.data); toast("Guardado ✓");
+  }
+  document.getElementById("cfgPedidos").addEventListener("change", e => { if (e.target.matches("#pedDirecto,[data-paso-on]")) { guardarCfg().then(() => { if (e.target.id === "pedDirecto") vistaPedidos(); }); } });
+  document.getElementById("cfgPedidos").addEventListener("input", e => { if (e.target.matches("[data-paso-nom]")) { clearTimeout(tC); tC = setTimeout(guardarCfg, 800); } });
+  cuerpo.onclick = e => {
+    const b = e.target.closest("[data-ped]"); if (b) return abrirPedido(+b.dataset.ped);
+    const r = e.target.closest("[data-restaurar]"); if (r) { const ta = cuerpo.querySelector(`[data-msj="${r.dataset.restaurar}"]`); ta.value = MSJ_PEDIDO[r.dataset.restaurar][1]; guardarMsjs(); r.hidden = true; }
+  };
+  let tG = null;
+  cuerpo.oninput = e => { const ta = e.target.closest("[data-msj]"); if (!ta) return; cuerpo.querySelector(`[data-restaurar="${ta.dataset.msj}"]`).hidden = ta.value.trim() === MSJ_PEDIDO[ta.dataset.msj][1]; clearTimeout(tG); tG = setTimeout(guardarMsjs, 700); };
+  async function guardarMsjs(){
+    const m = {}; cuerpo.querySelectorAll("[data-msj]").forEach(t => { const v = t.value.trim(); if (v && v !== MSJ_PEDIDO[t.dataset.msj][1]) m[t.dataset.msj] = v.slice(0, 500); });
+    const r = await sb.from("tiendas").update({ mensajes_pedido: m }).eq("id", tienda.id).select().single();
+    if (r.error) return toast("No se guardó: " + r.error.message, true);
+    Object.assign(tienda, r.data); toast("Guardado ✓");
+  }
+  tPed = setInterval(() => { if (tab !== "pedidos") return clearInterval(tPed); if (document.visibilityState === "visible" && !document.querySelector(".ped-fondo") && !cuerpo.contains(document.activeElement) ) vistaPedidos(); }, 30000);
+}
+function marcarPedidos(n){
+  avisoPedidos = n || 0;
+  ["cuentaPed", "cuentaVentas"].forEach(id => { const e = document.getElementById(id); if (e) { e.hidden = !avisoPedidos; e.textContent = avisoPedidos || ""; } });
+}
+// Revisa pedidos nuevos cada minuto (aunque estés en otra sección)
+let pedAntes = null;
+async function revisarPedidos(){
+  if (!tienda || !conPedidos() || !fOn("seguimiento")) return;
+  const { data, error } = await sb.rpc("tienda_pedidos", { p_tienda: tienda.id, p_filtro: "pendientes", p_limite: 1 }); if (error || !data) return;
+  const n = data.nuevos + data.sin_leer; marcarPedidos(n);
+  if (pedAntes !== null && (data.nuevos > pedAntes.nuevos || data.sin_leer > pedAntes.sin_leer)) {
+    sonar(); avisoAccion(data.nuevos > pedAntes.nuevos ? "🛒 ¡Llegó un pedido nuevo!" : "💬 Un cliente te escribió", "Ver pedidos", () => { tab = "pedidos"; pintar(); });
+    if ("Notification" in window && Notification.permission === "granted" && document.visibilityState !== "visible") {
+      try { const nt = new Notification(data.nuevos > pedAntes.nuevos ? "🛒 Pedido nuevo en " + tienda.nombre : "💬 Un cliente te escribió", { body: "Ábrelo en tu panel → Pedidos", tag: "pedidos-" + tienda.id }); nt.onclick = () => { focus(); tab = "pedidos"; pintar(); nt.close(); }; } catch (e) {}
+    }
+    if (tab === "pedidos" && !document.querySelector(".ped-fondo")) vistaPedidos();
+  }
+  pedAntes = data;
+}
+function sonar(){ try { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.connect(g); g.connect(a.destination); o.frequency.value = 880; g.gain.setValueAtTime(.001, a.currentTime); g.gain.exponentialRampToValueAtTime(.2, a.currentTime + .02); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .5); o.start(); o.stop(a.currentTime + .5); } catch (e) {} }
+setInterval(() => { if (document.visibilityState === "visible" || ("Notification" in window && Notification.permission === "granted")) revisarPedidos(); }, cfgPed().directo ? 30000 : 60000);
+
+let tDet = null;
+async function abrirPedido(id){
+  clearInterval(tDet);
+  let fondo = document.querySelector(".ped-fondo");
+  if (!fondo) { fondo = document.createElement("div"); fondo.className = "ped-fondo"; document.body.appendChild(fondo); fondo.innerHTML = `<div class="ped-hoja" role="dialog" aria-modal="true" aria-label="Pedido"><p class="mute">Cargando…</p></div>`; document.body.style.overflow = "hidden"; }
+  const hoja = fondo.querySelector(".ped-hoja");
+  const cerrar = () => { clearInterval(tDet); fondo.remove(); document.body.style.overflow = ""; if (tab === "pedidos") vistaPedidos(); };
+  fondo.onclick = e => { if (e.target === fondo) cerrar(); };
+  const teclas = e => { if (e.key === "Escape" && document.body.contains(fondo)) { cerrar(); removeEventListener("keydown", teclas); } }; addEventListener("keydown", teclas);
+  let p, borrador = "";
+  async function cargar(){
+    const { data, error } = await sb.rpc("tienda_pedido", { p_id: id });
+    if (error) { hoja.innerHTML = `<p class="err">${esc(error.message)}</p><button class="btn sec" type="button" data-x>Cerrar</button>`; hoja.querySelector("[data-x]").onclick = cerrar; return false; }
+    p = data; return true;
+  }
+  function pintarP(){
+    const chatEl = hoja.querySelector("#pedChatTxt"); if (chatEl) borrador = chatEl.value;
+    const pasos = API.pasosPedido(cfgPed(), p.modo), orden = API.PASOS_BASE[p.modo] || API.PASOS_BASE.recoger;
+    let i = pasos.indexOf(p.estado); if (i < 0 && p.estado !== "nuevo" && p.estado !== "cancelado") i = pasos.filter(k => orden.indexOf(k) <= orden.indexOf(p.estado)).length - 1;
+    const dir = p.modo === "domicilio" ? [p.direccion, p.referencia && "Ref: " + p.referencia].filter(Boolean).join(" · ") : "";
+    const mapa = p.lat && p.lng ? `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}` : p.direccion ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(p.direccion) : "";
+    hoja.innerHTML = `<header class="ped-cab"><div><h2>Pedido #${p.id}</h2><p class="mute" style="margin:2px 0 0">${horaCorta(p.creado)} · ${MODO_PED[p.modo] || ""}${p.mesa ? " " + p.mesa : ""}</p></div><button type="button" class="cerrar-x" data-x aria-label="Cerrar">×</button></header>
+      <div class="pasos-ped">${pasos.map((k, n) => `<span class="${n <= i ? "hecho" : ""}${k === p.estado ? " ahora" : ""}">${ESTADOS_PED[k][0]}<small>${esc(nomEst(k, p.modo))}</small></span>`).join("")}</div>
+      ${p.estado === "cancelado" ? `<p class="ped-cancel">✖️ Este pedido está cancelado</p>` : ""}
+      <section class="ped-sec"><h3>Cliente</h3><p><b>${esc(p.nombre || "Sin nombre")}</b>${p.tel ? ` · <a href="tel:${esc(p.tel)}">${esc(p.tel)}</a> · <a href="${esc(waCliente(p.tel, "Hola " + (p.nombre || "").split(" ")[0] + ", te escribo de " + tienda.nombre + " sobre tu pedido #" + p.id + "."))}" target="_blank" rel="noopener">WhatsApp ↗</a>` : ""}</p>
+        ${dir ? `<p>📍 ${esc(dir)}${mapa ? ` · <a href="${esc(mapa)}" target="_blank" rel="noopener">Abrir mapa ↗</a>` : ""}</p>` : ""}${p.pago ? `<p>💳 ${esc(p.pago)}</p>` : ""}${p.notas ? `<p>📝 ${esc(p.notas)}</p>` : ""}</section>
+      <section class="ped-sec"><h3>Productos</h3><ul class="ped-items">${(p.items || []).map(x => `<li><span><b>${x.cant || 1} ×</b> ${esc(x.nombre)}${x.opciones ? `<small>${esc(x.opciones)}</small>` : ""}</span><span>${x.precio != null ? $$p(x.precio * (x.cant || 1)) : ""}</span></li>`).join("")}</ul>
+        <p class="ped-total">${p.envio ? `<span>Envío ${$$p(p.envio)}</span>` : ""}<b>Total ${$$p(p.total)}</b></p></section>
+      <section class="ped-sec"><h3>Cambiar estado y avisar</h3><div class="est-btns">${[...pasos, "cancelado"].map(k => `<button type="button" class="btn ${k === p.estado ? "" : "sec "}chico" data-est="${k}">${ESTADOS_PED[k][0]} ${esc(nomEst(k, p.modo))}</button>`).join("")}
+        ${p.estado === "entregado" && fOn("opiniones") && !p.encuesta ? `<button type="button" class="btn sec chico" data-est="opinion">⭐ Pedir opinión</button>` : ""}</div>
+        <div class="est-aviso" id="estAviso" hidden></div>
+        ${p.encuesta ? `<p class="mute">Calificó su pedido: ${"⭐".repeat(p.encuesta.estrellas)}${p.encuesta.comentario ? ` · "${esc(p.encuesta.comentario)}"` : ""}</p>` : ""}</section>
+      <section class="ped-sec"><h3>💬 Chat con el cliente</h3><p class="mute" style="font-size:13px;margin-top:0">El cliente te escribe desde su link de seguimiento. Lo que respondas aquí lo ve ahí mismo.</p>
+        <div class="chat" id="pedChat">${(p.mensajes || []).length ? p.mensajes.map(m => `<div class="burbuja ${m.de}"><span>${esc(m.texto).replace(/\n/g, "<br>")}</span><small>${horaCorta(m.creado)}${m.de === "tienda" ? (m.leido ? " · ✓✓ visto" : " · ✓") : ""}</small></div>`).join("") : `<p class="mute" style="text-align:center;font-size:13px">Sin mensajes todavía.</p>`}</div>
+        <div class="rapidas">${["rapido1", "rapido2", "rapido3"].map(k => `<button type="button" class="chip-r" data-rapida="${k}">${esc(textoMsj(k).slice(0, 38))}${textoMsj(k).length > 38 ? "…" : ""}</button>`).join("")}</div>
+        <form class="chat-form" id="pedChatF"><textarea id="pedChatTxt" rows="1" maxlength="1000" placeholder="Escribe un mensaje…">${esc(borrador)}</textarea><button class="btn" type="submit">Enviar</button></form>
+        <a class="btn sec chico" style="text-decoration:none;margin-top:8px" href="${esc(linkPedido(p.codigo))}" target="_blank" rel="noopener">Ver lo que ve el cliente ↗</a></section>`;
+    const ch = hoja.querySelector("#pedChat"); ch.scrollTop = ch.scrollHeight;
+    hoja.querySelector("[data-x]").onclick = cerrar;
+    hoja.querySelectorAll("[data-est]").forEach(b => b.onclick = () => prepararAviso(b.dataset.est));
+    hoja.querySelectorAll("[data-rapida]").forEach(b => b.onclick = () => { const t = hoja.querySelector("#pedChatTxt"); t.value = llenarMsj(textoMsj(b.dataset.rapida), p); t.focus(); });
+    hoja.querySelector("#pedChatF").onsubmit = async e => {
+      e.preventDefault(); const t = hoja.querySelector("#pedChatTxt"), v = t.value.trim(); if (!v) return;
+      const btn = e.target.querySelector("button"); btn.disabled = true;
+      const r = await sb.rpc("tienda_pedido_escribir", { p_id: p.id, p_texto: v }); btn.disabled = false;
+      if (r.error) return toast(r.error.message, true);
+      t.value = ""; borrador = ""; if (await cargar()) pintarP();
+    };
+  }
+  function prepararAviso(est){
+    const caja = hoja.querySelector("#estAviso"), txt = llenarMsj(textoMsj(est), p), wa = !!p.tel;
+    caja.hidden = false;
+    caja.innerHTML = `<label><span>${est === "opinion" ? "Mensaje para pedir su opinión" : "Cambiar a <b>" + esc(nomEst(est, p.modo)) + "</b> y avisarle:"}</span><textarea id="estTxt" rows="3" maxlength="1000">${esc(txt)}</textarea></label>
+      <div class="est-acc">${wa ? `<button type="button" class="btn" data-avisar="wa">📲 Guardar y mandar por WhatsApp</button>` : ""}<button type="button" class="btn ${wa ? "sec" : ""}" data-avisar="chat">${est === "opinion" ? "Mandar al chat" : "Guardar y avisar en su link"}</button><button type="button" class="btn texto" data-avisar="no">Cancelar</button></div>`;
+    caja.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    caja.querySelectorAll("[data-avisar]").forEach(b => b.onclick = async () => {
+      if (b.dataset.avisar === "no") { caja.hidden = true; return; }
+      const v = caja.querySelector("#estTxt").value.trim();
+      if (b.dataset.avisar === "wa") window.open(waCliente(p.tel, v), "_blank", "noopener");
+      b.disabled = true;
+      const r = est === "opinion" ? await sb.rpc("tienda_pedido_escribir", { p_id: p.id, p_texto: v }) : await sb.rpc("tienda_pedido_estado", { p_id: p.id, p_estado: est, p_mensaje: v });
+      if (r.error) { b.disabled = false; return toast(r.error.message, true); }
+      toast(est === "opinion" ? "Listo, le pedimos su opinión ✓" : "Estado: " + nomEst(est, p.modo) + " ✓");
+      if (await cargar()) pintarP();
+    });
+  }
+  if (await cargar()) pintarP();
+  tDet = setInterval(async () => { if (!document.body.contains(fondo)) return clearInterval(tDet); if (document.visibilityState !== "visible" || hoja.querySelector("#estAviso:not([hidden])")) return;
+    const antes = JSON.stringify(p.mensajes); if (await cargar() && JSON.stringify(p.mensajes) !== antes) pintarP(); }, 10000);
+}
+
+/* ---------- Opiniones: encuestas y calificaciones de productos ---------- */
+async function vistaOpiniones(){
+  const cuerpo = document.getElementById("cuerpo"); cuerpo.onchange = cuerpo.onclick = null;
+  cuerpo.innerHTML = `<p class="mute">Cargando opiniones…</p>`;
+  const dias = +(localStorage.getItem("dias-opiniones") || 90);
+  const { data, error } = await sb.rpc("tienda_opiniones", { p_tienda: tienda.id, p_dias: dias });
+  if (tab !== "opiniones") return;
+  if (error) { cuerpo.innerHTML = `<div class="caja"><h2>Opiniones</h2><p class="err">${/tienda_opiniones|Could not find/.test(error.message) ? "Falta correr la migración 16 en Supabase." : esc(error.message)}</p></div>`; return; }
+  const r = data.resumen || {}, est = r.estrellas || [0, 0, 0, 0, 0], max = Math.max(1, ...est);
+  const estr = n => n == null ? "—" : `${Number(n).toFixed(1)} ★`;
+  const nom = x => (x && (x.es || x)) || "";
+  cuerpo.innerHTML = `<div class="caja" id="opResumen"><h2>Opiniones de tus clientes <select id="opDias" aria-label="Periodo" style="width:auto;min-height:36px;padding:4px 8px;font-size:13px">${[[30, "30 días"], [90, "90 días"], [365, "1 año"]].map(([v, n]) => `<option value="${v}"${dias === v ? " selected" : ""}>${n}</option>`).join("")}</select></h2>
+      ${r.n ? `<div class="op-top"><div class="op-prom"><b>${Number(r.prom).toFixed(1)}</b><span>${"★".repeat(Math.round(r.prom))}${"☆".repeat(5 - Math.round(r.prom))}</span><small>${r.n} encuesta${r.n === 1 ? "" : "s"}</small></div>
+        <div class="op-barras">${[5, 4, 3, 2, 1].map(k => `<div><span>${k} ★</span><i><b style="width:${Math.round(est[k - 1] / max * 100)}%"></b></i><small>${est[k - 1]}</small></div>`).join("")}</div></div>
+        <div class="kpis" style="margin-top:14px"><div class="kpi"><b>${estr(r.sabor)}</b><span>Sabor</span></div><div class="kpi"><b>${estr(r.tiempo)}</b><span>Tiempo de entrega</span></div><div class="kpi"><b>${estr(r.atencion)}</b><span>Atención</span></div><div class="kpi"><b>${r.bajas}</b><span>calificaciones bajas (1-2 ★)</span></div></div>`
+      : `<p class="mute">Todavía no hay encuestas en este periodo. Cuando marques un pedido como <b>Entregado</b>, toca <b>⭐ Pedir opinión</b> para mandarle la encuesta al cliente.</p>`}</div>
+    <div class="caja" id="opMostrar"><h2>Estrellas en tu menú</h2>
+      <label class="switch" style="font-size:15px;color:var(--ink)"><input type="checkbox" id="opOn"${tienda.resenas_activas !== false ? " checked" : ""}> Mostrar las calificaciones de los productos en mi menú</label>
+      <p class="mute" style="margin-bottom:0">Solo califica quien compró el producto (va ligado a su pedido). Puedes ocultar cualquier reseña ofensiva.</p></div>
+    ${(data.productos || []).length ? `<div class="caja"><h2>Ranking de productos</h2><div class="tabla"><table><thead><tr><th>#</th><th>Producto</th><th>Calificación</th><th>Opiniones</th></tr></thead><tbody>
+      ${data.productos.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(nom(x.nombre))}</td><td>${"★".repeat(Math.round(x.prom))} <b>${Number(x.prom).toFixed(1)}</b></td><td>${x.n}</td></tr>`).join("")}</tbody></table></div></div>` : ""}
+    ${(data.encuestas || []).length ? `<div class="caja"><h2>Encuestas recientes</h2><div class="op-lista">${data.encuestas.map(e => `<div class="op-item${e.estrellas <= 2 ? " baja" : ""}"><div><b>${"⭐".repeat(e.estrellas)}</b> · ${esc(e.nombre || "Cliente")} · <span class="mute">Pedido #${e.pedido_id} · ${horaCorta(e.creado)}</span></div>
+        ${[["Sabor", e.sabor], ["Tiempo", e.tiempo], ["Atención", e.atencion]].filter(x => x[1]).length ? `<small class="mute">${[["Sabor", e.sabor], ["Tiempo", e.tiempo], ["Atención", e.atencion]].filter(x => x[1]).map(([n, v]) => n + " " + v + "★").join(" · ")}</small>` : ""}
+        ${e.comentario ? `<p>"${esc(e.comentario)}"</p>` : ""}${e.estrellas <= 2 && e.tel ? `<a class="wa-btn" style="width:max-content;justify-self:start;align-self:flex-start" href="${esc(waCliente(e.tel, "Hola " + (e.nombre || "").split(" ")[0] + ", gracias por tu opinión sobre tu pedido en " + tienda.nombre + ". Lamentamos que no haya sido lo que esperabas. ¿Nos cuentas qué pasó para mejorar?"))}" target="_blank" rel="noopener">💬 Dar seguimiento</a>` : ""}</div>`).join("")}</div></div>` : ""}
+    ${(data.resenas || []).length ? `<div class="caja"><h2>Reseñas de productos</h2><div class="op-lista">${data.resenas.map(x => `<div class="op-item${x.oculta ? " oculta" : ""}"><div><b>${"⭐".repeat(x.estrellas)}</b> · ${esc(nom(x.producto))}${x.opcion ? ` <span class="mute">(${esc(x.opcion)})</span>` : ""}</div>
+        <small class="mute">${esc(x.nombre || "Cliente")} · ${horaCorta(x.creado)}${x.oculta ? " · oculta en el menú" : ""}</small>${x.comentario ? `<p>"${esc(x.comentario)}"</p>` : ""}
+        <button type="button" class="btn texto" data-ocultar="${x.id}" data-v="${x.oculta ? "0" : "1"}">${x.oculta ? "👁️ Volver a mostrar" : "🙈 Ocultar en el menú"}</button></div>`).join("")}</div></div>` : ""}`;
+  document.getElementById("opDias").onchange = e => { localStorage.setItem("dias-opiniones", e.target.value); vistaOpiniones(); };
+  document.getElementById("opOn").onchange = async e => {
+    const r = await sb.from("tiendas").update({ resenas_activas: e.target.checked }).eq("id", tienda.id).select().single();
+    if (r.error) { e.target.checked = !e.target.checked; return toast(r.error.message, true); }
+    Object.assign(tienda, r.data); toast(e.target.checked ? "Las estrellas se ven en tu menú ✓" : "Estrellas ocultas en tu menú ✓");
+  };
+  cuerpo.onclick = async e => { const b = e.target.closest("[data-ocultar]"); if (!b) return; b.disabled = true;
+    const r = await sb.rpc("tienda_resena_ocultar", { p_id: +b.dataset.ocultar, p_oculta: b.dataset.v === "1" });
+    if (r.error) { b.disabled = false; return toast(r.error.message, true); } vistaOpiniones(); };
 }
 
 iniciar();

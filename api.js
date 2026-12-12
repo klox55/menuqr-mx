@@ -57,5 +57,28 @@ window.API = (() => {
 
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  return { listo, slug, rpc, tema, esc, FUENTES: Object.keys(FUENTES) };
+  // Funciones que el súper admin puede prender o apagar por tienda (tiendas.funciones). Lo que no aparece está prendido.
+  const FUNCIONES = [
+    ["pedidos", "🛒 Pedidos por WhatsApp", "El menú deja armar y enviar pedidos"],
+    ["domicilio", "🛵 Entrega a domicilio", "Opción de envío a domicilio y costo de envío"],
+    ["mesas", "🍽️ Pedidos en mesa", "QR por mesa y pedidos desde la mesa"],
+    ["cuentas", "👤 Cuentas de clientes", "Celular + PIN para recordar sus datos"],
+    ["regalos", "🎁 Registro, regalos y caja", "Regalo de bienvenida, cumpleaños, visitas y caja"],
+    ["promos", "🏷️ Promociones y paquetes", "Descuentos, ofertas, combos y 2x1"],
+    ["seguimiento", "📦 Administrador de pedidos y chat", "Pestaña Pedidos, link de seguimiento y chat con el cliente"],
+    ["opiniones", "⭐ Encuestas y calificaciones", "Encuesta de satisfacción y estrellas en los productos"],
+    ["ia", "✨ Productos con foto (IA)", "Llenar productos desde una foto o PDF"],
+    ["stats", "📊 Estadísticas", "Visitas, pedidos y productos más vistos"]
+  ];
+  const fOn = (t, k) => !t || !t.funciones || t.funciones[k] !== false;
+
+  // Pasos del seguimiento de un pedido. Cada tienda puede apagar pasos intermedios o cambiarles el nombre
+  // (tiendas.pedido_config.estados = { preparando: { on: false }, listo: { nombre: "Ya puedes pasar" } }).
+  const PASOS_BASE = { domicilio: ["aceptado", "preparando", "en_camino", "entregado"], recoger: ["aceptado", "preparando", "listo", "entregado"], mesa: ["aceptado", "preparando", "listo", "entregado"] };
+  const NOMBRE_PASO = { nuevo: "Recibido", aceptado: "Aceptado", preparando: "En preparación", listo: "Listo", en_camino: "En camino", entregado: "Entregado", cancelado: "Cancelado" };
+  const cfgEstado = (cfg, k) => (cfg && cfg.estados && typeof cfg.estados[k] === "object" && cfg.estados[k]) || {};
+  const pasoOn = (cfg, k) => k === "entregado" || cfgEstado(cfg, k).on !== false;
+  const nombrePaso = (cfg, k, modo) => { const n = String(cfgEstado(cfg, k).nombre || "").trim(); return n || (k === "entregado" && modo === "mesa" ? "Servido" : NOMBRE_PASO[k] || k); };
+  const pasosPedido = (cfg, modo) => (PASOS_BASE[modo] || PASOS_BASE.recoger).filter(k => pasoOn(cfg, k));
+  return { listo, slug, rpc, tema, esc, FUENTES: Object.keys(FUENTES), FUNCIONES, fOn, PASOS_BASE, NOMBRE_PASO, pasoOn, nombrePaso, pasosPedido };
 })();

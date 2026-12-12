@@ -64,8 +64,6 @@ img{display:block}
 .redes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
 .redes a{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:7px 12px;background:var(--papel);border:1px solid var(--line);color:var(--cafe);font-weight:600;font-size:14px;text-decoration:none;min-height:40px}
 .redes a svg{width:18px;height:18px;fill:currentColor}
-.redes a.red-wa{background:#1f9d55;border-color:#1f9d55;color:#fff}
-.pie .redes a.red-wa{background:#1f9d55;border-color:#1f9d55}
 .pie .redes a{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff}
 @media(min-width:900px){.marca .redes{justify-content:flex-start}}
 .antes{color:var(--mute);text-decoration:line-through;font-weight:500;font-size:14px;margin-right:6px}
@@ -243,6 +241,10 @@ body.con-pedido .invita{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 112p
 .acciones{display:grid;gap:10px;margin-top:16px}
 .btn{display:flex;justify-content:center;align-items:center;gap:10px;border:0;border-radius:14px;min-height:52px;font-weight:700;font-size:17px;text-decoration:none;padding:0 16px}
 .btn.wa{background:var(--wa);color:#fff}
+.ok-fondo{position:fixed;inset:0;z-index:80;background:rgba(20,14,8,.55);display:grid;place-items:center;padding:18px}
+.ok-hoja{background:var(--papel);border-radius:22px;padding:24px 20px 18px;max-width:400px;width:100%;display:grid;gap:10px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.ok-hoja h2{margin:0;font-size:24px}.ok-hoja p{margin:0}.ok-ico{font-size:44px;line-height:1}
+.ok-mute{color:var(--mute);font-size:14px}.ok-link{font-size:13px;background:var(--soft);border-radius:10px;padding:8px 10px;word-break:break-all;color:var(--ink)}
 .btn.pri{background:var(--top);color:#fff}
 .btn.pri:disabled{opacity:.45;cursor:not-allowed}
 .btn.sec{background:var(--soft);color:var(--ink);font-size:15px;min-height:46px}
@@ -280,6 +282,15 @@ body.con-pedido .invita{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 112p
 .ubi-hoja{background:var(--papel,#fff);width:min(100%,640px);border-radius:22px 22px 0 0;padding:16px 16px max(16px,env(safe-area-inset-bottom));display:grid;gap:10px}
 .ubi-hoja h3{margin:0;font-family:var(--f-tit,Lora),serif}
 .ubi-hoja p{margin:0;color:var(--mute);font-size:14px}
+.ubi-hoja p.error{color:#c0262d;font-weight:600}
+.mi-pedido{position:fixed;left:12px;top:12px;z-index:25;background:var(--top);color:#fff;border-radius:99px;padding:9px 16px;font-weight:700;font-size:14px;text-decoration:none;box-shadow:0 8px 22px rgba(0,0,0,.18);animation:subeSuave .5s both}
+.estrellas-p{display:inline-flex;align-items:center;gap:3px;font-size:13px;font-weight:700;color:#b7791f;margin:2px 0 4px}.estrellas-p small{color:var(--mute);font-weight:600}
+.prod-resenas{margin:4px 0 10px;padding:10px 12px;background:var(--soft);border-radius:14px;display:grid;gap:6px;font-size:14px}
+.prod-resenas .pr-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.prod-resenas .pr-top b{font-size:18px;color:#b7791f}
+.prod-resenas .pr-op{display:flex;flex-wrap:wrap;gap:6px}.prod-resenas .pr-op span{background:var(--papel);border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:12.5px}
+.prod-resenas blockquote{margin:0;padding:6px 10px;border-left:3px solid #e0a21b;background:var(--papel);border-radius:6px}.prod-resenas blockquote small{display:block;color:var(--mute);font-size:12px}
+.ubi-hoja p.error:not(:empty),.hoja p.error:not(:empty){background:#fdecec;border:1px solid #f3c2c2;border-radius:12px;padding:8px 12px;margin:10px 0 4px}
+.ubi-hoja p.error:not(:empty)::before,.hoja p.error:not(:empty)::before{content:"⚠️ "}
 .ubi-mapa{position:relative;height:min(52vh,420px);border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#e8e4dc}
 .ubi-mapa .ubi-pin{position:absolute;left:50%;top:50%;z-index:500;transform:translate(-50%,-100%);font-size:40px;line-height:1;pointer-events:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
 .ubi-hoja .acc{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -454,6 +465,7 @@ body.estilo-carta .paso button{width:34px;height:34px}
   </div>
 </nav>
 <main class="wrap" id="menu"></main>
+<a class="mi-pedido" id="miPedido" hidden></a>
 <footer class="pie"><div class="wrap"><b id="pieTit"></b><small id="pieTxt"></small><div class="redes" id="redesPie" hidden></div><a class="crea-tuyo" href="unete?ref=menu">¿Tienes un negocio? Crea tu menú digital gratis →</a><a class="crea-tuyo" href="panel.html" style="margin-top:4px">¿Eres el dueño? Entra a tu panel</a></div></footer>
 <div class="cerrado-modal" id="cerradoM" role="dialog" aria-modal="true" aria-labelledby="cTit"><div class="caja-c"><div class="luna" aria-hidden="true">🌙</div><h2 id="cTit"></h2><p id="cTxt"></p><span class="horas" id="cHoras"></span><button class="btn pri" id="cOk" type="button" style="width:100%"></button></div></div>
 
@@ -465,6 +477,7 @@ body.estilo-carta .paso button{width:34px;height:34px}
 <div class="hoja" id="prod" role="dialog" aria-modal="true" aria-labelledby="prodTit">
   <div class="prod-cab"><button class="mini" id="prodMini" type="button" aria-label="Ver foto"></button><div><h2 id="prodTit"></h2><div class="base" id="prodBase"></div></div><button class="cerrar" id="prodCerrar" type="button" aria-label="Cerrar">×</button></div>
   <p class="prod-desc" id="prodDesc"></p>
+  <div id="prodResenas"></div>
   <div id="grupos"></div>
   <div class="prod-pie">
     <div class="paso"><button type="button" id="pMenos" aria-label="Menos">−</button><b id="pCant">1</b><button type="button" id="pMas" aria-label="Más">+</button></div>
@@ -560,6 +573,10 @@ if (!DATA || DATA.error) {
   return;
 }
 const TI = DATA.tienda, TM = TI.tema || {};
+// Funciones que el súper admin apagó para esta tienda (tiendas.funciones)
+const FON = k => API.fOn(TI, k), CON16 = "funciones" in TI;
+if (!FON("promos")) { DATA.paquetes = []; DATA.categorias.forEach(c => (c.platillos || []).forEach(p => { p.oferta = null; p.oferta_hasta = null; })); }
+TI.entregas = (TI.entregas && TI.entregas.length ? TI.entregas : ["domicilio"]).filter(m => (m !== "domicilio" || FON("domicilio")) && (m !== "mesa" || FON("mesas")));
 API.tema(TI);
 const PRODS = {}; DATA.categorias.forEach(c => (c.platillos || []).forEach(p => PRODS[p.id] = p));
 const PAQ = (DATA.paquetes || []).map(k => {
@@ -580,11 +597,11 @@ const M = { categorias: (PAQ.length ? [{ id: "promos", nombre: { es: "Promocione
 const N = { nombre: TI.nombre, lema: TI.lema, zona: TI.zona, whatsapp: TI.whatsapp || "", horario: TI.horario, aviso: TI.aviso || "", redes: TI.redes || {}, apertura: TI.apertura || "auto", zonaH: TI.zona_horaria || "America/Mexico_City", direccion: TI.direccion || "" };
 const VISTA = new URLSearchParams(location.search).has("vista");          // vista previa dentro del panel
 // QR por mesa: el código de cada mesa abre el menú con ?mesa=N y el pedido ya lleva la mesa
-const MESA = (() => { const m = new URLSearchParams(location.search).get("mesa"); return /^\d{1,3}$/.test(m || "") && +m > 0 ? String(+m) : ""; })();
+const MESA = (() => { const m = FON("mesas") && new URLSearchParams(location.search).get("mesa"); return /^\d{1,3}$/.test(m || "") && +m > 0 ? String(+m) : ""; })();
 // Punto exacto de la tienda en el mapa (lo pone el dueño en su panel)
 const UBI_T = TI.ubicacion && isFinite(TI.ubicacion.lat) && isFinite(TI.ubicacion.lng) ? TI.ubicacion : null;
 const mapsDe = (lat, lng) => "https://www.google.com/maps/search/?api=1&query=" + (+lat).toFixed(6) + "," + (+lng).toFixed(6);
-const PEDIDOS = TI.pedidos_activos !== false && (TI.entregas || ["domicilio"]).length > 0;
+const PEDIDOS = TI.pedidos_activos !== false && FON("pedidos") && (TI.entregas || ["domicilio"]).length > 0;
 const urlMapa = () => UBI_T ? mapsDe(UBI_T.lat, UBI_T.lng) : /^https:\/\//i.test(N.redes.mapa || "") ? N.redes.mapa : (N.direccion || N.zona) ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(N.nombre + " " + (N.direccion || N.zona)) : null;
 const SES = (() => { try { let x = sessionStorage.getItem("ses"); if (!x) { x = Math.random().toString(36).slice(2) + Date.now().toString(36); sessionStorage.setItem("ses", x); } return x; } catch (e) { return null; } })();
 function ev(tipo, ref, valor, meta){ if (VISTA) return; API.rpc("registrar_evento", { p_slug: SLUG, p_tipo: tipo, p_ref: ref || null, p_valor: valor ?? null, p_meta: meta || null, p_sesion: SES }).catch(() => {}); }
@@ -814,8 +831,8 @@ function portada(){
   const rd = redesHTML(); ["redesTop","redesPie"].forEach(id => { $(id).innerHTML = rd; $(id).hidden = !rd; });
   $("buscar").placeholder = t.buscar; $("buscar").setAttribute("aria-label", t.buscar);
   $("verTxt").textContent = t.ver; $("hojaTit").textContent = t.tu; $("totalTxt").textContent = t.total;
-  $("waTxt").textContent = t.wa; $("copiar").textContent = t.copiar; $("vaciar").textContent = t.vaciar;
-  $("waNota").textContent = N.whatsapp ? t.waReal : t.waDemo;
+  $("copiar").textContent = t.copiar; $("vaciar").textContent = t.vaciar;
+  botonPedido();
   $("pieTit").textContent = TI.pie_titulo || t.pieTit; $("pieTxt").textContent = TI.pie_texto || (N.whatsapp ? t.pieWa(N.whatsapp.replace(/^52/, "").replace(/(\d{3})(\d{3})(\d{4})/, "$1 $2 $3")) : t.pieTxt);
   document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === lang));
   // Vitrina: hasta 3 productos con foto, como en el cartel
@@ -837,6 +854,16 @@ function control(p){
   return n ? `<div class="paso"><button type="button" data-menos="${esc(p.id)}" aria-label="${t.quitar} ${nom}">−</button><b>${n}</b><button type="button" data-mas="${esc(p.id)}" aria-label="${t.agregar} ${nom}">+</button></div>`
            : `<button class="mas" type="button" data-mas="${esc(p.id)}" aria-label="${t.agregar} ${nom}"><b>+</b>${t.agregar}</button>`;
 }
+// Calificaciones de los clientes (resenas_menu). Solo si la tienda las muestra.
+let RESENAS = {};
+const estrellasP = id => { const r = RESENAS[id]; return r && r.n ? `<span class="estrellas-p" aria-label="${r.prom} de 5 estrellas, ${r.n} opiniones">★ ${Number(r.prom).toFixed(1)} <small>(${r.n})</small></span>` : ""; };
+function resenasHTML(id){
+  const r = RESENAS[id]; if (!r || !r.n) return "";
+  const en = lang === "en";
+  return `<div class="prod-resenas"><div class="pr-top"><b>★ ${Number(r.prom).toFixed(1)}</b><span>${r.n} ${en ? (r.n === 1 ? "rating" : "ratings") : (r.n === 1 ? "calificación" : "calificaciones")}</span></div>
+    ${(r.opciones || []).length ? `<div class="pr-op">${r.opciones.slice(0, 3).map(o => `<span>${esc(o.opcion.replace(/^[^:]+:\s*/, ""))} · ★ ${Number(o.prom).toFixed(1)}</span>`).join("")}</div>` : ""}
+    ${(r.recientes || []).slice(0, 3).map(c => `<blockquote>"${esc(c.comentario)}"<small>${"★".repeat(c.estrellas)} · ${esc(c.nombre || (en ? "Customer" : "Cliente"))}${c.opcion ? " · " + esc(c.opcion.replace(/^[^:]+:\s*/, "")) : ""}</small></blockquote>`).join("")}</div>`;
+}
 function menu(){
   const t = T[lang], b = q.trim().toLowerCase();
   const cats = M.categorias.map(c => ({...c, ps: c.platillos.filter(p => !b || (tx(p.nombre)+" "+tx(p.desc)).toLowerCase().includes(b))})).filter(c => c.ps.length);
@@ -844,7 +871,7 @@ function menu(){
   $("menu").innerHTML = cats.length ? cats.map(c => `<section class="cat" id="cat-${esc(c.id)}" data-cat="${esc(c.id)}"><h2>${esc(tx(c.nombre))}</h2><div class="lista">${c.ps.map(p => `
     <article class="item">
       <button class="foto" type="button" data-lupa="${esc(p.id)}" aria-label="${t.verFoto}: ${esc(tx(p.nombre))}">${imagen(p)}${p.foto ? '<span class="lupa" aria-hidden="true">⤢</span>' : ""}</button>
-      <div class="item-cuerpo"><h3>${esc(tx(p.nombre))}</h3>${tx(p.desc) ? `<p>${esc(tx(p.desc))}</p>` : ""}
+      <div class="item-cuerpo"><h3>${esc(tx(p.nombre))}</h3>${estrellasP(p.id)}${tx(p.desc) ? `<p>${esc(tx(p.desc))}</p>` : ""}
         ${p.paquete ? `<ul class="incluye">${p.items.map(i => `<li>${i.cantidad} × ${esc(tx(i.nombre))}</li>`).join("")}</ul>` : ""}
         ${(() => { const tg = [...(p.paquete ? [`<span class="tag paquete">${t.paquete}</span>`] : []), ...(p.oferta != null ? [`<span class="tag oferta">${t.oferta} −${Math.round(100 - 100 * p.oferta / p.precio)}%</span>`] : []), ...(p.etiquetas || []).map(g => `<span class="tag ${esc(g)}">${esc(g.charAt(0).toUpperCase() + g.slice(1))}</span>`)]; return tg.length ? `<div class="tags">${tg.join("")}</div>` : ""; })()}
         <div class="item-pie"><span>${precioHTML(p)}${(p.oferta != null && p.oferta_hasta) || (p.paquete && p.hasta) ? `<span class="hasta">${t.hasta(fechaCorta(p.oferta_hasta || p.hasta))}</span>` : ""}</span><span data-ctl="${esc(p.id)}">${control(p)}</span></div></div>
@@ -861,6 +888,7 @@ function abrirProducto(pid){
   const t = T[lang];
   $("prodMini").innerHTML = imagen(p, false); $("prodMini").setAttribute("aria-label", t.verFoto);
   $("prodTit").textContent = tx(p.nombre); $("prodBase").textContent = dinero(precioDe(p)); $("prodDesc").textContent = tx(p.desc);
+  $("prodResenas").innerHTML = resenasHTML(p.id);
   pintarGrupos(); mostrar("prod", true);
 }
 function resumenGrupo(g){
@@ -1068,7 +1096,7 @@ function formEntrega(){
     const dir = N.direccion || N.zona, um = urlMapa();
     const qMapa = UBI_T ? (+UBI_T.lat).toFixed(6) + "," + (+UBI_T.lng).toFixed(6) : dir ? N.nombre + ", " + dir : "";
     if (dir || um) h += `<div class="recoger-mapa">${qMapa ? `<iframe loading="lazy" title="Mapa" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${encodeURIComponent(qMapa)}&z=16&output=embed"></iframe>` : ""}<div><span>📍 ${esc(dir || N.nombre)}</span>${um ? `<a href="${esc(um)}" target="_blank" rel="noopener">${f.llegar} ↗</a>` : ""}</div></div>`;
-    h += campo("quien", f.quien, true, 'autocomplete="name" maxlength="50"') + campo("tel", f.tel, false, 'type="tel" inputmode="numeric" maxlength="14"')
+    h += campo("quien", f.quien, true, 'autocomplete="name" maxlength="50"') + campo("tel", f.tel, DIRECTO, 'type="tel" inputmode="numeric" maxlength="14"')
       + `<label class="campo"><span>${f.hora}</span><input id="f_hora" data-f="hora" type="time" value="${esc(datos.hora || "")}"><small style="color:var(--mute)">${f.pronto} si lo dejas vacío</small></label>`
       + (METODOS.length > 1 || METODOS[0] !== "efectivo" ? selectorPago() : "");
   }
@@ -1264,7 +1292,7 @@ const CT = {
          pin_incorrecto:q=>q > 0 ? `Wrong PIN. ${q} attempt${q === 1 ? "" : "s"} left.` : "Wrong PIN. The account was paused for 15 minutes.",
          sesion_vencida:"Your session ended. Please sign in again.",red:"We couldn't connect. Check your internet and try again."}}
 };
-const CUENTAS_ON = API.listo && !VISTA && TI.cuentas_activas !== false;
+const CUENTAS_ON = API.listo && !VISTA && TI.cuentas_activas !== false && FON("cuentas");
 const celBonito = c => String(c || "").replace(/^52/, "").replace(/(\d{3})(\d{3})(\d{4})/, "$1 $2 $3");
 function barraCuenta(){
   if (!CUENTAS_ON) return "";
@@ -1378,15 +1406,43 @@ $("entrega").addEventListener("change", e => {
   recordar = e.target.checked; store.set("menuqr-recordar", recordar);
   if (recordar) guardarDatos(); else { perfil = {}; try { localStorage.removeItem(PERFIL_K); } catch (x) {} }
 });
-// Registro del pedido (para que la tienda vea clientes frecuentes). Sin cuenta: anónimo.
+// Registro del pedido: con la migración 16 se guarda completo (la tienda lo ve en su panel → Pedidos).
 function registrarPedido(){
   if (VISTA || !API.listo) return;
-  const { n, s } = cuentas(), u = datos.ubi, mesa = String(datos.mesa || "").trim();
-  API.rpc("registrar_pedido", { p_slug: SLUG, p_token: CTA && CUENTAS_ON ? CTA.token : null, p_dispositivo: DISP, p_modo: modo,
-    p_total: s + (modo === "domicilio" ? costoEnvio() : 0), p_envio: modo === "domicilio" && ENVIO.activo ? costoEnvio() : null, p_piezas: n,
+  const { n, s } = cuentas(), u = datos.ubi, mesa = String(datos.mesa || "").trim(), ce = modo === "domicilio" ? costoEnvio() : 0;
+  const listo = () => { if (CTA) { CTA.pedidos = (CTA.pedidos || 0) + 1; store.set("menuqr-cuenta", CTA); } };
+  const viejo = () => API.rpc("registrar_pedido", { p_slug: SLUG, p_token: CTA && CUENTAS_ON ? CTA.token : null, p_dispositivo: DISP, p_modo: modo,
+    p_total: s + ce, p_envio: modo === "domicilio" && ENVIO.activo ? ce : null, p_piezas: n,
     p_mesa: modo === "mesa" && /^\d{1,4}$/.test(mesa) ? +mesa : null, p_colonia: modo === "domicilio" ? (datos.colonia || null) : null,
-    p_lat: modo === "domicilio" && ubiValida(u) ? u.lat : null, p_lng: modo === "domicilio" && ubiValida(u) ? u.lng : null })
-    .then(() => { if (CTA) { CTA.pedidos = (CTA.pedidos || 0) + 1; store.set("menuqr-cuenta", CTA); } }).catch(() => {});
+    p_lat: modo === "domicilio" && ubiValida(u) ? u.lat : null, p_lng: modo === "domicilio" && ubiValida(u) ? u.lng : null }).then(listo).catch(() => {});
+  if (!CON16) return DIRECTO ? Promise.resolve(null) : viejo();
+  const f = T.es.f, cod = CODIGO;
+  const datosP = { modo, total: s + ce, envio: modo === "domicilio" && ENVIO.activo ? ce : null, piezas: n,
+    mesa: modo === "mesa" && /^\d{1,4}$/.test(mesa) ? +mesa : null, colonia: modo === "domicilio" ? (datos.colonia || null) : null,
+    lat: modo === "domicilio" && ubiValida(u) ? u.lat : null, lng: modo === "domicilio" && ubiValida(u) ? u.lng : null,
+    nombre: (modo === "recoger" ? datos.quien : datos.nombre) || datos.nombre || datos.quien || "", tel: datos.tel || "",
+    direccion: modo === "domicilio" ? [unirDir(datos.calle, datos.num), datos.colonia && "col. " + datos.colonia].filter(Boolean).join(", ") : "",
+    referencia: modo === "domicilio" ? (datos.ref || "") : modo === "recoger" ? "Hora: " + (datos.hora || f.pronto) : "",
+    pago: modo === "mesa" ? "" : lineaPago(f, datos).replace(/^Pago: /, ""), notas: datos.notas || "",
+    items: pedido.map(l => { const p = todos[l.pid]; return { pid: p.paquete ? null : l.pid, nombre: (p.paquete ? "Paquete " : "") + p.nombre.es, opciones: opcionesES(l), cant: l.cant, precio: unitario(l) }; }) };
+  const pr = API.rpc("registrar_pedido2", { p_slug: SLUG, p_token: CTA && CUENTAS_ON ? CTA.token : null, p_dispositivo: DISP, p_codigo: cod, p_datos: datosP })
+    .then(r => { if (r && r.codigo) { listo(); recordarPedido(r.codigo, s + ce); } return r || null; })
+    .catch(e => { if (!DIRECTO && /registrar_pedido2|Could not find|404/.test(e.message)) viejo(); return null; });
+  setTimeout(() => { CODIGO = nuevoCodigo(); pedidoUI(); }, DIRECTO ? 0 : 1500);   // el siguiente pedido lleva otro código
+  return pr;
+}
+// "Mi pedido": los pedidos recientes de este teléfono, para volver a su link de seguimiento
+function recordarPedido(c, total){
+  if (!SEGUIR) return;
+  const L = store.get("menuqr-pedidos", []).filter(x => x.c !== c);
+  L.unshift({ c, slug: SLUG, tienda: N.nombre, total, fecha: Date.now() }); store.set("menuqr-pedidos", L.slice(0, 10));
+  miPedido();
+}
+function miPedido(){
+  const el = $("miPedido"); if (!el) return;
+  const x = SEGUIR && store.get("menuqr-pedidos", []).find(p => p.slug === SLUG && Date.now() - p.fecha < 864e5);
+  if (MESA) el.style.top = "58px";
+  el.hidden = !x; if (x) { el.href = linkSeguir(x.c); el.innerHTML = `📦 ${lang === "en" ? "My order" : "Mi pedido"}`; }
 }
 
 function validar(marcar){
@@ -1407,6 +1463,42 @@ function lineaPago(f, d){
   const pg = pagoElegido();
   return "Pago: " + f[pg] + (pg === "efectivo" && d.cambio && modo === "domicilio" ? " (pago con " + (String(d.cambio).startsWith("$") ? "" : "$") + d.cambio + ")" : "")
     + (pg === "transferencia" ? " (te envío el comprobante)" : pg === "link" ? " (pago con el link)" : "");
+}
+// Seguimiento: cada pedido lleva un código único; el link va en el mismo mensaje de WhatsApp
+const nuevoCodigo = () => { const a = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789", r = crypto.getRandomValues(new Uint32Array(20)); return [...r].map(n => a[n % a.length]).join(""); };
+let CODIGO = nuevoCodigo();
+const SEGUIR = API.listo && !VISTA && CON16 && FON("seguimiento");
+// La tienda decide: pedido por WhatsApp (como siempre) o "Realizar pedido" directo a su panel con link de seguimiento.
+let DIRECTO = SEGUIR && PEDIDOS && !!(TI.pedido_config && TI.pedido_config.directo);
+function botonPedido(){
+  const t = T[lang], b = $("wa");
+  b.classList.toggle("wa", !DIRECTO); b.classList.toggle("pri", DIRECTO); b.querySelector("svg").style.display = DIRECTO ? "none" : "";
+  $("waTxt").textContent = DIRECTO ? (lang === "en" ? "Place order" : "Realizar pedido") : t.wa;
+  $("waNota").textContent = DIRECTO ? (lang === "en" ? "Your order goes straight to " + N.nombre + " and you get a link to follow it." : "Tu pedido llega directo a " + N.nombre + " y te damos un link para ver cómo va.") : N.whatsapp ? t.waReal : t.waDemo;
+  if (DIRECTO) b.removeAttribute("target"); else b.target = "_blank";
+  if (PEDIDOS) $("copiar").hidden = DIRECTO;
+}
+function confirmarPedido(r){
+  const en = lang === "en", link = linkSeguir(r.codigo), d = document.createElement("div");
+  d.className = "ok-fondo";
+  d.innerHTML = `<div class="ok-hoja" role="dialog" aria-modal="true" aria-labelledby="okTit"><span class="ok-ico" aria-hidden="true">🎉</span>
+    <h2 id="okTit">${en ? "Order placed!" : "¡Pedido realizado!"}</h2>
+    <p>${en ? esc(N.nombre) + " received your order <b>#" + r.id + "</b>." : esc(N.nombre) + " ya recibió tu pedido <b>#" + r.id + "</b>."}</p>
+    <p class="ok-mute">${en ? "Follow its status and chat with the store at this link. Save it!" : "En este link ves cómo va y puedes escribirle a la tienda. ¡Guárdalo!"}</p>
+    <div class="ok-link">${esc(link)}</div>
+    <a class="btn pri" href="${esc(link)}">${en ? "Track my order" : "Ver mi pedido"}</a>
+    <button type="button" class="btn sec" data-ok-copiar>${en ? "Copy link" : "Copiar link"}</button>
+    <button type="button" class="btn sec" data-ok-cerrar>${en ? "Back to menu" : "Volver al menú"}</button></div>`;
+  document.body.appendChild(d); document.body.style.overflow = "hidden";
+  const cerrar = () => { d.remove(); document.body.style.overflow = ""; };
+  d.querySelector("[data-ok-cerrar]").onclick = cerrar;
+  d.querySelector("[data-ok-copiar]").onclick = async e => { try { await navigator.clipboard.writeText(link); e.target.textContent = en ? "Link copied ✓" : "Link copiado ✓"; } catch (x) {} };
+  setTimeout(() => d.querySelector("a.btn").focus(), 60);
+}
+const linkSeguir = (c = CODIGO) => new URL("/pedido?c=" + c, location.origin).href;
+function opcionesES(l){
+  const p = todos[l.pid];
+  return (p.grupos || []).map(g => { const xs = l.sel.filter(x => x.g === g.id); return xs.length ? etiquetaGrupo(g.nombre.es) + ": " + xs.map(x => opcion(l.pid, x.g, x.o).nombre.es + (x.n > 1 ? " ×" + x.n : "")).join(", ") : ""; }).filter(Boolean).join(" · ");
 }
 function mensaje(){
   const t = T[lang], f = T.es.f, d = datos, {s} = cuentas();
@@ -1435,6 +1527,7 @@ function mensaje(){
     if (METODOS.length > 1 || METODOS[0] !== "efectivo") r.push(lineaPago(f, d));
   }
   if (d.notas) r.push("Notas: " + d.notas);
+  if (SEGUIR && PEDIDOS) r.push("", "📦 Seguimiento del pedido: " + linkSeguir());
   return r.join("\n");
 }
 function pedidoUI(){
@@ -1454,7 +1547,7 @@ function pedidoUI(){
   $("lineas").innerHTML = pedido.map((l, i) => { const p = todos[l.pid], r = resumenSel(l);
     return `<div class="linea"><span>${esc(tx(p.nombre))}${r ? `<small>${esc(r)}</small>` : ""}</span><div class="paso"><button type="button" data-lmenos="${i}" aria-label="${t.quitar}">−</button><b>${l.cant}</b><button type="button" data-lmas="${i}" aria-label="${t.agregar}">+</button></div><span class="precio">${dinero(l.cant * unitario(l))}</span></div>`; }).join("");
   if ($("pagoMonto")) $("pagoMonto").textContent = dinero(s + ce);
-  $("wa").href = "https://wa.me/" + encodeURIComponent(N.whatsapp || "") + "?text=" + encodeURIComponent(mensaje());
+  $("wa").href = DIRECTO ? "#" : "https://wa.me/" + encodeURIComponent(N.whatsapp || "") + "?text=" + encodeURIComponent(mensaje());
   if (!n) mostrar("hoja", false);
   store.set(clave+"-pedido2", pedido);
 }
@@ -1474,9 +1567,30 @@ $("entrega").addEventListener("input", e => {
   if (el.dataset.f === "pago") formEntrega();
   pedidoUI();
 });
+let enviando = false;
 $("wa").addEventListener("click", e => {
   if (abierto() === false) { e.preventDefault(); $("eError").textContent = T[lang].cEnviar; avisarCerrado(); return; }
   const v = validar(true);
+  if (DIRECTO) {
+    e.preventDefault();
+    if (!v.ok) { $("eError").textContent = v.msg; $("entrega").querySelector('[aria-invalid="true"]')?.focus(); return; }
+    if (enviando) return; enviando = true;
+    const b = $("wa"), en = lang === "en"; b.setAttribute("aria-disabled", "true"); b.style.opacity = ".6"; $("waTxt").textContent = en ? "Sending…" : "Enviando…";
+    const meta = { modo, piezas: cuentas().n }; if (modo === "mesa" && /^\d{1,3}$/.test(String(datos.mesa || "").trim())) meta.mesa = +String(datos.mesa).trim();
+    const tot = cuentas().s;
+    registrarPedido().then(r => {
+      enviando = false; b.removeAttribute("aria-disabled"); b.style.opacity = "";
+      if (r && r.codigo) {
+        ev("pedido", null, tot, meta); recordarDireccion();
+        pedido = []; refrescarControles(); pedidoUI(); mostrar("hoja", false); botonPedido(); confirmarPedido(r);
+      } else {
+        // Si no se pudo guardar, que no se pierda el pedido: se manda por WhatsApp
+        DIRECTO = false; botonPedido(); pedidoUI();
+        $("eError").textContent = en ? "We couldn't place your order here. Tap the button to send it on WhatsApp." : "No pudimos enviar tu pedido por aquí. Toca el botón para mandarlo por WhatsApp.";
+      }
+    });
+    return;
+  }
   if (v.ok) { const meta = { modo, piezas: cuentas().n }; if (modo === "mesa" && /^\d{1,3}$/.test(String(datos.mesa || "").trim())) meta.mesa = +String(datos.mesa).trim(); ev("pedido", null, cuentas().s, meta); registrarPedido(); recordarDireccion(); }
   if (!v.ok) { e.preventDefault(); $("eError").textContent = v.msg; $("entrega").querySelector('[aria-invalid="true"]')?.focus(); }
 });
@@ -1530,7 +1644,7 @@ document.addEventListener("click", e => {
   else if (el) abrirProducto(el.dataset.elegir);
   else if (lu) lupa(lu.dataset.lupa);
   else if (ir) irA(ir.dataset.ir);
-  else if (lg){ lang = lg.dataset.l; store.set(clave+"-lang", lang); portada(); menu(); pedidoUI(); if ($("hoja").classList.contains("ver")) formEntrega(); if (P && $("prod").classList.contains("ver")) abrirProducto(P.p.id); }
+  else if (lg){ lang = lg.dataset.l; store.set(clave+"-lang", lang); portada(); menu(); pedidoUI(); miPedido(); if ($("hoja").classList.contains("ver")) formEntrega(); if (P && $("prod").classList.contains("ver")) abrirProducto(P.p.id); }
 });
 $("buscar").oninput = e => { q = e.target.value; menu(); };
 
@@ -1558,7 +1672,7 @@ const R = {
 const urlAviso = "aviso.html?t=" + encodeURIComponent(SLUG);
 const urlTarjeta = c => "tarjeta.html?c=" + encodeURIComponent(c);
 let miTarjeta = store.get(clave + "-tarjeta", null);
-const hayRegalo = TI.registro_activo !== false && !!TI.regalo_bienvenida && !VISTA;
+const hayRegalo = TI.registro_activo !== false && FON("regalos") && !!TI.regalo_bienvenida && !VISTA;
 
 function regTextos(){
   const r = R[lang], n = API.esc(N.nombre);
@@ -1636,6 +1750,8 @@ if (hayRegalo && !miTarjeta && !store.get(clave + "-invitado", false))
 
 
 portada(); menu(); pedidoUI(); regTextos();
+miPedido();
+if (CON16 && FON("opiniones") && TI.resenas_activas !== false && API.listo) API.rpc("resenas_menu", { p_slug: SLUG }).then(r => { if (r && typeof r === "object" && Object.keys(r).length) { RESENAS = r; menu(); } }).catch(() => {});
 ev("visita", null, null, MESA ? { mesa: +MESA } : null);
 if (MESA && !VISTA) { const c = document.createElement("div"); c.className = "mesa-chip"; c.textContent = "🪑 " + (lang === "en" ? "Table " : "Mesa ") + MESA; document.body.appendChild(c); }
 if (VISTA) window.addEventListener("message", e => {
