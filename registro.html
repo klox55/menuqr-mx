@@ -91,6 +91,9 @@ textarea{min-height:70px;resize:vertical}
 .dias{display:flex;gap:6px;flex-wrap:wrap}
 .dias button{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--soft);font-weight:800;color:var(--mute)}
 .dias button[aria-pressed=true]{background:var(--vio);color:#fff;border-color:var(--vio)}
+.incluye{margin-top:22px;border:1px dashed var(--line);border-radius:16px;padding:14px 16px;background:var(--soft)}
+.incluye ul{list-style:none;padding:0;margin:8px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 12px;font-size:15px}
+.incluye small{color:var(--mute)}
 .opciones-e{display:grid;gap:8px}
 .opciones-e label{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--soft);color:var(--ink);font-weight:700;cursor:pointer}
 .opciones-e input{width:22px;height:22px;min-height:0;accent-color:var(--vio);flex:none;margin-top:1px}
@@ -152,9 +155,10 @@ main{padding-bottom:90px}
 <script src="vendor/supabase.js"></script><script src="vendor/qrcode.js"></script><script src="estilos.js"></script>
 <script>
 (async () => {
+const EQUIPO = new URLSearchParams(location.search).has("equipo");
 const C = window.PLATAFORMA, esc = API.esc, app = document.getElementById("app"), $ = id => document.getElementById(id);
 const sb = supabase.createClient(C.supabaseUrl, C.supabaseKey);
-const PASOS = ["Cuenta", "Negocio", "Estilo", "Productos", "Opciones", "Pedidos", "¡Listo!"];
+const PASOS = ["Cuenta", "Negocio", "Estilo", "Productos", "Opciones", "Pedidos", "Funciones", "¡Listo!"];
 const PLANTILLAS = {
   "AO Café": { principal: "#1f5a57", acento: "#b98a5e", fondo: "#f7f1e6", papel: "#fffaf2", texto: "#2b2118", suave: "#7a6a5c", pie: "#5a3a26", linea: "#eadfcd", fuente_titulos: "Lora", fuente_texto: "Figtree" },
   "Taquería": { principal: "#b8321e", acento: "#f2b134", fondo: "#fff6ea", papel: "#ffffff", texto: "#2a1a12", suave: "#7b5d4b", pie: "#7a2416", linea: "#f1dcc4", fuente_titulos: "Poppins", fuente_texto: "Nunito" },
@@ -218,7 +222,7 @@ function marco(contenido){
 /* ---------- Paso 0: cuenta ---------- */
 function pasoCuenta(modo = "nuevo", msg = ""){
   paso = 0;
-  marco(`<h1>Crea tu tienda gratis</h1><p class="intro">Primero tu cuenta. Con ella entrarás a tu panel para cambiar precios, fotos y promociones.</p>
+  marco(`${EQUIPO ? `<h1>Entra al equipo de tu tienda</h1><p class="intro">Crea tu cuenta (o entra) con el mismo correo con el que te dieron acceso. Después pasas directo al panel de la tienda.</p>` : `<h1>Crea tu tienda gratis</h1><p class="intro">Primero tu cuenta. Con ella entrarás a tu panel para cambiar precios, fotos y promociones.</p>`}
     <div class="seg" role="group"><button type="button" data-modo="nuevo" aria-pressed="${modo === "nuevo"}">Soy nuevo</button><button type="button" data-modo="entrar" aria-pressed="${modo === "entrar"}">Ya tengo cuenta</button></div>
     <form id="fCuenta" class="campos" novalidate>
       ${modo === "nuevo" ? `<label>Tu nombre<input id="cNombre" autocomplete="name" required maxlength="60" placeholder="Ana López"></label>` : ""}
@@ -228,7 +232,10 @@ function pasoCuenta(modo = "nuevo", msg = ""){
       <div class="trampa" aria-hidden="true"><label>Sitio web<input id="cSitio" tabindex="-1" autocomplete="off"></label></div>
       <p class="err" id="cErr">${esc(msg)}</p>
       <button class="btn" type="submit" id="cBtn">${modo === "nuevo" ? "Crear mi cuenta →" : "Entrar y continuar →"}</button>
-    </form>`);
+    </form>
+    ${modo === "nuevo" && !EQUIPO ? `<div class="incluye"><b>🎁 Gratis durante el lanzamiento, con todo incluido:</b>
+      <ul><li>📱 Menú con QR y enlace</li><li>💬 Pedidos por WhatsApp o directo a tu panel</li><li>📦 Seguimiento y chat con tu cliente</li><li>🧾 Comprobantes de pago</li><li>🔥 Promociones y paquetes</li><li>🎁 Regalos y clientes frecuentes</li><li>⭐ Opiniones y calificaciones</li><li>🧮 Calculadora de costos</li><li>📊 Estadísticas</li></ul>
+      <small>Sin tarjeta y sin comisiones por venta. <a href="unete" target="_blank" rel="noopener">Ver todo lo que incluye ↗</a></small></div>` : ""}`);
   app.querySelectorAll("[data-modo]").forEach(b => b.onclick = () => pasoCuenta(b.dataset.modo));
   $("verClave").onchange = e => $("cClave").type = e.target.checked ? "text" : "password";
   $("fCuenta").onsubmit = async e => {
@@ -256,11 +263,17 @@ function pasoCuenta(modo = "nuevo", msg = ""){
 async function despuesDeEntrar(){
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return pasoCuenta();
+  // ¿Lo invitaron como cajero? Queda ligado a esa tienda y se va directo al panel (migración 18)
+  const inv = await sb.rpc("reclamar_invitaciones").then(r => r.data || 0, () => 0);
+  if (inv || EQUIPO) {
+    const mm = await sb.from("miembros").select("rol").eq("user_id", session.user.id);
+    if (inv || (mm.data || []).some(x => x.rol === "caja")) { location.href = "panel.html"; return; }
+  }
   // ¿Venía a medias?
   let av = null; try { av = JSON.parse(localStorage.getItem("registro-avance") || "null"); } catch (x) {}
   if (av && av.id) {
     const r = await sb.from("tiendas").select("*").eq("id", av.id).maybeSingle();
-    if (r.data) { tienda = r.data; await cargarProductos(); return ir(Math.max(1, Math.min(6, av.paso || 2))); }
+    if (r.data) { tienda = r.data; await cargarProductos(); return ir(Math.max(1, Math.min(7, av.paso || 2))); }
     localStorage.removeItem("registro-avance");
   }
   const { data: esSup } = await sb.rpc("es_super");
@@ -288,7 +301,7 @@ function yaTieneTienda(lista){
   $("salir").onclick = async () => { await sb.auth.signOut({ scope: "local" }); pasoCuenta("entrar"); };
 }
 
-function ir(n){ paso = n; guardarAvance(); [pasoCuenta, pasoNegocio, pasoEstilo, pasoProductos, pasoOpciones, pasoPedidos, pasoListo][n](); }
+function ir(n){ paso = n; guardarAvance(); [pasoCuenta, pasoNegocio, pasoEstilo, pasoProductos, pasoOpciones, pasoPedidos, pasoFunciones, pasoListo][n](); }
 
 /* ---------- Paso 1: negocio ---------- */
 function pasoNegocio(){
@@ -561,7 +574,7 @@ function pasoPedidos(){
     <div class="dias">${DIAS.map((d, i) => `<button type="button" data-dia="${i}" aria-pressed="${dias.includes(i)}" aria-label="${DIAS_LARGO[i]}">${d}</button>`).join("")}</div>
     <div class="fila2" style="margin-top:14px"><label>Abre<input type="time" id="hAbre" value="${esc(h.abre || "08:00")}"></label><label>Cierra<input type="time" id="hCierra" value="${esc(h.cierra || "21:00")}"></label></div>
     <p class="err" id="hErr"></p>
-    <div class="nav-pasos"><button class="btn texto" type="button" id="atras">← Atrás</button><button class="btn" type="button" id="hBtn">Terminar →</button></div>`);
+    <div class="nav-pasos"><button class="btn texto" type="button" id="atras">← Atrás</button><button class="btn" type="button" id="hBtn">Guardar y seguir →</button></div>`);
   app.querySelectorAll("[data-dia]").forEach(b => b.onclick = () => { const d = +b.dataset.dia; dias = dias.includes(d) ? dias.filter(x => x !== d) : dias.concat(d).sort(); b.setAttribute("aria-pressed", dias.includes(d)); });
   app.querySelectorAll("[data-ent]").forEach(x => x.onchange = () => { $("envioReg").hidden = !app.querySelector('[data-ent="domicilio"]').checked; });
   $("atras").onclick = () => ir(4);
@@ -585,7 +598,28 @@ function pasoPedidos(){
   };
 }
 
-/* ---------- Paso 6: listo ---------- */
+/* ---------- Paso 6: funciones que quiere usar ---------- */
+function pasoFunciones(){
+  // El dueño elige qué usar. Lo que apague se guarda en tiendas.preferencias.off y lo puede prender después en Mi tienda.
+  const off = ((tienda.preferencias || {}).off) || [];
+  const lista = API.FUNCIONES.filter(([k]) => API.funEstado(tienda, k) !== "super");
+  marco(`<h1>¿Qué quieres usar?</h1><p class="intro">Deja prendido lo que te sirva. Lo que apagues no se ve en tu menú ni en tu panel, y lo puedes prender cuando quieras desde <b>Mi tienda</b>.</p>
+    <div class="opciones-e">${lista.map(([k, n, d]) => `<label><input type="checkbox" data-fun="${k}"${off.includes(k) ? "" : " checked"}><span>${esc(n)}<small>${esc(d)}</small></span></label>`).join("")}</div>
+    <p class="intro" style="font-size:14px;margin-top:14px">🎁 Durante tu prueba tienes todo incluido.</p>
+    <p class="err" id="fErr"></p>
+    <div class="nav-pasos"><button class="btn texto" type="button" id="atras">← Atrás</button><button class="btn" type="button" id="fBtn">Terminar →</button></div>`);
+  $("atras").onclick = () => ir(5);
+  $("fBtn").onclick = async () => {
+    const apagadas = [...app.querySelectorAll("[data-fun]")].filter(x => !x.checked).map(x => x.dataset.fun);
+    if (!("preferencias" in tienda)) return ir(7);   // base de datos sin la columna todavía
+    $("fBtn").disabled = true;
+    const r = await sb.from("tiendas").update({ preferencias: { ...(tienda.preferencias || {}), off: apagadas } }).eq("id", tienda.id).select().single();
+    if (r.error) { $("fErr").textContent = msgError(r.error); $("fBtn").disabled = false; return; }
+    tienda = r.data; ir(7);
+  };
+}
+
+/* ---------- Paso 7: listo ---------- */
 function pasoListo(){
   const url = urlMenu(tienda.slug);
   marco(`<div class="listo"><div class="grande">🎉</div><h1>¡Tu menú ya está en línea!</h1>

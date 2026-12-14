@@ -68,17 +68,56 @@ window.API = (() => {
     ["seguimiento", "📦 Administrador de pedidos y chat", "Pestaña Pedidos, link de seguimiento y chat con el cliente"],
     ["opiniones", "⭐ Encuestas y calificaciones", "Encuesta de satisfacción y estrellas en los productos"],
     ["ia", "✨ Productos con foto (IA)", "Llenar productos desde una foto o PDF"],
-    ["stats", "📊 Estadísticas", "Visitas, pedidos y productos más vistos"]
+    ["stats", "📊 Estadísticas", "Visitas, pedidos y productos más vistos"],
+    ["costos", "🧮 Calculadora de costos", "Costo de cada producto con sus insumos y precio sugerido"]
   ];
-  const fOn = (t, k) => !t || !t.funciones || t.funciones[k] !== false;
+  // Planes: Gratis (menú con QR, hasta 30 productos y pedidos por WhatsApp) y Pago (todo).
+  // tiendas.plan = { tipo: "prueba"|"gratis"|"pago", prueba_hasta, hasta }. Al vencer, queda en Gratis.
+  const PLAN_GRATIS_INCLUYE = ["pedidos"], LIMITE_GRATIS = 30;
+  const planGratis = t => {
+    const p = (t && t.plan) || {}, ahora = Date.now(), vence = f => f && new Date(f).getTime() < ahora;
+    return p.tipo === "gratis" ? true : p.tipo === "pago" ? !!vence(p.hasta) : !!vence(p.prueba_hasta);
+  };
+  const planInfo = t => {
+    const p = (t && t.plan) || {}, g = planGratis(t), dias = f => f ? Math.ceil((new Date(f) - Date.now()) / 864e5) : null;
+    if (g) return { tipo: "gratis", nombre: "Gratis", texto: "Menú con QR, hasta " + LIMITE_GRATIS + " productos y pedidos por WhatsApp." };
+    if (p.tipo === "pago") return { tipo: "pago", nombre: "Plan de Pago", dias: dias(p.hasta), hasta: p.hasta, texto: p.hasta ? "Activo hasta el " + new Date(p.hasta).toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" }) + "." : "Activo." };
+    return { tipo: "prueba", nombre: "Prueba gratis", dias: dias(p.prueba_hasta), hasta: p.prueba_hasta, texto: p.prueba_hasta ? "Tienes todo incluido hasta el " + new Date(p.prueba_hasta).toLocaleDateString("es-MX", { day: "numeric", month: "long" }) + ". Después sigues en el plan Gratis." : "Tienes todo incluido." };
+  };
+  // Por qué una función está apagada: "super" (la apagó el súper admin), "plan" (no la incluye su plan), "pref" (la apagó el dueño)
+  const funEstado = (t, k) => {
+    if (!t) return "on";
+    if (t.funciones && t.funciones[k] === false) return "super";
+    if (planGratis(t) && !PLAN_GRATIS_INCLUYE.includes(k)) return "plan";
+    if (t.preferencias && Array.isArray(t.preferencias.off) && t.preferencias.off.includes(k)) return "pref";
+    return "on";
+  };
+  const fOn = (t, k) => funEstado(t, k) === "on";
 
   // Pasos del seguimiento de un pedido. Cada tienda puede apagar pasos intermedios o cambiarles el nombre
   // (tiendas.pedido_config.estados = { preparando: { on: false }, listo: { nombre: "Ya puedes pasar" } }).
   const PASOS_BASE = { domicilio: ["aceptado", "preparando", "en_camino", "entregado"], recoger: ["aceptado", "preparando", "listo", "entregado"], mesa: ["aceptado", "preparando", "listo", "entregado"] };
   const NOMBRE_PASO = { nuevo: "Recibido", aceptado: "Aceptado", preparando: "En preparación", listo: "Listo", en_camino: "En camino", entregado: "Entregado", cancelado: "Cancelado" };
+  // Estados que crea la tienda (pedido_config.extras = [{ id: "x_abc", emoji, nombre, texto, on }]); van después de "En preparación".
+  const extrasPedido = cfg => (cfg && Array.isArray(cfg.extras) ? cfg.extras : []).filter(x => x && /^x_[a-z0-9]{1,10}$/.test(x.id));
+  const extraDe = (cfg, k) => extrasPedido(cfg).find(x => x.id === k);
   const cfgEstado = (cfg, k) => (cfg && cfg.estados && typeof cfg.estados[k] === "object" && cfg.estados[k]) || {};
-  const pasoOn = (cfg, k) => k === "entregado" || cfgEstado(cfg, k).on !== false;
-  const nombrePaso = (cfg, k, modo) => { const n = String(cfgEstado(cfg, k).nombre || "").trim(); return n || (k === "entregado" && modo === "mesa" ? "Servido" : NOMBRE_PASO[k] || k); };
-  const pasosPedido = (cfg, modo) => (PASOS_BASE[modo] || PASOS_BASE.recoger).filter(k => pasoOn(cfg, k));
-  return { listo, slug, rpc, tema, esc, FUENTES: Object.keys(FUENTES), FUNCIONES, fOn, PASOS_BASE, NOMBRE_PASO, pasoOn, nombrePaso, pasosPedido };
+  const pasoOn = (cfg, k) => k === "entregado" || (k.startsWith("x_") ? !!(extraDe(cfg, k) && extraDe(cfg, k).on !== false) : cfgEstado(cfg, k).on !== false);
+  const nombrePaso = (cfg, k, modo) => { if (k.startsWith("x_")) return (extraDe(cfg, k) || {}).nombre || "En proceso"; const n = String(cfgEstado(cfg, k).nombre || "").trim(); return n || (k === "entregado" && modo === "mesa" ? "Servido" : NOMBRE_PASO[k] || k); };
+  const emojiPaso = (cfg, k) => k.startsWith("x_") ? ((extraDe(cfg, k) || {}).emoji || "📌") : null;
+  // pedido_config.orden = ["aceptado","x_abc","preparando",...] el orden que eligió la tienda; "entregado" siempre va al final.
+  const ordenPasos = (cfg, modo) => {
+    const b = PASOS_BASE[modo] || PASOS_BASE.recoger, i = b.indexOf("preparando") + 1;
+    const def = [...b.slice(0, i), ...extrasPedido(cfg).map(x => x.id), ...b.slice(i)].filter(k => k !== "entregado");
+    const o = cfg && Array.isArray(cfg.orden) ? cfg.orden : null;
+    const pos = k => { const j = o ? o.indexOf(k) : -1; return j < 0 ? 1000 + def.indexOf(k) : j; };
+    return [...(o ? def.slice().sort((x, y) => pos(x) - pos(y)) : def), "entregado"];
+  };
+  const pasosPedido = (cfg, modo) => ordenPasos(cfg, modo).filter(k => pasoOn(cfg, k));
+  // Versión de la plataforma: súbela en cada entrega y anota los cambios en CAMBIOS.md (y aquí lo más visible).
+  const VERSION = "1.3.0";
+  const NOVEDADES = ["Planes Gratis y Pago con 2 meses de prueba", "Comprobantes de pago por transferencia o link", "Calculadora de costos con descuentos",
+    "Estados del pedido y mensajes de un toque propios y ordenables", "Historial de estados en cada pedido", "Cuentas de caja con permisos",
+    "Clientes con cuenta: lealtad automática y \"Mis pedidos\"", "Promociones y paquetes en el encabezado del menú"];
+  return { VERSION, NOVEDADES, listo, slug, rpc, tema, esc, FUENTES: Object.keys(FUENTES), FUNCIONES, fOn, funEstado, planGratis, planInfo, LIMITE_GRATIS, PASOS_BASE, NOMBRE_PASO, pasoOn, nombrePaso, emojiPaso, extrasPedido, ordenPasos, pasosPedido };
 })();
