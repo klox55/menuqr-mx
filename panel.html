@@ -130,6 +130,7 @@ input[type=range]{padding:0;min-height:30px;accent-color:var(--vio);background:n
 .barrash .fila{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) 40px;gap:10px;align-items:center;padding:5px 0;font-size:14px}
 .barrash .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.barrash .b{height:12px;background:var(--soft);border-radius:99px;overflow:hidden}.barrash .b i{display:block;height:100%;background:var(--vio);border-radius:99px}
 .barrash b{text-align:right}
+.vit-g{margin:12px 0 6px;font-weight:800;font-size:14px}.vit-g:first-of-type{margin-top:4px}
 .vit-sel{display:flex;flex-wrap:wrap;gap:6px}
 .vit-sel label{display:inline-flex;flex-direction:row;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:5px 12px;background:var(--soft);color:var(--ink);font-weight:500;font-size:14px;cursor:pointer}
 .vit-sel label:has(input:checked){background:var(--vio);border-color:var(--vio);color:#fff}
@@ -256,7 +257,24 @@ header.top .tabs{flex-wrap:wrap;overflow:visible;width:100%;margin:0!important;p
 .burbuja small{font-size:11px;color:var(--mute)}
 .burbuja.cliente{align-self:flex-start;background:#fff;border-bottom-left-radius:4px}
 .burbuja.tienda{align-self:flex-end;background:#dcefe8;border-bottom-right-radius:4px}
+/* Cuentas de caja: ocultar lo que solo hace el dueño */
+body.es-caja #cfgPedidos,body.es-caja #msjPedidos,body.es-caja #opMostrar,body.es-caja .guia-pp,body.es-caja .ia-box{display:none!important}
+body.solo-precios [data-f]:not([data-f=precio]):not([data-f=disponible]),body.solo-precios [data-cf]{pointer-events:none;opacity:.6}
+body.solo-precios .plat details{display:none}
+body.solo-precios [data-borrar-p],body.solo-precios [data-borrar-c],body.solo-precios [data-nuevo-p],body.solo-precios #fNueva,body.solo-precios [data-mover],body.solo-precios .cat-acc{display:none!important}
+.equipo{display:grid;gap:8px;margin-bottom:12px}.miembro-e{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--soft)}
+.miembro-e summary{cursor:pointer;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}.miembro-e summary b{overflow-wrap:anywhere}
+.perm-lista{display:grid;gap:6px;margin:10px 0;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.perm-lista label{display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px;color:var(--ink)}
+.perm-lista input{width:20px;height:20px;min-height:0;flex:none;accent-color:var(--vio,#1f5a57)}.vit-sel small{white-space:nowrap}.eq-acc{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.eq-nuevo>summary{list-style:none;display:inline-flex}.eq-nuevo>summary::-webkit-details-marker{display:none}.eq-nuevo form{margin-top:12px;display:grid;gap:6px}
+.version-box{font-size:12px;color:var(--mute);border-top:1px dashed var(--line);padding-top:8px}.version-box summary{cursor:pointer}.version-box ul{margin:6px 0 0;padding-left:18px}
+.version-pie{display:block;text-align:center;font-size:11px;color:var(--mute);margin:24px 0 8px;opacity:.8}
+.ped-hist{margin-top:10px;font-size:14px}.ped-hist summary{cursor:pointer;font-weight:700;color:var(--vio,#1f5a57)}
+.ped-hist ol{list-style:none;margin:8px 0 0;padding:0 0 0 14px;border-left:2px solid var(--line);display:grid;gap:8px}
+.ped-hist li{position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px}.ped-hist li::before{content:"";position:absolute;left:-20px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--vio,#1f5a57)}
+.ped-hist .h-ev{font-weight:700}.ped-hist .h-t{color:var(--mute);font-size:13px}.ped-hist i{font-style:normal;background:var(--soft);border-radius:99px;padding:0 6px}
 .rapidas{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.rapidas::-webkit-scrollbar{display:none}
+@media(hover:hover) and (pointer:fine),(min-width:700px){.rapidas{flex-wrap:wrap;overflow:visible}}
 .chip-r{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:6px 12px;font-size:13px;color:var(--cafe);white-space:nowrap}
 .chat-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}.chat-form textarea{min-height:44px;max-height:120px}
 .msj-edit{display:grid;gap:12px}.msj-edit textarea{min-height:56px}
@@ -285,6 +303,11 @@ header.top .tabs{flex-wrap:wrap;overflow:visible;width:100%;margin:0!important;p
 .ins-compra{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}.ins-costo{position:relative}
 .ins-base{color:var(--mute);font-size:12px}
 .ins-nuevo{display:grid;gap:8px;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.4fr) minmax(0,.9fr) auto;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.costo-h{font-size:15px;margin:18px 0 8px}
+.desc-calc{margin-top:8px;border-top:1px dashed var(--line);padding-top:4px}
+.desc-in{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.desc-in label{flex:1;min-width:140px}.desc-in .o{padding-bottom:12px;color:var(--mute);font-weight:700}
+.desc-res{margin:10px 0;padding:10px 12px;border-radius:12px;background:var(--soft)}.desc-res.bien{background:#eaf6ef}.desc-res.ojo{background:#fff5dc}.desc-res.mal{background:#fdecea;color:var(--mal,#b3362b)}
+.desc-bot{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}#descAplicar:disabled{opacity:.45;cursor:not-allowed}
 .rec-fila{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,180px) 90px auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}.rec-monto{text-align:right}
 .costo-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));margin:14px 0}.costo-grid small{font-weight:400}
 .costo-kpis .kpi.mal b{color:var(--mal)}td.neg{color:var(--mal);font-weight:700}
@@ -292,6 +315,9 @@ header.top .tabs{flex-wrap:wrap;overflow:visible;width:100%;margin:0!important;p
 .extras-cfg,.rapidos-cfg{display:grid;gap:10px;margin-bottom:10px}.extra-cfg{display:grid;gap:6px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--soft)}
 .extra-fila{display:flex;gap:8px;align-items:center}.extra-fila input[type=text]{flex:1}.extra-fila input.emo{flex:none;width:56px;text-align:center}
 .rapido-cfg{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:start}
+.mover{display:inline-flex;flex-direction:column;flex:none}.mover .btn{min-height:26px;height:26px;padding:0 10px;font-size:13px;line-height:1}.mover.fijo{width:34px;align-items:center;justify-content:center;opacity:.5}
+.r-acc{display:flex;align-items:center;gap:2px}
+.pasos-cfg>.extra-cfg{margin:2px 0}
 #cfgPedidos input[type=checkbox],#msjPedidos input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--vio);flex:none;margin:10px 0 0}
 .pago-n{color:#9a5b00;font-weight:700}
 .pago-sec{border-radius:14px;background:#fff7e0;border:1px solid #efd9a6;padding:12px 14px}.pago-sec.est-pago-confirmado{background:#eef7f1;border-color:#cfe6d8}
@@ -340,6 +366,7 @@ header.top .mas-menu a:hover,header.top .mas-menu button:hover{background:var(--
 @media(prefers-reduced-motion:reduce){.mas-menu,.busca-op.abierto{animation:none}.aviso-accion{transition:none}}
 /* El mapa de Leaflet no se encima a la barra de arriba al hacer scroll */
 .leaflet-container{isolation:isolate;z-index:0}
+.ubi-mapa{isolation:isolate;z-index:0}
 /* Computadora: menú lateral con las tres categorías, búsqueda, Contacto y Ayuda; el contenido al centro */
 @media(min-width:1100px){
   body{padding-left:264px}
@@ -412,7 +439,12 @@ const fOn = k => API.fOn(tienda, k);
 const conPedidos = () => !!tienda && "funciones" in tienda;
 const con17 = () => !!tienda && "plan" in tienda;
 // Opiniones se ve aunque la tienda apague la encuesta (ahí mismo la vuelve a prender)
-const tabVisible = k => (!TAB_FUNCION[k] || fOn(TAB_FUNCION[k]) || (k === "opiniones" && API.funEstado(tienda, "opiniones") === "pref")) && (!["pedidos", "opiniones"].includes(k) || conPedidos()) && (k !== "costos" || con17());
+// Cuentas de caja: solo ven lo que el dueño les permitió (migración 18)
+const esDueno = () => soySuper || !tienda || tienda._rol !== "caja";
+const puedo = k => esDueno() || (tienda._permisos || []).includes(k);
+const TAB_PERMISO = { menu: ["precios", "productos"], opciones: ["productos"], promos: ["promos"], pedidos: ["pedidos"], caja: ["caja"], clientes: ["clientes"], opiniones: ["opiniones"], stats: ["stats"] };
+const tabPermitido = k => esDueno() || (TAB_PERMISO[k] || []).some(puedo);
+const tabVisible = k => tabPermitido(k) && (!TAB_FUNCION[k] || fOn(TAB_FUNCION[k]) || (k === "opiniones" && API.funEstado(tienda, "opiniones") === "pref")) && (!["pedidos", "opiniones"].includes(k) || conPedidos()) && (k !== "costos" || con17());
 const grupoDeTab = k => (GRUPOS_TAB.find(g => g[2].some(([x]) => x === k)) || GRUPOS_TAB[0])[0];
 let avisoPedidos = 0;
 
@@ -539,11 +571,13 @@ async function iniciar(){
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return pantallaLogin(ERROR_ENLACE ? "Ese enlace ya caducó o ya se usó. Pide uno nuevo con \"¿Olvidaste tu contraseña?\"." : "");
   if ((await sb.auth.getUser()).error) { await sb.auth.signOut({ scope: "local" }); return pantallaLogin("Tu sesión expiró o se cerró en otro dispositivo. Vuelve a entrar."); }
-  const { data: m, error } = await sb.from("miembros").select("rol, tiendas(*)").eq("user_id", session.user.id);
+  await sb.rpc("reclamar_invitaciones").then(() => {}, () => {});   // si el dueño lo invitó como cajero, queda ligado (migración 18)
+  let { data: m, error } = await sb.from("miembros").select("rol, permisos, tiendas(*)").eq("user_id", session.user.id);
+  if (error && /permisos/.test(error.message)) ({ data: m, error } = await sb.from("miembros").select("rol, tiendas(*)").eq("user_id", session.user.id));
   if (error) return pantallaLogin("No pudimos cargar tus tiendas: " + error.message);
-  tiendas = (m || []).filter(x => x.rol === "dueno" && x.tiendas).map(x => x.tiendas);
+  tiendas = (m || []).filter(x => x.tiendas && (x.rol === "dueno" || Array.isArray(x.permisos))).map(x => ({ ...x.tiendas, _rol: x.rol, _permisos: x.permisos || [] }));
   soySuper = !!(await sb.rpc("es_super")).data;
-  if (soySuper) { const r = await sb.from("tiendas").select("*"); if (r.data) tiendas = r.data; }
+  if (soySuper) { const r = await sb.from("tiendas").select("*"); if (r.data) tiendas = r.data.map(t => ({ ...t, _rol: "dueno", _permisos: [] })); }
   tiendas.sort((a, b) => a.nombre.localeCompare(b.nombre));
   if (!tiendas.length) { app.innerHTML = `<div class="login"><h1>Aún no tienes tienda</h1><p class="mute">Tu cuenta todavía no administra ninguna tienda. Créala gratis en unos minutos; te guiamos paso a paso.</p><a class="btn" href="registro.html?otra=1" style="text-align:center;text-decoration:none;display:grid;place-items:center">Crear mi tienda</a><button class="btn sec" type="button" id="salirSin">Usar otra cuenta</button></div>`; document.getElementById("salirSin").onclick = async () => { await sb.auth.signOut({ scope: "local" }); pantallaLogin(); }; return; }
   const guardada = localStorage.getItem("panel-tienda");
@@ -584,19 +618,21 @@ async function cargarMenu(){
 
 /* ---------- Estructura ---------- */
 function pintar(){
-  if (!tabVisible(tab)) tab = "menu";
+  if (!tabVisible(tab)) tab = GRUPOS_TAB.flatMap(g => g[2].map(([k]) => k)).find(tabVisible) || "menu";
+  document.body.classList.toggle("es-caja", !esDueno());
+  document.body.classList.toggle("solo-precios", !esDueno() && !puedo("productos"));
   API.FUNCIONES.forEach(([k]) => document.body.classList.toggle("sin-f-" + k, !fOn(k)));
   app.innerHTML = `<header class="top"><div class="wrap">
       <h1>${tiendas.length > 1 ? `<select id="selTienda" aria-label="Tienda">${tiendas.map(t => `<option value="${t.id}"${t.id === tienda.id ? " selected" : ""}>${esc(t.nombre)}</option>`).join("")}</select>` : esc(tienda.nombre)}</h1>
       <div class="busca-op" role="search"><input id="buscaOp" type="search" autocomplete="off" placeholder="🔍 Buscar una opción (ej. costo de envío)" aria-label="Buscar una opción del panel" aria-controls="buscaRes" aria-expanded="false"><div class="busca-res" id="buscaRes" role="listbox" hidden></div></div>
-      <div class="acciones-top"><button type="button" class="busca-btn" id="buscaBtn" aria-label="Buscar una opción" aria-expanded="false" aria-controls="buscaOp">🔍</button><button type="button" class="ayuda contacto-btn quita-movil" id="contactoBtn" title="Reportar un problema, pedir una mejora o contactarnos">💬 Contacto${avisoRespuesta ? PUNTO : ""}</button><button type="button" class="ayuda" id="ayudaBtn" title="Ver cómo funciona esta sección">❓ Ayuda</button>${soySuper ? `<a class="quita-movil super-link" href="admin.html">Súper admin${avisoSuper ? `<i class="cuenta-n" aria-label="${avisoSuper} mensajes nuevos en el buzón">${avisoSuper}</i>` : ""}</a>` : ""}<button id="salir" type="button" class="quita-movil">Salir</button>
+      <div class="acciones-top"><button type="button" class="busca-btn" id="buscaBtn" aria-label="Buscar una opción" aria-expanded="false" aria-controls="buscaOp">🔍</button><button type="button" class="ayuda contacto-btn quita-movil" id="contactoBtn" title="Reportar un problema, pedir una mejora o contactarnos">💬 Contacto${avisoRespuesta ? PUNTO : ""}</button><button type="button" class="ayuda" id="ayudaBtn" title="Ver cómo funciona esta sección">❓ Ayuda</button><a class="quita-movil super-link ver-tienda" href="${esc(urlMenu())}" target="_blank" rel="noopener">👀 Ver mi tienda</a>${soySuper ? `<a class="quita-movil super-link" href="admin.html">Súper admin${avisoSuper ? `<i class="cuenta-n" aria-label="${avisoSuper} mensajes nuevos en el buzón">${avisoSuper}</i>` : ""}</a>` : ""}<button id="salir" type="button" class="quita-movil">Salir</button>
         <button type="button" class="mas-btn" id="masBtn" aria-haspopup="true" aria-expanded="false" aria-controls="masMenu" aria-label="Más opciones">☰${avisoRespuesta || avisoSuper ? PUNTO : ""}</button>
-        <div class="mas-menu" id="masMenu" hidden><button type="button" data-mas="contacto">💬 Contacto${avisoRespuesta ? ' <b class="nuevo">Te contestaron</b>' : ""}</button>${soySuper ? `<a href="admin.html">🛡️ Súper admin${avisoSuper ? ` <b class="nuevo">${avisoSuper} nuevo${avisoSuper === 1 ? "" : "s"}</b>` : ""}</a>` : ""}<button type="button" data-mas="salir">🚪 Salir</button></div></div>
+        <div class="mas-menu" id="masMenu" hidden><a href="${esc(urlMenu())}" target="_blank" rel="noopener">👀 Ver mi tienda ↗</a><button type="button" data-mas="contacto">💬 Contacto${avisoRespuesta ? ' <b class="nuevo">Te contestaron</b>' : ""}</button>${soySuper ? `<a href="admin.html">🛡️ Súper admin${avisoSuper ? ` <b class="nuevo">${avisoSuper} nuevo${avisoSuper === 1 ? "" : "s"}</b>` : ""}</a>` : ""}<button type="button" data-mas="salir">🚪 Salir</button></div></div>
       <div class="grupos-tab" role="group" aria-label="Categorías del panel">${GRUPOS_TAB.filter(([, , ts]) => ts.some(([k]) => tabVisible(k))).map(([g, n]) => `<button type="button" data-grupo="${g}" aria-pressed="${grupoDeTab(tab) === g}">${n.replace(" y clientes", '<span class="g-largo"> y clientes</span>')}${g === "ventas" ? `<i class="cuenta-tab" id="cuentaVentas"${avisoPedidos ? "" : " hidden"}>${avisoPedidos || ""}</i>` : ""}</button>`).join("")}</div>
       <div class="tabs-caja"><button type="button" class="tabs-flecha izq" aria-label="Ver secciones anteriores">‹</button>
       <nav class="tabs" role="tablist" data-gm="${grupoDeTab(tab)}">${GRUPOS_TAB.map(([g, n, ts]) => { const vis = ts.filter(([k]) => tabVisible(k)); return vis.length ? `<span class="tg" data-g="${g}" aria-hidden="true">${n}</span>` + vis.map(([k, v]) => `<button role="tab" data-tab="${k}" data-g="${g}" aria-selected="${tab === k}">${v}${k === "pedidos" ? `<i class="cuenta-tab" id="cuentaPed"${avisoPedidos ? "" : " hidden"}>${avisoPedidos || ""}</i>` : ""}</button>`).join("") : ""; }).join("")}</nav>
       <button type="button" class="tabs-flecha der" aria-label="Ver más secciones">›</button></div></div></header>
-    <main class="wrap" id="cuerpo"></main>`;
+    <main class="wrap" id="cuerpo"></main><small class="version-pie">Menú QR · versión ${API.VERSION}</small>`;
   document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { tab = b.dataset.tab; pintar(); });
   document.querySelectorAll("[data-grupo]").forEach(b => b.onclick = () => { const g = GRUPOS_TAB.find(x => x[0] === b.dataset.grupo); const k = g && g[2].find(([k]) => tabVisible(k)); if (k) { tab = k[0]; pintar(); } });
   { const nav = app.querySelector(".tabs"), sb2 = nav && nav.querySelector("[aria-selected=true]"), [fi, fd] = app.querySelectorAll(".tabs-flecha");
@@ -766,7 +802,7 @@ function pintarAvisos(){
   if (avisoRespuesta) c.insertAdjacentHTML("beforeend", PUNTO);
   if (avisoRespuesta || avisoSuper) m.insertAdjacentHTML("beforeend", PUNTO);
   const it = menu.querySelector("[data-mas=contacto]"); it.querySelector(".nuevo")?.remove(); if (avisoRespuesta) it.insertAdjacentHTML("beforeend", ' <b class="nuevo">Te contestaron</b>');
-  const sl = document.querySelector(".super-link"), sm = menu.querySelector("a[href='admin.html']");
+  const sl = document.querySelector(".super-link:not(.ver-tienda)"), sm = menu.querySelector("a[href='admin.html']");
   if (sl) { sl.querySelector(".cuenta-n")?.remove(); if (avisoSuper) sl.insertAdjacentHTML("beforeend", `<i class="cuenta-n" aria-label="${avisoSuper} mensajes nuevos en el buzón">${avisoSuper}</i>`); }
   if (sm) { sm.querySelector(".nuevo")?.remove(); if (avisoSuper) sm.insertAdjacentHTML("beforeend", ` <b class="nuevo">${avisoSuper} nuevo${avisoSuper === 1 ? "" : "s"}</b>`); }
 }
@@ -792,7 +828,8 @@ async function abrirContacto(tipo = "problema"){
     <label><span id="cAyuda">Cuéntanos qué pasó</span><textarea id="cTexto" rows="5" maxlength="2000" required placeholder=""></textarea></label>
     <p class="mute" style="margin:0;font-size:13px">Lo recibe el equipo de la plataforma junto con el nombre de tu tienda (${esc(tienda.nombre)}) y tu correo. Te respondemos aquí mismo.</p>
     <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn sec" type="button" id="cCerrar">Cerrar</button><button class="btn" type="submit" id="cEnviar">Enviar</button></div>
-    <div class="buzon-prev" id="cPrev"><p class="mute" style="margin:0">Cargando tus mensajes anteriores…</p></div></form>`;
+    <div class="buzon-prev" id="cPrev"><p class="mute" style="margin:0">Cargando tus mensajes anteriores…</p></div>
+    <details class="version-box"><summary>Versión ${API.VERSION} · novedades</summary><ul>${API.NOVEDADES.map(n => `<li>${esc(n)}</li>`).join("")}</ul></details></form>`;
   const ayuda = { problema: ["Cuéntanos qué pasó", "Ej. Al guardar el precio del café sale un error. Estaba en Menú y precios, desde el celular."], mejora: ["¿Qué te gustaría que tuviera?", "Ej. Me gustaría poder poner fotos a las categorías."], contacto: ["Escribe tu mensaje", "Ej. Quiero ayuda para configurar mi menú."] };
   const ponAyuda = () => { const t = fondo.querySelector("[name=cTipo]:checked").value; document.getElementById("cAyuda").textContent = ayuda[t][0]; document.getElementById("cTexto").placeholder = ayuda[t][1]; };
   fondo.querySelectorAll("[name=cTipo]").forEach(r => r.onchange = ponAyuda); ponAyuda();
@@ -815,7 +852,7 @@ async function abrirContacto(tipo = "problema"){
     const texto = document.getElementById("cTexto").value.trim(), t = fondo.querySelector("[name=cTipo]:checked").value, b = document.getElementById("cEnviar");
     if (texto.length < 3) { toast("Escribe un poco más para entenderte", true); return; }
     b.disabled = true; b.textContent = "Enviando…";
-    const { error } = await sb.rpc("enviar_comentario", { p_tienda: tienda.id, p_tipo: t, p_texto: texto, p_pagina: NOMBRE_TAB[tab] || tab });
+    const { error } = await sb.rpc("enviar_comentario", { p_tienda: tienda.id, p_tipo: t, p_texto: texto, p_pagina: (NOMBRE_TAB[tab] || tab) + " · v" + API.VERSION });
     b.disabled = false; b.textContent = "Enviar";
     if (error) { toast(/demasiados/.test(error.message) ? "Ya enviaste muchos mensajes hoy. Inténtalo mañana." : /enviar_comentario|Could not find/.test(error.message) ? "El buzón aún no está activo. Inténtalo más tarde." : "No se envió: " + error.message, true); return; }
     toast("¡Gracias! Recibimos tu mensaje ✓"); document.getElementById("cTexto").value = ""; previos();
@@ -1002,7 +1039,7 @@ function filaPlatillo(p){
 }
 
 function guiaPrimerosPasos(){
-  if (localStorage.getItem("guia-oculta-" + tienda.id)) return "";
+  if (!esDueno() || localStorage.getItem("guia-oculta-" + tienda.id)) return "";
   const tm = tienda.tema || {}, conFoto = plats.filter(p => p.foto).length;
   const pasos = [
     [!!tm.logo, "Sube tu logo", "En <b>Mi tienda</b>, sección Logo.", "tienda"],
@@ -1679,6 +1716,51 @@ function cajaPagos(){
     <p class="mute" style="font-size:13px;margin-bottom:0">Estos datos los ve cualquier persona que abra tu menú, igual que si los mandaras por WhatsApp. Nunca pongas aquí el NIP, el código de seguridad (CVV) ni contraseñas.</p></form>`;
 }
 // Plan de la tienda y funciones que el dueño quiere usar (tiendas.preferencias.off)
+/* ---------- Mi equipo: cuentas de caja con permisos (migración 18) ---------- */
+const PERMISOS = [["pedidos", "📦 Ver y atender pedidos"], ["caja", "🎁 Caja: visitas, regalos y cupones"], ["clientes", "👥 Ver clientes"], ["opiniones", "⭐ Ver opiniones"], ["stats", "📊 Ver estadísticas"],
+  ["precios", "💲 Cambiar precios y productos agotados"], ["productos", "🍽️ Crear, editar y borrar productos"], ["promos", "🏷️ Ofertas, paquetes y 2x1"]];
+const chkPermisos = (sel, attr) => `<div class="perm-lista">${PERMISOS.map(([k, n]) => `<label><input type="checkbox" ${attr}="${k}"${sel.includes(k) ? " checked" : ""}><span>${n}</span></label>`).join("")}</div>`;
+async function pintarEquipo(){
+  const caja = document.getElementById("cajaEquipo"); if (!caja) return;
+  const { data, error } = await sb.rpc("tienda_equipo", { p_tienda: tienda.id });
+  if (!document.getElementById("cajaEquipo")) return;
+  if (error) { caja.innerHTML = `<h2>👥 Mi equipo</h2><p class="mute">${/tienda_equipo|Could not find/.test(error.message) ? "Para dar acceso a tus cajeros falta correr la migración 18 en Supabase." : esc(error.message)}</p>`; return; }
+  const cajeros = data.miembros.filter(m => m.rol === "caja"), inv = data.invitaciones || [];
+  caja.innerHTML = `<h2>👥 Mi equipo</h2>
+    <p class="mute" style="margin-top:0">Da acceso a tu cajero o encargado con su correo y elige qué puede hacer. Lo que no le permitas no le aparece en el panel y la base de datos se lo bloquea. Precios, diseño, Mi tienda, costos y tu equipo siempre son solo tuyos.</p>
+    <div class="equipo">${cajeros.map(m => `<details class="miembro-e" data-u="${m.user_id}"><summary><b>${esc(m.correo || "Cuenta")}</b><span class="pill">Caja · ${m.permisos.length} permiso${m.permisos.length === 1 ? "" : "s"}</span></summary>
+        ${chkPermisos(m.permisos, "data-perm")}<button type="button" class="btn texto" data-quitar-u="${m.user_id}">Quitar acceso</button></details>`).join("")}
+      ${inv.map(i => `<details class="miembro-e" data-correo="${esc(i.correo)}"><summary><b>${esc(i.correo)}</b><span class="pill no">Invitación pendiente</span></summary>
+        <p class="mute" style="margin:6px 0">Todavía no entra. Mándale el enlace: al crear su cuenta o entrar con este correo, queda ligado a tu tienda.</p>
+        ${chkPermisos(i.permisos, "data-perm")}<div class="eq-acc"><a class="btn sec chico" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`Te di acceso a ${tienda.nombre} en Menú QR. Crea tu cuenta (o entra) con el correo ${i.correo} aquí: ${new URL("./registro.html?equipo=1", location.href).href}`)}">📲 Mandar enlace por WhatsApp</a><button type="button" class="btn texto" data-quitar-c="${esc(i.correo)}">Cancelar invitación</button></div></details>`).join("")}
+      ${!cajeros.length && !inv.length ? `<p class="mute">Aún no das acceso a nadie.</p>` : ""}</div>
+    <details class="eq-nuevo"><summary class="btn sec chico">+ Dar acceso a un cajero</summary>
+      <form id="eqForm"><label>Correo de tu cajero<input type="email" id="eqCorreo" required maxlength="120" placeholder="cajero@correo.com" autocomplete="off"></label>
+        <p style="margin:10px 0 4px;font-weight:700">¿Qué puede hacer?</p>${chkPermisos(["pedidos", "caja", "clientes"], "data-perm-n")}
+        <button class="btn" type="submit">Dar acceso</button><p class="err" id="eqErr"></p></form></details>`;
+  const permisosDe = el => [...el.querySelectorAll("[data-perm]")].filter(x => x.checked).map(x => x.dataset.perm);
+  caja.onchange = async e => {
+    if (!e.target.matches("[data-perm]")) return;
+    const d = e.target.closest(".miembro-e"), r = await sb.rpc("tienda_permisos", { p_tienda: tienda.id, p_user: d.dataset.u || null, p_correo: d.dataset.correo || null, p_permisos: permisosDe(d) });
+    if (r.error) { e.target.checked = !e.target.checked; return toast(r.error.message, true); }
+    toast("Permisos guardados ✓"); const n = permisosDe(d).length, pill = d.querySelector("summary .pill"); if (d.dataset.u) pill.textContent = `Caja · ${n} permiso${n === 1 ? "" : "s"}`;
+  };
+  caja.onclick = async e => {
+    const q = e.target.closest("[data-quitar-u],[data-quitar-c]"); if (!q) return;
+    if (!confirm(q.dataset.quitarU ? "¿Quitarle el acceso a tu tienda?" : "¿Cancelar esta invitación?")) return;
+    const r = await sb.rpc("tienda_quitar", { p_tienda: tienda.id, p_user: q.dataset.quitarU || null, p_correo: q.dataset.quitarC || null });
+    if (r.error) return toast(r.error.message, true); toast("Listo ✓"); pintarEquipo();
+  };
+  document.getElementById("eqForm").onsubmit = async e => {
+    e.preventDefault(); const err = document.getElementById("eqErr"); err.textContent = "";
+    const permisos = [...e.target.querySelectorAll("[data-perm-n]")].filter(x => x.checked).map(x => x.dataset.permN);
+    if (!permisos.length) return err.textContent = "Elige al menos un permiso.";
+    const r = await sb.rpc("tienda_invitar", { p_tienda: tienda.id, p_correo: document.getElementById("eqCorreo").value, p_permisos: permisos });
+    if (r.error) return err.textContent = { correo_invalido: "Revisa el correo.", ya_es_dueno: "Esa cuenta ya es dueña de la tienda.", demasiados: "Llegaste al máximo de 20 personas." }[(r.error.message.match(/[a-z_]+/) || [])[0]] || r.error.message;
+    toast(r.data.estado === "agregado" ? "Listo: ya puede entrar al panel con su cuenta ✓" : "Invitación lista: mándale el enlace por WhatsApp ✓"); pintarEquipo();
+  };
+}
+
 function cajaPlan(){
   const pi = API.planInfo(tienda), off = ((tienda.preferencias || {}).off || []);
   const etiqueta = k => ({ super: "🔒 Desactivada por la plataforma", plan: "🔒 Plan de Pago" })[API.funEstado(tienda, k)] || "";
@@ -1698,6 +1780,7 @@ async function guardarPref(k, on){
 }
 document.addEventListener("change", e => { const c = e.target.closest("[data-pref]"); if (c && !c.disabled) guardarPref(c.dataset.pref, c.checked); });
 function vistaTienda(){
+  if (!paquetesListos && fOn("promos")) { cargarPaquetes().then(() => { if (tab === "tienda") vistaTienda(); }); }
   const t = tienda, h = t.horario || {}, tm = t.tema || {};
   const campo = (k, etiqueta, v, extra = "") => `<label>${etiqueta}<input data-t="${k}" value="${esc(v ?? "")}" ${extra}></label>`;
   const apagadas = API.FUNCIONES.filter(([k]) => !fOn(k));
@@ -1750,8 +1833,17 @@ function vistaTienda(){
       ${[["instagram","Instagram","https://instagram.com/tu_cuenta"],["facebook","Facebook","https://facebook.com/tu_pagina"],["tiktok","TikTok","https://tiktok.com/@tu_cuenta"],["didi","DiDi Food","https://didi-food.com/es-MX/store/…"],["web","Sitio web","https://…"],["mapa","Ubicación (Google Maps)","https://maps.app.goo.gl/…"]].map(([k, n, ph]) => `<label>${n}<input type="url" data-red="${k}" value="${esc((t.redes || {})[k] || "")}" placeholder="${ph}"></label>`).join("")}
     </div></form>
     <form class="caja" id="fVitrina"><h2>Productos del encabezado</h2>
-      <p class="mute" style="margin-top:0">Elige hasta 3 productos con foto para mostrar junto al logo. Si no eliges ninguno, se escogen solos.</p>
-      <div class="vit-sel">${plats.filter(p => p.foto).map(p => `<label><input type="checkbox" data-vit="${p.id}"${(t.vitrina || []).includes(p.id) ? " checked" : ""}>${esc(p.nombre.es)}</label>`).join("") || `<span class="mute">Agrega fotos a tus productos para elegirlos.</span>`}</div></form>
+      <p class="mute" style="margin-top:0">Elige hasta 3 productos, promociones o paquetes con foto para mostrar junto al logo. Si no eliges ninguno, se escogen solos.</p>
+      ${(() => { const vit = t.vitrina || [], chk = id => vit.includes(id) ? " checked" : "", conF = plats.filter(p => p.foto && p.disponible !== false);
+        const promo = fOn("promos") ? conF.filter(p => ofertaVigente(p) != null) : [], resto = conF.filter(p => !promo.includes(p));
+        const fotoPaq = k => k.foto || (k.paquete_items.map(it => plats.find(p => p.id === it.platillo_id)).find(p => p && p.foto) || {}).foto;
+        const paqs = fOn("promos") ? paquetes.filter(k => paqueteVigente(k) && fotoPaq(k)) : [];
+        const fila = (id, txt, extra = "") => `<label><input type="checkbox" data-vit="${id}"${chk(id)}>${esc(txt)}${extra}</label>`;
+        const grupo = (tit, html) => html ? `<p class="vit-g">${tit}</p><div class="vit-sel">${html}</div>` : "";
+        const out = grupo("🔥 Promociones activas", promo.map(p => fila(p.id, p.nombre.es, ` <small class="mute">${$$p(ofertaVigente(p))}</small>`)).join(""))
+          + grupo("🎁 Paquetes y 2x1 activos", paqs.map(k => fila(k.id, (k.nombre || {}).es || "Paquete", ` <small class="mute">${$$p(k.precio)}</small>`)).join(""))
+          + grupo(promo.length || paqs.length ? "🍽️ Productos" : "", resto.map(p => fila(p.id, p.nombre.es)).join(""));
+        return out || `<span class="mute">Agrega fotos a tus productos para elegirlos.</span>`; })()}</form>
     <form class="caja" id="fEntregas"><h2>Formas de entrega</h2>
       <label class="switch largo" style="font-size:15px;color:var(--ink);margin-bottom:10px"><input type="checkbox" data-bool="pedidos_activos"${t.pedidos_activos !== false ? " checked" : ""}>Recibir pedidos por WhatsApp</label>
       <label class="switch largo" style="font-size:15px;color:var(--ink);margin-bottom:4px"><input type="checkbox" data-bool="cuentas_activas"${t.cuentas_activas !== false ? " checked" : ""}>Ofrecer cuentas a mis clientes (celular + PIN)</label>
@@ -1788,7 +1880,7 @@ function vistaTienda(){
   document.getElementById("bajarCartel").onclick = async () => { localStorage.setItem("qr-bajado-" + tienda.id, "1"); bajarCanvas(await cartelQR(null), "cartel-qr-" + tienda.slug + ".png"); };
   document.getElementById("imprimirCartel").onclick = async e => { localStorage.setItem("qr-bajado-" + tienda.id, "1"); const n = +document.getElementById("qrTam").value; const b = e.target; b.disabled = true;
     try { const url = (await cartelQR(null)).toDataURL("image/jpeg", .93); imprimirCarteles(Array(n).fill(url), n); } finally { b.disabled = false; } };
-  pintarMesas(); mapaTienda();
+  pintarMesas(); mapaTienda(); document.getElementById("cuerpo").insertAdjacentHTML("beforeend", `<div class="caja" id="cajaEquipo"><h2>👥 Mi equipo</h2><p class="mute">Cargando…</p></div>`); pintarEquipo();
 
   const cuerpoT = document.getElementById("cuerpo");
   cuerpoT.onclick = null;
@@ -2156,6 +2248,25 @@ const emoEst = k => API.emojiPaso(cfgPed(), k) || (ESTADOS_PED[k] || ["📌"])[0
 // Mensajes de un toque del chat: la tienda crea, borra y apaga los suyos (pedido_config.rapidos)
 const rapidosPed = () => Array.isArray(cfgPed().rapidos) ? cfgPed().rapidos : ["rapido1", "rapido2", "rapido3"].map(k => ({ id: k, texto: textoMsj(k), on: true }));
 const idCorto = p => p + Math.random().toString(36).slice(2, 8);
+const PAGO_EST = { por_confirmar: "💳 Pago por confirmar", en_revision: "📎 Mandó su comprobante", confirmado: "✅ Pago confirmado", rechazado: "❌ Pago rechazado" };
+// Historial de estados del pedido (migración 18): [{ e: "aceptado", t, por }] o [{ p: "confirmado", t, por }]
+function historialPed(p){
+  const h = Array.isArray(p.historial) ? p.historial : [];
+  if (!h.length) return "";
+  const hora = t => { const d = new Date(t); return d.toLocaleString("es-MX", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }); };
+  const dur = (a, b) => { const m = Math.round((new Date(b) - new Date(a)) / 60000); return m < 1 ? "" : m < 60 ? `+${m} min` : `+${Math.floor(m / 60)} h ${m % 60} min`; };
+  return `<details class="ped-hist"${h.length > 1 ? "" : ""}><summary>🕒 Historial de estados (${h.length})</summary><ol>${h.map((x, i) => `<li><span class="h-ev">${x.e ? `${emoEst(x.e)} ${esc(nomEst(x.e, p.modo))}` : esc(PAGO_EST[x.p] || x.p)}</span><span class="h-t">${hora(x.t)}${i ? ` <i>${dur(h[i - 1].t, x.t)}</i>` : ""}${x.por ? ` · ${esc(String(x.por).split("@")[0])}` : ""}</span></li>`).join("")}</ol></details>`;
+}
+const MOVER = `<span class="mover"><button type="button" class="btn texto" data-subir aria-label="Subir">▲</button><button type="button" class="btn texto" data-bajar aria-label="Bajar">▼</button></span>`;
+// Todos los pasos (de todos los tipos de entrega) en el orden que eligió la tienda, "entregado" al final
+const ordenCfgPasos = () => { const c = cfgPed(), base = ["aceptado", "preparando", "listo", "en_camino"], ex = API.extrasPedido(c).map(x => x.id);
+  const def = ["aceptado", "preparando", ...ex, "listo", "en_camino"], o = Array.isArray(c.orden) ? c.orden : null;
+  const pos = k => { const j = o ? o.indexOf(k) : -1; return j < 0 ? 1000 + def.indexOf(k) : j; };
+  return [...def.filter(k => base.includes(k) || ex.includes(k)).sort((x, y) => pos(x) - pos(y)), "entregado"]; };
+const filaPaso = k => { const c = (cfgPed().estados || {})[k] || {}, fin = k === "entregado";
+  return `<div class="paso-cfg" data-k="${k}"><label class="sw"><input type="checkbox" data-paso-on="${k}"${fin ? " checked disabled" : API.pasoOn(cfgPed(), k) ? " checked" : ""}><span>${ESTADOS_PED[k][0]}</span></label><input type="text" data-paso-nom="${k}" maxlength="30" placeholder="${esc(API.NOMBRE_PASO[k])}" value="${esc(c.nombre || "")}" aria-label="Nombre del paso ${esc(API.NOMBRE_PASO[k])}">${fin ? `<span class="mover fijo" title="Siempre es el último paso">🔒</span>` : MOVER}</div>`; };
+const filaExtra = x => `<div class="extra-cfg" data-extra="${x.id}" data-k="${x.id}"><div class="extra-fila"><input type="checkbox" data-x-on${x.on !== false ? " checked" : ""} aria-label="Usar este estado"><input type="text" data-x-emo maxlength="4" value="${esc(x.emoji || "📌")}" aria-label="Emoji" class="emo"><input type="text" data-x-nom maxlength="30" value="${esc(x.nombre || "")}" placeholder="Nombre del estado (ej. Empacando)" aria-label="Nombre del estado">${MOVER}<button type="button" class="btn texto" data-x-borrar aria-label="Borrar estado">🗑️</button></div><textarea data-x-txt maxlength="500" rows="2" placeholder="Mensaje para el cliente (opcional). Puedes usar {nombre}, {pedido} y {link}.">${esc(x.texto || "")}</textarea></div>`;
+const filaRapido = r => `<div class="rapido-cfg" data-rapido="${esc(r.id)}"><input type="checkbox" data-r-on${r.on !== false ? " checked" : ""} aria-label="Mostrar este mensaje"><textarea data-r-txt maxlength="300" rows="2" placeholder="Escribe el mensaje…" aria-label="Mensaje de un toque">${esc(r.texto || "")}</textarea><span class="r-acc">${MOVER}<button type="button" class="btn texto" data-r-borrar aria-label="Borrar mensaje">🗑️</button></span></div>`;
 const linkPedido = c => new URL("./pedido?c=" + encodeURIComponent(c), location.href).href;
 const $$p = n => n == null ? "" : "$" + Number(n).toLocaleString("es-MX", { minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: 2 });
 function llenarMsj(txt, p){
@@ -2187,11 +2298,8 @@ async function vistaPedidos(){
       <label class="fun" style="margin-top:10px"><input type="checkbox" id="pedDirecto"${cfgPed().directo ? " checked" : ""}><span><b>Recibir pedidos directo aquí, sin WhatsApp</b><small>El botón del menú dice "Realizar pedido". El cliente ve su link de seguimiento al instante y a ti te llega a esta pestaña con sonido${"Notification" in window ? " y notificación" : ""}.</small></span></label>
       ${"Notification" in window ? `<p style="margin:8px 0 0"><button type="button" class="btn sec chico" id="pedNotif"${Notification.permission === "granted" ? " disabled" : ""}>${Notification.permission === "granted" ? "🔔 Notificaciones activadas" : "🔔 Activar notificaciones de pedidos"}</button></p>` : ""}
       <h3 style="margin:16px 0 4px;font-size:15px">Pasos que ve tu cliente</h3>
-      <p class="mute" style="margin:0 0 8px">Apaga los que no uses y cámbiales el nombre si quieres. "En camino" es para domicilio; "Listo" para recoger y mesa.</p>
-      <div class="pasos-cfg">${["aceptado", "preparando", "listo", "en_camino", "entregado"].map(k => { const c = (cfgPed().estados || {})[k] || {}; return `<div class="paso-cfg"><label class="sw"><input type="checkbox" data-paso-on="${k}"${k === "entregado" ? " checked disabled" : API.pasoOn(cfgPed(), k) ? " checked" : ""}><span>${ESTADOS_PED[k][0]}</span></label><input type="text" data-paso-nom="${k}" maxlength="30" placeholder="${esc(API.NOMBRE_PASO[k])}" value="${esc(c.nombre || "")}" aria-label="Nombre del paso ${esc(API.NOMBRE_PASO[k])}"></div>`; }).join("")}</div>
-      <h3 style="margin:18px 0 4px;font-size:15px">Tus propios estados</h3>
-      <p class="mute" style="margin:0 0 8px">Crea pasos como "Empacando" o "Horneando". Salen después de "En preparación". Apágalos cuando no los uses.</p>
-      <div class="extras-cfg" id="extrasCfg">${API.extrasPedido(cfgPed()).map(x => `<div class="extra-cfg" data-extra="${x.id}"><div class="extra-fila"><input type="checkbox" data-x-on${x.on !== false ? " checked" : ""} aria-label="Usar este estado"><input type="text" data-x-emo maxlength="4" value="${esc(x.emoji || "📌")}" aria-label="Emoji" class="emo"><input type="text" data-x-nom maxlength="30" value="${esc(x.nombre || "")}" placeholder="Nombre del estado" aria-label="Nombre del estado"><button type="button" class="btn texto" data-x-borrar aria-label="Borrar estado">🗑️</button></div><textarea data-x-txt maxlength="500" rows="2" placeholder="Mensaje para el cliente (opcional). Puedes usar {nombre}, {pedido} y {link}.">${esc(x.texto || "")}</textarea></div>`).join("")}</div>
+      <p class="mute" style="margin:0 0 8px">Ordénalos con ▲▼, apaga los que no uses y cámbiales el nombre si quieres. "En camino" es para domicilio; "Listo" para recoger y mesa. También puedes crear tus propios pasos, como "Empacando" o "Horneando".</p>
+      <div class="pasos-cfg" id="pasosLista">${ordenCfgPasos().map(k => k.startsWith("x_") ? filaExtra(API.extrasPedido(cfgPed()).find(x => x.id === k)) : filaPaso(k)).join("")}</div>
       <button type="button" class="btn sec chico" id="extraNuevo">+ Agregar estado</button>
     </details>
     <details class="caja" id="msjPedidos"><summary><b>✏️ Mensajes de pedidos</b> <span class="mute">· los textos que se mandan en cada estado</span></summary>
@@ -2199,7 +2307,7 @@ async function vistaPedidos(){
       <div class="msj-edit">${Object.entries(MSJ_PEDIDO).filter(([k]) => !k.startsWith("rapido")).map(([k, [n]]) => `<label>${n}<textarea data-msj="${k}" maxlength="500" rows="2">${esc(textoMsj(k))}</textarea><button type="button" class="btn texto" data-restaurar="${k}"${textoMsj(k) === MSJ_PEDIDO[k][1] ? " hidden" : ""}>↺ Regresar al texto original</button></label>`).join("")}</div>
       <h3 style="margin:18px 0 4px;font-size:15px">💬 Mensajes de un toque del chat</h3>
       <p class="mute" style="margin:0 0 8px">Salen como botones en el chat de cada pedido. Crea los que más usas, apaga los que no uses ahorita.</p>
-      <div class="rapidos-cfg" id="rapidosCfg">${rapidosPed().map(r => `<div class="rapido-cfg" data-rapido="${esc(r.id)}"><input type="checkbox" data-r-on${r.on !== false ? " checked" : ""} aria-label="Mostrar este mensaje"><textarea data-r-txt maxlength="300" rows="2" aria-label="Mensaje de un toque">${esc(r.texto || "")}</textarea><button type="button" class="btn texto" data-r-borrar aria-label="Borrar mensaje">🗑️</button></div>`).join("")}</div>
+      <div class="rapidos-cfg" id="rapidosCfg">${rapidosPed().map(filaRapido).join("")}</div>
       <button type="button" class="btn sec chico" id="rapidoNuevo">+ Agregar mensaje</button></details>`;
   document.getElementById("pedFiltro").onchange = e => { filtroPed = e.target.value; localStorage.setItem("filtro-pedidos", filtroPed); vistaPedidos(); };
   document.getElementById("pedRecargar").onclick = () => vistaPedidos();
@@ -2213,6 +2321,7 @@ async function vistaPedidos(){
     c.extras = [...cuerpo.querySelectorAll("[data-extra]")].map(d => ({ id: d.dataset.extra, emoji: d.querySelector("[data-x-emo]").value.trim().slice(0, 4) || "📌",
       nombre: d.querySelector("[data-x-nom]").value.trim().slice(0, 30) || "Nuevo estado", texto: d.querySelector("[data-x-txt]").value.trim().slice(0, 500), on: d.querySelector("[data-x-on]").checked })).slice(0, 8);
     c.rapidos = [...cuerpo.querySelectorAll("[data-rapido]")].map(d => ({ id: d.dataset.rapido, texto: d.querySelector("[data-r-txt]").value.trim().slice(0, 300), on: d.querySelector("[data-r-on]").checked })).filter(r => r.texto).slice(0, 15);
+    c.orden = [...cuerpo.querySelectorAll("#pasosLista [data-k]")].map(d => d.dataset.k).filter(k => k !== "entregado");
     const r = await sb.from("tiendas").update({ pedido_config: c }).eq("id", tienda.id).select().single();
     if (r.error) return toast("No se guardó: " + (/pedido_config|estado_chk/.test(r.error.message) ? "falta correr la migración 17 en Supabase." : r.error.message), true);
     Object.assign(tienda, r.data); toast("Guardado ✓");
@@ -2222,13 +2331,19 @@ async function vistaPedidos(){
     d.addEventListener("change", e => { if (e.target.matches("#pedDirecto,[data-paso-on],[data-x-on],[data-r-on]")) { guardarCfg().then(() => { if (e.target.id === "pedDirecto") vistaPedidos(); }); } });
     d.addEventListener("input", e => { if (e.target.matches("[data-paso-nom],[data-x-nom],[data-x-emo],[data-x-txt],[data-r-txt]")) { e.stopPropagation(); clearTimeout(tC); tC = setTimeout(guardarCfg, 800); } });
     d.addEventListener("click", e => {
+      const mv = e.target.closest("[data-subir],[data-bajar]");
+      if (mv) { e.stopPropagation(); const fila = mv.closest("[data-k],[data-rapido]"), sube = mv.matches("[data-subir]");
+        const otro = sube ? fila.previousElementSibling : fila.nextElementSibling;
+        if (!otro || otro.dataset.k === "entregado") return;
+        if (sube) otro.before(fila); else otro.after(fila);
+        mv.focus(); guardarCfg(); return; }
       const bx = e.target.closest("[data-x-borrar],[data-r-borrar]");
       if (bx) { e.stopPropagation(); bx.closest("[data-extra],[data-rapido]").remove(); guardarCfg(); return; }
       if (e.target.id === "extraNuevo") { if (cuerpo.querySelectorAll("[data-extra]").length >= 8) return toast("Máximo 8 estados propios", true);
-        document.getElementById("extrasCfg").insertAdjacentHTML("beforeend", `<div class="extra-cfg" data-extra="${idCorto("x_")}"><div class="extra-fila"><input type="checkbox" data-x-on checked aria-label="Usar este estado"><input type="text" data-x-emo maxlength="4" value="📦" aria-label="Emoji" class="emo"><input type="text" data-x-nom maxlength="30" placeholder="Nombre del estado (ej. Empacando)" aria-label="Nombre del estado"><button type="button" class="btn texto" data-x-borrar aria-label="Borrar estado">🗑️</button></div><textarea data-x-txt maxlength="500" rows="2" placeholder="Mensaje para el cliente (opcional). Puedes usar {nombre}, {pedido} y {link}."></textarea></div>`);
-        document.querySelector("#extrasCfg [data-extra]:last-child [data-x-nom]").focus(); }
+        const id = idCorto("x_"); document.querySelector('#pasosLista [data-k="entregado"]').insertAdjacentHTML("beforebegin", filaExtra({ id, emoji: "📦", nombre: "", texto: "", on: true }));
+        document.querySelector(`#pasosLista [data-extra="${id}"] [data-x-nom]`).focus(); }
       if (e.target.id === "rapidoNuevo") { if (cuerpo.querySelectorAll("[data-rapido]").length >= 15) return toast("Máximo 15 mensajes", true);
-        document.getElementById("rapidosCfg").insertAdjacentHTML("beforeend", `<div class="rapido-cfg" data-rapido="${idCorto("r")}"><input type="checkbox" data-r-on checked aria-label="Mostrar este mensaje"><textarea data-r-txt maxlength="300" rows="2" placeholder="Escribe el mensaje…" aria-label="Mensaje de un toque"></textarea><button type="button" class="btn texto" data-r-borrar aria-label="Borrar mensaje">🗑️</button></div>`);
+        document.getElementById("rapidosCfg").insertAdjacentHTML("beforeend", filaRapido({ id: idCorto("r"), texto: "", on: true }));
         document.querySelector("#rapidosCfg [data-rapido]:last-child textarea").focus(); }
     });
   });
@@ -2315,7 +2430,8 @@ async function abrirPedido(id){
       <section class="ped-sec"><h3>Cambiar estado y avisar</h3><div class="est-btns">${[...pasos, "cancelado"].map(k => `<button type="button" class="btn ${k === p.estado ? "" : "sec "}chico" data-est="${k}">${emoEst(k)} ${esc(nomEst(k, p.modo))}</button>`).join("")}
         ${p.estado === "entregado" && fOn("opiniones") && !p.encuesta ? `<button type="button" class="btn sec chico" data-est="opinion">⭐ Pedir opinión</button>` : ""}</div>
         <div class="est-aviso" id="estAviso" hidden></div>
-        ${p.encuesta ? `<p class="mute">Calificó su pedido: ${"⭐".repeat(p.encuesta.estrellas)}${p.encuesta.comentario ? ` · "${esc(p.encuesta.comentario)}"` : ""}</p>` : ""}</section>
+        ${p.encuesta ? `<p class="mute">Calificó su pedido: ${"⭐".repeat(p.encuesta.estrellas)}${p.encuesta.comentario ? ` · "${esc(p.encuesta.comentario)}"` : ""}</p>` : ""}
+        ${historialPed(p)}</section>
       <section class="ped-sec"><h3>💬 Chat con el cliente</h3><p class="mute" style="font-size:13px;margin-top:0">El cliente te escribe desde su link de seguimiento. Lo que respondas aquí lo ve ahí mismo.</p>
         <div class="chat" id="pedChat">${(p.mensajes || []).length ? p.mensajes.map(m => `<div class="burbuja ${m.de}"><span>${esc(m.texto).replace(/\n/g, "<br>")}</span><small>${horaCorta(m.creado)}${m.de === "tienda" ? (m.leido ? " · ✓✓ visto" : " · ✓") : ""}</small></div>`).join("") : `<p class="mute" style="text-align:center;font-size:13px">Sin mensajes todavía.</p>`}</div>
         <div class="rapidas">${rapidosPed().filter(r => r.on !== false && r.texto).map(r => `<button type="button" class="chip-r" data-rapida="${esc(r.id)}">${esc(r.texto.slice(0, 38))}${r.texto.length > 38 ? "…" : ""}</button>`).join("")}</div>
@@ -2403,6 +2519,7 @@ async function vistaCostos(){
   const p = prods.find(x => x.id === costoSel), c = p ? costoDe(p.id) : null, precio = p ? Number(p.precio) || 0 : 0;
   const margen = c && c.margen != null ? c.margen : 60, sug = c ? redondeo(sugerido(c.unidad, margen)) : null;
   const ganancia = c ? precio - c.unidad : 0, mReal = precio > 0 && c ? ganancia / precio * 100 : null;
+  const ofe = p && fOn("promos") ? ofertaVigente(p) : null;
   cuerpo.innerHTML = `<div class="caja"><h2>🧮 Calculadora de costos</h2>
       <p class="mute" style="margin-top:0">1) Registra lo que compras (insumos) y gastos como empaque o mano de obra. 2) Elige un producto y pon cuánto usa de cada cosa. Te decimos cuánto te cuesta, cuánto ganas y un precio sugerido. Si cambia el precio de un insumo, todo se recalcula solo.</p></div>
     <div class="caja" id="cajaInsumos"><h2>Insumos y gastos <span class="mute" style="font-size:13px;font-family:Figtree">${insumos.length} registrado${insumos.length === 1 ? "" : "s"}</span></h2>
@@ -2425,10 +2542,36 @@ async function vistaCostos(){
           <div class="kpi"><b>${sug != null ? dineroC(sug) : "—"}</b><span>Precio sugerido (${margen}% de margen)</span></div>
           <div class="kpi"><b>${dineroC(precio)}</b><span>Tu precio actual</span></div>
           <div class="kpi ${ganancia < 0 ? "mal" : ""}"><b>${dineroC(ganancia)}</b><span>Ganas por pieza${mReal != null ? ` · ${Math.round(mReal)}%` : ""}</span></div></div>
-        ${sug != null && c.lineas.length && Math.abs(sug - precio) >= .5 ? `<button type="button" class="btn sec chico" id="usarSug">Usar ${dineroC(sug)} como precio</button>` : ""}` : ""}` : `<p class="mute">Primero agrega productos en <b>Menú y precios</b>.</p>`}</div>
-    ${prods.some(x => costoDe(x.id).lineas.length) ? `<div class="caja"><h2>Resumen de tus productos</h2><div class="tabla"><table><thead><tr><th>Producto</th><th>Costo</th><th>Precio</th><th>Ganancia</th><th>Margen</th></tr></thead><tbody>
-      ${prods.filter(x => costoDe(x.id).lineas.length).map(x => { const k = costoDe(x.id), pr = Number(x.precio) || 0, g = pr - k.unidad, m = pr ? g / pr * 100 : 0;
-        return `<tr><td><button type="button" class="btn texto" data-ver-costo="${x.id}">${esc(nomP(x))}</button></td><td>${dineroC(k.unidad)}</td><td>${dineroC(pr)}</td><td class="${g < 0 ? "neg" : ""}">${dineroC(g)}</td><td><span class="pill ${m < 30 ? "no" : "si"}">${Math.round(m)}%</span></td></tr>`; }).join("")}</tbody></table></div></div>` : ""}`;
+        ${sug != null && c.lineas.length && Math.abs(sug - precio) >= .5 ? `<button type="button" class="btn sec chico" id="usarSug">Usar ${dineroC(sug)} como precio</button>` : ""}
+        ${ofe != null ? `<h3 class="costo-h">🔥 Con el descuento activo</h3><div class="kpis costo-kpis"><div class="kpi"><b>${dineroC(ofe)}</b><span>Precio con descuento (−${Math.round(100 - ofe / precio * 100)}%)</span></div>
+          <div class="kpi ${ofe - c.unidad < 0 ? "mal" : ""}"><b>${dineroC(ofe - c.unidad)}</b><span>Ganas por pieza${ofe > 0 ? ` · ${Math.round((ofe - c.unidad) / ofe * 100)}%` : ""}</span></div>
+          <div class="kpi"><b>${dineroC(precio - ofe)}</b><span>Dejas de ganar por pieza</span></div>
+          <div class="kpi"><b>${ofe - c.unidad > 0 ? Math.ceil((precio - c.unidad) / (ofe - c.unidad) * 10) / 10 : "—"}</b><span>Piezas con descuento para ganar lo de 1 a precio normal</span></div></div>` : ""}
+        <div class="desc-calc" id="descCalc"><h3 class="costo-h">🏷️ Probar un descuento</h3>
+          <div class="desc-in"><label>Descuento %<input id="descPct" type="number" min="1" max="99" step="1" inputmode="decimal" placeholder="Ej. 15"></label><span class="o">o</span><label>Precio con descuento $<input id="descPrecio" type="number" min="0" step="any" inputmode="decimal" placeholder="Ej. 45"></label></div>
+          <p class="desc-res" id="descRes">Escribe un % o un precio para ver cuánto ganarías.</p>
+          <div class="desc-bot"><button type="button" class="btn chico" id="descAplicar" disabled>Aplicar descuento</button>${ofe != null || (p.oferta_modo && p.oferta_modo !== "apagada" && p.precio_oferta != null) ? `<button type="button" class="btn sec chico" id="descQuitar">Quitar descuento</button>` : ""}</div>
+          <small class="mute">${fOn("promos") ? "Se guarda como la oferta de este producto: el menú muestra el precio tachado. Lo puedes programar por días u horas en <b>Promociones</b>." : "Las ofertas no están incluidas en tu plan."}</small></div>` : ""}` : `<p class="mute">Primero agrega productos en <b>Menú y precios</b>.</p>`}</div>
+    ${prods.some(x => costoDe(x.id).lineas.length) ? `<div class="caja"><h2>Resumen de tus productos</h2><div class="tabla"><table><thead><tr><th>Producto</th><th>Costo</th><th>Precio</th><th>Ganancia</th><th>Margen</th><th>Con descuento</th></tr></thead><tbody>
+      ${prods.filter(x => costoDe(x.id).lineas.length).map(x => { const k = costoDe(x.id), pr = Number(x.precio) || 0, g = pr - k.unidad, m = pr ? g / pr * 100 : 0, of = fOn("promos") ? ofertaVigente(x) : null;
+        const gd = of != null ? of - k.unidad : null, md = of ? gd / of * 100 : 0;
+        return `<tr><td><button type="button" class="btn texto" data-ver-costo="${x.id}">${esc(nomP(x))}</button></td><td>${dineroC(k.unidad)}</td><td>${dineroC(pr)}</td><td class="${g < 0 ? "neg" : ""}">${dineroC(g)}</td><td><span class="pill ${m < 30 ? "no" : "si"}">${Math.round(m)}%</span></td>
+          <td>${of != null ? `${dineroC(of)} · <span class="${gd < 0 ? "neg" : ""}">ganas ${dineroC(gd)}</span> <span class="pill ${md < 30 ? "no" : "si"}">${Math.round(md)}%</span>` : `<span class="mute">—</span>`}</td></tr>`; }).join("")}</tbody></table></div></div>` : ""}`;
+  // Probar un descuento: % o precio, muestra la ganancia y permite aplicarlo como oferta
+  let descNuevo = null;
+  const pintaDesc = (origen) => {
+    const pi = document.getElementById("descPct"), pp = document.getElementById("descPrecio"), res = document.getElementById("descRes"), bt = document.getElementById("descAplicar");
+    if (!pi || !p) return;
+    let nuevo = null;
+    if (origen === "pct") { const v = Number(pi.value); pp.value = v > 0 && v < 100 ? Math.round(precio * (1 - v / 100) * 100) / 100 : ""; nuevo = v > 0 && v < 100 ? Number(pp.value) : null; }
+    else { const v = Number(pp.value); nuevo = pp.value !== "" && v >= 0 && v < precio ? v : null; pi.value = nuevo != null && precio ? Math.round((1 - nuevo / precio) * 1000) / 10 : ""; }
+    descNuevo = nuevo; bt.disabled = nuevo == null || !fOn("promos");
+    if (nuevo == null) { res.className = "desc-res"; res.textContent = pp.value !== "" && Number(pp.value) >= precio ? "El precio con descuento debe ser menor a " + dineroC(precio) + "." : "Escribe un % o un precio para ver cuánto ganarías."; return; }
+    const g = nuevo - c.unidad, m = nuevo ? g / nuevo * 100 : 0;
+    res.className = "desc-res " + (g < 0 ? "mal" : m < 30 ? "ojo" : "bien");
+    res.innerHTML = `Quedaría en <b>${dineroC(nuevo)}</b> · ganas <b>${dineroC(g)}</b> por pieza (${Math.round(m)}%)${g < 0 ? " · ⚠️ vendes por debajo del costo" : m < 30 ? " · margen bajo" : ""}${!c.lineas.length ? " · agrega la receta para saber tu costo" : ""}`;
+  };
+  cuerpo.oninput = e => { if (e.target.id === "descPct") pintaDesc("pct"); else if (e.target.id === "descPrecio") pintaDesc("precio"); };
   const guardaIns = async (fila, campo, valor) => {
     const r = await sb.from("insumos").update({ [campo]: valor, actualizado: new Date().toISOString() }).eq("id", fila).select().single();
     if (r.error) return toast(r.error.message, true);
@@ -2466,6 +2609,13 @@ async function vistaCostos(){
     if (br) { const id = +br.closest("[data-rec]").dataset.rec; const r = await sb.from("recetas").delete().eq("id", id); if (r.error) return toast(r.error.message, true);
       costosDatos.recetas = costosDatos.recetas.filter(x => x.id !== id); return vistaCostos(); }
     const vc = e.target.closest("[data-ver-costo]"); if (vc) { costoSel = vc.dataset.verCosto; vistaCostos(); document.getElementById("cajaReceta").scrollIntoView({ behavior: "smooth" }); return; }
+    if (e.target.id === "descAplicar" && descNuevo != null) { const pl = plats.find(x => x.id === costoSel), cambio = { precio_oferta: descNuevo };
+      if (!pl.oferta_modo || pl.oferta_modo === "apagada") cambio.oferta_modo = "manual";
+      const r = await sb.from("platillos").update(cambio).eq("id", costoSel); if (r.error) return toast(r.error.message, true);
+      Object.assign(pl, cambio); toast("Descuento aplicado: " + dineroC(descNuevo) + " ✓"); return vistaCostos(); }
+    if (e.target.id === "descQuitar") { const pl = plats.find(x => x.id === costoSel);
+      const r = await sb.from("platillos").update({ oferta_modo: "apagada" }).eq("id", costoSel); if (r.error) return toast(r.error.message, true);
+      pl.oferta_modo = "apagada"; toast("Descuento quitado ✓"); return vistaCostos(); }
     if (e.target.id === "usarSug") { const pl = plats.find(x => x.id === costoSel), c2 = costoDe(costoSel), nuevo = redondeo(sugerido(c2.unidad, c2.margen != null ? c2.margen : 60));
       const r = await sb.from("platillos").update({ precio: nuevo }).eq("id", costoSel); if (r.error) return toast(r.error.message, true);
       pl.precio = nuevo; toast("Precio actualizado a " + dineroC(nuevo) + " ✓"); vistaCostos(); }

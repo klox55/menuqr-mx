@@ -105,7 +105,19 @@ window.API = (() => {
   const pasoOn = (cfg, k) => k === "entregado" || (k.startsWith("x_") ? !!(extraDe(cfg, k) && extraDe(cfg, k).on !== false) : cfgEstado(cfg, k).on !== false);
   const nombrePaso = (cfg, k, modo) => { if (k.startsWith("x_")) return (extraDe(cfg, k) || {}).nombre || "En proceso"; const n = String(cfgEstado(cfg, k).nombre || "").trim(); return n || (k === "entregado" && modo === "mesa" ? "Servido" : NOMBRE_PASO[k] || k); };
   const emojiPaso = (cfg, k) => k.startsWith("x_") ? ((extraDe(cfg, k) || {}).emoji || "📌") : null;
-  const ordenPasos = (cfg, modo) => { const b = PASOS_BASE[modo] || PASOS_BASE.recoger, i = b.indexOf("preparando") + 1; return [...b.slice(0, i), ...extrasPedido(cfg).map(x => x.id), ...b.slice(i)]; };
+  // pedido_config.orden = ["aceptado","x_abc","preparando",...] el orden que eligió la tienda; "entregado" siempre va al final.
+  const ordenPasos = (cfg, modo) => {
+    const b = PASOS_BASE[modo] || PASOS_BASE.recoger, i = b.indexOf("preparando") + 1;
+    const def = [...b.slice(0, i), ...extrasPedido(cfg).map(x => x.id), ...b.slice(i)].filter(k => k !== "entregado");
+    const o = cfg && Array.isArray(cfg.orden) ? cfg.orden : null;
+    const pos = k => { const j = o ? o.indexOf(k) : -1; return j < 0 ? 1000 + def.indexOf(k) : j; };
+    return [...(o ? def.slice().sort((x, y) => pos(x) - pos(y)) : def), "entregado"];
+  };
   const pasosPedido = (cfg, modo) => ordenPasos(cfg, modo).filter(k => pasoOn(cfg, k));
-  return { listo, slug, rpc, tema, esc, FUENTES: Object.keys(FUENTES), FUNCIONES, fOn, funEstado, planGratis, planInfo, LIMITE_GRATIS, PASOS_BASE, NOMBRE_PASO, pasoOn, nombrePaso, emojiPaso, extrasPedido, ordenPasos, pasosPedido };
+  // Versión de la plataforma: súbela en cada entrega y anota los cambios en CAMBIOS.md (y aquí lo más visible).
+  const VERSION = "1.3.0";
+  const NOVEDADES = ["Planes Gratis y Pago con 2 meses de prueba", "Comprobantes de pago por transferencia o link", "Calculadora de costos con descuentos",
+    "Estados del pedido y mensajes de un toque propios y ordenables", "Historial de estados en cada pedido", "Cuentas de caja con permisos",
+    "Clientes con cuenta: lealtad automática y \"Mis pedidos\"", "Promociones y paquetes en el encabezado del menú"];
+  return { VERSION, NOVEDADES, listo, slug, rpc, tema, esc, FUENTES: Object.keys(FUENTES), FUNCIONES, fOn, funEstado, planGratis, planInfo, LIMITE_GRATIS, PASOS_BASE, NOMBRE_PASO, pasoOn, nombrePaso, emojiPaso, extrasPedido, ordenPasos, pasosPedido };
 })();
