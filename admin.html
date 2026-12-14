@@ -100,7 +100,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--vio);box
 (async () => {
 const C = window.PLATAFORMA, esc = API.esc, app = document.getElementById("app");
 const sb = supabase.createClient(C.supabaseUrl, C.supabaseKey);
-let pagos = null; let yo = null, tiendas = [], miembros = [], resumen = {}, mensajes = [], orden = "recientes", inicio = null, comentarios = null, filtroBuzon = "pendientes", supCli = undefined, diasSup = 30;
+let pagos = null; let yo = null, tiendas = [], miembros = [], resumen = {}, mensajes = [], orden = "recientes", inicio = null, recuperar = true, comentarios = null, filtroBuzon = "pendientes", supCli = undefined, diasSup = 30;
 const $ = id => document.getElementById(id);
 function toast(msg, mal){ const t = $("toast"); t.textContent = msg; t.classList.toggle("mal", !!mal); t.classList.add("ver"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("ver"), mal ? 5000 : 2000); }
 const generarClave = () => { const a = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"; const r = crypto.getRandomValues(new Uint32Array(12)); return [...r].map(n => a[n % a.length]).join(""); };
@@ -165,11 +165,11 @@ async function iniciar(){
   }, 120000);
 }
 async function cargar(){
-  const [t, m, r, ms, ini, cm] = await Promise.all([sb.from("tiendas").select("id, slug, nombre, activa, whatsapp, creado, origen, funciones, plan, preferencias").order("nombre").then(r => r.error && /plan|preferencias/.test(r.error.message) ? sb.from("tiendas").select("id, slug, nombre, activa, whatsapp, creado, origen, funciones").order("nombre") : r).then(r => r.error && /funciones/.test(r.error.message) ? sb.from("tiendas").select("id, slug, nombre, activa, whatsapp, creado, origen").order("nombre") : r), sb.rpc("super_miembros"), sb.rpc("super_resumen"), sb.rpc("super_mensajes"), sb.rpc("super_tienda_inicio"), sb.rpc("super_comentarios")]);
+  const [t, m, r, ms, ini, cm, rc] = await Promise.all([sb.from("tiendas").select("id, slug, nombre, activa, whatsapp, creado, origen, funciones, plan, preferencias").order("nombre").then(r => r.error && /plan|preferencias/.test(r.error.message) ? sb.from("tiendas").select("id, slug, nombre, activa, whatsapp, creado, origen, funciones").order("nombre") : r).then(r => r.error && /funciones/.test(r.error.message) ? sb.from("tiendas").select("id, slug, nombre, activa, whatsapp, creado, origen").order("nombre") : r), sb.rpc("super_miembros"), sb.rpc("super_resumen"), sb.rpc("super_mensajes"), sb.rpc("super_tienda_inicio"), sb.rpc("super_comentarios"), sb.rpc("recuperar_clave_activa")]);
   const e = t.error || m.error || r.error || ms.error; if (e) toast("No se pudo cargar: " + e.message, true);
   comentarios = cm.error ? null : (cm.data || []);
   { const n = (comentarios || []).filter(c => c.estado === "nuevo").length; document.title = (n ? `(${n}) ` : "") + "Súper administrador"; }
-  tiendas = t.data || []; miembros = m.data || []; mensajes = ms.data || []; inicio = ini.error ? undefined : ini.data;
+  tiendas = t.data || []; miembros = m.data || []; mensajes = ms.data || []; inicio = ini.error ? undefined : ini.data; recuperar = rc.error ? undefined : rc.data !== false;
   resumen = Object.fromEntries((r.data || []).map(x => [x.id, x]));
   { const pg = await sb.from("pagos_plan").select("*").order("creado", { ascending: false }).limit(300); pagos = pg.error ? null : pg.data; }
   await cargarSupCli();
@@ -231,7 +231,10 @@ function vistaCuenta(){
     <form id="fClave" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
       <label style="flex:1;min-width:200px">Contraseña nueva<input id="cNueva" type="password" minlength="8" required autocomplete="new-password" placeholder="mínimo 8 caracteres"></label>
       <label style="flex:1;min-width:200px">Repítela<input id="cNueva2" type="password" minlength="8" required autocomplete="new-password"></label>
-      <button class="btn" type="submit">Cambiar mi contraseña</button></form></section>`;
+      <button class="btn" type="submit">Cambiar mi contraseña</button></form>
+    ${recuperar === undefined ? `<p class="err" style="margin:12px 0 0">Para el interruptor de «¿Olvidaste tu contraseña?» falta correr la migración 19 en Supabase.</p>` : `<h3 style="margin:16px 0 6px">Seguridad</h3>
+    <label class="fun"><input type="checkbox" id="swRecuperar"${recuperar ? " checked" : ""}><span><b>Permitir «¿Olvidaste tu contraseña?» en el panel de las tiendas</b>
+      <small>Si lo apagas, desaparece el enlace y los correos de recuperación ya no abren sesión. Tu cuenta de súper administrador nunca se puede recuperar por correo.</small></span></label>`}</section>`;
 }
 const TIPO_COM = { problema: ["🐞", "Problema"], mejora: ["💡", "Mejora"], contacto: ["💬", "Contacto"] };
 function vistaBuzon(){
@@ -367,6 +370,12 @@ function pintar(){
     if (a !== b) return toast("Las contraseñas no coinciden", true);
     const r = await sb.auth.updateUser({ password: a }); if (r.error) return toast(r.error.message, true);
     e.target.reset(); toast("Tu contraseña cambió ✓");
+  };
+  if ($("swRecuperar")) $("swRecuperar").onchange = async e => {
+    const v = e.target.checked; e.target.disabled = true;
+    const r = await sb.rpc("super_fijar_recuperar_clave", { p_activa: v }); e.target.disabled = false;
+    if (r.error) { e.target.checked = !v; return toast(r.error.message, true); }
+    recuperar = v; toast(v ? "«¿Olvidaste tu contraseña?» prendido ✓" : "«¿Olvidaste tu contraseña?» apagado ✓");
   };
   if ($("fInicio")) $("fInicio").onsubmit = async e => {
     e.preventDefault(); const v = $("iTienda").value || null;
