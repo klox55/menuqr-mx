@@ -106,11 +106,29 @@ window.MASCOTA = (() => {
 .m-svg .m-vapor path:nth-child(2){animation-delay:.6s}.m-svg .m-vapor path:nth-child(3){animation-delay:1.2s}
 @keyframes mParp{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}
 @keyframes mVapor{0%{opacity:0;transform:translateY(6px)}40%{opacity:.9}100%{opacity:0;transform:translateY(-8px)}}
-.msc{position:fixed;right:12px;bottom:max(14px,env(safe-area-inset-bottom));z-index:7;transition:bottom .25s ease,opacity .25s ease,transform .25s ease;-webkit-tap-highlight-color:transparent}
+.msc{position:fixed;right:12px;bottom:max(14px,env(safe-area-inset-bottom));z-index:7;transition:bottom .25s ease,top .25s ease,left .25s ease,opacity .25s ease,transform .25s ease}
+.msc,.msc *,.msc-juego,.msc-juego *{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.msc ::selection,.msc-juego ::selection{background:transparent}
+.msc.escondida{display:none}
+.msc.arrastrando{transition:none}
+.msc.arrastrando .msc-btn{animation:none;filter:drop-shadow(0 14px 16px rgba(0,0,0,.3))}
+.msc.arrastrando .msc-btn .m-svg,.msc.arrastrando .msc-btn .m-img{transform:scale(1.12)}
+.msc.regresa .msc-btn{animation:mRegresa .8s cubic-bezier(.3,1.6,.5,1)}
+@keyframes mRegresa{from{transform:translateY(60px) scale(.3);opacity:0}}
+.msc-x{position:absolute;top:-7px;right:-7px;z-index:1;width:22px;height:22px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.95);color:#6b5d50;font:700 15px/22px system-ui,sans-serif;box-shadow:0 1px 5px rgba(0,0,0,.25);cursor:pointer;opacity:.8;outline:none}
+.msc-x:before{content:"";position:absolute;inset:-9px}
+.msc-x:focus-visible{opacity:1;box-shadow:0 0 0 3px #fff,0 0 0 5px rgba(0,0,0,.45)}
+.msc.izq .msc-x{right:auto;left:-7px}
+.msc.abajo .msc-globo{bottom:auto;top:calc(100% + 8px);transform-origin:top right}
+.msc.abajo.izq .msc-globo{transform-origin:top left}
+.msc.abajo .msc-globo:after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:#fff}
 .msc.izq{right:auto;left:12px}
 .msc.oculta{opacity:0;pointer-events:none;transform:translateY(20px)}
-.msc-btn{display:block;width:var(--msc-tam,66px);height:var(--msc-tam,66px);border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.2));animation:mFlota 3.4s ease-in-out infinite}
-.msc-btn:focus-visible{outline:3px solid var(--top,#1f5a57);outline-offset:4px;border-radius:50%}
+.msc-btn{display:block;width:var(--msc-tam,66px);height:var(--msc-tam,66px);border:0;background:none!important;padding:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-user-drag:none;outline:none;box-shadow:none;appearance:none;-webkit-appearance:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.2));animation:mFlota 3.4s ease-in-out infinite}
+.msc-btn::-moz-focus-inner{border:0}
+.msc-btn:focus,.msc-btn:active{outline:none;background:none}
+.msc-btn:focus-visible{outline:none;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 6px rgba(0,0,0,.35)) drop-shadow(0 6px 10px rgba(0,0,0,.2))}
+.msc-btn svg,.msc-btn img{pointer-events:none;-webkit-user-drag:none}
 .msc-btn .m-svg,.msc-btn .m-img{width:100%;height:100%;display:block;transform:rotate(var(--incl,0deg));transition:transform .35s ease}
 .m-img{border-radius:50%;object-fit:cover;border:3px solid #fff;background:#fff}
 .msc-btn.apreta .m-svg,.msc-btn.apreta .m-img{transform:scale(1.08,.86);transition:transform .12s ease}
@@ -174,7 +192,45 @@ window.MASCOTA = (() => {
 .hz-et{transition:opacity .35s ease,transform .35s ease}
 .hz-vacio{padding:24px;text-align:center;color:var(--mute,#7a6a5c)}
 .hz-nota{font-size:13px;color:var(--mute,#7a6a5c);margin:6px 2px 0;text-align:center}
-@media(prefers-reduced-motion:reduce){.msc-btn,.m-svg .m-ojos,.m-svg .m-vapor path{animation:none}.m-svg .m-vapor path{opacity:.6}.hz-cae,.hz-llena,.hz-pop,.hz-et{transition:none}}
+.msc-confeti{position:fixed;inset:0;pointer-events:none;z-index:90;overflow:hidden}
+.msc-confeti i{position:absolute;top:-20px;display:block;animation:mConf 2s cubic-bezier(.2,.6,.4,1) forwards}
+@keyframes mConf{to{transform:translate(var(--dx,0),110vh) rotate(var(--rot,360deg))}}
+.msc-premio{text-align:center;padding:24px 20px max(20px,env(safe-area-inset-bottom))}
+.pr-regalo{position:relative;height:112px;display:flex;justify-content:center;align-items:flex-end}
+.pr-regalo .m-svg,.pr-regalo .m-img{width:98px;height:98px;filter:drop-shadow(0 8px 12px rgba(0,0,0,.2));animation:prSale .8s .75s cubic-bezier(.3,1.6,.5,1) both}
+.pr-caja{position:absolute;bottom:4px;font-size:66px;line-height:1;animation:prCaja 1s ease both}
+@keyframes prCaja{0%{transform:scale(.4)}30%{transform:scale(1.1) rotate(-10deg)}50%{transform:scale(1.1) rotate(10deg)}70%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:scale(1.6)}}
+@keyframes prSale{from{transform:translateY(34px) scale(.2);opacity:0}}
+.msc-premio h2{margin:10px 0 4px;font:800 calc(24px * var(--esc-tit,1))/1.2 var(--f-tit,Lora),Georgia,serif;color:var(--cafe,#5a3a26)}
+.msc-premio p{margin:0 0 6px;line-height:1.45}
+.pr-ticket{margin:14px auto 10px;max-width:300px;border:2.5px dashed var(--top,#1f5a57);border-radius:16px;padding:12px;display:grid;gap:2px;background:var(--soft,#f1e8d9);user-select:text;-webkit-user-select:text}
+.pr-ticket small{color:var(--mute,#7a6a5c);font-weight:700}
+.pr-ticket b{font:800 30px/1.15 ui-monospace,Menlo,monospace;letter-spacing:3px;color:var(--ink,#2b2118)}
+.pr-ticket span{font:800 18px/1 var(--f-txt,Figtree),system-ui,sans-serif;color:var(--top,#1f5a57)}
+.pr-nota{font-size:13px;color:var(--mute,#7a6a5c)}
+.msc-juego{position:fixed;left:0;right:0;top:0;z-index:55;background:rgba(20,14,8,.38);touch-action:none;overflow:hidden;animation:mFade .2s ease}
+.mj-hud{position:absolute;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:8px;align-items:center}
+.mj-hud>span{background:#fff;border-radius:99px;padding:8px 13px;font:800 15px/1 var(--f-txt,Figtree),system-ui,sans-serif;color:#2b2118;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.mj-t.poco{color:#d9472b;animation:jTemblor .6s linear infinite}
+.mj-salir{margin-left:auto;border:0;border-radius:99px;background:#fff;color:#2b2118;padding:9px 14px;min-height:40px;font:700 14px/1 var(--f-txt,Figtree),system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.mj-msg{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 54px);left:50%;transform:translateX(-50%);max-width:92vw;width:max-content;background:#fff;color:#2b2118;border-radius:14px;padding:8px 14px;font:700 15px/1.3 var(--f-txt,Figtree),system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.2);text-align:center}
+.mj-msg.ver{animation:mjMsg .3s cubic-bezier(.3,1.5,.5,1)}
+@keyframes mjMsg{from{opacity:0;transform:translateX(-50%) scale(.7)}}
+.mj-bicho{position:absolute;left:0;top:0;width:78px;height:78px;border:0;background:none;padding:0;cursor:pointer;touch-action:none;outline:none;will-change:transform}
+.mj-bicho svg,.mj-bicho img{width:100%;height:100%;display:block;pointer-events:none;filter:drop-shadow(0 8px 10px rgba(0,0,0,.3))}
+.mj-bicho:focus-visible svg,.mj-bicho:focus-visible img{filter:drop-shadow(0 0 4px #fff) drop-shadow(0 8px 10px rgba(0,0,0,.3))}
+.mj-bicho.pum svg,.mj-bicho.pum img{animation:jAplastar .4s ease}
+.mj-cara{position:absolute;top:-16px;right:-14px;font-size:30px;line-height:1;opacity:0;transform:scale(.3);transition:opacity .2s,transform .25s cubic-bezier(.3,1.6,.5,1);pointer-events:none}
+.mj-cara.ver{opacity:1;transform:scale(1)}
+.mj-rastro{position:absolute;font-size:22px;line-height:1;pointer-events:none;transform:translate(-50%,-50%);animation:mjRastro .7s ease-out forwards}
+@keyframes mjRastro{to{opacity:0;transform:translate(-50%,-110%) scale(1.6)}}
+.mj-fantasma{position:absolute;left:0;top:0;width:78px;height:78px;opacity:.35;pointer-events:none;animation:mjFant .42s forwards}
+.mj-fantasma svg,.mj-fantasma img{width:100%;height:100%}
+@keyframes mjFant{to{opacity:0}}
+.mj-fin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(320px,86vw);background:var(--papel,#fffaf2);color:var(--ink,#2b2118);border-radius:20px;padding:20px;text-align:center;display:grid;gap:6px;box-shadow:0 14px 40px rgba(0,0,0,.3);font-family:var(--f-txt,Figtree),system-ui,sans-serif}
+.mj-fin b{font-size:19px}.mj-fin span{color:var(--mute,#7a6a5c)}
+.mj-fin div{display:grid;gap:8px;margin-top:8px}
+@media(prefers-reduced-motion:reduce){.msc-btn,.m-svg .m-ojos,.m-svg .m-vapor path{animation:none}.m-svg .m-vapor path{opacity:.6}.hz-cae,.hz-llena,.hz-pop,.hz-et{transition:none}.mj-t.poco,.pr-caja,.pr-regalo .m-svg,.pr-regalo .m-img{animation:none}.pr-caja{display:none}}
 `;
   function estilos(){ if (document.getElementById("mascota-css")) return; const s = document.createElement("style"); s.id = "mascota-css"; s.textContent = CSS; document.head.appendChild(s); }
 
@@ -417,7 +473,13 @@ window.MASCOTA = (() => {
       cierra: m => `¡Cerramos en ${m} min! Aún alcanzas a pedir ⏰`, cerrado: "Ahorita estamos cerrados, pero puedes ver el menú 😊",
       soy: (n, t) => n ? `¡Hola! Soy ${n}, de ${t}.` : `¡Hola! Somos ${t}.`, cosquillas: ["¡Jiji, me haces cosquillas! 😆", "¡Otra vez, otra vez! 🎉", "¡Wiii! 🤸"],
       conocer: "Conocer nuestra historia", hechos: "¿De qué están hechos?", hechosT: { taza: "¿De qué están hechas nuestras bebidas?", hamburguesa: "¿Qué lleva cada hamburguesa?", pizza: "¿Qué lleva cada pizza?", taco: "¿Qué lleva cada taco?" },
-      desde: a => `Desde ${a}`, nuestra: "Nuestra historia", volver: "← Volver", sonOn: "Sonido prendido", sonOff: "Sonido apagado", cerrar: "Cerrar", hola: "Toca para conocernos · déjame presionado para jugar" },
+      desde: a => `Desde ${a}`, nuestra: "Nuestra historia", volver: "← Volver", sonOn: "Sonido prendido", sonOff: "Sonido apagado", cerrar: "Cerrar", hola: "Toca para conocernos · déjame presionado para jugar", esconder: n => `Esconder${n ? " a " + n : ""} por 5 minutos`, regrese: "¡Ya regresé! 👋",
+      pista: "Psst… si juegas conmigo, a lo mejor te llevas una sorpresa 🎁", pistaJuego: "Psst… si me atrapas, a lo mejor te llevas una sorpresa 🎁",
+      reto: "¿A que no me atrapas? 😜", aJugar: "¡A jugar!", ya: "¡Ya! ¡Atrápame!", atrapame: "¡Atrápame!", segundos: "Segundos que quedan", salir: "Salir", otra: "Otra vez",
+      instrucciones: (n, s) => `Tócame ${n} veces en ${s} segundos`, gano: "¡Me atrapaste! 🎉", perdio: "¡Casi! Inténtalo otra vez", llevas: (n, m) => `Me atrapaste ${n} de ${m} veces.`,
+      burlas: ["¡Por aquí! 😜", "¡Muy lento! 😝", "¡Uy, casi! 🙈", "¡Atrápame si puedes! 🏃"], ay: ["¡Ay! 😵", "¡Me diste! 😳", "¡Nooo! 🙀", "¡Otra vez no! 😆"], campeon: "¡Eres rapidísimo! 🏆",
+      premioT: "🎁 ¡Sorpresa!", yaTienes: "🎁 ¡Ya tienes tu sorpresa!", premioTxt: p => `Descubriste un cupón de ${p}% de descuento.`, tuCodigo: "Tu código", uno: "Es uno por cliente.",
+      comoUsar: "Se aplica al hacer tu pedido desde este teléfono, o muéstralo en caja.", vence: d => `Válido hasta el ${d}.`, usar: "Usarlo en mi pedido", copiar: "Copiar código", copiado: "Código copiado ✓", despues: "Lo uso después", jugar: "🎮 ¡Atrápame!" },
     en: { manana: "Good morning{, nombre}! ☀️ What are you craving?", tarde: "Good afternoon{, nombre}! 😊 Feeling hungry?", noche: "Good evening{, nombre}! 🌙 What are you craving?",
       cafeManana: "Good morning{, nombre}! ☕ Coffee to start your day?", regresas: "So good to see you again{, nombre}! 🤗",
       leal: (v, n, c) => `You have ${v} of ${n} visits for your ${c} 🎁`, lealListo: c => `You did it! Ask for your ${c} 🎉`,
@@ -425,7 +487,13 @@ window.MASCOTA = (() => {
       cierra: m => `We close in ${m} min! There's still time to order ⏰`, cerrado: "We're closed right now, but you can browse the menu 😊",
       soy: (n, t) => n ? `Hi! I'm ${n}, from ${t}.` : `Hi! We're ${t}.`, cosquillas: ["Hehe, that tickles! 😆", "Again, again! 🎉", "Wheee! 🤸"],
       conocer: "Read our story", hechos: "What's inside?", hechosT: { taza: "What's in our drinks?", hamburguesa: "What's in each burger?", pizza: "What's on each pizza?", taco: "What's in each taco?" },
-      desde: a => `Since ${a}`, nuestra: "Our story", volver: "← Back", sonOn: "Sound on", sonOff: "Sound off", cerrar: "Close", hola: "Tap to meet us · press and hold to play" }
+      desde: a => `Since ${a}`, nuestra: "Our story", volver: "← Back", sonOn: "Sound on", sonOff: "Sound off", cerrar: "Close", hola: "Tap to meet us · press and hold to play", esconder: n => `Hide${n ? " " + n : ""} for 5 minutes`, regrese: "I'm back! 👋",
+      pista: "Psst… play with me and you might get a surprise 🎁", pistaJuego: "Psst… catch me and you might get a surprise 🎁",
+      reto: "Bet you can't catch me! 😜", aJugar: "Let's play!", ya: "Go! Catch me!", atrapame: "Catch me!", segundos: "Seconds left", salir: "Exit", otra: "Try again",
+      instrucciones: (n, s) => `Tap me ${n} times in ${s} seconds`, gano: "You caught me! 🎉", perdio: "So close! Try again", llevas: (n, m) => `You caught me ${n} of ${m} times.`,
+      burlas: ["Over here! 😜", "Too slow! 😝", "Oops, almost! 🙈", "Catch me if you can! 🏃"], ay: ["Ouch! 😵", "Got me! 😳", "Nooo! 🙀", "Not again! 😆"], campeon: "You're super fast! 🏆",
+      premioT: "🎁 Surprise!", yaTienes: "🎁 You already have your surprise!", premioTxt: p => `You found a ${p}% off coupon.`, tuCodigo: "Your code", uno: "One per customer.",
+      comoUsar: "It applies when you order from this phone, or show it at the counter.", vence: d => `Valid until ${d}.`, usar: "Use it in my order", copiar: "Copy code", copiado: "Code copied ✓", despues: "Use it later", jugar: "🎮 Catch me!" }
   };
   // "{, nombre}" se vuelve ", Ana" si hay nombre y desaparece si no; "{nombre}" igual.
   const ponNombre = (s, n) => String(s || "").replace(/\{(,?\s*)nombre\}/gi, (_, pre) => n ? (pre || "") + n : "").replace(/\s+([!?.,])/g, "$1").trim();
@@ -434,31 +502,76 @@ window.MASCOTA = (() => {
   const FRECUENCIA = { pocas: 2, normal: 4, muchas: 6 };
 
   /* ---------- Mascota flotante en el menú ---------- */
-  // ctx: { tienda, slug, lang(), productos {id: p}, paquetes [], abrirProducto(pid), cliente(), lealtad(), abierto(), minutosCierre(), redesHTML(), populares(): Promise<[pid]>, ocupado(), vista }
+  // Partes que el súper admin puede apagar por tienda (tiendas.funciones.msc_*)
+  const PARTES = [["msc_mensajes", "💬 Mensajes de la mascota"], ["msc_arrastrar", "✋ Arrastrarla"], ["msc_jugueteo", "🤸 Jugueteo al dejarla presionada"], ["msc_sonido", "🔊 Sonido"],
+    ["msc_ocultar", "🙈 Esconderla 5 minutos"], ["msc_pista", "🤫 Pista del regalo"], ["msc_premio", "🎁 Cupón sorpresa"], ["msc_juego", "🎮 Juego ¡Atrápame!"]];
+  const superOn = (T, k) => !(T && T.funciones && T.funciones[k] === false);
+  // ¿Qué partes están prendidas? (el dueño en mascota.* y el súper admin en funciones.msc_*)
+  function partes(T){
+    const m = (T && T.mascota) || {}, p = m.premio && typeof m.premio === "object" ? m.premio : {};
+    const pct = Math.max(1, Math.min(50, Math.round(+p.pct || 10)));
+    return {
+      mensajes: superOn(T, "msc_mensajes") && m.mensajes !== false,
+      arrastrar: superOn(T, "msc_arrastrar") && m.arrastrar !== false,
+      jugueteo: superOn(T, "msc_jugueteo") && m.jugar !== false,
+      sonido: superOn(T, "msc_sonido") && m.sonido === true,
+      ocultar: superOn(T, "msc_ocultar") && m.ocultar !== false,
+      juego: superOn(T, "msc_juego") && m.juego !== false,
+      premio: superOn(T, "msc_premio") && p.on === true ? pct : null,
+      pista: superOn(T, "msc_pista") && superOn(T, "msc_premio") && p.on === true && p.pista !== false,
+      pistaTxt: typeof p.pista_txt === "string" ? p.pista_txt.trim().slice(0, 160) : "",
+      toques: Math.max(3, Math.min(20, Math.round(+p.toques || 6)))
+    };
+  }
+  const premioPct = T => partes(T).premio;
+  const OCULTA_MS = 5 * 60 * 1000;
+  const lee = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
+  const guarda = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const lim = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  // ctx: { tienda, slug, lang(), productos {id: p}, paquetes [], abrirProducto(pid), cliente(), lealtad(), abierto(), minutosCierre(), redesHTML(), populares(): Promise<[pid]>, ocupado(), vista,
+  //        premio(crear): Promise<{codigo,pct,vence,usado,nuevo}|null>, alPremio(p), usarPremio(p) }
   function montar(ctx){
     estilos();
-    const T = ctx.tienda || {}, m = Object.assign({}, T.mascota || {}), H = T.historia || {}, tipo = tipoDe(m);
+    const T = ctx.tienda || {}, m = Object.assign({}, T.mascota || {}), H = T.historia || {}, tipo = tipoDe(m), P = partes(T);
     const L = () => DEF[ctx.lang && ctx.lang() === "en" ? "en" : "es"], lang = () => ctx.lang && ctx.lang() === "en" ? "en" : "es";
     const nombreM = (m.nombre && String(m.nombre).trim()) || (TIPOS[tipo].nombreDef || "");
-    const claveS = "msc-sonido-" + (ctx.slug || ""), claveV = "msc-visitas-" + (ctx.slug || ""), claveCalla = "msc-calla-" + (ctx.slug || "");
-    const sonidoOn = () => m.sonido === true && (() => { try { return localStorage.getItem(claveS) !== "0"; } catch (e) { return true; } })();
+    const sl = ctx.slug || "";
+    const claveS = "msc-sonido-" + sl, claveV = "msc-visitas-" + sl, claveCalla = "msc-calla-" + sl, claveP = "msc-pos-" + sl, claveO = "msc-oculta-" + sl, claveJ = "msc-juegos-" + sl;
+    const sonidoOn = () => P.sonido && (() => { try { return localStorage.getItem(claveS) !== "0"; } catch (e) { return true; } })();
     const el = document.createElement("div"); el.className = "msc" + (m.lado === "izq" ? " izq" : ""); el.style.setProperty("--msc-tam", (({ chico: 50, grande: 78 })[m.tam] || 60) + "px");
-    el.innerHTML = `<button class="msc-btn" type="button" aria-haspopup="dialog" aria-label="${esc((nombreM ? nombreM + " · " : "") + L().nuestra)}" title="${esc(L().hola)}">${svgMascota(m)}</button>`;
+    el.innerHTML = `<button class="msc-btn" type="button" aria-haspopup="dialog" aria-label="${esc((nombreM ? nombreM + " · " : "") + L().nuestra)}" title="${esc(L().hola)}">${svgMascota(m)}</button>${P.ocultar ? `<button class="msc-x" type="button" aria-label="${esc(L().esconder(nombreM))}" title="${esc(L().esconder(nombreM))}">×</button>` : ""}`;
     document.body.appendChild(el);
     const btn = el.querySelector(".msc-btn");
-    let globo = null, tGlobo = null, mostrados = 0, callado = false, ultimoScroll = 0;
-    try { callado = sessionStorage.getItem(claveCalla) === "1"; } catch (e) {}
+    if (P.arrastrar) btn.style.touchAction = "none";
+    let globo = null, tGlobo = null, mostrados = 0, callado = !P.mensajes, ultimoScroll = 0, jugando = false;
+    try { if (sessionStorage.getItem(claveCalla) === "1") callado = true; } catch (e) {}
 
-    // Que no tape "Mi pedido" ni los avisos de abajo: se sube arriba de lo que esté visible abajo
-    function acomodar(){
-      let fondo = innerHeight;
+    // Posición: la que eligió el cliente al arrastrarla (fracciones de la pantalla) o la de la tienda
+    let pos = P.arrastrar ? lee(claveP, null) : null;
+    if (!pos || typeof pos.x !== "number" || typeof pos.y !== "number") pos = null;
+    // Lo de abajo que no debe tapar: "Ver mi pedido", invitaciones y avisos
+    const fondoLibre = () => { let fondo = innerHeight;
       document.querySelectorAll(".flota.ver,.invita.ver,.envio-tip:not([hidden])").forEach(x => { const r = x.getBoundingClientRect(); if (r.height && r.top < fondo && r.bottom > innerHeight - 220) fondo = Math.min(fondo, r.top); });
-      const ins = document.body.classList.contains("con-insignia") ? 58 : 0;
-      el.style.bottom = fondo < innerHeight ? (innerHeight - fondo + 10) + "px" : `calc(max(14px, env(safe-area-inset-bottom)) + ${ins}px)`;
-      const oc = ctx.ocupado && ctx.ocupado(); el.classList.toggle("oculta", !!oc); if (oc) quitarGlobo();
+      return fondo; };
+    function acomodar(){
+      if (el.classList.contains("arrastrando")) return;
+      const fondo = fondoLibre(), tam = btn.offsetWidth || 60;
+      if (pos) {
+        const maxTop = Math.min(innerHeight - tam - 14, fondo - tam - 10);
+        const top = lim(8 + pos.y * Math.max(1, innerHeight - tam - 16), 8, Math.max(8, maxTop)), left = lim(8 + pos.x * Math.max(1, innerWidth - tam - 16), 4, innerWidth - tam - 4);
+        el.style.top = top + "px"; el.style.left = left + "px"; el.style.right = "auto"; el.style.bottom = "auto";
+        el.classList.toggle("izq", pos.x < .5); el.classList.toggle("abajo", top < 150);
+      } else {
+        const ins = document.body.classList.contains("con-insignia") ? 58 : 0;
+        el.style.top = el.style.left = el.style.right = ""; el.classList.toggle("izq", m.lado === "izq"); el.classList.remove("abajo");
+        el.style.bottom = fondo < innerHeight ? (innerHeight - fondo + 10) + "px" : `calc(max(14px, env(safe-area-inset-bottom)) + ${ins}px)`;
+      }
+      const oc = jugando || (ctx.ocupado && ctx.ocupado()); el.classList.toggle("oculta", !!oc); if (oc) quitarGlobo();
     }
     let rafA = 0, tA = null; const pedir = () => { if (!rafA) rafA = requestAnimationFrame(() => { rafA = 0; acomodar(); }); clearTimeout(tA); tA = setTimeout(acomodar, 320); };   // otra vez al terminar las animaciones de entrada
     new MutationObserver(pedir).observe(document.body, { attributes: true, subtree: true, attributeFilter: ["class", "hidden"] });
+    new MutationObserver(pedir).observe(document.body, { childList: true });   // ventanas que se abren y cierran (cupón, historia, juego)
     addEventListener("resize", pedir); setTimeout(acomodar, 50);
     // Se inclina hacia donde bajas o subes
     let yAnt = scrollY, tInc = null;
@@ -466,8 +579,8 @@ window.MASCOTA = (() => {
       btn.style.setProperty("--incl", Math.max(-12, Math.min(12, dy * .8)).toFixed(1) + "deg"); clearTimeout(tInc); tInc = setTimeout(() => btn.style.setProperty("--incl", "0deg"), 180); }, { passive: true });
 
     function quitarGlobo(){ clearTimeout(tGlobo); if (globo) { globo.remove(); globo = null; } }
-    function decir(texto, accion){
-      quitarGlobo(); if (!texto) return;
+    function decir(texto, accion, forzar){
+      quitarGlobo(); if (!texto || (callado && !forzar) || el.classList.contains("escondida")) return;
       globo = document.createElement("div"); globo.className = "msc-globo"; globo.setAttribute("role", "status");
       globo.innerHTML = `<span>${esc(texto)}</span>${accion ? `<br><button type="button" class="acc">${esc(accion.txt)} →</button>` : ""}<button type="button" class="x" aria-label="${L().cerrar}">×</button>`;
       el.appendChild(globo);
@@ -475,6 +588,36 @@ window.MASCOTA = (() => {
       if (accion) globo.querySelector(".acc").onclick = e => { e.stopPropagation(); quitarGlobo(); accion.fn(); };
       tGlobo = setTimeout(quitarGlobo, accion ? 9000 : 7000);
     }
+
+    /* --- Cupón sorpresa --- */
+    let premio = null;   // {codigo, pct, vence, usado}
+    const premioListo = P.premio && ctx.premio ? ctx.premio(false).then(p => { premio = p || null; return premio; }).catch(() => null) : Promise.resolve(null);
+    async function ganarPremio(){
+      if (!P.premio || !ctx.premio) return false;
+      await premioListo;
+      if (premio && premio.usado) return false;
+      let p = premio;
+      if (!p) { try { p = await ctx.premio(true); } catch (e) { p = null; } }
+      if (!p || p.usado || p.vencido) return false;
+      premio = p; if (ctx.alPremio) ctx.alPremio(p);
+      mostrarPremio(ctx, m, p, !p.nuevo); premio = Object.assign({}, p, { nuevo: false }); return true;
+    }
+    function contarJuego(){
+      if (!P.premio || (premio && premio.codigo)) return;
+      const n = (+lee(claveJ, 0) || 0) + 1; guarda(claveJ, n);
+      if (n >= P.toques) { guarda(claveJ, 0); setTimeout(ganarPremio, 700); }
+    }
+
+    /* --- ¡Atrápame! --- */
+    async function iniciarJuego(){
+      if (jugando || !P.juego) return;
+      jugando = true; quitarGlobo(); acomodar();
+      const gano = await atrapame(ctx, m, sonidoOn());
+      jugando = false; acomodar();
+      if (gano) { const dio = await ganarPremio(); if (!dio) decir(L().campeon, null, true); }
+    }
+    ctx._jugar = P.juego ? iniciarJuego : null;
+
     // Arma la fila de mensajes de esta visita
     let visitas = 0; try { visitas = +localStorage.getItem(claveV) || 0; if (!ctx.vista) localStorage.setItem(claveV, visitas + 1); } catch (e) {}
     function cola(){
@@ -486,42 +629,236 @@ window.MASCOTA = (() => {
       const ab = ctx.abierto ? ctx.abierto() : null, min = ctx.minutosCierre ? ctx.minutosCierre() : null;
       if (ab === false) q.push({ txt: t.cerrado });
       else if (m.cierre !== false && min != null && min > 0 && min <= 45) q.push({ txt: t.cierra(min) });
+      q.push({ pista: true });
       const le = m.lealtad !== false && ctx.lealtad && ctx.lealtad();
       if (le && le.para_cortesia && le.cortesia) q.push({ txt: (le.visitas || 0) >= le.para_cortesia ? t.lealListo(le.cortesia) : t.leal(le.visitas || 0, le.para_cortesia, le.cortesia) });
       if (m.promos !== false && (ctx.paquetes || []).length) { const k = ctx.paquetes[Math.floor(Math.random() * ctx.paquetes.length)]; q.push({ txt: t.promo(tx(k.nombre, lang())), accion: { txt: t.ver, fn: () => ctx.abrirProducto(k.id) } }); }
       else if (m.promos !== false) { const of = Object.values(ctx.productos || {}).filter(p => p.oferta != null); if (of.length) { const p = of[Math.floor(Math.random() * of.length)]; q.push({ txt: t.promo(tx(p.nombre, lang())), accion: { txt: t.ver, fn: () => ctx.abrirProducto(p.id) } }); } }
       if (m.recomendar !== "no") q.push({ rec: true });
+      if (P.juego) q.push({ reto: true });
       const fr = (Array.isArray(m.frases) ? m.frases : []).map(s => String(s || "").trim()).filter(Boolean);
       if (fr.length) q.push({ txt: ponNombre(fr[Math.floor(Math.random() * fr.length)], nom) });
       return q;
     }
+    // La pista solo sale si la tienda da cupón y el cliente aún no lo descubre
+    async function pista(){
+      if (!P.pista) return null;
+      await premioListo; if (premio) return null;
+      const t = L();
+      return { txt: P.pistaTxt || (P.juego ? t.pistaJuego : t.pista), accion: P.juego ? { txt: t.aJugar, fn: iniciarJuego } : null, pista: true };
+    }
     let recPids = null;
     async function recomendacion(){
-      const t = L(), P = ctx.productos || {};
-      let lista = m.recomendar === "elegir" && Array.isArray(m.recomendados) ? m.recomendados.filter(id => P[id]) : [];
+      const t = L(), PR = ctx.productos || {};
+      let lista = m.recomendar === "elegir" && Array.isArray(m.recomendados) ? m.recomendados.filter(id => PR[id]) : [];
       let popular = false;
-      if (!lista.length && ctx.populares) { if (recPids === null) { try { recPids = (await ctx.populares()) || []; } catch (e) { recPids = []; } } lista = recPids.filter(id => P[id]); popular = lista.length > 0; }
-      if (!lista.length) lista = Object.values(P).filter(p => p.foto).map(p => p.id);
+      if (!lista.length && ctx.populares) { if (recPids === null) { try { recPids = (await ctx.populares()) || []; } catch (e) { recPids = []; } } lista = recPids.filter(id => PR[id]); popular = lista.length > 0; }
+      if (!lista.length) lista = Object.values(PR).filter(p => p.foto).map(p => p.id);
       if (!lista.length) return null;
-      const p = P[lista[Math.floor(Math.random() * Math.min(lista.length, 3))]];
+      const p = PR[lista[Math.floor(Math.random() * Math.min(lista.length, 3))]];
       return { txt: (popular ? t.popular : t.recomienda)(tx(p.nombre, lang())), accion: { txt: t.ver, fn: () => ctx.abrirProducto(p.id) } };
     }
     const max = FRECUENCIA[m.frecuencia] || FRECUENCIA.normal;
-    let Q = null;
+    let Q = null, pistaDada = false;
     async function siguiente(){
-      if (callado || mostrados >= max) return;
-      if ((ctx.ocupado && ctx.ocupado()) || document.visibilityState !== "visible" || document.querySelector(".msc-velo")) return setTimeout(siguiente, 4000);
+      if (mostrados >= max + (pistaDada ? 1 : 0)) return;
+      if (callado && (pistaDada || !P.pista)) return;
+      if ((ctx.ocupado && ctx.ocupado()) || jugando || el.classList.contains("escondida") || document.visibilityState !== "visible" || document.querySelector(".msc-velo")) return setTimeout(siguiente, 4000);
       Q = Q || cola(); let it = Q.shift(); if (!it) return;
-      if (it.rec) { it = await recomendacion(); if (!it) return siguiente(); }
-      mostrados++; decir(it.txt, it.accion);
+      if (it.pista) { it = await pista(); if (!it) return siguiente(); pistaDada = true; }
+      else if (callado) return siguiente();   // con los mensajes apagados solo sale la pista
+      else if (it.rec) { it = await recomendacion(); if (!it) return siguiente(); }
+      else if (it.reto) { if (pistaDada && P.pista && !premio) return siguiente(); it = { txt: L().reto, accion: { txt: L().aJugar, fn: iniciarJuego } }; }
+      mostrados++; decir(it.txt, it.accion, !!it.pista);
       // El siguiente mensaje sale después de un rato y solo si la persona sigue viendo el menú
       const espera = mostrados === 1 ? 14000 : 22000;
       setTimeout(function esperar(){ if (Date.now() - ultimoScroll < 60000 || mostrados < 2) siguiente(); else setTimeout(esperar, 8000); }, espera);
     }
-    if (!callado) setTimeout(siguiente, 2600);
+    setTimeout(siguiente, 2600);
 
-    presionable(btn, () => { quitarGlobo(); abrirHistoria(ctx); }, () => { juguetear(btn, m, sonidoOn()); const c = L().cosquillas; if (!callado) decir(c[Math.floor(Math.random() * c.length)]); });
-    return { decir, quitar: () => el.remove(), acomodar };
+    /* --- Esconderla 5 minutos --- */
+    let tVuelve = null;
+    function esconder(){
+      quitarGlobo(); el.classList.add("escondida"); guarda(claveO, Date.now());
+      clearTimeout(tVuelve); tVuelve = setTimeout(volver, OCULTA_MS);
+    }
+    function volver(){
+      try { localStorage.removeItem(claveO); } catch (e) {}
+      el.classList.remove("escondida"); el.classList.add("regresa"); setTimeout(() => el.classList.remove("regresa"), 900); acomodar();
+      if (!callado) setTimeout(() => decir(L().regrese), 700);
+    }
+    if (P.ocultar) {
+      const o = +lee(claveO, 0) || 0, falta = o + OCULTA_MS - Date.now();
+      if (falta > 0) { el.classList.add("escondida"); tVuelve = setTimeout(volver, falta); }
+      el.querySelector(".msc-x").addEventListener("click", e => { e.stopPropagation(); esconder(); });
+    }
+
+    /* --- Tocar, dejar presionada (jugueteo) y arrastrar --- */
+    const alTocar = () => { quitarGlobo(); abrirHistoria(ctx); };
+    const alJugar = () => { if (!P.jugueteo) return; juguetear(btn, m, sonidoOn()); const c = L().cosquillas; if (!callado) decir(c[Math.floor(Math.random() * c.length)]); contarJuego(); };
+    let tP = null, jugo = false, drag = null, movio = false;
+    btn.addEventListener("pointerdown", e => {
+      if (e.button > 0) return; jugo = false; movio = false; btn.classList.add("apreta");
+      const r = el.getBoundingClientRect(); drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, l: r.left, t: r.top };
+      tP = setTimeout(() => { if (movio) return; jugo = true; btn.classList.remove("apreta"); alJugar(); }, 450);
+    });
+    btn.addEventListener("pointermove", e => {
+      if (!drag || !P.arrastrar || jugo) return;
+      const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+      if (!movio && Math.hypot(dx, dy) < 9) return;
+      if (!movio) { movio = true; clearTimeout(tP); btn.classList.remove("apreta"); try { btn.setPointerCapture(drag.id); } catch (x) {} el.classList.add("arrastrando"); quitarGlobo(); }
+      const tam = btn.offsetWidth || 60;
+      el.style.left = lim(drag.l + dx, 4, innerWidth - tam - 4) + "px"; el.style.top = lim(drag.t + dy, 4, innerHeight - tam - 4) + "px"; el.style.right = el.style.bottom = "auto";
+    });
+    const soltar = () => {
+      clearTimeout(tP); btn.classList.remove("apreta");
+      if (movio && drag) {
+        const r = el.getBoundingClientRect(), tam = btn.offsetWidth || 60;
+        pos = { x: lim((r.left - 8) / Math.max(1, innerWidth - tam - 16), 0, 1), y: lim((r.top - 8) / Math.max(1, innerHeight - tam - 16), 0, 1) };
+        guarda(claveP, pos); el.classList.remove("arrastrando"); acomodar();
+      }
+      drag = null;
+    };
+    btn.addEventListener("pointerup", soltar); btn.addEventListener("pointercancel", soltar);
+    btn.addEventListener("pointerleave", () => { if (!movio) { clearTimeout(tP); btn.classList.remove("apreta"); } });
+    btn.addEventListener("contextmenu", e => e.preventDefault());
+    btn.addEventListener("dragstart", e => e.preventDefault());
+    btn.addEventListener("click", e => { e.preventDefault(); if (movio) { movio = false; return; } if (jugo) { jugo = false; return; } alTocar(); });
+    return { decir, quitar: () => el.remove(), acomodar, jugar: iniciarJuego, esconder, premio: () => premio };
+  }
+
+  /* ---------- Confeti ---------- */
+  function confeti(n = 70){
+    if (matchMedia("(prefers-reduced-motion:reduce)").matches) n = 18;
+    const c = document.createElement("div"); c.className = "msc-confeti"; c.setAttribute("aria-hidden", "true");
+    const cols = ["#ff5a5f", "#ffc23d", "#2d8a4e", "#3b82f6", "#a855f7", "#ff8c42"];
+    for (let i = 0; i < n; i++) { const s = document.createElement("i");
+      s.style.cssText = `left:${Math.random() * 100}%;background:${cols[i % cols.length]};--dx:${(Math.random() * 160 - 80).toFixed(0)}px;--rot:${(Math.random() * 900 - 450).toFixed(0)}deg;animation-duration:${(1.6 + Math.random() * 1.4).toFixed(2)}s;animation-delay:${(Math.random() * .35).toFixed(2)}s;${Math.random() < .4 ? "border-radius:50%;" : ""}width:${6 + Math.random() * 6 | 0}px;height:${8 + Math.random() * 8 | 0}px`;
+      c.appendChild(s); }
+    document.body.appendChild(c); setTimeout(() => c.remove(), 3400);
+  }
+
+  /* ---------- Ventana del cupón sorpresa ---------- */
+  function mostrarPremio(ctx, m, p, yaLoTenia){
+    estilos();
+    const l = ctx.lang && ctx.lang() === "en" ? "en" : "es", t = DEF[l];
+    const vence = p.vence ? new Date(p.vence + "T12:00:00").toLocaleDateString(l === "en" ? "en-US" : "es-MX", { day: "numeric", month: "long" }) : "";
+    const velo = document.createElement("div"); velo.className = "msc-velo"; velo.setAttribute("role", "dialog"); velo.setAttribute("aria-modal", "true"); velo.setAttribute("aria-label", t.premioT);
+    velo.innerHTML = `<div class="msc-hoja msc-premio"><button type="button" class="cerrar-h" aria-label="${t.cerrar}">×</button>
+      <div class="pr-regalo" aria-hidden="true"><span class="pr-caja">🎁</span>${svgMascota(m)}</div>
+      <h2>${esc(yaLoTenia ? t.yaTienes : t.premioT)}</h2>
+      <p>${esc(t.premioTxt(p.pct))}</p>
+      <div class="pr-ticket"><small>${t.tuCodigo}</small><b>${esc(p.codigo)}</b><span>−${p.pct}%</span></div>
+      <p class="pr-nota">${esc(t.comoUsar)}${vence ? " " + esc(t.vence(vence)) : ""} ${esc(t.uno)}</p>
+      <div class="h-acc">${ctx.usarPremio ? `<button type="button" class="h-btn" data-pr="usar">${t.usar}</button>` : ""}<button type="button" class="h-btn sec" data-pr="copiar">${t.copiar}</button><button type="button" class="h-btn sec" data-pr="cerrar">${t.despues}</button></div></div>`;
+    const antes = document.body.style.overflow; document.body.style.overflow = "hidden";
+    document.body.appendChild(velo); if (!yaLoTenia) confeti();
+    const cerrar = () => { velo.remove(); document.body.style.overflow = antes; document.removeEventListener("keydown", tecla); };
+    const tecla = e => { if (e.key === "Escape") cerrar(); }; document.addEventListener("keydown", tecla);
+    velo.addEventListener("click", async e => {
+      if (e.target === velo || e.target.closest(".cerrar-h")) return cerrar();
+      const b = e.target.closest("[data-pr]"); if (!b) return;
+      if (b.dataset.pr === "cerrar") return cerrar();
+      if (b.dataset.pr === "usar") { cerrar(); return ctx.usarPremio(p); }
+      if (b.dataset.pr === "copiar") { try { await navigator.clipboard.writeText(p.codigo); b.textContent = t.copiado; } catch (x) {} }
+    });
+    setTimeout(() => (velo.querySelector("[data-pr=usar]") || velo.querySelector(".cerrar-h")).focus(), 60);
+  }
+
+  /* ---------- Juego ¡Atrápame! ---------- */
+  // Tócala 5 veces en 15 segundos. Cada vez salta más rápido. Nunca tapa "Ver mi pedido" y se puede salir cuando quieras.
+  function atrapame(ctx, m, conSonido){
+    estilos();
+    const l = ctx.lang && ctx.lang() === "en" ? "en" : "es", t = DEF[l], META = 5, SEG = 15, tipo = tipoDe(m);
+    const quieto = matchMedia("(prefers-reduced-motion:reduce)").matches;
+    return new Promise(fin => {
+      let fondo = innerHeight;
+      document.querySelectorAll(".flota.ver,.invita.ver").forEach(x => { const r = x.getBoundingClientRect(); if (r.height && r.top < fondo && r.bottom > innerHeight - 220) fondo = Math.min(fondo, r.top); });
+      const capa = document.createElement("div"); capa.className = "msc-juego"; capa.style.bottom = Math.max(0, innerHeight - fondo) + "px";
+      capa.setAttribute("role", "dialog"); capa.setAttribute("aria-label", t.atrapame);
+      capa.innerHTML = `<div class="mj-hud"><span class="mj-t" aria-label="${t.segundos}">⏱ <b>${SEG}</b></span><span class="mj-n">🎯 <b>0</b>/${META}</span><button type="button" class="mj-salir">${t.salir} ✕</button></div>
+        <div class="mj-msg" role="status">${esc(t.instrucciones(META, SEG))}</div>
+        <button type="button" class="mj-bicho" aria-label="${t.atrapame}">${svgMascota(m)}<span class="mj-cara" aria-hidden="true"></span></button>`;
+      document.body.appendChild(capa);
+      const bicho = capa.querySelector(".mj-bicho"), msg = capa.querySelector(".mj-msg"), hudT = capa.querySelector(".mj-t b"), hudN = capa.querySelector(".mj-n b"), cara = capa.querySelector(".mj-cara");
+      let n = 0, t0 = 0, tMov = null, tReloj = null, activo = false, x = 0, y = 0, terminado = false;
+      const TAM = 78;
+      const caja = () => { const r = capa.getBoundingClientRect(), hud = capa.querySelector(".mj-hud").getBoundingClientRect().bottom - r.top; return { w: r.width, h: r.height, arriba: hud + 60 }; };
+      const ponCara = (c, ms = 700) => { cara.textContent = c; cara.classList.remove("ver"); void cara.offsetWidth; cara.classList.add("ver"); clearTimeout(ponCara.t); ponCara.t = setTimeout(() => cara.classList.remove("ver"), ms); };
+      const decirMsg = s => { msg.textContent = s; msg.classList.remove("ver"); void msg.offsetWidth; msg.classList.add("ver"); };
+      function colocar(nx, ny, rapido){
+        const vel = quieto ? 0 : Math.max(.16, .5 - n * .07);
+        bicho.style.transition = rapido === false ? "none" : `transform ${vel}s cubic-bezier(.3,1.4,.5,1)`;
+        bicho.style.transform = `translate(${nx}px,${ny}px)`; x = nx; y = ny;
+      }
+      function rastro(){
+        if (quieto) return;
+        const s = document.createElement("span"); s.className = "mj-rastro"; s.textContent = ["💨", "✨", "💨", "⭐"][Math.random() * 4 | 0];
+        s.style.left = (x + TAM / 2) + "px"; s.style.top = (y + TAM / 2) + "px"; capa.appendChild(s); setTimeout(() => s.remove(), 700);
+        const g = document.createElement("span"); g.className = "mj-fantasma"; g.innerHTML = svgMascota(m); g.style.transform = `translate(${x}px,${y}px)`; capa.appendChild(g); setTimeout(() => g.remove(), 420);
+      }
+      function saltar(){
+        const c = caja(); let nx, ny, i = 0;
+        do { nx = Math.random() * Math.max(10, c.w - TAM - 16) + 8; ny = c.arriba + Math.random() * Math.max(10, c.h - c.arriba - TAM - 12); i++; }
+        while (i < 20 && Math.hypot(nx - x, ny - y) < Math.min(c.w, c.h) * .3);
+        rastro(); colocar(nx, ny);
+        if (Math.random() < .35) ponCara(["😜", "😝", "🙈", "🏃"][Math.random() * 4 | 0]);
+      }
+      const ritmo = () => Math.max(430, 1250 - n * 170);
+      function programar(){ clearTimeout(tMov); if (!activo) return; tMov = setTimeout(() => { saltar(); if (Math.random() < .3) decirMsg(t.burlas[Math.random() * t.burlas.length | 0]); programar(); }, ritmo()); }
+      function reloj(){
+        const quedan = Math.max(0, SEG - (Date.now() - t0) / 1000); hudT.textContent = Math.ceil(quedan);
+        capa.querySelector(".mj-t").classList.toggle("poco", quedan <= 5);
+        if (quedan <= 0) return perder();
+        tReloj = setTimeout(reloj, 100);
+      }
+      function empezar(){
+        n = 0; hudN.textContent = "0"; terminado = false;
+        const c = caja(); colocar((c.w - TAM) / 2, c.arriba + (c.h - c.arriba - TAM) / 2, false);
+        capa.querySelectorAll(".mj-fin").forEach(e => e.remove()); bicho.hidden = false;
+        decirMsg(t.reto); ponCara("😜", 1200);
+        setTimeout(() => { if (terminado) return; activo = true; t0 = Date.now(); reloj(); saltar(); programar(); decirMsg(t.ya); }, 900);
+      }
+      function atrapada(e){
+        e.preventDefault(); e.stopPropagation(); if (!activo) return;
+        n++; hudN.textContent = n; ponCara(["😵", "😳", "🙀", "😆", "🤩"][Math.min(n - 1, 4)]);
+        bicho.classList.remove("pum"); void bicho.offsetWidth; bicho.classList.add("pum");
+        if (conSonido) sonar(SONIDOS[m.sonido_tipo] ? m.sonido_tipo : TIPOS[tipo].sonido);
+        if (navigator.vibrate) try { navigator.vibrate(25); } catch (x) {}
+        if (n >= META) return ganar();
+        decirMsg(t.ay[Math.random() * t.ay.length | 0]);
+        clearTimeout(tMov); setTimeout(() => { if (activo) { saltar(); programar(); } }, 160);
+      }
+      function fallo(e){
+        if (!activo || e.target.closest(".mj-hud,.mj-bicho,.mj-fin")) return;
+        const r = capa.getBoundingClientRect(), s = document.createElement("span"); s.className = "mj-rastro"; s.textContent = "💨";
+        s.style.left = (e.clientX - r.left) + "px"; s.style.top = (e.clientY - r.top) + "px"; capa.appendChild(s); setTimeout(() => s.remove(), 700);
+      }
+      function parar(){ activo = false; terminado = true; clearTimeout(tMov); clearTimeout(tReloj); }
+      function ganar(){
+        parar(); ponCara("🥳", 2000); decirMsg(t.gano); confeti();
+        setTimeout(() => cerrar(true), 1500);
+      }
+      function perder(){
+        parar(); ponCara("😝", 2000); decirMsg(t.perdio);
+        const f = document.createElement("div"); f.className = "mj-fin";
+        f.innerHTML = `<b>${esc(t.perdio)}</b><span>${esc(t.llevas(n, META))}</span><div><button type="button" class="h-btn" data-mj="otra">${t.otra}</button><button type="button" class="h-btn sec" data-mj="salir">${t.salir}</button></div>`;
+        capa.appendChild(f); setTimeout(() => f.querySelector("[data-mj=otra]").focus(), 50);
+      }
+      function cerrar(gano){ parar(); capa.remove(); document.removeEventListener("keydown", tecla); fin(!!gano); }
+      const tecla = e => { if (e.key === "Escape") cerrar(false); };
+      document.addEventListener("keydown", tecla);
+      bicho.addEventListener("pointerdown", atrapada);
+      bicho.addEventListener("click", e => { e.preventDefault(); if (e.detail === 0) atrapada(e); });
+      capa.addEventListener("pointerdown", fallo);
+      capa.addEventListener("click", e => {
+        if (e.target.closest(".mj-salir")) return cerrar(false);
+        const b = e.target.closest("[data-mj]"); if (!b) return;
+        if (b.dataset.mj === "otra") empezar(); else cerrar(false);
+      });
+      empezar();
+      setTimeout(() => capa.querySelector(".mj-salir").focus({ preventScroll: true }), 50);
+    });
   }
 
   /* ---------- Ventana "Nuestra historia" ---------- */
@@ -532,7 +869,7 @@ window.MASCOTA = (() => {
     const prods = ctx.hechosOn === false ? [] : productosHechos(H, id => (ctx.productos || {})[id], l);
     const formaH = (prods[0] || {}).forma || TIPOS[tipo].forma || "taza";
     const fotos = (Array.isArray(H.fotos) ? H.fotos : []).filter(urlOk).slice(0, 6);
-    const hayMas = Array.isArray(H.bloques) && H.bloques.length > 0;
+    const hayMas = Array.isArray(H.bloques) && H.bloques.length > 0, P = partes(T), secc = String(H.seccion || "").trim();
     const velo = document.createElement("div"); velo.className = "msc-velo"; velo.setAttribute("role", "dialog"); velo.setAttribute("aria-modal", "true"); velo.setAttribute("aria-label", H.titulo || t.nuestra);
     const antes = document.body.style.overflow; document.body.style.overflow = "hidden";
     const cerrar = () => { velo.remove(); document.body.style.overflow = antes; document.removeEventListener("keydown", tecla); };
@@ -546,16 +883,17 @@ window.MASCOTA = (() => {
         ${H.resumen ? `<p>${esc(H.resumen)}</p>` : tx(T.lema, l) ? `<p>${esc(tx(T.lema, l))}</p>` : ""}
         ${fotos.length ? `<div class="h-fotos">${fotos.map(f => `<img src="${esc(f)}" alt="" loading="lazy">`).join("")}</div>` : ""}
         <div class="h-acc">${prods.length ? `<button type="button" class="h-btn" data-h="hechos">${esc(H.hechos && H.hechos.titulo ? H.hechos.titulo : t.hechosT[formaH] || t.hechos)}</button>` : ""}
-          ${hayMas && ctx.urlHistoria ? `<a class="h-btn${prods.length ? " sec" : ""}" href="${esc(ctx.urlHistoria)}">${t.conocer} →</a>` : ""}</div>
+          ${hayMas && ctx.urlHistoria ? `<a class="h-btn${prods.length ? " sec" : ""}" href="${esc(ctx.urlHistoria)}">${esc(secc ? t.ver + " " + secc : t.conocer)} →</a>` : ""}
+          ${ctx._jugar ? `<button type="button" class="h-btn sec" data-h="jugar">${t.jugar}</button>` : ""}</div>
         ${ctx.redesHTML ? `<div class="redes" style="margin:10px 0 4px">${ctx.redesHTML()}</div>` : ""}</div>`;
     const hechosV = pid => `<div class="h-cuerpo" style="padding-top:58px"><button type="button" class="h-btn sec" data-h="volver" style="min-height:40px;margin-bottom:10px">${t.volver}</button><h2 style="margin:0 0 8px;font:700 20px/1.25 var(--f-tit,Lora),Georgia,serif;color:var(--cafe,#5a3a26)">${esc(H.hechos && H.hechos.titulo ? H.hechos.titulo : t.hechosT[formaH] || t.hechos)}</h2><div id="hzCaja"></div></div>`;
-    velo.innerHTML = `<div class="msc-hoja"><button type="button" class="cerrar-h" aria-label="${t.cerrar}">×</button>${m.sonido === true ? `<button type="button" class="sonido-h" aria-pressed="${sonOn()}" aria-label="${sonOn() ? t.sonOn : t.sonOff}">${sonOn() ? "🔊" : "🔇"}</button>` : ""}<div class="h-dentro"></div></div>`;
+    velo.innerHTML = `<div class="msc-hoja"><button type="button" class="cerrar-h" aria-label="${t.cerrar}">×</button>${P.sonido ? `<button type="button" class="sonido-h" aria-pressed="${sonOn()}" aria-label="${sonOn() ? t.sonOn : t.sonOff}">${sonOn() ? "🔊" : "🔇"}</button>` : ""}<div class="h-dentro"></div></div>`;
     document.body.appendChild(velo);
     const dentro = velo.querySelector(".h-dentro");
     const pintar = (modo, pid) => {
       dentro.innerHTML = modo === "hechos" ? hechosV(pid) : principal();
       if (modo === "hechos") vistaHechos(dentro.querySelector("#hzCaja"), prods, l, pid);
-      const hm = dentro.querySelector(".h-mascota"); if (hm) presionable(hm, () => juguetear(hm, m, m.sonido === true && sonOn()), () => juguetear(hm, m, m.sonido === true && sonOn()));
+      const hm = dentro.querySelector(".h-mascota"); if (hm && P.jugueteo) presionable(hm, () => juguetear(hm, m, P.sonido && sonOn()), () => juguetear(hm, m, P.sonido && sonOn()));
       velo.querySelector(".msc-hoja").scrollTop = 0;
     };
     velo.addEventListener("click", e => {
@@ -563,6 +901,7 @@ window.MASCOTA = (() => {
       const s = e.target.closest(".sonido-h"); if (s) { const on = !sonOn(); try { localStorage.setItem("msc-sonido-" + (ctx.slug || ""), on ? "1" : "0"); } catch (x) {} s.textContent = on ? "🔊" : "🔇"; s.setAttribute("aria-pressed", on); s.setAttribute("aria-label", on ? t.sonOn : t.sonOff); return; }
       const b = e.target.closest("[data-h]"); if (!b) return;
       if (b.dataset.h === "hechos") pintar("hechos"); else if (b.dataset.h === "volver") pintar("inicio");
+      else if (b.dataset.h === "jugar") { cerrar(); ctx._jugar(); }
     });
     pintar(vista && vista.hechos ? "hechos" : "inicio", vista && vista.pid);
     setTimeout(() => velo.querySelector(".cerrar-h").focus(), 30);
@@ -609,5 +948,5 @@ window.MASCOTA = (() => {
     return partes.join(" ");
   }
 
-  return { TIPOS, COLOR_DEF, JUGUETEOS, SONIDOS, INGS, FORMAS, BLOQUES, svgMascota, adivinar, tipoDe, estilos, sonar, juguetear, presionable, montar, abrirHistoria, pintarHechos, vistaHechos, productosHechos, bloquesHTML, armarTexto, nomCapa, capasValidas, ponNombre, DEF, urlOk };
+  return { PARTES, partes, premioPct, confeti, atrapame, mostrarPremio, TIPOS, COLOR_DEF, JUGUETEOS, SONIDOS, INGS, FORMAS, BLOQUES, svgMascota, adivinar, tipoDe, estilos, sonar, juguetear, presionable, montar, abrirHistoria, pintarHechos, vistaHechos, productosHechos, bloquesHTML, armarTexto, nomCapa, capasValidas, ponNombre, DEF, urlOk };
 })();

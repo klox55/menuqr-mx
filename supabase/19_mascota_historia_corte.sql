@@ -67,7 +67,7 @@ create or replace function public.tienda_pedidos_buscar(
 language plpgsql stable security definer set search_path = public as $$
 declare tz text; d1 timestamptz; d2 timestamptz; q text := nullif(btrim(coalesce(p_texto, '')), ''); num bigint; dig text;
 begin
-  if not public.es_miembro(p_tienda) then raise exception 'sin_permiso' using errcode = '42501'; end if;
+  if not public.puede(p_tienda, 'pedidos') then raise exception 'sin_permiso' using errcode = '42501'; end if;
   select coalesce(zona_horaria, 'America/Mexico_City') into tz from public.tiendas where id = p_tienda;
   d1 := case when p_desde is not null then p_desde::timestamp at time zone tz end;
   d2 := case when p_hasta is not null then (p_hasta + 1)::timestamp at time zone tz end;
@@ -105,7 +105,7 @@ create or replace function public.tienda_corte(p_tienda uuid, p_desde date, p_ha
 language plpgsql stable security definer set search_path = public as $$
 declare tz text; d1 timestamptz; d2 timestamptz; a1 timestamptz; dias int;
 begin
-  if not public.es_miembro(p_tienda) then raise exception 'sin_permiso' using errcode = '42501'; end if;
+  if not public.puede(p_tienda, 'corte') then raise exception 'sin_permiso' using errcode = '42501'; end if;
   if p_desde is null or p_hasta is null or p_hasta < p_desde or p_hasta - p_desde > 400 then raise exception 'fechas' using errcode = 'P0001'; end if;
   select coalesce(zona_horaria, 'America/Mexico_City') into tz from public.tiendas where id = p_tienda;
   dias := p_hasta - p_desde + 1;

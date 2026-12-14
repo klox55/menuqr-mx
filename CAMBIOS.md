@@ -5,6 +5,17 @@ Para una entrega nueva: sube `VERSION` en `api.js`, actualiza `NOVEDADES` y agre
 
 Formato: **mayor.menor.parche** — mayor = cambio grande de la plataforma, menor = funciones nuevas, parche = correcciones.
 
+## 1.5.0 — diciembre 2026
+- Mascota: el cliente la puede arrastrar (nunca tapa "Ver mi pedido") y esconder con la ✕ (regresa a los 5 minutos). Sin el resaltado azul al tocarla en el celular.
+- Juego "¡Atrápame!": tocar a la mascota 5 veces en 15 segundos mientras salta cada vez más rápido. Se puede salir cuando quieras.
+- Cupón sorpresa (secreto, uno por cliente): se descubre al ganar el juego o al jugar varias veces con la mascota. Se descuenta en el pedido y se valida en Caja. Pista sutil opcional.
+- Cada parte de la mascota se prende o apaga por tienda (dueño) y desde el súper panel (por tienda o en todas).
+- Mi sitio (antes "Nuestra historia"): nombre configurable, 5 diseños (Moderno, Elegante, Rústico, Divertido, Minimalista), 15 secciones, sitio de ejemplo por giro, sugerencias por sección, animaciones y vista previa de celular y computadora.
+- Pedidos → pestaña Configuración (cómo recibes pedidos y mensajes). Permisos nuevos de caja: ver o cambiar la configuración y ver el corte de ventas.
+- Mensaje de un toque "¿Ya pudiste hacer tu pago? Súbenos tu comprobante" en el chat de cada pedido.
+- Historial: filtros por persona del equipo, tipo y fechas; incluye cambios de estado y pagos de pedidos.
+- SQL 20.
+
 ## 1.4.0 — diciembre 2026
 - Mascota de la tienda (tacita, hamburguesa, pizza, taco, estrellita o dibujo propio): saluda según la hora y por nombre, cuenta visitas de lealtad, recomienda lo más pedido o lo que elija el dueño, avisa promociones y cierre. Se queda arriba de "Ver mi pedido".
 - Jugueteo al dejarla presionada, con sonido opcional que el cliente puede apagar.

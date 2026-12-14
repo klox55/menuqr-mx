@@ -147,6 +147,7 @@ function pantallaLogin(msg){
 }
 
 async function iniciar(){
+  await API.listoCobro;
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return pantallaLogin();
   // La sesión guardada puede haberse cerrado desde otro dispositivo: confírmala con el servidor
@@ -259,7 +260,12 @@ function vistaCobranza(){
   const pronto = info.filter(x => x.pi.tipo !== "gratis" && x.pi.dias != null && x.pi.dias <= 7).sort((a, b) => a.pi.dias - b.pi.dias);
   const mes = new Date(); mes.setDate(1); mes.setHours(0, 0, 0, 0);
   const delMes = (pagos || []).filter(p => new Date(p.creado) >= mes).reduce((a, p) => a + Number(p.monto || 0), 0);
-  return `<section class="caja" id="cobranza"><h2>💳 Cobranza</h2>
+  const sw = `<label class="fun cobro-sw" style="margin:0 0 12px"><input type="checkbox" id="cobroSw"${API.cobro() ? " checked" : ""}><span><b>🚀 Campaña de venta: cobrar mensualidad</b><small>${API.cobro()
+    ? "Prendida: las tiendas ven su plan, la prueba y lo que incluye el plan de Pago. El plan Gratis tiene límites."
+    : "Apagada: ninguna tienda ve planes, pruebas ni pagos, y todas tienen todo incluido sin límite de productos. Préndela cuando quieras empezar a vender."}</small></span></label>`;
+  if (!API.cobro()) return `<section class="caja" id="cobranza"><h2>💳 Cobranza</h2>${sw}<details><summary class="mute">Ver planes de las tiendas (no lo ven ellas)</summary>
+    <div class="kpis" style="margin-top:8px"><div class="kpi"><b>${tiendas.length}</b><span>tiendas con todo incluido</span></div></div></details></section>`;
+  return `<section class="caja" id="cobranza"><h2>💳 Cobranza</h2>${sw}
     <div class="kpis"><div class="kpi"><b>${cuenta("prueba")}</b><span>en prueba</span></div><div class="kpi"><b>${cuenta("pago")}</b><span>con plan de Pago</span></div><div class="kpi"><b>${cuenta("gratis")}</b><span>en plan Gratis</span></div><div class="kpi"><b>${dineroA(delMes)}</b><span>cobrado este mes</span></div></div>
     ${pronto.length ? `<h3 class="sub" style="margin:14px 0 6px">Vencen en los próximos 7 días</h3><div class="tabla"><table><thead><tr><th>Tienda</th><th>Plan</th><th>Vence</th></tr></thead><tbody>${pronto.map(({ t, pi }) => `<tr><td><a href="#t-${t.id}">${esc(t.nombre)}</a></td><td>${esc(pi.nombre)}</td><td>${pi.dias <= 0 ? "Hoy" : "en " + pi.dias + " día" + (pi.dias === 1 ? "" : "s")}</td></tr>`).join("")}</tbody></table></div>` : ""}
     ${(pagos || []).length ? `<details style="margin-top:10px"><summary>Últimos pagos registrados</summary><div class="tabla"><table><thead><tr><th>Fecha</th><th>Tienda</th><th>Monto</th><th>Meses</th><th>Nota</th></tr></thead><tbody>${pagos.slice(0, 30).map(p => `<tr><td>${fecha(p.creado)}</td><td>${esc((tiendas.find(t => t.id === p.tienda_id) || {}).nombre || "—")}</td><td>${dineroA(p.monto)}</td><td>${p.meses}</td><td>${esc(p.nota || "")}</td></tr>`).join("")}</tbody></table></div></details>` : ""}
@@ -332,7 +338,7 @@ function pintar(){
     ${vistaMensajes()}
     ${tiendas.some(t => "funciones" in t) ? `<div class="caja" id="funTodas"><h2>⚙️ Prender o apagar una función en todas las tiendas</h2>
       <p class="mute" style="margin-top:0">Por ejemplo, apagar la mascota en todas mientras la revisas. Después la puedes prender tienda por tienda en "Funciones de esta tienda".</p>
-      <div class="grid"><label>Función<select id="ftFun">${API.FUNCIONES.map(([k, n]) => `<option value="${k}"${k === "mascota" ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
+      <div class="grid"><label>Función<select id="ftFun"><optgroup label="Funciones">${API.FUNCIONES.map(([k, n]) => `<option value="${k}"${k === "mascota" ? " selected" : ""}>${esc(n)}</option>`).join("")}</optgroup><optgroup label="Partes de la mascota">${(API.PARTES_MASCOTA || []).map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join("")}</optgroup></select></label>
         <span style="display:flex;gap:8px;align-items:end;flex-wrap:wrap"><button class="btn peligro chico" type="button" id="ftApagar">Apagar en todas</button><button class="btn sec chico" type="button" id="ftPrender">Prender en todas</button></span></div>
       <p class="mute" id="ftRes" style="margin:8px 0 0"></p></div>` : ""}
     <form class="caja" id="fNueva"><h2>Crear tienda</h2><div class="grid">
@@ -359,7 +365,8 @@ function pintar(){
       ${planTienda(t)}
       ${"funciones" in t ? `<details class="funciones-t"><summary>⚙️ Funciones de esta tienda${Object.values(t.funciones || {}).filter(v => v === false).length ? ` <span class="pill no">${Object.values(t.funciones).filter(v => v === false).length} apagada${Object.values(t.funciones).filter(v => v === false).length === 1 ? "" : "s"}</span>` : ""}</summary>
         <p class="mute" style="margin:4px 0 8px">Lo que apagues desaparece del panel de la tienda y de su menú. Se guarda al momento.</p>
-        <div class="fun-grid">${API.FUNCIONES.map(([k, n, d]) => `<label class="fun"><input type="checkbox" data-fun="${k}"${!(t.funciones && t.funciones[k] === false) ? " checked" : ""}><span><b>${n}</b><small>${d}</small></span></label>`).join("")}</div></details>` : ""}
+        <div class="fun-grid">${API.FUNCIONES.map(([k, n, d]) => `<label class="fun"><input type="checkbox" data-fun="${k}"${!(t.funciones && t.funciones[k] === false) ? " checked" : ""}><span><b>${n}</b><small>${d}</small></span></label>`).join("")}</div>
+        ${API.PARTES_MASCOTA ? `<p style="margin:14px 0 6px"><b>🐾 Partes de la mascota</b> <span class="mute">· el dueño también las puede apagar en su panel</span></p><div class="fun-grid">${API.PARTES_MASCOTA.map(([k, n, d]) => `<label class="fun"><input type="checkbox" data-fun="${k}"${!(t.funciones && t.funciones[k] === false) ? " checked" : ""}><span><b>${n}</b><small>${d}</small></span></label>`).join("")}</div>` : ""}</details>` : ""}
       <details class="peligro-zona"><summary>Zona de peligro</summary><p class="mute">Borra la tienda con todo su menú, fotos, clientes, visitas, estadísticas e historial. No se puede deshacer.</p>
         <button class="btn peligro chico" type="button" data-eliminar>Eliminar tienda…</button></details>
     </div>`; }).join("")}
@@ -401,9 +408,17 @@ function pintar(){
   });
   $("nNombre").oninput = () => { if (!$("nSlug").dataset.tocado) $("nSlug").value = slugDe($("nNombre").value); $("nUrl").textContent = $("nSlug").value ? "Quedará en: " + menuUrl($("nSlug").value) : ""; };
   $("nSlug").oninput = () => { $("nSlug").dataset.tocado = 1; $("nUrl").textContent = "Quedará en: " + menuUrl($("nSlug").value); };
+  if ($("cobroSw")) $("cobroSw").onchange = async e => {
+    const on = e.target.checked;
+    if (!confirm(on ? "¿Prender la campaña de venta? Las tiendas empezarán a ver su plan, la prueba y los límites del plan Gratis." : "¿Apagar la campaña de venta? Ninguna tienda verá planes ni pagos y todas tendrán todo incluido.")) { e.target.checked = !on; return; }
+    const r = await sb.rpc("super_cobro", { p_on: on });
+    if (r.error) { e.target.checked = !on; return toast(/super_cobro|Could not find/.test(r.error.message) ? "Falta correr la migración 20 en Supabase." : r.error.message, true); }
+    toast(on ? "Campaña de venta prendida ✓" : "Campaña de venta apagada ✓"); setTimeout(() => location.reload(), 700);
+  };
   // Una función en todas las tiendas a la vez (ej. la mascota)
+  const nomFun = k => ([...API.FUNCIONES, ...(API.PARTES_MASCOTA || [])].find(x => x[0] === k) || [k, k])[1];
   const ftCambiar = async on => {
-    const k = $("ftFun").value, n = API.FUNCIONES.find(x => x[0] === k)[1];
+    const k = $("ftFun").value, n = nomFun(k);
     if (!confirm(`¿${on ? "Prender" : "Apagar"} "${n}" en las ${tiendas.length} tiendas?`)) return;
     let ok = 0, mal = 0;
     for (const t of tiendas.filter(x => "funciones" in x)) {
@@ -446,7 +461,7 @@ function pintar(){
       if (ch.checked) delete f[ch.dataset.fun]; else f[ch.dataset.fun] = false;
       const r = await sb.from("tiendas").update({ funciones: f }).eq("id", t.id).select("funciones").single();
       if (r.error || JSON.stringify(r.data.funciones) !== JSON.stringify(f)) { ch.checked = !ch.checked; return toast(r.error ? r.error.message : "No se guardó: solo el súper admin puede cambiar funciones", true); }
-      t.funciones = r.data.funciones; toast((ch.checked ? "Prendida: " : "Apagada: ") + API.FUNCIONES.find(x => x[0] === ch.dataset.fun)[1] + " ✓");
+      t.funciones = r.data.funciones; toast((ch.checked ? "Prendida: " : "Apagada: ") + nomFun(ch.dataset.fun) + " ✓");
       const pill = caja.querySelector(".funciones-t summary .pill"), n = Object.values(t.funciones).filter(v => v === false).length;
       if (pill) { pill.hidden = !n; pill.textContent = n + (n === 1 ? " apagada" : " apagadas"); } else if (n) caja.querySelector(".funciones-t summary").insertAdjacentHTML("beforeend", ` <span class="pill no">${n} apagada${n === 1 ? "" : "s"}</span>`);
     });

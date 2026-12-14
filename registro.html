@@ -159,6 +159,7 @@ main{padding-bottom:90px}
 <script src="vendor/supabase.js"></script><script src="vendor/qrcode.js"></script><script src="estilos.js"></script>
 <script>
 (async () => {
+await API.listoCobro;
 const EQUIPO = new URLSearchParams(location.search).has("equipo");
 const C = window.PLATAFORMA, esc = API.esc, app = document.getElementById("app"), $ = id => document.getElementById(id);
 const sb = supabase.createClient(C.supabaseUrl, C.supabaseKey);
@@ -609,7 +610,7 @@ function pasoFunciones(){
   const lista = API.FUNCIONES.filter(([k]) => API.funEstado(tienda, k) !== "super");
   marco(`<h1>¿Qué quieres usar?</h1><p class="intro">Deja prendido lo que te sirva. Lo que apagues no se ve en tu menú ni en tu panel, y lo puedes prender cuando quieras desde <b>Mi tienda</b>.</p>
     <div class="opciones-e">${lista.map(([k, n, d]) => `<label><input type="checkbox" data-fun="${k}"${off.includes(k) ? "" : " checked"}><span>${esc(n)}<small>${esc(d)}</small></span></label>`).join("")}</div>
-    <p class="intro" style="font-size:14px;margin-top:14px">🎁 Durante tu prueba tienes todo incluido.</p>
+    ${API.cobro() ? `<p class="intro" style="font-size:14px;margin-top:14px">🎁 Durante tu prueba tienes todo incluido.</p>` : ""}
     <p class="err" id="fErr"></p>
     <div class="nav-pasos"><button class="btn texto" type="button" id="atras">← Atrás</button><button class="btn" type="button" id="fBtn">Terminar →</button></div>`);
   $("atras").onclick = () => ir(5);
