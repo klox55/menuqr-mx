@@ -140,6 +140,10 @@ textarea{min-height:70px;resize:vertical}
 .trampa{position:absolute;left:-5000px;width:1px;height:1px;overflow:hidden}
 main{padding-bottom:90px}
 @media(max-width:560px){.caja{padding:18px}.fila2{grid-template-columns:1fr}.avance .pasos span:not(.ahora){font-size:0}.avance .pasos span:not(.ahora)::before{content:"•";font-size:16px}.prod .linea{grid-template-columns:minmax(0,1fr) 96px}}
+.m-tipos{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:8px}
+.m-tipo{border:2px solid var(--line);background:var(--soft);border-radius:16px;padding:10px 6px;display:grid;justify-items:center;gap:4px;cursor:pointer;font:inherit;font-weight:700;font-size:13px;color:var(--ink)}
+.m-tipo .m-svg{width:64px;height:64px}
+.m-tipo[aria-checked=true]{border-color:var(--vio);background:var(--bg);box-shadow:0 0 0 3px rgba(31,90,87,.18)}
 </style>
 </head>
 <body>
@@ -151,14 +155,14 @@ main{padding-bottom:90px}
   <button type="button" data-fuente="galeria">🖼️ Elegir de la galería</button>
   <button type="button" class="cancelar" data-fuente="">Cancelar</button></div></div>
 
-<script src="config.js"></script><script src="api.js"></script>
+<script src="config.js"></script><script src="api.js"></script><script src="mascota.js"></script>
 <script src="vendor/supabase.js"></script><script src="vendor/qrcode.js"></script><script src="estilos.js"></script>
 <script>
 (async () => {
 const EQUIPO = new URLSearchParams(location.search).has("equipo");
 const C = window.PLATAFORMA, esc = API.esc, app = document.getElementById("app"), $ = id => document.getElementById(id);
 const sb = supabase.createClient(C.supabaseUrl, C.supabaseKey);
-const PASOS = ["Cuenta", "Negocio", "Estilo", "Productos", "Opciones", "Pedidos", "Funciones", "¡Listo!"];
+const PASOS = ["Cuenta", "Negocio", "Estilo", "Productos", "Opciones", "Pedidos", "Funciones", "Historia", "¡Listo!"];
 const PLANTILLAS = {
   "AO Café": { principal: "#1f5a57", acento: "#b98a5e", fondo: "#f7f1e6", papel: "#fffaf2", texto: "#2b2118", suave: "#7a6a5c", pie: "#5a3a26", linea: "#eadfcd", fuente_titulos: "Lora", fuente_texto: "Figtree" },
   "Taquería": { principal: "#b8321e", acento: "#f2b134", fondo: "#fff6ea", papel: "#ffffff", texto: "#2a1a12", suave: "#7b5d4b", pie: "#7a2416", linea: "#f1dcc4", fuente_titulos: "Poppins", fuente_texto: "Nunito" },
@@ -273,7 +277,7 @@ async function despuesDeEntrar(){
   let av = null; try { av = JSON.parse(localStorage.getItem("registro-avance") || "null"); } catch (x) {}
   if (av && av.id) {
     const r = await sb.from("tiendas").select("*").eq("id", av.id).maybeSingle();
-    if (r.data) { tienda = r.data; await cargarProductos(); return ir(Math.max(1, Math.min(7, av.paso || 2))); }
+    if (r.data) { tienda = r.data; await cargarProductos(); return ir(Math.max(1, Math.min(8, av.paso || 2))); }
     localStorage.removeItem("registro-avance");
   }
   const { data: esSup } = await sb.rpc("es_super");
@@ -301,7 +305,7 @@ function yaTieneTienda(lista){
   $("salir").onclick = async () => { await sb.auth.signOut({ scope: "local" }); pasoCuenta("entrar"); };
 }
 
-function ir(n){ paso = n; guardarAvance(); [pasoCuenta, pasoNegocio, pasoEstilo, pasoProductos, pasoOpciones, pasoPedidos, pasoFunciones, pasoListo][n](); }
+function ir(n){ paso = n; guardarAvance(); [pasoCuenta, pasoNegocio, pasoEstilo, pasoProductos, pasoOpciones, pasoPedidos, pasoFunciones, pasoHistoria, pasoListo][n](); }
 
 /* ---------- Paso 1: negocio ---------- */
 function pasoNegocio(){
@@ -619,7 +623,41 @@ function pasoFunciones(){
   };
 }
 
-/* ---------- Paso 7: listo ---------- */
+/* ---------- Paso 7: mascota y "Nuestra historia" (opcional) ---------- */
+function pasoHistoria(){
+  // Sin la migración 19, o si apagó la mascota en el paso anterior, se brinca
+  if (!window.MASCOTA || !("mascota" in tienda) || !API.fOn(tienda, "mascota")) return ir(8);
+  const m = tienda.mascota || {}, h = tienda.historia || {};
+  let tipo = m.tipo || MASCOTA.adivinar([tienda.nombre, ...cats.map(c => (c.nombre && c.nombre.es) || "")]);
+  MASCOTA.estilos();
+  marco(`<h1>Tu mascota y tu historia</h1><p class="intro">Una mascota acompaña a tus clientes en el menú: los saluda, les recomienda algo y, al tocarla, les cuenta quiénes son ustedes. Es opcional; todo lo puedes cambiar después en <b>Mi tienda → Mascota e historia</b>.</p>
+    <div class="m-tipos" role="radiogroup" aria-label="Mascota">${Object.entries(MASCOTA.TIPOS).filter(([k]) => k !== "propia").map(([k, t]) => `<button type="button" role="radio" class="m-tipo" data-tipo="${k}" aria-checked="${k === tipo}">${MASCOTA.svgMascota({ tipo: k })}<span>${esc(t.nombre)}</span></button>`).join("")}</div>
+    <label style="margin-top:14px">¿Cómo se llama tu mascota? <small>(opcional)</small><input id="mNom" maxlength="24" value="${esc(m.nombre || "")}" placeholder="${esc(MASCOTA.TIPOS[tipo].nombreDef)}"></label>
+    <h2 style="font-size:20px;margin:22px 0 4px">Cuéntanos de tu negocio</h2>
+    <p class="intro" style="font-size:15px;margin-top:0">Contesta lo que quieras y armamos el texto por ti.</p>
+    <div style="display:grid;gap:12px">
+      <label>¿En qué año abrieron?<input id="hAnio" inputmode="numeric" maxlength="4" value="${esc(h.anio || "")}" placeholder="2018"></label>
+      <label>¿Cómo empezó todo?<textarea id="hInicio" rows="2" maxlength="300" placeholder="Empezamos vendiendo tacos los fines de semana afuera de la casa"></textarea></label>
+      <label>¿Qué los hace únicos?<textarea id="hUnico" rows="2" maxlength="300" placeholder="Hacemos nuestras tortillas a mano todos los días"></textarea></label>
+      <label>Un mensaje para tus clientes<input id="hMsj" maxlength="160" placeholder="Gracias por ser parte de esta historia"></label></div>
+    <p class="err" id="hErr"></p>
+    <div class="nav-pasos"><button class="btn texto" type="button" id="atras">← Atrás</button><button class="btn sec" type="button" id="hSaltar">Saltar</button><button class="btn" type="button" id="hBtn">Guardar y seguir →</button></div>`);
+  app.querySelectorAll("[data-tipo]").forEach(b => b.onclick = () => { tipo = b.dataset.tipo; app.querySelectorAll("[data-tipo]").forEach(x => x.setAttribute("aria-checked", x === b)); $("mNom").placeholder = MASCOTA.TIPOS[tipo].nombreDef; MASCOTA.juguetear(b, { tipo }, false); });
+  $("atras").onclick = () => ir(6);
+  $("hSaltar").onclick = () => ir(8);
+  $("hBtn").onclick = async () => {
+    const anio = $("hAnio").value.trim(), r = { nombre: tienda.nombre, anio, inicio: $("hInicio").value, unico: $("hUnico").value, mensaje: $("hMsj").value };
+    if (anio && !/^(19|20)\d{2}$/.test(anio)) { $("hErr").textContent = "Escribe el año con 4 números, por ejemplo 2018."; return; }
+    const hay = r.inicio.trim() || r.unico.trim() || r.mensaje.trim();
+    const historia = { ...h, ...(anio ? { anio } : {}), ...(hay ? { resumen: MASCOTA.armarTexto(r) } : {}) };
+    $("hBtn").disabled = true;
+    const res = await sb.from("tiendas").update({ mascota: { ...m, tipo, nombre: $("mNom").value.trim().slice(0, 24) }, historia }).eq("id", tienda.id).select().single();
+    if (res.error) { $("hErr").textContent = msgError(res.error); $("hBtn").disabled = false; return; }
+    tienda = res.data; ir(8);
+  };
+}
+
+/* ---------- Paso 8: listo ---------- */
 function pasoListo(){
   const url = urlMenu(tienda.slug);
   marco(`<div class="listo"><div class="grande">🎉</div><h1>¡Tu menú ya está en línea!</h1>

@@ -69,7 +69,9 @@ window.API = (() => {
     ["opiniones", "⭐ Encuestas y calificaciones", "Encuesta de satisfacción y estrellas en los productos"],
     ["ia", "✨ Productos con foto (IA)", "Llenar productos desde una foto o PDF"],
     ["stats", "📊 Estadísticas", "Visitas, pedidos y productos más vistos"],
-    ["costos", "🧮 Calculadora de costos", "Costo de cada producto con sus insumos y precio sugerido"]
+    ["costos", "🧮 Calculadora de costos", "Costo de cada producto con sus insumos y precio sugerido"],
+    ["mascota", "🐾 Mascota y Nuestra historia", "Un personaje que saluda y recomienda en el menú, y la página con su historia"],
+    ["hechos", "☕ ¿De qué está hecho?", "Animación con las capas de bebidas, hamburguesas, pizzas o tacos"]
   ];
   // Planes: Gratis (menú con QR, hasta 30 productos y pedidos por WhatsApp) y Pago (todo).
   // tiendas.plan = { tipo: "prueba"|"gratis"|"pago", prueba_hasta, hasta }. Al vencer, queda en Gratis.
@@ -115,8 +117,10 @@ window.API = (() => {
   };
   const pasosPedido = (cfg, modo) => ordenPasos(cfg, modo).filter(k => pasoOn(cfg, k));
   // Versión de la plataforma: súbela en cada entrega y anota los cambios en CAMBIOS.md (y aquí lo más visible).
-  const VERSION = "1.3.0";
-  const NOVEDADES = ["Planes Gratis y Pago con 2 meses de prueba", "Comprobantes de pago por transferencia o link", "Calculadora de costos con descuentos",
+  const VERSION = "1.4.0";
+  const NOVEDADES = ["Mascota de la tienda que saluda, recomienda y juega", "Nuestra historia: ventana y página completa por bloques",
+    "¿De qué está hecho?: capas animadas de café, hamburguesa, pizza y tacos", "Pedidos: buscador, corte de ventas y exportar a Excel, PDF o WhatsApp",
+    "Planes Gratis y Pago con 2 meses de prueba", "Comprobantes de pago por transferencia o link", "Calculadora de costos con descuentos",
     "Estados del pedido y mensajes de un toque propios y ordenables", "Historial de estados en cada pedido", "Cuentas de caja con permisos",
     "Clientes con cuenta: lealtad automática y \"Mis pedidos\"", "Promociones y paquetes en el encabezado del menú"];
   return { VERSION, NOVEDADES, listo, slug, rpc, tema, esc, FUENTES: Object.keys(FUENTES), FUNCIONES, fOn, funEstado, planGratis, planInfo, LIMITE_GRATIS, PASOS_BASE, NOMBRE_PASO, pasoOn, nombrePaso, emojiPaso, extrasPedido, ordenPasos, pasosPedido };

@@ -330,6 +330,11 @@ function pintar(){
     ${vistaCobranza()}
     ${vistaClientes()}
     ${vistaMensajes()}
+    ${tiendas.some(t => "funciones" in t) ? `<div class="caja" id="funTodas"><h2>⚙️ Prender o apagar una función en todas las tiendas</h2>
+      <p class="mute" style="margin-top:0">Por ejemplo, apagar la mascota en todas mientras la revisas. Después la puedes prender tienda por tienda en "Funciones de esta tienda".</p>
+      <div class="grid"><label>Función<select id="ftFun">${API.FUNCIONES.map(([k, n]) => `<option value="${k}"${k === "mascota" ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
+        <span style="display:flex;gap:8px;align-items:end;flex-wrap:wrap"><button class="btn peligro chico" type="button" id="ftApagar">Apagar en todas</button><button class="btn sec chico" type="button" id="ftPrender">Prender en todas</button></span></div>
+      <p class="mute" id="ftRes" style="margin:8px 0 0"></p></div>` : ""}
     <form class="caja" id="fNueva"><h2>Crear tienda</h2><div class="grid">
       <label>Nombre del negocio<input id="nNombre" required maxlength="60" placeholder="Café La Esquina"></label>
       <label>Dirección del menú<input id="nSlug" required maxlength="40" pattern="[a-z0-9-]{3,40}" placeholder="cafe-la-esquina"></label>
@@ -396,6 +401,19 @@ function pintar(){
   });
   $("nNombre").oninput = () => { if (!$("nSlug").dataset.tocado) $("nSlug").value = slugDe($("nNombre").value); $("nUrl").textContent = $("nSlug").value ? "Quedará en: " + menuUrl($("nSlug").value) : ""; };
   $("nSlug").oninput = () => { $("nSlug").dataset.tocado = 1; $("nUrl").textContent = "Quedará en: " + menuUrl($("nSlug").value); };
+  // Una función en todas las tiendas a la vez (ej. la mascota)
+  const ftCambiar = async on => {
+    const k = $("ftFun").value, n = API.FUNCIONES.find(x => x[0] === k)[1];
+    if (!confirm(`¿${on ? "Prender" : "Apagar"} "${n}" en las ${tiendas.length} tiendas?`)) return;
+    let ok = 0, mal = 0;
+    for (const t of tiendas.filter(x => "funciones" in x)) {
+      const f = { ...(t.funciones || {}) }; if (on) delete f[k]; else f[k] = false;
+      const r = await sb.from("tiendas").update({ funciones: f }).eq("id", t.id).select("funciones").single();
+      if (r.error) mal++; else { t.funciones = r.data.funciones; ok++; }
+    }
+    toast(`${on ? "Prendida" : "Apagada"} en ${ok} tienda${ok === 1 ? "" : "s"}${mal ? ` · ${mal} con error` : ""} ✓`, !!mal); const y = scrollY; pintar(); scrollTo(0, y);
+  };
+  if ($("ftApagar")) { $("ftApagar").onclick = () => ftCambiar(false); $("ftPrender").onclick = () => ftCambiar(true); }
   $("fNueva").onsubmit = async e => {
     e.preventDefault(); $("nErr").textContent = "";
     const slug = slugDe($("nSlug").value), wa = $("nWa").value.replace(/\D/g, "");

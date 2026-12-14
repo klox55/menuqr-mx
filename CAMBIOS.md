@@ -5,6 +5,15 @@ Para una entrega nueva: sube `VERSION` en `api.js`, actualiza `NOVEDADES` y agre
 
 Formato: **mayor.menor.parche** — mayor = cambio grande de la plataforma, menor = funciones nuevas, parche = correcciones.
 
+## 1.4.0 — diciembre 2026
+- Mascota de la tienda (tacita, hamburguesa, pizza, taco, estrellita o dibujo propio): saluda según la hora y por nombre, cuenta visitas de lealtad, recomienda lo más pedido o lo que elija el dueño, avisa promociones y cierre. Se queda arriba de "Ver mi pedido".
+- Jugueteo al dejarla presionada, con sonido opcional que el cliente puede apagar.
+- "Nuestra historia": ventana al tocar la mascota y página completa por bloques (texto, foto, galería, línea del tiempo, equipo, video, frase, ubicación).
+- "¿De qué está hecho?": capas animadas para café, hamburguesa, pizza (con mitades) y tacos; también desde la ficha del producto.
+- Panel → Mi tienda → Mascota e historia, con vista previa. Paso opcional en el registro. El súper panel prende o apaga una función en todas las tiendas.
+- Pedidos: buscador de pedidos anteriores, corte de ventas por día o periodo y exportar a Excel, PDF o WhatsApp.
+- SQL 19.
+
 ## 1.3.0 — diciembre 2026
 - Planes Gratis y Pago con 2 meses de prueba; cobranza en el súper panel.
 - Comprobantes de pago por transferencia o link en la página de seguimiento.

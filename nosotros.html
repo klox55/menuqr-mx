@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="/img/icono.svg" type="image/svg+xml">
+<link rel="icon" href="/img/favicon-32.png" sizes="32x32" type="image/png">
+<meta name="description" content="Conoce nuestra historia.">
+<meta name="theme-color" content="#f7f1e6">
+<title>Nuestra historia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Página "Nuestra historia": la arma cada tienda por bloques desde su panel (Mi tienda → Mascota e historia). */
+:root{color-scheme:light;--top:#1f5a57;--mango:#b98a5e;--bg:#f7f1e6;--papel:#fffaf2;--ink:#2b2118;--cafe:#5a3a26;--mute:#7a6a5c;--line:#eadfcd;--soft:#f1e8d9;--sombra:0 10px 30px rgba(73,48,28,.12)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--f-txt,Figtree),system-ui,sans-serif;padding-bottom:96px;overflow-x:clip}
+h1,h2,h3{font-family:var(--f-tit,Lora),Georgia,serif;font-weight:600;line-height:1.15;margin:0;text-wrap:balance;color:var(--cafe)}
+img{display:block;max-width:100%}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(5vw,18px)}
+.portada{position:relative;min-height:min(56vh,420px);display:flex;align-items:flex-end;background:linear-gradient(135deg,var(--top),var(--mango)) center/cover no-repeat;color:#fff}
+.portada:before{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.62),rgba(0,0,0,.05) 65%)}
+.portada .wrap{position:relative;width:100%;padding-block:28px 26px;display:grid;gap:8px}
+.portada h1{color:#fff;font-size:clamp(32px,8vw,54px)}
+.portada .tienda{font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:13px;opacity:.92}
+.desde{display:inline-block;justify-self:start;background:rgba(255,255,255,.2);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:4px 12px;font-size:14px;font-weight:700}
+.mascota{position:absolute;right:max(5vw,18px);bottom:-34px;z-index:2}
+.mascota .msc-btn{--msc-tam:96px}
+.intro{font-size:clamp(18px,4.4vw,21px);line-height:1.6;margin:48px 0 8px;white-space:pre-line}
+main section,main figure,main blockquote{margin:38px 0}
+main h2{font-size:clamp(24px,6vw,32px);margin-bottom:12px}
+.b-texto p{white-space:pre-line;margin:0}
+.b-foto img{width:100%;border-radius:20px;box-shadow:var(--sombra)}
+.b-foto figcaption{font-size:14px;color:var(--mute);margin-top:8px;text-align:center}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px}
+.b-linea ol{list-style:none;margin:0;padding:0 0 0 22px;border-left:3px solid var(--line);display:grid;gap:18px}
+.b-linea li{position:relative;display:grid;gap:2px}
+.b-linea li:before{content:"";position:absolute;left:-31px;top:6px;width:15px;height:15px;border-radius:50%;background:var(--top);box-shadow:0 0 0 4px var(--bg)}
+.b-linea b{font-family:var(--f-tit,Lora),serif;font-size:20px;color:var(--top)}
+.eq{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px;text-align:center}
+.eq img,.eq .sin-f{width:110px;height:110px;border-radius:50%;object-fit:cover;margin:0 auto 8px;box-shadow:var(--sombra)}
+.eq .sin-f{display:grid;place-items:center;background:var(--soft);font:700 38px var(--f-tit,Lora),serif;color:var(--cafe)}
+.eq b{display:block}.eq small{color:var(--mute)}
+.vid{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#000}
+.vid iframe,.vid video{position:absolute;inset:0;width:100%;height:100%;border:0}
+.b-cita{background:var(--papel);border-left:5px solid var(--mango);border-radius:0 18px 18px 0;padding:20px 22px;margin-inline:0}
+.b-cita p{font:500 clamp(20px,5vw,26px)/1.4 var(--f-tit,Lora),serif;margin:0;color:var(--cafe)}
+.b-cita cite{display:block;margin-top:8px;color:var(--mute);font-style:normal;font-weight:600}
+.b-ubi .mapa{aspect-ratio:16/10;border-radius:18px;overflow:hidden;border:1px solid var(--line);margin-top:10px}
+.b-ubi iframe{width:100%;height:100%;border:0}
+.b-ubi .dir{margin:0 0 10px}
+.boton{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:14px;background:var(--top);color:#fff;text-decoration:none;font-weight:700;padding:10px 18px;border:0;cursor:pointer;font-size:16px}
+.boton.sec{background:var(--papel);color:var(--cafe);border:1.5px solid var(--line)}
+.al-menu{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:8;box-shadow:0 10px 28px rgba(0,0,0,.25);width:min(420px,calc(100% - 28px))}
+.redes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.redes a{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:8px 13px;background:var(--papel);border:1px solid var(--line);color:var(--cafe);font-weight:600;font-size:14px;text-decoration:none;min-height:42px}
+.aviso{max-width:520px;margin:18vh auto;text-align:center;padding:0 20px}
+.pie{text-align:center;color:var(--mute);font-size:14px;margin:56px 0 0}
+</style>
+</head>
+<body>
+<div id="app"><p class="aviso">Cargando…</p></div>
+<script src="config.js"></script><script src="api.js"></script><script src="mascota.js"></script>
+<script>
+(async () => {
+const app = document.getElementById("app"), esc = API.esc, SLUG = API.slug();
+let lang = "es"; try { lang = JSON.parse(localStorage.getItem("menu-" + SLUG + "-lang") || '"es"') === "en" ? "en" : "es"; } catch (e) {}
+const tx = o => typeof o === "string" ? o : (o && (o[lang] || o.es)) || "";
+const urlMenu = () => (SLUG ? "./" + SLUG : "./");
+let D = null; try { D = SLUG ? await API.rpc("menu_tienda", { p_slug: SLUG }) : null; } catch (e) {}
+if (!D || !D.tienda) { app.innerHTML = `<div class="aviso"><h1>No encontramos esta página</h1><p>Revisa que el enlace sea correcto.</p></div>`; return; }
+const TI = D.tienda, H = TI.historia || {};
+API.tema(API.planGratis(TI) ? { tema: { principal: (TI.tema || {}).principal } } : TI);
+document.title = (H.titulo || (lang === "en" ? "Our story" : "Nuestra historia")) + " · " + TI.nombre;
+if (!("historia" in TI) || !API.fOn(TI, "mascota")) { app.innerHTML = `<div class="aviso"><h1>${esc(TI.nombre)}</h1><p>Esta sección no está disponible por ahora.</p><p><a class="boton" href="${esc(urlMenu())}">Ver el menú</a></p></div>`; return; }
+const PRODS = {}; (D.categorias || []).forEach(c => (c.platillos || []).forEach(p => PRODS[p.id] = p));
+const urlOk = MASCOTA.urlOk, R = TI.redes || {}, U = TI.ubicacion;
+const NOM = { instagram: "Instagram", facebook: "Facebook", tiktok: "TikTok", web: lang === "en" ? "Website" : "Sitio web" };
+const redes = Object.keys(NOM).filter(k => /^https:\/\//i.test(R[k] || "")).map(k => `<a href="${esc(R[k])}" target="_blank" rel="noopener">${NOM[k]} ↗</a>`).join("")
+  + (TI.whatsapp ? `<a href="https://wa.me/${esc(TI.whatsapp)}" target="_blank" rel="noopener">WhatsApp ↗</a>` : "");
+const ubi = (() => {
+  const ok = U && isFinite(U.lat) && isFinite(U.lng), q = ok ? (+U.lat).toFixed(6) + "," + (+U.lng).toFixed(6) : encodeURIComponent(TI.nombre + " " + (TI.direccion || TI.zona || ""));
+  if (!ok && !TI.direccion) return "";
+  return `${TI.direccion ? `<p class="dir">${esc(TI.direccion)}</p>` : ""}<a class="boton sec" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">📍 ${lang === "en" ? "Directions" : "Cómo llegar"} ↗</a>
+    ${ok ? `<div class="mapa"><iframe loading="lazy" title="Mapa" src="https://maps.google.com/maps?q=${q}&z=16&output=embed"></iframe></div>` : ""}`;
+})();
+const desde = /^\d{4}$/.test(String(H.anio || "")) ? `<span class="desde">✨ ${lang === "en" ? "Since" : "Desde"} ${esc(H.anio)}</span>` : "";
+const bloques = MASCOTA.bloquesHTML(H, { lang, ubicacion: ubi });
+app.innerHTML = `<header class="portada"${urlOk(H.portada) ? ` style="background-image:url('${esc(H.portada)}')"` : ""}><div class="wrap"><span class="tienda">${esc(TI.nombre)}</span><h1>${esc(H.titulo || (lang === "en" ? "Our story" : "Nuestra historia"))}</h1>${desde}</div>
+    <div class="mascota"><button class="msc-btn" type="button" aria-label="${lang === "en" ? "Play with our mascot" : "Jugar con la mascota"}">${MASCOTA.svgMascota(TI.mascota)}</button></div></header>
+  <main class="wrap">${H.resumen ? `<p class="intro">${esc(H.resumen)}</p>` : tx(TI.lema) ? `<p class="intro">${esc(tx(TI.lema))}</p>` : ""}
+    ${(H.fotos || []).filter(urlOk).length && !bloques ? `<div class="gal">${H.fotos.filter(urlOk).map(f => `<img src="${esc(f)}" alt="" loading="lazy">`).join("")}</div>` : ""}
+    ${bloques}
+    ${redes ? `<section><h2>${lang === "en" ? "Follow us" : "Síguenos"}</h2><div class="redes">${redes}</div></section>` : ""}
+    <p class="pie">${esc(TI.nombre)}</p></main>
+  <a class="boton al-menu" href="${esc(urlMenu())}">🍽️ ${lang === "en" ? "See the menu" : "Ver el menú"}</a>`;
+MASCOTA.estilos();
+const b = app.querySelector(".mascota .msc-btn"), m = TI.mascota || {};
+let son = false; try { son = m.sonido === true && localStorage.getItem("msc-sonido-" + SLUG) !== "0"; } catch (e) {}
+MASCOTA.presionable(b, () => MASCOTA.juguetear(b, m, son), () => MASCOTA.juguetear(b, m, son));
+if (API.fOn(TI, "hechos")) {
+  const L = MASCOTA.productosHechos(H, id => PRODS[id], lang);
+  app.querySelectorAll("[data-hechos-bloque]").forEach(c => L.length ? MASCOTA.vistaHechos(c, L, lang) : c.closest("section").remove());
+} else app.querySelectorAll(".b-hechos").forEach(s => s.remove());
+})();
+</script>
+</body>

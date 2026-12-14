@@ -62,6 +62,7 @@ img{display:block}
 .lang button{border:0;background:none;padding:6px 12px;border-radius:99px;font-size:14px;font-weight:700;min-height:34px;color:var(--mute)}
 .lang button[aria-pressed=true]{background:var(--top);color:#fff}
 .aviso-t{background:var(--p1);color:var(--cafe);font-size:14px;text-align:center;padding:9px 16px;font-weight:600;white-space:pre-line}
+.hz-prod{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;border:1.5px solid var(--line);background:var(--papel);color:var(--cafe);border-radius:99px;padding:8px 14px;font:600 14px/1 var(--f-txt,Figtree),system-ui,sans-serif;cursor:pointer;min-height:40px}
 .redes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
 .redes a{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:7px 12px;background:var(--papel);border:1px solid var(--line);color:var(--cafe);font-weight:600;font-size:14px;text-decoration:none;min-height:40px}
 .redes a svg{width:18px;height:18px;fill:currentColor}
@@ -480,6 +481,7 @@ body.estilo-carta .paso button{width:34px;height:34px}
 <div class="hoja" id="prod" role="dialog" aria-modal="true" aria-labelledby="prodTit">
   <div class="prod-cab"><button class="mini" id="prodMini" type="button" aria-label="Ver foto"></button><div><h2 id="prodTit"></h2><div class="base" id="prodBase"></div></div><button class="cerrar" id="prodCerrar" type="button" aria-label="Cerrar">×</button></div>
   <p class="prod-desc" id="prodDesc"></p>
+  <div id="prodHechos"></div>
   <div id="prodResenas"></div>
   <div id="grupos"></div>
   <div class="prod-pie">
@@ -557,7 +559,7 @@ body.estilo-carta .paso button{width:34px;height:34px}
 </div>
 
 
-<script src="config.js"></script><script src="api.js"></script>
+<script src="config.js"></script><script src="api.js"></script><script src="mascota.js"></script>
 <script>
 (async () => {
 // Tienda: la de la dirección (/mi-tienda o ?t=), o la "tienda de inicio" elegida en el súper panel.
@@ -793,6 +795,13 @@ function abierto(){
   if (ci <= ab) return (h.dias.includes(dia) && m >= ab) || (h.dias.includes((dia + 6) % 7) && m < ci); // cierra después de medianoche
   return h.dias.includes(dia) && m >= ab && m < ci;
 }
+// Minutos que faltan para cerrar (solo con horario automático y si está abierto)
+function minutosCierre(){
+  const h = N.horario; if (N.apertura === "abierta" || N.apertura === "cerrada" || !h || !h.cierra || abierto() !== true) return null;
+  let m; try { const pz = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: N.zonaH, hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(new Date()).map(x => [x.type, x.value])); m = (+pz.hour % 24) * 60 + +pz.minute; }
+  catch (e) { const d = new Date(); m = d.getHours() * 60 + d.getMinutes(); }
+  const c = h.cierra.split(":"); return ((c[0] * 60 + +c[1]) - m + 1440) % 1440;
+}
 const ICONOS = {
   instagram: '<svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 8.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zM17.3 5.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM12 2c-2.7 0-3 0-4.1.1-4 .2-5.6 1.8-5.8 5.8C2 9 2 9.3 2 12s0 3 .1 4.1c.2 4 1.8 5.6 5.8 5.8 1.1.1 1.4.1 4.1.1s3 0 4.1-.1c4-.2 5.6-1.8 5.8-5.8.1-1.1.1-1.4.1-4.1s0-3-.1-4.1c-.2-4-1.8-5.6-5.8-5.8C15 2 14.7 2 12 2zm0 1.8c2.7 0 3 0 4 .1 3 .1 3.9 1.1 4.1 4.1.1 1 .1 1.3.1 4s0 3-.1 4c-.1 3-1.1 3.9-4.1 4.1-1 .1-1.3.1-4 .1s-3 0-4-.1c-3-.1-3.9-1.1-4.1-4.1-.1-1-.1-1.3-.1-4s0-3 .1-4C4.1 5 5 4.1 8 3.9c1-.1 1.3-.1 4-.1z"/></svg>',
   facebook: '<svg viewBox="0 0 24 24"><path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.5 1.6-1.5h1.6V4.4c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.4H7.6V14h2.7v8z"/></svg>',
@@ -898,6 +907,10 @@ function abrirProducto(pid){
   $("prodMini").innerHTML = imagen(p, false); $("prodMini").setAttribute("aria-label", t.verFoto);
   $("prodTit").textContent = tx(p.nombre); $("prodBase").textContent = dinero(precioDe(p)); $("prodDesc").textContent = tx(p.desc);
   $("prodResenas").innerHTML = resenasHTML(p.id);
+  // "¿De qué está hecho?": si la tienda armó las capas de este producto, se puede ver la animación
+  const hz = HECHOS_ON && window.MASCOTA ? MASCOTA.productosHechos(TI.historia, id => PRODS[id], lang).find(x => String(x.pid) === String(pid)) : null;
+  $("prodHechos").innerHTML = hz ? `<button type="button" class="hz-prod" id="hzProd">🔍 ${lang === "en" ? "What's inside?" : "¿De qué está hecho?"}</button>` : "";
+  if (hz) $("hzProd").onclick = () => MASCOTA.abrirHistoria(ctxMascota(), { hechos: true, pid });
   pintarGrupos(); mostrar("prod", true);
 }
 function resumenGrupo(g){
@@ -1783,6 +1796,22 @@ if (hayRegalo && !miTarjeta && !store.get(clave + "-invitado", false))
 
 
 portada(); menu(); pedidoUI(); regTextos(); if (GRATIS) $("hechoCon").hidden = false;
+// Mascota de la tienda y "Nuestra historia" (migración 19). Se apaga por tienda o desde el súper panel.
+const MASCOTA_ON = !!window.MASCOTA && "mascota" in TI && FON("mascota");
+var HECHOS_ON = !!window.MASCOTA && "historia" in TI && FON("hechos");
+function ctxMascota(){
+  return { tienda: TI, slug: SLUG, lang: () => lang, productos: PRODS, paquetes: PAQ, vista: VISTA, hechosOn: HECHOS_ON,
+    abrirProducto: id => { if (todos[id]) abrirProducto(id); }, cliente: () => CTA, lealtad: () => LEAL, abierto, minutosCierre,
+    redesHTML, urlHistoria: "nosotros.html?t=" + encodeURIComponent(SLUG),
+    populares: () => API.rpc("mascota_populares", { p_slug: SLUG }),
+    ocupado: () => !!document.querySelector(".hoja.ver,.velo.ver,.ubi-velo.ver,.lupa-velo.ver,.cerrado-modal.ver,.ok-fondo,.msc-velo") };
+}
+if (MASCOTA_ON) {
+  try { MASCOTA.montar(ctxMascota()); } catch (e) { console.warn("Mascota", e); }
+  const a = document.createElement("a"); a.className = "crea-tuyo"; a.href = "#"; a.textContent = (lang === "en" ? "✨ Our story" : "✨ Nuestra historia");
+  a.onclick = e => { e.preventDefault(); MASCOTA.abrirHistoria(ctxMascota()); };
+  document.querySelector(".pie .wrap").insertBefore(a, $("hechoCon"));
+}
 miPedido();
 if (CON16 && FON("opiniones") && TI.resenas_activas !== false && API.listo) API.rpc("resenas_menu", { p_slug: SLUG }).then(r => { if (r && typeof r === "object" && Object.keys(r).length) { RESENAS = r; menu(); } }).catch(() => {});
 ev("visita", null, null, MESA ? { mesa: +MESA } : null);
