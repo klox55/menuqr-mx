@@ -244,7 +244,8 @@ body.con-pedido .invita{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 112p
 .ok-fondo{position:fixed;inset:0;z-index:80;background:rgba(20,14,8,.55);display:grid;place-items:center;padding:18px}
 .ok-hoja{background:var(--papel);border-radius:22px;padding:24px 20px 18px;max-width:400px;width:100%;display:grid;gap:10px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25)}
 .ok-hoja h2{margin:0;font-size:24px}.ok-hoja p{margin:0}.ok-ico{font-size:44px;line-height:1}
-.ok-mute{color:var(--mute);font-size:14px}.ok-link{font-size:13px;background:var(--soft);border-radius:10px;padding:8px 10px;word-break:break-all;color:var(--ink)}
+.ok-mute{color:var(--mute);font-size:14px}
+.hecho-con{display:inline-flex;gap:4px;align-items:center;justify-content:center;margin:12px auto 4px;background:var(--top);color:#fff;border-radius:99px;padding:8px 16px;font-size:14px;text-decoration:none}.ok-pago{background:#fff7e0;border:1px solid #efd9a6;border-radius:10px;padding:8px 10px;font-size:14px;font-weight:600}.ok-link{font-size:13px;background:var(--soft);border-radius:10px;padding:8px 10px;word-break:break-all;color:var(--ink)}
 .btn.pri{background:var(--top);color:#fff}
 .btn.pri:disabled{opacity:.45;cursor:not-allowed}
 .btn.sec{background:var(--soft);color:var(--ink);font-size:15px;min-height:46px}
@@ -283,7 +284,7 @@ body.con-pedido .invita{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 112p
 .ubi-hoja h3{margin:0;font-family:var(--f-tit,Lora),serif}
 .ubi-hoja p{margin:0;color:var(--mute);font-size:14px}
 .ubi-hoja p.error{color:#c0262d;font-weight:600}
-.mi-pedido{position:fixed;left:12px;top:12px;z-index:25;background:var(--top);color:#fff;border-radius:99px;padding:9px 16px;font-weight:700;font-size:14px;text-decoration:none;box-shadow:0 8px 22px rgba(0,0,0,.18);animation:subeSuave .5s both}
+.mi-pedido{position:fixed;left:12px;top:12px;transition:top .2s ease;z-index:25;background:var(--top);color:#fff;border-radius:99px;padding:9px 16px;font-weight:700;font-size:14px;text-decoration:none;box-shadow:0 8px 22px rgba(0,0,0,.18);animation:subeSuave .5s both}
 .estrellas-p{display:inline-flex;align-items:center;gap:3px;font-size:13px;font-weight:700;color:#b7791f;margin:2px 0 4px}.estrellas-p small{color:var(--mute);font-weight:600}
 .prod-resenas{margin:4px 0 10px;padding:10px 12px;background:var(--soft);border-radius:14px;display:grid;gap:6px;font-size:14px}
 .prod-resenas .pr-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.prod-resenas .pr-top b{font-size:18px;color:#b7791f}
@@ -466,7 +467,7 @@ body.estilo-carta .paso button{width:34px;height:34px}
 </nav>
 <main class="wrap" id="menu"></main>
 <a class="mi-pedido" id="miPedido" hidden></a>
-<footer class="pie"><div class="wrap"><b id="pieTit"></b><small id="pieTxt"></small><div class="redes" id="redesPie" hidden></div><a class="crea-tuyo" href="unete?ref=menu">¿Tienes un negocio? Crea tu menú digital gratis →</a><a class="crea-tuyo" href="panel.html" style="margin-top:4px">¿Eres el dueño? Entra a tu panel</a></div></footer>
+<footer class="pie"><div class="wrap"><b id="pieTit"></b><small id="pieTxt"></small><div class="redes" id="redesPie" hidden></div><a class="hecho-con" id="hechoCon" href="unete?ref=gratis" hidden>Hecho con <b>Menú QR</b> · Crea el tuyo gratis</a><a class="crea-tuyo" href="unete?ref=menu">¿Tienes un negocio? Crea tu menú digital gratis →</a><a class="crea-tuyo" href="panel.html" style="margin-top:4px">¿Eres el dueño? Entra a tu panel</a></div></footer>
 <div class="cerrado-modal" id="cerradoM" role="dialog" aria-modal="true" aria-labelledby="cTit"><div class="caja-c"><div class="luna" aria-hidden="true">🌙</div><h2 id="cTit"></h2><p id="cTxt"></p><span class="horas" id="cHoras"></span><button class="btn pri" id="cOk" type="button" style="width:100%"></button></div></div>
 
 <div class="envio-tip" id="envioTip" role="status" hidden></div>
@@ -577,7 +578,12 @@ const TI = DATA.tienda, TM = TI.tema || {};
 const FON = k => API.fOn(TI, k), CON16 = "funciones" in TI;
 if (!FON("promos")) { DATA.paquetes = []; DATA.categorias.forEach(c => (c.platillos || []).forEach(p => { p.oferta = null; p.oferta_hasta = null; })); }
 TI.entregas = (TI.entregas && TI.entregas.length ? TI.entregas : ["domicilio"]).filter(m => (m !== "domicilio" || FON("domicilio")) && (m !== "mesa" || FON("mesas")));
-API.tema(TI);
+// Plan Gratis: diseño básico (solo logo y color principal), hasta 30 productos y la marca "Hecho con Menú QR"
+const GRATIS = CON16 && API.planGratis(TI);
+if (GRATIS) {
+  let n = 0; DATA.categorias.forEach(c => { c.platillos = (c.platillos || []).filter(() => ++n <= API.LIMITE_GRATIS); }); DATA.categorias = DATA.categorias.filter(c => c.platillos.length);
+  API.tema({ tema: { principal: TM.principal } });
+} else API.tema(TI);
 const PRODS = {}; DATA.categorias.forEach(c => (c.platillos || []).forEach(p => PRODS[p.id] = p));
 const PAQ = (DATA.paquetes || []).map(k => {
   const items = k.items || [], antes = items.reduce((a, i) => a + i.cantidad * Number(i.precio), 0);
@@ -1423,7 +1429,7 @@ function registrarPedido(){
     nombre: (modo === "recoger" ? datos.quien : datos.nombre) || datos.nombre || datos.quien || "", tel: datos.tel || "",
     direccion: modo === "domicilio" ? [unirDir(datos.calle, datos.num), datos.colonia && "col. " + datos.colonia].filter(Boolean).join(", ") : "",
     referencia: modo === "domicilio" ? (datos.ref || "") : modo === "recoger" ? "Hora: " + (datos.hora || f.pronto) : "",
-    pago: modo === "mesa" ? "" : lineaPago(f, datos).replace(/^Pago: /, ""), notas: datos.notas || "",
+    pago: modo === "mesa" ? "" : lineaPago(f, datos).replace(/^Pago: /, ""), notas: datos.notas || "", pago_metodo: modo === "mesa" ? null : pagoElegido(),
     items: pedido.map(l => { const p = todos[l.pid]; return { pid: p.paquete ? null : l.pid, nombre: (p.paquete ? "Paquete " : "") + p.nombre.es, opciones: opcionesES(l), cant: l.cant, precio: unitario(l) }; }) };
   const pr = API.rpc("registrar_pedido2", { p_slug: SLUG, p_token: CTA && CUENTAS_ON ? CTA.token : null, p_dispositivo: DISP, p_codigo: cod, p_datos: datosP })
     .then(r => { if (r && r.codigo) { listo(); recordarPedido(r.codigo, s + ce); } return r || null; })
@@ -1438,11 +1444,17 @@ function recordarPedido(c, total){
   L.unshift({ c, slug: SLUG, tienda: N.nombre, total, fecha: Date.now() }); store.set("menuqr-pedidos", L.slice(0, 10));
   miPedido();
 }
+// "Mi pedido" baja un poco cuando la barra de buscar se queda pegada arriba, para no taparse
+function acomodarMiPedido(){
+  const el = $("miPedido"), bar = document.querySelector(".bar"); if (!el || el.hidden || !bar) return;
+  const pegada = bar.getBoundingClientRect().top <= 1, base = MESA ? 58 : 12;
+  el.style.top = (pegada ? Math.max(base, bar.offsetHeight + 8) : base) + "px";
+}
+addEventListener("scroll", acomodarMiPedido, { passive: true }); addEventListener("resize", acomodarMiPedido);
 function miPedido(){
   const el = $("miPedido"); if (!el) return;
   const x = SEGUIR && store.get("menuqr-pedidos", []).find(p => p.slug === SLUG && Date.now() - p.fecha < 864e5);
-  if (MESA) el.style.top = "58px";
-  el.hidden = !x; if (x) { el.href = linkSeguir(x.c); el.innerHTML = `📦 ${lang === "en" ? "My order" : "Mi pedido"}`; }
+  el.hidden = !x; if (x) { el.href = linkSeguir(x.c); el.innerHTML = `📦 ${lang === "en" ? "My order" : "Mi pedido"}`; acomodarMiPedido(); }
 }
 
 function validar(marcar){
@@ -1485,6 +1497,7 @@ function confirmarPedido(r){
     <h2 id="okTit">${en ? "Order placed!" : "¡Pedido realizado!"}</h2>
     <p>${en ? esc(N.nombre) + " received your order <b>#" + r.id + "</b>." : esc(N.nombre) + " ya recibió tu pedido <b>#" + r.id + "</b>."}</p>
     <p class="ok-mute">${en ? "Follow its status and chat with the store at this link. Save it!" : "En este link ves cómo va y puedes escribirle a la tienda. ¡Guárdalo!"}</p>
+    ${r.pago ? `<p class="ok-pago">💳 ${en ? "Upload your payment receipt at this link so the store can accept your order." : "Sube ahí la captura de tu pago para que la tienda acepte tu pedido."}</p>` : ""}
     <div class="ok-link">${esc(link)}</div>
     <a class="btn pri" href="${esc(link)}">${en ? "Track my order" : "Ver mi pedido"}</a>
     <button type="button" class="btn sec" data-ok-copiar>${en ? "Copy link" : "Copiar link"}</button>
@@ -1582,7 +1595,8 @@ $("wa").addEventListener("click", e => {
       enviando = false; b.removeAttribute("aria-disabled"); b.style.opacity = "";
       if (r && r.codigo) {
         ev("pedido", null, tot, meta); recordarDireccion();
-        pedido = []; refrescarControles(); pedidoUI(); mostrar("hoja", false); botonPedido(); confirmarPedido(r);
+        const pg = modo === "mesa" ? "" : pagoElegido();
+        pedido = []; refrescarControles(); pedidoUI(); mostrar("hoja", false); botonPedido(); confirmarPedido({ ...r, pago: pg === "transferencia" || pg === "link" });
       } else {
         // Si no se pudo guardar, que no se pierda el pedido: se manda por WhatsApp
         DIRECTO = false; botonPedido(); pedidoUI();
@@ -1749,7 +1763,7 @@ if (hayRegalo && !miTarjeta && !store.get(clave + "-invitado", false))
   setTimeout(() => { if (!$("reg").classList.contains("ver") && !$("hoja").classList.contains("ver")) $("invita").classList.add("ver"); }, 6000);
 
 
-portada(); menu(); pedidoUI(); regTextos();
+portada(); menu(); pedidoUI(); regTextos(); if (GRATIS) $("hechoCon").hidden = false;
 miPedido();
 if (CON16 && FON("opiniones") && TI.resenas_activas !== false && API.listo) API.rpc("resenas_menu", { p_slug: SLUG }).then(r => { if (r && typeof r === "object" && Object.keys(r).length) { RESENAS = r; menu(); } }).catch(() => {});
 ev("visita", null, null, MESA ? { mesa: +MESA } : null);

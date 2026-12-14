@@ -51,6 +51,12 @@ textarea:focus,input:focus{outline:none;border-color:var(--top);box-shadow:0 0 0
 .btn:hover{filter:brightness(1.07)}.btn:active{transform:scale(.97)}.btn[disabled]{opacity:.5}
 .btn.sec{background:var(--papel);color:var(--top);border:1.5px solid var(--top)}
 .btn.ancho{width:100%}
+.pago h2{font-size:18px}.pago.ok{background:#eef7f1;border-color:#cfe6d8}
+.pg-fila{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;border-bottom:1px dashed var(--line);padding:8px 0}
+.pg-fila small{grid-column:1/-1;color:var(--mute);font-size:12px}.pg-fila b{word-break:break-all}
+.pg-copiar{border:1px solid var(--line);background:var(--soft);border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700;color:var(--top)}
+label.btn.subir{margin-top:14px;cursor:pointer;justify-content:center}
+.err{color:var(--mal);font-weight:700;font-size:14px;margin:8px 0 0;min-height:0}.err:empty{display:none}
 .items{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .items li{display:flex;justify-content:space-between;gap:10px}.items small{display:block;color:var(--mute);font-size:13px}
 .total{display:flex;justify-content:space-between;border-top:1px dashed var(--line);margin-top:10px;padding-top:10px;font-weight:700;font-size:17px}
@@ -101,10 +107,11 @@ async function cargar(){
 function pintar(){
   if (!P || P.error) { app.innerHTML = `<div class="caja" style="margin-top:40px;text-align:center"><h2>${P && P.error ? "No pudimos cargar tu pedido" : "No encontramos tu pedido"}</h2><p class="mute">${P && P.error ? "Revisa tu conexión e inténtalo de nuevo." : "Puede que el link esté incompleto o que el pedido todavía se esté guardando. Inténtalo en unos segundos."}</p><button class="btn" type="button" onclick="location.reload()">Reintentar</button></div>`; return; }
   const t = P.tienda || {}, cfg = P.config || {}, pasos = API.pasosPedido(cfg, P.modo).map(k => [k, API.nombrePaso(cfg, k, P.modo)]);
-  const e0 = ESTADOS[P.estado] || ESTADOS.nuevo, propio = cfg.estados && cfg.estados[P.estado] && String(cfg.estados[P.estado].nombre || "").trim();
+  const ex = P.estado.startsWith("x_") ? API.extrasPedido(cfg).find(x => x.id === P.estado) : null;
+  const e0 = ex ? [ex.emoji || "📌", ex.nombre || "En proceso", "Tu pedido va avanzando."] : ESTADOS[P.estado] || ESTADOS.nuevo, propio = cfg.estados && cfg.estados[P.estado] && String(cfg.estados[P.estado].nombre || "").trim();
   const e = [e0[0], propio || (P.estado === "entregado" && P.modo === "mesa" ? "Servido" : e0[1]), (cfg.estados && cfg.estados[P.estado] && String(cfg.estados[P.estado].texto || "").trim()) || e0[2]];
   let idx = pasos.findIndex(([k]) => k === P.estado); const tm = t.tema || {};
-  if (idx < 0 && P.estado !== "nuevo") { const orden = API.PASOS_BASE[P.modo] || API.PASOS_BASE.recoger, j = orden.indexOf(P.estado); idx = pasos.filter(([k]) => orden.indexOf(k) <= j).length - 1; }
+  if (idx < 0 && P.estado !== "nuevo") { const orden = API.ordenPasos(cfg, P.modo), j = orden.indexOf(P.estado); idx = pasos.filter(([k]) => orden.indexOf(k) <= j).length - 1; }
   API.tema({ tema: tm }); document.title = "Pedido #" + P.id + " · " + t.nombre;
   const chatEl = $("txt"); if (chatEl) borrador = chatEl.value;
   const opinion = P.opiniones && !P.encuesta && !enviada && P.estado !== "cancelado" && (P.estado === "entregado" || Date.now() - new Date(P.creado) > 2 * 36e5);
@@ -113,6 +120,7 @@ function pintar(){
   app.innerHTML = `<header class="cab">${tm.logo ? `<img src="${esc(tm.logo)}" alt="${esc(t.nombre)}">` : ""}<h1>${esc(t.nombre)}</h1><p class="mute" style="margin:2px 0 0">Pedido #${P.id} · ${hora(P.creado)}</p></header>
     <section class="caja estado" aria-live="polite"><span class="ico">${e[0]}</span><h2>${e[1]}</h2><p>${e[2]}</p>
       ${P.estado === "cancelado" ? "" : `<div class="pasos" style="grid-template-columns:repeat(${pasos.length},1fr)">${pasos.map(([k, n], i) => `<span class="${i <= idx ? "hecho" : ""}${i === idx ? " ahora" : ""}"><i>${i < idx || (i === idx && k === "entregado") ? "✓" : i + 1}</i>${n}</span>`).join("")}</div>`}</section>
+    ${P.pago_estado ? seccionPago(t) : ""}
     ${opinion ? seccionOpinion(conPid) : ""}
     ${P.encuesta || enviada ? `<section class="caja gracias" id="opinion"><b>${"★".repeat((P.encuesta && P.encuesta.estrellas) || resp.estrellas)}</b><p>¡Gracias por tu opinión! Nos ayuda mucho a mejorar. 💛</p></section>` : ""}
     ${P.chat ? `<section class="caja"><h2>💬 Escríbele a ${esc(t.nombre)}</h2>
@@ -128,9 +136,47 @@ function pintar(){
   const ch = $("chat"); if (ch) ch.scrollTop = ch.scrollHeight;
   const f = $("fChat"); if (f) f.onsubmit = enviarMsj;
   if (opinion) activarOpinion(conPid);
+  const fa = $("compArchivo"); if (fa) fa.onchange = () => subirComprobante(fa.files[0]);
+  app.querySelectorAll("[data-copiar]").forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copiar); b.textContent = "Copiado ✓"; setTimeout(() => b.textContent = "Copiar", 1600); } catch (e) {} });
 }
 function estrellas(clave, chica){ const v = clave.startsWith("p") ? (resp.productos[clave.slice(1)] || {}).estrellas || 0 : resp[clave];
   return `<div class="estrellas${chica ? " chica" : ""}" role="radiogroup" aria-label="Calificación">${[1, 2, 3, 4, 5].map(n => `<button type="button" role="radio" aria-checked="${v === n}" aria-label="${n} estrella${n === 1 ? "" : "s"}" data-est="${clave}" data-v="${n}" class="${n <= v ? "on" : ""}">★</button>`).join("")}</div>`; }
+// Pago por transferencia o link: el cliente sube su captura aquí o la manda por WhatsApp
+const dinero2 = n => n == null ? "" : "$" + Number(n).toLocaleString("es-MX", { minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: 2 });
+let subiendo = false;
+function seccionPago(t){
+  const pi = P.pago_info || {}, est = P.pago_estado, link = P.pago_metodo === "link";
+  const fila = (n, v) => v ? `<div class="pg-fila"><small>${n}</small><b>${esc(v)}</b><button type="button" class="pg-copiar" data-copiar="${esc(v)}">Copiar</button></div>` : "";
+  const waComp = t.whatsapp ? "https://wa.me/" + t.whatsapp + "?text=" + encodeURIComponent("Hola " + t.nombre + ", te mando el comprobante de pago de mi pedido #" + P.id + ".") : "";
+  if (est === "confirmado") return `<section class="caja pago ok"><h2>✅ Pago confirmado</h2><p class="mute">${esc(t.nombre)} ya confirmó tu pago. ¡Gracias!</p></section>`;
+  return `<section class="caja pago" id="pago"><h2>💳 ${est === "en_revision" ? "Comprobante enviado" : est === "rechazado" ? "Manda otro comprobante" : "Falta tu comprobante de pago"}</h2>
+    <p class="mute">${est === "en_revision" ? "La tienda lo está revisando. Te avisamos aquí en cuanto lo confirme." : est === "rechazado" ? "La tienda no pudo confirmar tu pago. Revisa el chat y sube una nueva captura." : "Para que la tienda acepte tu pedido, " + (link ? "paga con el link y" : "haz la transferencia y") + " sube la captura del comprobante."}</p>
+    ${est !== "en_revision" ? `${link && pi.link ? `<a class="btn sec ancho" href="${esc(pi.link)}" target="_blank" rel="noopener" style="margin-bottom:10px">Pagar con el link ↗</a>` : ""}
+      ${!link ? fila("Banco", pi.banco) + fila("Titular", pi.titular) + fila("CLABE", pi.clabe) + fila("Cuenta", pi.cuenta) + fila("Tarjeta", pi.tarjeta) : ""}
+      ${P.total != null ? `<div class="pg-fila"><small>Total a pagar</small><b>${dinero2(P.total)}</b></div>` : ""}
+      ${P.comprobantes !== false ? `<label class="btn ancho subir"><input type="file" id="compArchivo" accept="image/*" hidden>📷 Subir captura del comprobante</label>` : ""}
+      ${waComp ? `<p class="mute" style="text-align:center;margin:10px 0 0">¿Prefieres? <a href="${esc(waComp)}" target="_blank" rel="noopener">Mándalo por WhatsApp</a></p>` : ""}` : `<p class="mute">Si te equivocaste de imagen, escríbele a la tienda en el chat.</p>`}
+    <p class="err" id="compErr" role="alert"></p></section>`;
+}
+async function comprimirImg(file){
+  const img = await new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = URL.createObjectURL(file); });
+  const max = 1400, k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement("canvas");
+  c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  return await new Promise(ok => c.toBlob(ok, "image/jpeg", .82));
+}
+async function subirComprobante(file){
+  if (subiendo || !file) return; subiendo = true;
+  const lbl = document.querySelector(".subir"), err = $("compErr"); err.textContent = ""; if (lbl) lbl.firstChild.nextSibling.textContent = "Subiendo…";
+  try {
+    if (!/^image\//.test(file.type)) throw new Error("Elige una imagen (foto o captura).");
+    const blob = await comprimirImg(file), ruta = COD + "/" + Date.now() + ".jpg";
+    const C = window.PLATAFORMA, r = await fetch(C.supabaseUrl.replace(/\/$/, "") + "/storage/v1/object/comprobantes/" + ruta, { method: "POST", headers: { apikey: C.supabaseKey, "Content-Type": "image/jpeg", "x-upsert": "false" }, body: blob });
+    if (!r.ok) throw new Error("No se pudo subir la imagen. Inténtalo de nuevo o mándala por WhatsApp.");
+    await API.rpc("pedido_comprobante", { p_codigo: COD, p_ruta: ruta });
+    await cargar(); pintar();
+  } catch (e) { err.textContent = e.message || "No se pudo subir."; if (lbl) lbl.firstChild.nextSibling.textContent = "📷 Subir captura del comprobante"; }
+  subiendo = false;
+}
 function seccionOpinion(conPid){
   return `<section class="caja" id="opinion"><h2 style="text-align:center">¿Qué tal estuvo tu pedido?</h2>
     ${estrellas("estrellas")}
