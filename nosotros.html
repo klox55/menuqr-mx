@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="/img/icono.svg" type="image/svg+xml">
+<link rel="icon" href="/img/favicon-32.png" sizes="32x32" type="image/png">
+<meta name="description" content="Conoce nuestra historia.">
+<meta name="theme-color" content="#f7f1e6">
+<title>Mi sitio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* "Mi sitio": la página web de la tienda. La arma el dueño en su panel → Mi sitio (sitio.js pinta el diseño). */
+:root{color-scheme:light;--top:#1f5a57;--mango:#b98a5e;--bg:#f7f1e6;--papel:#fffaf2;--ink:#2b2118;--cafe:#5a3a26;--mute:#7a6a5c;--line:#eadfcd;--soft:#f1e8d9}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--f-txt,Figtree),system-ui,sans-serif}
+.aviso{max-width:520px;margin:18vh auto;text-align:center;padding:0 20px}
+.aviso h1{font-family:var(--f-tit,Lora),Georgia,serif;color:var(--cafe)}
+.boton{display:inline-flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;background:var(--top);color:#fff;text-decoration:none;font-weight:700;padding:10px 18px}
+</style>
+</head>
+<body>
+<div id="app"><p class="aviso">Cargando…</p></div>
+<script src="config.js"></script><script src="api.js"></script><script src="mascota.js"></script><script src="sitio.js"></script>
+<script>
+(async () => {
+const app = document.getElementById("app"), esc = API.esc, SLUG = API.slug();
+const PREVIA = new URLSearchParams(location.search).get("previa") === "1";
+let lang = "es"; try { lang = JSON.parse(localStorage.getItem("menu-" + SLUG + "-lang") || '"es"') === "en" ? "en" : "es"; } catch (e) {}
+const urlMenu = () => (SLUG ? "./" + SLUG : "./");
+
+function pintar(TI, PRODS){
+  const H = TI.historia || {}, m = TI.mascota || {}, PM = MASCOTA.partes(TI);
+  API.tema(API.planGratis(TI) ? { tema: { principal: (TI.tema || {}).principal } } : TI);
+  document.title = (H.seccion || H.titulo || (lang === "en" ? "Our story" : "Nuestra historia")) + " · " + TI.nombre;
+  MASCOTA.estilos();
+  const conHechos = API.fOn(TI, "hechos") || PREVIA;
+  const listaH = conHechos ? MASCOTA.productosHechos(H, id => PRODS[id], lang) : [];
+  const raiz = SITIO.render(app, {
+    tienda: TI, productos: PRODS, lang, urlMenu: PREVIA ? "#" : urlMenu(),
+    populares: () => PREVIA ? Promise.resolve([]) : API.rpc("mascota_populares", { p_slug: SLUG }),
+    mascotaHTML: `<button class="msc-btn" type="button" aria-label="${lang === "en" ? "Play with our mascot" : "Jugar con la mascota"}">${MASCOTA.svgMascota(m)}</button>`,
+    hechos: listaH.length ? c => MASCOTA.vistaHechos(c, listaH, lang) : null
+  });
+  const b = raiz.querySelector(".s-hero-msc .msc-btn");
+  if (b) {
+    let son = false; try { son = PM.sonido && localStorage.getItem("msc-sonido-" + SLUG) !== "0"; } catch (e) {}
+    MASCOTA.presionable(b, () => PM.jugueteo && MASCOTA.juguetear(b, m, son), () => PM.jugueteo && MASCOTA.juguetear(b, m, son));
+  }
+  if (PREVIA) raiz.addEventListener("click", e => { const a = e.target.closest("a"); if (a) e.preventDefault(); });
+}
+
+// Vista previa del panel: el panel manda la tienda con lo que el dueño va escribiendo (sin guardar todavía)
+if (PREVIA) {
+  let primero = true;
+  addEventListener("message", e => {
+    if (e.origin !== location.origin || !e.data || e.data.tipo !== "sitio") return;
+    const y = scrollY; const PRODS = {}; (e.data.productos || []).forEach(p => PRODS[p.id] = p);
+    pintar(e.data.tienda, PRODS);
+    if (!primero) scrollTo(0, y); primero = false;
+  });
+  parent.postMessage({ tipo: "sitio-listo" }, location.origin);
+  return;
+}
+
+let D = null; try { D = SLUG ? await API.rpc("menu_tienda", { p_slug: SLUG }) : null; } catch (e) {}
+await API.listoCobro;
+if (!D || !D.tienda) { app.innerHTML = `<div class="aviso"><h1>No encontramos esta página</h1><p>Revisa que el enlace sea correcto.</p></div>`; return; }
+const TI = D.tienda;
+if (!("historia" in TI) || !API.fOn(TI, "mascota")) { API.tema(TI); app.innerHTML = `<div class="aviso"><h1>${esc(TI.nombre)}</h1><p>Esta sección no está disponible por ahora.</p><p><a class="boton" href="${esc(urlMenu())}">Ver el menú</a></p></div>`; return; }
+const PRODS = {}; (D.categorias || []).forEach(c => (c.platillos || []).forEach(p => PRODS[p.id] = p));
+pintar(TI, PRODS);
+})();
+</script>
+</body>
+</html>
