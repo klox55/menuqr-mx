@@ -60,6 +60,8 @@ label{overflow-wrap:anywhere}
 .switch input{width:20px;height:20px;min-height:0;accent-color:var(--ok)}
 .cat-cab{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center}
 .cat-cab input{font-weight:700;font-size:17px}
+.st-guardar{position:sticky;bottom:12px;z-index:25;margin:14px auto 0;max-width:640px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--ink);color:#fff;border-radius:16px;padding:10px 12px 10px 16px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:600;font-size:14px}
+.st-guardar[hidden]{display:none}.st-guardar-bt{display:flex;gap:8px;margin-left:auto}.st-guardar .btn.sec{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
 .aviso-guardado{position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(150%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:600;transition:transform .2s,opacity .2s,visibility 0s .2s;z-index:20;opacity:0;visibility:hidden}
 .aviso-guardado.ver{transform:translateX(-50%) translateY(0);opacity:1;visibility:visible;transition:transform .2s,opacity .2s,visibility 0s}
 .aviso-guardado.mal{background:var(--mal);color:#fff}
@@ -692,6 +694,11 @@ async function cargarMenu(){
 
 /* ---------- Estructura ---------- */
 function pintar(){
+  // Salir de Mi sitio con cambios sin guardar: se pregunta antes
+  if (pintar.antes === "sitio" && tab !== "sitio" && ST.sucio && MS && MS.id === tienda.id) {
+    if (confirm("Tienes cambios sin guardar en Mi sitio. ¿Salir sin guardarlos?")) descartarSitio(); else tab = "sitio";
+  }
+  pintar.antes = tab;
   if (!tabVisible(tab)) tab = GRUPOS_TAB.flatMap(g => g[2].map(([k]) => k)).find(tabVisible) || "menu";
   document.body.classList.toggle("es-caja", !esDueno());
   document.body.classList.toggle("solo-precios", !esDueno() && !puedo("productos"));
@@ -1620,11 +1627,19 @@ function msInit(){
   if (!MS || MS.id !== tienda.id) {
     MS = { id: tienda.id, mascota: JSON.parse(JSON.stringify(tienda.mascota || {})), historia: JSON.parse(JSON.stringify(tienda.historia || {})) };
     if (!MS.mascota.tipo) MS.mascota.tipo = MASCOTA.adivinar([tienda.nombre, ...cats.map(c => (c.nombre && c.nombre.es) || "")]);
+    ST.sucio = false;
   }
   const h = MS.historia; h.bloques = Array.isArray(h.bloques) ? h.bloques : []; h.fotos = Array.isArray(h.fotos) ? h.fotos : [];
   h.hechos = h.hechos || {}; h.hechos.productos = Array.isArray(h.hechos.productos) ? h.hechos.productos : [];
 }
-let ST = { dev: localStorage.getItem("sitio-dev") || "cel", abierto: null };
+let ST = { dev: localStorage.getItem("sitio-dev") || "cel", abierto: null, sucio: false };
+async function guardarSitio(){
+  const r = await sb.from("tiendas").update({ historia: MS.historia }).eq("id", tienda.id).select().single();
+  if (r.error) { toast("No se guardó: " + r.error.message, true); return false; }
+  Object.assign(tienda, r.data); ST.sucio = false; toast("Cambios guardados ✓"); return true;
+}
+function descartarSitio(){ if (MS && MS.id === tienda.id) MS.historia = JSON.parse(JSON.stringify(tienda.historia || {})); ST.sucio = false; ST.abierto = null; msInit(); }
+addEventListener("beforeunload", e => { if (ST.sucio) { e.preventDefault(); e.returnValue = ""; } });
 function vistaSitio(){
   const cuerpo = document.getElementById("cuerpo"); cuerpo.onchange = cuerpo.onclick = cuerpo.oninput = null;
   if (!conMascota()) { cuerpo.innerHTML = `<div class="caja"><h2>🌐 Mi sitio</h2><p class="err">Falta correr la migración 19 en Supabase para usar esta sección.</p></div>`; return; }
@@ -1688,7 +1703,9 @@ function vistaSitio(){
         <div class="ms-sug" style="margin-top:0">${Object.entries(SITIO.SECCIONES).map(([k, v]) => `<button type="button" class="chip-ing" data-acc="seccion" data-t="${k}">+ ${esc(v[0])}</button>`).join("")}</div></div>
     </div><div class="ms-der st-der"><div class="caja st-previa-caja"><h2>Vista previa <span class="seg st-dev" role="group" aria-label="Ver como"><button type="button" data-dev="cel" aria-pressed="${ST.dev === "cel"}">📱 Celular</button><button type="button" data-dev="pc" aria-pressed="${ST.dev === "pc"}">💻 Computadora</button></span></h2>
       <div class="st-previa" id="stPrevia"><iframe id="stFrame" title="Vista previa de Mi sitio" src="nosotros.html?t=${encodeURIComponent(tienda.slug)}&previa=1"></iframe></div>
-      <p class="mute" style="font-size:12.5px;margin:8px 0 0">Así se verá. Los cambios aparecen al instante.</p></div></div></div>`;
+      <p class="mute" style="font-size:12.5px;margin:8px 0 0">Así se verá. Tus clientes lo ven hasta que tocas <b>Guardar cambios</b>.</p></div></div></div>
+    <div class="st-guardar" id="stGuardar" role="region" aria-label="Cambios sin guardar"${ST.sucio ? "" : " hidden"}><span>✏️ Tienes cambios sin guardar</span>
+      <span class="st-guardar-bt"><button type="button" class="btn sec chico" data-acc="st-descartar">Descartar</button><button type="button" class="btn chico" data-acc="st-guardar">Guardar cambios</button></span></div>`;
   // Vista previa en vivo: se le manda la tienda con lo que se va escribiendo
   const frame = document.getElementById("stFrame"), caja = document.getElementById("stPrevia");
   const ajustar = () => {
@@ -1704,7 +1721,9 @@ function vistaSitio(){
   vistaSitio.oyente = e => { if (e.origin === location.origin && e.data && e.data.tipo === "sitio-listo" && e.source === frame.contentWindow) enviar(); };
   addEventListener("message", vistaSitio.oyente);
   ajustar(); if (vistaSitio.rz) removeEventListener("resize", vistaSitio.rz); vistaSitio.rz = ajustar; addEventListener("resize", ajustar);
-  const cambio = () => { guardarMascota(); previa(); };
+  // Nada se guarda solo: se marca como pendiente y el dueño decide si guarda o descarta
+  const barra = () => { const g = document.getElementById("stGuardar"); if (g) g.hidden = !ST.sucio; };
+  const cambio = () => { ST.sucio = true; barra(); previa(); };
   const repintar = () => { const y = scrollY; vistaSitio(); scrollTo(0, y); };
   cuerpo.oninput = e => { const el = e.target; if (!el.dataset.p || el.type === "checkbox" || el.tagName === "SELECT") return; rutaSet(MS, el.dataset.p, el.value); cambio(); };
   cuerpo.onchange = e => {
@@ -1721,6 +1740,8 @@ function vistaSitio(){
     const tp = e.target.closest("[data-plantilla]"); if (tp) { MS.historia.plantilla = tp.dataset.plantilla; cuerpo.querySelectorAll("[data-plantilla]").forEach(x => x.setAttribute("aria-pressed", x === tp)); cambio(); return; }
     const b = e.target.closest("[data-acc]"); if (!b) return;
     const a = b.dataset.acc, ruta = b.dataset.ruta;
+    if (a === "st-guardar") { b.disabled = true; guardarSitio().then(ok => { b.disabled = false; if (ok) barra(); }); return; }
+    if (a === "st-descartar") { if (!confirm("¿Descartar los cambios que no has guardado?")) return; descartarSitio(); repintar(); previa(); toast("Cambios descartados"); return; }
     if (a === "nombre") { MS.historia.seccion = b.dataset.n; cuerpo.querySelector('[data-p="historia.seccion"]').value = b.dataset.n; cambio(); return; }
     if (a === "copiar-sitio") { navigator.clipboard.writeText(urlNosotros()).then(() => toast("Enlace copiado ✓")).catch(() => {}); return; }
     if (a === "usar-resumen") { const i = +b.dataset.i; MS.historia.bloques[i].texto = MS.historia.resumen || ""; ST.abierto = i; cambio(); repintar(); return; }
@@ -1728,7 +1749,7 @@ function vistaSitio(){
       if (MS.historia.bloques.length && !confirm("Esto reemplaza tus secciones actuales por un sitio de ejemplo. ¿Seguimos?")) return;
       const ej = SITIO.ejemplo(document.getElementById("stGiro").value, { ...tienda, historia: MS.historia }, plats.map(p => ({ id: p.id, foto: p.foto, disponible: p.disponible })));
       MS.historia.bloques = ej.bloques; MS.historia.plantilla = ej.plantilla; if (!MS.historia.seccion) MS.historia.seccion = "Mi sitio"; ST.abierto = 0;
-      guardarMascota(true); repintar(); toast("¡Listo! Revisa cada sección y cámbiale lo que quieras ✓"); return;
+      ST.sucio = true; repintar(); previa(); toast("¡Listo! Revísalo y toca Guardar cambios cuando te guste ✓"); return;
     }
     if (a === "seccion") { if (MS.historia.bloques.length >= 30) return toast("Máximo 30 secciones", true);
       const nb = SITIO.nuevaSeccion(b.dataset.t);
