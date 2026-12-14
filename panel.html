@@ -497,6 +497,9 @@ const HASH = new URLSearchParams(location.hash.slice(1));
 let RECUPERANDO = HASH.get("type") === "recovery";
 const ERROR_ENLACE = HASH.get("error_description") || new URLSearchParams(location.search).get("error_description");
 const sb = supabase.createClient(C.supabaseUrl, C.supabaseKey);
+// ¿El súper admin dejó prendido "¿Olvidaste tu contraseña?"? (migración 19; si no existe, queda prendido)
+let RECUPERAR_OK = true;
+sb.rpc("recuperar_clave_activa").then(r => { if (!r.error && r.data === false) { RECUPERAR_OK = false; const o = document.getElementById("olvide"); if (o) o.hidden = true; } }, () => {});
 sb.auth.onAuthStateChange(ev => { if (ev === "PASSWORD_RECOVERY") { RECUPERANDO = true; setTimeout(pantallaNuevaClave, 0); } });
 let tiendas = [], tienda = null, cats = [], plats = [], grupos = [], paquetes = [], paquetesListos = false, soySuper = false, tab = "menu";
 /* Pestañas agrupadas por categoría. En computadora se ven todas (con su categoría); en celular, primero eliges la categoría. */
@@ -594,7 +597,7 @@ function pantallaLogin(msg){
     <label>Correo<input type="email" id="lCorreo" autocomplete="email" required></label>
     <label>Contraseña<input type="password" id="lClave" autocomplete="current-password" required></label>
     <p class="err" id="lErr">${esc(msg || "")}</p><button class="btn" type="submit">Entrar</button>
-    <button class="btn texto" type="button" id="olvide" style="justify-self:center">¿Olvidaste tu contraseña?</button></form>`;
+    <button class="btn texto" type="button" id="olvide" style="justify-self:center"${RECUPERAR_OK ? "" : " hidden"}>¿Olvidaste tu contraseña?</button></form>`;
   document.getElementById("olvide").onclick = () => pantallaOlvide(lCorreo.value.trim());
   document.getElementById("fLogin").onsubmit = async e => {
     e.preventDefault();
@@ -605,6 +608,7 @@ function pantallaLogin(msg){
 }
 
 function pantallaOlvide(correo){
+  if (!RECUPERAR_OK) return pantallaLogin("Por ahora no se puede recuperar la contraseña por correo. Pide ayuda al administrador.");
   app.innerHTML = `<form class="login" id="fOlv"><h1>¿Olvidaste tu contraseña?</h1>
     <p class="mute">Escribe el correo con el que entras a tu panel. Te mandamos un enlace para que pongas una contraseña nueva.</p>
     <label>Correo<input type="email" id="oCorreo" autocomplete="email" required value="${esc(correo || "")}"></label>
@@ -645,7 +649,7 @@ async function iniciar(){
   await API.listoCobro;
   if (RECUPERANDO) return pantallaNuevaClave();
   const { data: { session } } = await sb.auth.getSession();
-  if (!session) return pantallaLogin(ERROR_ENLACE ? "Ese enlace ya caducó o ya se usó. Pide uno nuevo con \"¿Olvidaste tu contraseña?\"." : "");
+  if (!session) return pantallaLogin(ERROR_ENLACE && /recuperaci/i.test(ERROR_ENLACE) ? ERROR_ENLACE : ERROR_ENLACE ? "Ese enlace ya caducó o ya se usó. Pide uno nuevo con \"¿Olvidaste tu contraseña?\"." : "");
   if ((await sb.auth.getUser()).error) { await sb.auth.signOut({ scope: "local" }); return pantallaLogin("Tu sesión expiró o se cerró en otro dispositivo. Vuelve a entrar."); }
   await sb.rpc("reclamar_invitaciones").then(() => {}, () => {});   // si el dueño lo invitó como cajero, queda ligado (migración 18)
   let { data: m, error } = await sb.from("miembros").select("rol, permisos, tiendas(*)").eq("user_id", session.user.id);
