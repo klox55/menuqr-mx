@@ -5,6 +5,13 @@ Para una entrega nueva: sube `VERSION` en `api.js`, actualiza `NOVEDADES` y agre
 
 Formato: **mayor.menor.parche** — mayor = cambio grande de la plataforma, menor = funciones nuevas, parche = correcciones.
 
+## 1.7.0 — diciembre 2026
+- Avisos de pedidos con el panel cerrado (notificaciones push): llegan al celular o a la computadora con cada pedido directo, mensaje del cliente o comprobante de pago. Se activan en Pedidos (tarjeta "Avisos con el panel cerrado") o en Pedidos → Configuración, con botón de aviso de prueba.
+- Al tocar el aviso se abre el panel en ese pedido (y en la tienda correcta si tienes varias).
+- Mi panel se puede instalar como app. En iPhone es obligatorio para los avisos: Safari → Compartir → Agregar a pantalla de inicio (iOS 16.4 o más nuevo).
+- Cada persona del equipo con permiso de pedidos lo activa en sus dispositivos; si le quitan el permiso deja de recibir avisos.
+- Requiere la migración 22 y publicar la función `avisar-pedido` en Supabase (con "Verify JWT" apagado).
+
 ## 1.6.0 — diciembre 2026
 - Mi sitio: 5 estructuras que cambian el acomodo de la página (Clásica, Revista, Capítulos con índice y barra de avance, Mosaico tipo bento y Menú lateral). Se combinan con cualquiera de los 5 diseños de colores.
 - Mi sitio: los cambios ya no se guardan solos. Barra con "Guardar cambios" y "Descartar", y aviso al salir sin guardar.
