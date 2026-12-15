@@ -17,7 +17,7 @@ language sql stable security definer set search_path = public as $$
     select p.id, p.codigo, p.estado, p.modo, p.total, p.creado, t.nombre as tienda, t.slug
       from public.pedidos p join public.tiendas t on t.id = p.tienda_id
      where p.codigo = any (
-       select c from unnest(coalesce(p_codigos, '{}'::text[])[1:20]) c where c ~ '^[A-Za-z0-9]{16,32}$')
+       select c from unnest((coalesce(p_codigos, '{}'::text[]))[1:20]) c where c ~ '^[A-Za-z0-9]{16,32}$')
   ) x;
 $$;
 
@@ -28,7 +28,7 @@ begin
   if v is null then return 0; end if;
   update public.pedidos set cuenta_id = v
    where cuenta_id is null and codigo = any (
-     select c from unnest(coalesce(p_codigos, '{}'::text[])[1:20]) c where c ~ '^[A-Za-z0-9]{16,32}$');
+     select c from unnest((coalesce(p_codigos, '{}'::text[]))[1:20]) c where c ~ '^[A-Za-z0-9]{16,32}$');
   get diagnostics n = row_count;
   return n;
 end $$;
