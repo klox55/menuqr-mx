@@ -5,6 +5,14 @@ Para una entrega nueva: sube `VERSION` en `api.js`, actualiza `NOVEDADES` y agre
 
 Formato: **mayor.menor.parche** — mayor = cambio grande de la plataforma, menor = funciones nuevas, parche = correcciones.
 
+## 1.6.0 — diciembre 2026
+- Mi sitio: 5 estructuras que cambian el acomodo de la página (Clásica, Revista, Capítulos con índice y barra de avance, Mosaico tipo bento y Menú lateral). Se combinan con cualquiera de los 5 diseños de colores.
+- Mi sitio: los cambios ya no se guardan solos. Barra con "Guardar cambios" y "Descartar", y aviso al salir sin guardar.
+- Mi sitio: sección "Código HTML" para casos especiales. Se muestra en una caja aislada (sandbox) sin acceso a la cuenta ni al resto de la página. El súper admin la puede apagar por tienda o en todas.
+- Premio de la mascota configurable: % de descuento, un producto gratis o 2x1 en un producto. El carrito avisa si falta agregar el producto.
+- Opiniones: el dueño puede ocultar una encuesta (deja de contar en el promedio) o borrarla, y borrar reseñas de productos.
+- Requiere la migración 21 en Supabase.
+
 ## 1.5.0 — diciembre 2026
 - Mascota: el cliente la puede arrastrar (nunca tapa "Ver mi pedido") y esconder con la ✕ (regresa a los 5 minutos). Sin el resaltado azul al tocarla en el celular.
 - Juego "¡Atrápame!": tocar a la mascota 5 veces en 15 segundos mientras salta cada vez más rápido. Se puede salir cuando quieras.

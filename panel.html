@@ -289,6 +289,7 @@ body.solo-precios [data-borrar-p],body.solo-precios [data-borrar-c],body.solo-pr
 .op-lista{display:grid;gap:8px}.op-item{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--soft);display:grid;gap:4px}
 .op-item p{margin:2px 0}.op-item.baja{border-left:5px solid var(--mal);background:#fff6f4}.op-item.oculta{opacity:.6}
 .op-item .btn.texto{justify-self:start}
+.op-acc{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}.op-acc small{flex-basis:100%}.btn.texto.peligro-t{color:var(--mal)}
 @media(max-width:520px){.op-top{grid-template-columns:1fr}}
 /* Funciones apagadas por el súper admin */
 .sin-f-ia .ia-box,.sin-f-regalos #fLealtad,.sin-f-mesas #fMesas{display:none!important}
@@ -418,6 +419,16 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--vio);box
 .st-pl small{color:var(--mute);font-size:12px;line-height:1.3}
 .st-mini{display:grid;grid-template-columns:1fr 1fr;gap:4px;height:54px;border-radius:10px;padding:6px;border:1px solid rgba(0,0,0,.08)}
 .st-mini i{border-radius:5px}.st-mini i:first-child{grid-column:1/3}
+.st-esq{display:grid;gap:3px;height:54px;border-radius:10px;padding:5px;background:var(--bg);border:1px solid var(--line)}
+.st-esq i{border-radius:3px;background:color-mix(in srgb,var(--vio) 22%,transparent)}
+.st-esq i:first-child{background:color-mix(in srgb,var(--vio) 55%,transparent)}
+.st-esq-clasica{grid-template-rows:2fr 1fr 1fr}.st-esq-clasica i:nth-child(n+4){display:none}
+.st-esq-revista{grid-template-columns:1fr 1fr;grid-template-rows:2fr 1fr 1fr}.st-esq-revista i:nth-child(2){background:color-mix(in srgb,var(--vio) 35%,transparent)}.st-esq-revista i:nth-child(3),.st-esq-revista i:nth-child(4){grid-column:2}.st-esq-revista i:nth-child(5){display:none}
+.st-esq-revista i:nth-child(3){grid-row:2}.st-esq-revista i:nth-child(4){grid-row:3}
+.st-esq-capitulos{grid-template-columns:1fr 6px}.st-esq-capitulos i:first-child{grid-row:1/3}.st-esq-capitulos i:nth-child(2),.st-esq-capitulos i:nth-child(3){border-radius:50%;height:6px;align-self:center}.st-esq-capitulos i:nth-child(n+4){display:none}
+.st-esq-mosaico{grid-template-columns:1.3fr 1fr 1fr;grid-template-rows:1fr 1fr}.st-esq-mosaico i:first-child{grid-row:1/3}
+.st-esq-lateral{grid-template-columns:1fr 3fr;grid-template-rows:1fr 1fr 1fr}.st-esq-lateral i:first-child{grid-row:1/4}.st-esq-lateral i:nth-child(5){display:none}
+.st-codigo{font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;tab-size:2;white-space:pre}
 .st-bloque{border:1px solid var(--line);border-radius:14px;padding:2px 12px;margin:8px 0;background:var(--bg)}
 .st-bloque summary{cursor:pointer;padding:12px 0}
 .st-dentro{display:grid;gap:10px;padding-bottom:12px}
@@ -1676,6 +1687,9 @@ function vistaSitio(){
         ${b.modo === "elegir" ? `<div class="ms-recs" style="margin-top:8px">${plats.map(x => `<label class="switch"><input type="checkbox" data-sitio-pid="${esc(x.id)}" data-i="${i}"${(b.pids || []).map(String).includes(String(x.id)) ? " checked" : ""}> ${esc((x.nombre && x.nombre.es) || "")}</label>`).join("")}</div>` : ""}`;
       case "horario": case "ubicacion": return `${tit("Visítanos")}<p class="mute" style="margin:4px 0 0">Tomamos tu horario, dirección, mapa y WhatsApp de <b>Mi tienda</b>.</p>`;
       case "redes": return `${tit("Síguenos")}<p class="mute" style="margin:4px 0 0">Tomamos tus redes y tu WhatsApp de <b>Mi tienda</b>.</p>`;
+      case "html": return SITIO.htmlOn(tienda) ? `${tit()}<label>Código HTML<textarea class="st-codigo" data-p="${p}.codigo" rows="10" maxlength="20000" spellcheck="false" autocapitalize="off" placeholder="&lt;div style=&quot;text-align:center&quot;&gt;&lt;h3&gt;¡Reserva tu mesa!&lt;/h3&gt;&lt;/div&gt;">${esc(b.codigo || "")}</textarea></label>
+        <p class="mute" style="font-size:13px;margin:6px 0 0">🔒 Se muestra en una caja aislada: puede usar estilos y scripts, pero no puede leer tu cuenta, tus datos ni el resto de tu página. Los enlaces se abren en otra pestaña.</p>`
+        : `<p class="err" style="margin:4px 0 0">🔒 La plataforma apagó las secciones de código en tu tienda. Esta sección no se muestra.</p>`;
       case "hechos": return `${tit("¿De qué está hecho?")}<p class="mute" style="margin:4px 0 0">Muestra las capas que armas en <b>Mascota → ¿De qué está hecho?</b>${h.hechos.productos.length ? "" : " (todavía no armas ninguno)"}.</p>`;
     }
     return "";
@@ -1685,13 +1699,16 @@ function vistaSitio(){
       <div class="st-dentro"><div class="ms-bcab"><p class="st-pista">💡 ${esc(S[1])}</p>${mover("historia.bloques." + i)}</div>${campos(b, i)}</div></details>`; };
   const nombres = ["Mi sitio", "Nosotros", "Conócenos", "Nuestra historia"];
   cuerpo.innerHTML = `<div class="caja"><h2>🌐 Mi sitio</h2>
-      <p class="mute" style="margin-top:0">Tu página web: elige un diseño, agrega secciones y míralo en vivo. Se abre desde el pie de tu menú y desde la ventanita de la mascota. Todo se guarda solo.</p>
+      <p class="mute" style="margin-top:0">Tu página web: elige un diseño, agrega secciones y míralo en vivo. Se abre desde el pie de tu menú y desde la ventanita de la mascota. Tus clientes ven los cambios hasta que tocas Guardar cambios.</p>
       ${eM === "super" || eM === "plan" ? `<p class="err">🔒 ${eM === "plan" ? "Mi sitio está incluido en el Plan de Pago." : "La plataforma apagó esta función en tu tienda."}</p>`
         : `<div class="fun-lista"><label class="fun-t"><input type="checkbox" data-pref="mascota"${!(tienda.preferencias && (tienda.preferencias.off || []).includes("mascota")) ? " checked" : ""}><span><b>Publicar Mi sitio y la mascota</b><small>Si no quieres a la mascota flotando en el menú, apágala en Mascota → "Mostrar la mascota flotando".</small></span></label></div>`}
       <div class="grid" style="margin-top:12px">${inp("historia.seccion", "Nombre de la sección", 'maxlength="30" placeholder="Nuestra historia"')}</div>
       <div class="ms-sug" style="margin-top:6px"><span class="mute">Ideas:</span>${nombres.map(n => `<button type="button" class="chip-ing" data-acc="nombre" data-n="${esc(n)}">${esc(n)}</button>`).join("")}</div>
       <p style="margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap"><a class="btn sec chico" href="${esc(urlNosotros())}" target="_blank" rel="noopener">Abrir mi sitio ↗</a><button type="button" class="btn sec chico" data-acc="copiar-sitio">🔗 Copiar enlace</button></p></div>
     <div class="ms-dos st-dos"><div class="ms-izq">
+      <div class="caja"><h2>🧱 Estructura</h2>
+        <p class="mute" style="margin:-4px 0 10px;font-size:14px">Cambia cómo se acomoda tu página. Se combina con cualquier diseño de colores.</p>
+        <div class="st-plantillas st-estructuras">${Object.entries(SITIO.ESTRUCTURAS).map(([k, x]) => `<button type="button" class="st-pl" data-estructura="${k}" aria-pressed="${SITIO.estructuraDe(h) === k}"><span class="st-esq st-esq-${k}" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><b>${esc(x.nombre)}</b><small>${esc(x.desc)}</small></button>`).join("")}</div></div>
       <div class="caja"><h2>🎨 Diseño</h2>
         <div class="st-plantillas">${Object.entries(SITIO.PLANTILLAS).map(([k, x]) => `<button type="button" class="st-pl" data-plantilla="${k}" aria-pressed="${pl === k}"><span class="st-mini" style="background:${x.muestra[2]}"><i style="background:${x.muestra[0]}"></i><i style="background:${x.muestra[1]}"></i><i style="background:${x.muestra[1]}"></i></span><b>${esc(x.nombre)}</b><small>${esc(x.desc)}</small></button>`).join("")}</div>
         <label class="switch largo" style="margin-top:12px"><input type="checkbox" data-p="historia.animaciones"${h.animaciones !== false ? " checked" : ""}> ✨ Animaciones al bajar (portada animada y fotos con zoom suave)</label>
@@ -1704,7 +1721,7 @@ function vistaSitio(){
         <p class="mute" style="margin:0 0 8px">Tócala para editarla; ordénalas con ▲▼. Cada una trae una idea de qué escribir.</p>
         <div class="st-bloques">${h.bloques.map(bloqueHTML).join("") || `<p class="mute">Todavía no tienes secciones. Usa "Armar mi sitio" o agrégalas abajo.</p>`}</div>
         <p class="lbl" style="margin:14px 0 4px;font-weight:600;font-size:13px;color:var(--mute)">Agregar sección</p>
-        <div class="ms-sug" style="margin-top:0">${Object.entries(SITIO.SECCIONES).map(([k, v]) => `<button type="button" class="chip-ing" data-acc="seccion" data-t="${k}">+ ${esc(v[0])}</button>`).join("")}</div></div>
+        <div class="ms-sug" style="margin-top:0">${Object.entries(SITIO.SECCIONES).filter(([k]) => k !== "html" || SITIO.htmlOn(tienda)).map(([k, v]) => `<button type="button" class="chip-ing" data-acc="seccion" data-t="${k}">+ ${esc(v[0])}</button>`).join("")}</div></div>
     </div><div class="ms-der st-der"><div class="caja st-previa-caja"><h2>Vista previa <span class="seg st-dev" role="group" aria-label="Ver como"><button type="button" data-dev="cel" aria-pressed="${ST.dev === "cel"}">📱 Celular</button><button type="button" data-dev="pc" aria-pressed="${ST.dev === "pc"}">💻 Computadora</button></span></h2>
       <div class="st-previa" id="stPrevia"><iframe id="stFrame" title="Vista previa de Mi sitio" src="nosotros.html?t=${encodeURIComponent(tienda.slug)}&previa=1"></iframe></div>
       <p class="mute" style="font-size:12.5px;margin:8px 0 0">Así se verá. Tus clientes lo ven hasta que tocas <b>Guardar cambios</b>.</p></div></div></div>
@@ -1741,6 +1758,7 @@ function vistaSitio(){
   };
   cuerpo.onclick = e => {
     const dv = e.target.closest("[data-dev]"); if (dv) { ST.dev = dv.dataset.dev; localStorage.setItem("sitio-dev", ST.dev); cuerpo.querySelectorAll("[data-dev]").forEach(x => x.setAttribute("aria-pressed", x === dv)); ajustar(); return; }
+    const te = e.target.closest("[data-estructura]"); if (te) { MS.historia.estructura = te.dataset.estructura; cuerpo.querySelectorAll("[data-estructura]").forEach(x => x.setAttribute("aria-pressed", x === te)); cambio(); return; }
     const tp = e.target.closest("[data-plantilla]"); if (tp) { MS.historia.plantilla = tp.dataset.plantilla; cuerpo.querySelectorAll("[data-plantilla]").forEach(x => x.setAttribute("aria-pressed", x === tp)); cambio(); return; }
     const b = e.target.closest("[data-acc]"); if (!b) return;
     const a = b.dataset.acc, ruta = b.dataset.ruta;
@@ -1752,7 +1770,7 @@ function vistaSitio(){
     if (a === "ejemplo") {
       if (MS.historia.bloques.length && !confirm("Esto reemplaza tus secciones actuales por un sitio de ejemplo. ¿Seguimos?")) return;
       const ej = SITIO.ejemplo(document.getElementById("stGiro").value, { ...tienda, historia: MS.historia }, plats.map(p => ({ id: p.id, foto: p.foto, disponible: p.disponible })));
-      MS.historia.bloques = ej.bloques; MS.historia.plantilla = ej.plantilla; if (!MS.historia.seccion) MS.historia.seccion = "Mi sitio"; ST.abierto = 0;
+      MS.historia.bloques = ej.bloques; MS.historia.plantilla = ej.plantilla; MS.historia.estructura = ej.estructura; if (!MS.historia.seccion) MS.historia.seccion = "Mi sitio"; ST.abierto = 0;
       ST.sucio = true; repintar(); previa(); toast("¡Listo! Revísalo y toca Guardar cambios cuando te guste ✓"); return;
     }
     if (a === "seccion") { if (MS.historia.bloques.length >= 30) return toast("Máximo 30 secciones", true);
@@ -1866,8 +1884,11 @@ function vistaMascota(){
         <p class="mute" style="margin:0 0 6px">Es secreto: no se anuncia. El cliente lo descubre al ganar "¡Atrápame!" o al jugar varias veces con la mascota. Hay uno por cliente (por teléfono y por cuenta), vence a los 30 días y se descuenta solo en su pedido. También lo puedes validar en <b>Caja</b>.</p>
         ${chS("mascota.premio.on", "Dar un cupón sorpresa", "", "msc_premio", false)}
         ${m.premio && m.premio.on ? `<div class="grid">
-          <label>Descuento<select data-p="mascota.premio.pct" data-num>${[5, 10, 15, 20, 25, 30].map(n => `<option value="${n}"${(+((m.premio || {}).pct) || 10) === n ? " selected" : ""}>${n}%</option>`).join("")}</select></label>
+          <label>Qué se gana<select data-p="mascota.premio.tipo">${[["descuento", "💸 Un % de descuento"], ["producto", "🎁 Un producto gratis"], ["2x1", "✌️ 2x1 en un producto"]].map(([k, v]) => `<option value="${k}"${((m.premio || {}).tipo || "descuento") === k ? " selected" : ""}>${v}</option>`).join("")}</select></label>
+          ${((m.premio || {}).tipo || "descuento") === "descuento" ? `<label>Descuento<select data-p="mascota.premio.pct" data-num>${[5, 10, 15, 20, 25, 30].map(n => `<option value="${n}"${(+((m.premio || {}).pct) || 10) === n ? " selected" : ""}>${n}%</option>`).join("")}</select></label>`
+            : `<label>Producto<select data-p="mascota.premio.pid"><option value="">Elige un producto…</option>${plats.filter(x => x.disponible !== false || String(x.id) === String(m.premio.pid)).map(x => `<option value="${esc(x.id)}"${String(x.id) === String(m.premio.pid || "") ? " selected" : ""}>${esc((x.nombre && x.nombre.es) || "")} · $${esc(x.precio)}</option>`).join("")}</select></label>`}
           <label>Jugueteos para descubrirlo<select data-p="mascota.premio.toques" data-num>${[4, 6, 8, 10, 15].map(n => `<option value="${n}"${(+((m.premio || {}).toques) || 6) === n ? " selected" : ""}>${n} veces</option>`).join("")}</select></label></div>
+          ${(m.premio.tipo === "producto" || m.premio.tipo === "2x1") && !plats.some(x => String(x.id) === String(m.premio.pid || "")) ? `<p class="err" style="margin:4px 0 8px;font-size:14px">Elige el producto. Mientras no elijas uno, el premio será de ${+(m.premio.pct) || 10}% de descuento.</p>` : (m.premio.tipo === "producto" || m.premio.tipo === "2x1") ? `<p class="mute" style="margin:4px 0 8px;font-size:13px">${m.premio.tipo === "2x1" ? "Al llevar 2, una pieza sale gratis (una vez)." : "Una pieza gratis al pedirla (una vez)."} Los extras u opciones que elija se cobran normal.</p>` : ""}
           ${chS("mascota.premio.pista", "🤫 Dar una pista sutil", "Un mensajito que invita a jugar sin decir qué se gana.", "msc_pista")}
           ${inp("mascota.premio.pista_txt", "Texto de la pista (opcional)", `maxlength="160" placeholder="${esc(MASCOTA.DEF.es[m.juego !== false ? "pistaJuego" : "pista"])}"`)}
           <p class="mute" id="msPremios" style="font-size:13px;margin:8px 0 0"></p>` : ""}</div>
@@ -1928,7 +1949,7 @@ function vistaMascota(){
     rutaSet(MS, el.dataset.p, v); guardarMascota();
     if (el.dataset.p.startsWith("mascota.")) armarFig();
     // Cambios que cambian lo que se ve en la sección
-    if (/^mascota\.(recomendar|accesorio|juego|premio\.on)$|\.forma$|\.capas\.\d+\.i$/.test(el.dataset.p) || (el.tagName === "INPUT" && el.type === "url" && /\.(fotos\.\d+|imagen|portada|url|foto)$/.test(el.dataset.p) && el.closest(".foto-campo"))) {
+    if (/^mascota\.(recomendar|accesorio|juego|premio\.on|premio\.tipo|premio\.pid)$|\.forma$|\.capas\.\d+\.i$/.test(el.dataset.p) || (el.tagName === "INPUT" && el.type === "url" && /\.(fotos\.\d+|imagen|portada|url|foto)$/.test(el.dataset.p) && el.closest(".foto-campo"))) {
       const d = el.closest("details.ms-prod"); MS.abierto = d ? +d.dataset.k : MS.abierto;
       if (el.type !== "url") repintar();
     }
@@ -1942,8 +1963,9 @@ function vistaMascota(){
     if (a === "saludo") { const h2 = new Date().getHours(), mo = h2 >= 5 && h2 < 12 ? "manana" : h2 < 19 ? "tarde" : "noche"; const s = (MS.mascota.saludos || {})[mo]; return decir(MASCOTA.ponNombre(s && s.trim() ? s : MASCOTA.DEF.es[mo === "manana" && MS.mascota.tipo === "cafe" ? "cafeManana" : mo], "Ana")); }
     if (a === "ventana") return MASCOTA.abrirHistoria(ctxPrev());
     if (a === "ir-sitio") { guardarMascota(true); tab = "sitio"; return pintar(); }
-    if (a === "premio") return MASCOTA.mostrarPremio(ctxPrev(), MS.mascota, { codigo: "DEMO" + (MASCOTA.premioPct(ctxPrev().tienda) || 10), pct: MASCOTA.premioPct(ctxPrev().tienda) || 10, vence: null }, false);
-    if (a === "juego") return MASCOTA.atrapame(ctxPrev(), MS.mascota, MS.mascota.sonido === true).then(g => { const pc = MASCOTA.premioPct(ctxPrev().tienda); if (g && pc) MASCOTA.mostrarPremio(ctxPrev(), MS.mascota, { codigo: "DEMO" + pc, pct: pc, vence: null }, false); else if (g) decir(MASCOTA.DEF.es.campeon); });
+    const demoPr = () => MASCOTA.premioDemo(ctxPrev().tienda, pid => { const x = plats.find(y => String(y.id) === String(pid)); return x && x.nombre && x.nombre.es; });
+    if (a === "premio") return MASCOTA.mostrarPremio(ctxPrev(), MS.mascota, demoPr(), false);
+    if (a === "juego") return MASCOTA.atrapame(ctxPrev(), MS.mascota, MS.mascota.sonido === true).then(g => { const pc = MASCOTA.premioPct(ctxPrev().tienda); if (g && pc) MASCOTA.mostrarPremio(ctxPrev(), MS.mascota, demoPr(), false); else if (g) decir(MASCOTA.DEF.es.campeon); });
     if (a === "armar") {
       const r = { nombre: tienda.nombre, anio: MS.historia.anio, inicio: document.getElementById("hqInicio").value, unico: document.getElementById("hqUnico").value, quien: document.getElementById("hqQuien").value, mensaje: document.getElementById("hqMsj").value };
       const txt = MASCOTA.armarTexto(r); if (MS.historia.resumen && !confirm("¿Reemplazar el texto que ya tienes?")) return;
@@ -2660,17 +2682,17 @@ async function vistaCaja(){
   function pintarPremio(u){
     const a = u.canjeado_en ? alerta("mal", `✗ Este cupón sorpresa ya se usó el ${fecha(u.canjeado_en)}${u.pedido_id ? ` en el pedido #${u.pedido_id}` : ""}.`)
       : u.vencido ? alerta("mal", `✗ Este cupón sorpresa venció el ${fecha(u.vence)}.`)
-      : alerta("ok", `✓ Cupón sorpresa válido: <b>${u.pct}% de descuento</b>. Aplícalo a la cuenta y toca <b>Canjear</b>.`);
-    res.innerHTML = `${a}<div class="caja"><h2>🎁 Cupón sorpresa de la mascota</h2><div class="regalo"><span><b>${u.pct}% de descuento</b><br><code>${esc(u.codigo)}</code></span>
-      ${!u.canjeado_en && !u.vencido ? `<button class="btn chico" type="button" data-premio="${esc(u.id)}" data-pct="${u.pct}">Canjear</button>` : ""}<small>Lo ganó jugando con la mascota · ${fecha(u.creado)}${u.vence ? " · vence el " + fecha(u.vence) : ""}</small></div></div>`;
+      : alerta("ok", `✓ Cupón sorpresa válido: <b>${esc(MASCOTA.premioTexto(u, false))}</b>. Aplícalo a la cuenta y toca <b>Canjear</b>.`);
+    res.innerHTML = `${a}<div class="caja"><h2>🎁 Cupón sorpresa de la mascota</h2><div class="regalo"><span><b>${esc(MASCOTA.premioTexto(u, false))}</b><br><code>${esc(u.codigo)}</code></span>
+      ${!u.canjeado_en && !u.vencido ? `<button class="btn chico" type="button" data-premio="${esc(u.id)}" data-txt="${esc(MASCOTA.premioTexto(u, false))}">Canjear</button>` : ""}<small>Lo ganó jugando con la mascota · ${fecha(u.creado)}${u.vence ? " · vence el " + fecha(u.vence) : ""}</small></div></div>`;
   }
   res.onclick = async e => {
     const bp = e.target.closest("[data-premio]");
     if (bp) {
-      if (!confirm(`¿Marcar como usado este cupón de ${bp.dataset.pct}%? Ya no se podrá volver a usar.`)) return;
+      if (!confirm(`¿Marcar como usado este cupón (${bp.dataset.txt})? Ya no se podrá volver a usar.`)) return;
       bp.disabled = true; const { error } = await sb.rpc("caja_canjear_premio", { p_premio: bp.dataset.premio });
       if (error) { bp.disabled = false; toast(errCaja(error), true); return; }
-      toast("Cupón canjeado ✓"); res.innerHTML = alerta("ok", `✓ Listo: el cupón de ${bp.dataset.pct}% quedó marcado como usado.`); return;
+      toast("Cupón canjeado ✓"); res.innerHTML = alerta("ok", `✓ Listo: el cupón (${esc(bp.dataset.txt)}) quedó marcado como usado.`); return;
     }
     const bc = e.target.closest("[data-canjear]"), bv = e.target.closest("[data-visita]");
     if (bc) {
@@ -3380,7 +3402,7 @@ async function vistaOpiniones(){
   const r = data.resumen || {}, est = r.estrellas || [0, 0, 0, 0, 0], max = Math.max(1, ...est);
   const estr = n => n == null ? "—" : `${Number(n).toFixed(1)} ★`;
   const nom = x => (x && (x.es || x)) || "";
-  const eOp = API.funEstado(tienda, "opiniones"), opPrendida = eOp === "on";
+  const eOp = API.funEstado(tienda, "opiniones"), opPrendida = eOp === "on", verOcultas = localStorage.getItem("op-ver-ocultas") === "1";
   cuerpo.innerHTML = `<div class="caja" id="opMostrar"><h2>Encuestas y calificaciones</h2>
       <label class="switch largo"><input type="checkbox" data-pref="opiniones"${eOp !== "pref" ? " checked" : ""}${eOp === "super" || eOp === "plan" ? " disabled" : ""}><span>Pedir la encuesta de satisfacción y calificar productos</span></label>
       <label class="switch largo"><input type="checkbox" id="opOn"${tienda.resenas_activas !== false ? " checked" : ""}${opPrendida ? "" : " disabled"}><span>Mostrar las calificaciones de los productos en mi menú</span></label>
@@ -3393,19 +3415,31 @@ async function vistaOpiniones(){
 
     ${(data.productos || []).length ? `<div class="caja"><h2>Ranking de productos</h2><div class="tabla"><table><thead><tr><th>#</th><th>Producto</th><th>Calificación</th><th>Opiniones</th></tr></thead><tbody>
       ${data.productos.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(nom(x.nombre))}</td><td>${"★".repeat(Math.round(x.prom))} <b>${Number(x.prom).toFixed(1)}</b></td><td>${x.n}</td></tr>`).join("")}</tbody></table></div></div>` : ""}
-    ${(data.encuestas || []).length ? `<div class="caja"><h2>Encuestas recientes</h2><div class="op-lista">${data.encuestas.map(e => `<div class="op-item${e.estrellas <= 2 ? " baja" : ""}"><div><b>${"⭐".repeat(e.estrellas)}</b> · ${esc(e.nombre || "Cliente")} · <span class="mute">Pedido #${e.pedido_id} · ${horaCorta(e.creado)}</span></div>
+    ${(data.encuestas || []).length ? `<div class="caja" id="opEncuestas"><h2>Encuestas recientes</h2>
+      ${esDueno() ? `<p class="mute" style="margin-top:-4px;font-size:14px">Puedes ocultar una encuesta (deja de contar en tu promedio) o borrarla para siempre.${data.ocultas ? ` <label class="switch" style="display:inline-flex;margin-left:6px"><input type="checkbox" id="opVerOcultas"${verOcultas ? " checked" : ""}> Ver las ${data.ocultas} oculta${data.ocultas === 1 ? "" : "s"}</label>` : ""}</p>` : ""}
+      <div class="op-lista">${data.encuestas.filter(e => verOcultas || !e.oculta).map(e => `<div class="op-item${e.estrellas <= 2 ? " baja" : ""}${e.oculta ? " oculta" : ""}"><div><b>${"⭐".repeat(e.estrellas)}</b> · ${esc(e.nombre || "Cliente")} · <span class="mute">Pedido #${e.pedido_id} · ${horaCorta(e.creado)}</span></div>
         ${[["Sabor", e.sabor], ["Tiempo", e.tiempo], ["Atención", e.atencion]].filter(x => x[1]).length ? `<small class="mute">${[["Sabor", e.sabor], ["Tiempo", e.tiempo], ["Atención", e.atencion]].filter(x => x[1]).map(([n, v]) => n + " " + v + "★").join(" · ")}</small>` : ""}
-        ${e.comentario ? `<p>"${esc(e.comentario)}"</p>` : ""}${e.estrellas <= 2 && e.tel ? `<a class="wa-btn" style="width:max-content;justify-self:start;align-self:flex-start" href="${esc(waCliente(e.tel, "Hola " + (e.nombre || "").split(" ")[0] + ", gracias por tu opinión sobre tu pedido en " + tienda.nombre + ". Lamentamos que no haya sido lo que esperabas. ¿Nos cuentas qué pasó para mejorar?"))}" target="_blank" rel="noopener">💬 Dar seguimiento</a>` : ""}</div>`).join("")}</div></div>` : ""}
+        ${e.comentario ? `<p>"${esc(e.comentario)}"</p>` : ""}${e.estrellas <= 2 && e.tel ? `<a class="wa-btn" style="width:max-content;justify-self:start;align-self:flex-start" href="${esc(waCliente(e.tel, "Hola " + (e.nombre || "").split(" ")[0] + ", gracias por tu opinión sobre tu pedido en " + tienda.nombre + ". Lamentamos que no haya sido lo que esperabas. ¿Nos cuentas qué pasó para mejorar?"))}" target="_blank" rel="noopener">💬 Dar seguimiento</a>` : ""}
+        ${esDueno() ? `<span class="op-acc">${e.oculta ? `<small class="mute">Oculta: no cuenta en tu promedio</small>` : ""}<button type="button" class="btn texto" data-enc-ocultar="${e.id}" data-v="${e.oculta ? "0" : "1"}">${e.oculta ? "👁️ Volver a mostrar" : "🙈 Ocultar"}</button><button type="button" class="btn texto peligro-t" data-enc-borrar="${e.id}">🗑️ Borrar</button></span>` : ""}</div>`).join("") || `<p class="mute">Todas las encuestas de este periodo están ocultas.</p>`}</div></div>` : ""}
     ${(data.resenas || []).length ? `<div class="caja"><h2>Reseñas de productos</h2><div class="op-lista">${data.resenas.map(x => `<div class="op-item${x.oculta ? " oculta" : ""}"><div><b>${"⭐".repeat(x.estrellas)}</b> · ${esc(nom(x.producto))}${x.opcion ? ` <span class="mute">(${esc(x.opcion)})</span>` : ""}</div>
         <small class="mute">${esc(x.nombre || "Cliente")} · ${horaCorta(x.creado)}${x.oculta ? " · oculta en el menú" : ""}</small>${x.comentario ? `<p>"${esc(x.comentario)}"</p>` : ""}
-        <button type="button" class="btn texto" data-ocultar="${x.id}" data-v="${x.oculta ? "0" : "1"}">${x.oculta ? "👁️ Volver a mostrar" : "🙈 Ocultar en el menú"}</button></div>`).join("")}</div></div>` : ""}`;
+        <span class="op-acc"><button type="button" class="btn texto" data-ocultar="${x.id}" data-v="${x.oculta ? "0" : "1"}">${x.oculta ? "👁️ Volver a mostrar" : "🙈 Ocultar en el menú"}</button>${esDueno() ? `<button type="button" class="btn texto peligro-t" data-res-borrar="${x.id}">🗑️ Borrar</button>` : ""}</span></div>`).join("")}</div></div>` : ""}`;
   document.getElementById("opDias").onchange = e => { localStorage.setItem("dias-opiniones", e.target.value); vistaOpiniones(); };
   document.getElementById("opOn").onchange = async e => {
     const r = await sb.from("tiendas").update({ resenas_activas: e.target.checked }).eq("id", tienda.id).select().single();
     if (r.error) { e.target.checked = !e.target.checked; return toast(r.error.message, true); }
     Object.assign(tienda, r.data); toast(e.target.checked ? "Las estrellas se ven en tu menú ✓" : "Estrellas ocultas en tu menú ✓");
   };
-  cuerpo.onclick = async e => { const b = e.target.closest("[data-ocultar]"); if (!b) return; b.disabled = true;
+  const vo = document.getElementById("opVerOcultas"); if (vo) vo.onchange = () => { localStorage.setItem("op-ver-ocultas", vo.checked ? "1" : "0"); vistaOpiniones(); };
+  const falta21 = m => /tienda_encuesta|tienda_resena_borrar|Could not find/.test(m) ? "Falta correr la migración 21 en Supabase." : m;
+  cuerpo.onclick = async e => {
+    const eo = e.target.closest("[data-enc-ocultar]"), eb = e.target.closest("[data-enc-borrar]"), rb = e.target.closest("[data-res-borrar]");
+    if (eo) { eo.disabled = true; const r = await sb.rpc("tienda_encuesta_ocultar", { p_id: +eo.dataset.encOcultar, p_oculta: eo.dataset.v === "1" });
+      if (r.error) { eo.disabled = false; return toast(falta21(r.error.message), true); } toast(eo.dataset.v === "1" ? "Encuesta oculta ✓" : "Encuesta visible otra vez ✓"); return vistaOpiniones(); }
+    if (eb || rb) { if (!confirm(eb ? "¿Borrar esta encuesta para siempre? Ya no se podrá recuperar." : "¿Borrar esta reseña para siempre? Ya no se podrá recuperar.")) return;
+      const x = eb || rb; x.disabled = true; const r = await sb.rpc(eb ? "tienda_encuesta_borrar" : "tienda_resena_borrar", { p_id: +(eb ? eb.dataset.encBorrar : rb.dataset.resBorrar) });
+      if (r.error) { x.disabled = false; return toast(falta21(r.error.message), true); } toast("Borrada ✓"); return vistaOpiniones(); }
+    const b = e.target.closest("[data-ocultar]"); if (!b) return; b.disabled = true;
     const r = await sb.rpc("tienda_resena_ocultar", { p_id: +b.dataset.ocultar, p_oculta: b.dataset.v === "1" });
     if (r.error) { b.disabled = false; return toast(r.error.message, true); } vistaOpiniones(); };
 }

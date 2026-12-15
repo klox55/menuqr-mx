@@ -80,7 +80,8 @@ window.API = (() => {
     ["msc_mensajes", "💬 Mensajes de la mascota", "Saludos, recomendaciones y avisos"], ["msc_arrastrar", "✋ Arrastrar la mascota", "El cliente la mueve de lugar"],
     ["msc_jugueteo", "🤸 Jugueteo", "Al dejarla presionada"], ["msc_sonido", "🔊 Sonido de la mascota", "Sonidos al jugar"],
     ["msc_ocultar", "🙈 Esconder la mascota", "Botón ✕; regresa a los 5 minutos"], ["msc_juego", "🎮 Juego ¡Atrápame!", "Tocarla 5 veces en 15 segundos"],
-    ["msc_premio", "🎁 Cupón sorpresa", "Descuento único por cliente al jugar"], ["msc_pista", "🤫 Pista del regalo", "Mensaje sutil que invita a jugar"]];
+    ["msc_premio", "🎁 Cupón sorpresa", "Descuento único por cliente al jugar"], ["msc_pista", "🤫 Pista del regalo", "Mensaje sutil que invita a jugar"],
+    ["sitio_html", "🧩 Código HTML en Mi sitio", "Secciones con código propio, aisladas del resto de la página"]];
   const PLAN_GRATIS_INCLUYE = ["pedidos"], LIMITE_GRATIS = 30;
   // Campaña de venta: mientras el súper admin no la prenda, nadie ve planes ni cobros y todos tienen todo incluido
   let COBRO = false;
@@ -128,13 +129,7 @@ window.API = (() => {
   };
   const pasosPedido = (cfg, modo) => ordenPasos(cfg, modo).filter(k => pasoOn(cfg, k));
   // Versión de la plataforma: súbela en cada entrega y anota los cambios en CAMBIOS.md (y aquí lo más visible).
-  const VERSION = "1.5.0";
-  const NOVEDADES = ["Mi sitio: tu página web con 5 diseños, secciones, sitio de ejemplo y vista previa", "Juego ¡Atrápame! y cupón sorpresa de la mascota", "Mascota que se arrastra y se esconde 5 minutos",
-    "Pedidos → Configuración y permisos nuevos para cajeros", "Historial con filtros por persona, tipo y fechas, con movimientos de pedidos", "Mensaje de un toque para pedir el comprobante de pago",
-    "Mascota de la tienda que saluda, recomienda y juega", "Nuestra historia: ventana y página completa por bloques",
-    "¿De qué está hecho?: capas animadas de café, hamburguesa, pizza y tacos", "Pedidos: buscador, corte de ventas y exportar a Excel, PDF o WhatsApp",
-    "Planes Gratis y Pago con 2 meses de prueba", "Comprobantes de pago por transferencia o link", "Calculadora de costos con descuentos",
-    "Estados del pedido y mensajes de un toque propios y ordenables", "Historial de estados en cada pedido", "Cuentas de caja con permisos",
-    "Clientes con cuenta: lealtad automática y \"Mis pedidos\"", "Promociones y paquetes en el encabezado del menú"];
+  const VERSION = "1.6.0";
+  const NOVEDADES = ["Mi sitio: 5 estructuras distintas (Clásica, Revista, Capítulos, Mosaico y Menú lateral)", "Mi sitio: guardar o descartar cambios y sección de código HTML", "Premio de la mascota: % de descuento, producto gratis o 2x1", "Opiniones: ocultar o borrar encuestas y reseñas"];
   return { VERSION, NOVEDADES, listo, slug, rpc, tema, esc, FUENTES: Object.keys(FUENTES), FUNCIONES, PARTES_MASCOTA, cobro, listoCobro, fOn, funEstado, planGratis, planInfo, LIMITE_GRATIS, PASOS_BASE, NOMBRE_PASO, pasoOn, nombrePaso, emojiPaso, extrasPedido, ordenPasos, pasosPedido };
 })();
