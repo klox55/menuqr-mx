@@ -65,6 +65,23 @@ img{display:block}
 .premio-c{display:flex;gap:10px;align-items:center;margin:8px 0 4px;padding:10px 12px;border:2px dashed var(--top);border-radius:14px;background:var(--papel);font-size:15px;cursor:pointer}
 .premio-c input{width:22px;height:22px;accent-color:var(--top);flex:none;margin:0}
 .desc-premio span:last-child{color:var(--top);font-weight:700}
+#rPin{letter-spacing:.6em;font-size:22px;font-weight:700;max-width:180px}
+#rPinCampo small{color:var(--mute);font-weight:400}
+.reg-cuenta{background:var(--soft);border-radius:12px;padding:10px 12px;margin:6px 0;font-size:14px}
+.cupones-c{margin:8px 0 4px;padding:10px 12px;border:2px dashed var(--top);border-radius:14px;background:var(--papel);display:grid;gap:6px}
+.cupones-c>b{font-size:15px}
+.cup-lista{display:grid;gap:6px}
+.cup-op{display:flex;gap:10px;align-items:center;border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 10px;cursor:pointer;font-size:14px;line-height:1.3}
+.cup-op input{width:20px;height:20px;accent-color:var(--top);flex:none;margin:0}
+.cup-op small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.cup-op.sel{border-color:var(--top);box-shadow:0 0 0 3px color-mix(in srgb,var(--top) 14%,transparent)}
+.cup-op.off{opacity:.55;cursor:default;background:var(--soft)}
+.cup-tengo summary{cursor:pointer;font-weight:700;color:var(--top);font-size:14px;min-height:32px;display:flex;align-items:center}
+.cup-fila{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:4px}
+.cup-fila input{border:1px solid var(--line);border-radius:12px;padding:8px 12px;font:inherit;font-size:16px;text-transform:uppercase;min-height:44px}
+.cup-fila .btn{min-height:44px;padding:6px 16px}
+.cup-msg{margin:0;font-size:13px;color:var(--mute)}.cup-msg:empty{display:none}
+.cta-cart li{align-items:center}.cta-cart small{display:block;color:var(--mute);font-size:12px;font-weight:400}
 .premio-falta{margin:0 0 6px;font-size:14px;color:var(--mute);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .btn-premio-add{border:1.5px solid var(--top);color:var(--top);background:transparent;border-radius:99px;padding:4px 12px;font:700 14px/1.2 inherit;cursor:pointer;min-height:34px}
 .hz-prod{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;border:1.5px solid var(--line);background:var(--papel);color:var(--cafe);border-radius:99px;padding:8px 14px;font:600 14px/1 var(--f-txt,Figtree),system-ui,sans-serif;cursor:pointer;min-height:40px}
@@ -570,8 +587,11 @@ body.estilo-carta .paso button{width:34px;height:34px}
   <header><h2 id="regTit"></h2><button class="cerrar" id="regCerrar" type="button" aria-label="Cerrar">×</button></header>
   <form id="regForm" novalidate>
     <p id="regIntro" style="margin:0 0 4px"></p>
-    <label class="campo"><span id="rNomTxt"></span><input id="rNom" maxlength="60" autocomplete="given-name" required></label>
-    <label class="campo"><span id="rCelTxt"></span><input id="rCel" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="14" placeholder="311 123 4567" required></label>
+    <p class="reg-cuenta" id="rCuentaYa" hidden></p>
+    <label class="campo" id="rNomCampo"><span id="rNomTxt"></span><input id="rNom" maxlength="60" autocomplete="given-name" required></label>
+    <label class="campo" id="rCelCampo"><span id="rCelTxt"></span><input id="rCel" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="14" placeholder="311 123 4567" required></label>
+    <label class="campo" id="rPinCampo" hidden><span id="rPinTxt"></span><input id="rPin" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password"><small id="rPinAyuda"></small></label>
+    <button type="button" class="link" id="rOlvide" data-cta="olvide" hidden></button>
     <div class="campo"><span id="rCumTxt"></span>
       <div class="fila"><select id="rDia" aria-label="Día" required></select><select id="rMes" aria-label="Mes" required></select></div>
     </div>
@@ -745,7 +765,9 @@ const premioVivo = () => !!(PREMIO && PREMIO.codigo && !PREMIO.usado && !PREMIO.
 const piezasDe = pid => pedido.filter(l => l.pid === pid).reduce((a, l) => a + l.cant, 0);
 const tipoPremio = () => PREMIO && todos[PREMIO.pid] ? MASCOTA.tipoPremio(PREMIO) : "descuento";
 const faltanPremio = () => { const tp = tipoPremio(); return tp === "descuento" ? 0 : Math.max(0, (tp === "2x1" ? 2 : 1) - piezasDe(PREMIO.pid)); };
-const descPremio = s => { if (!premioVivo() || !USAR_PREMIO) return 0; const tp = tipoPremio();
+// Un solo cupón por pedido: el sorpresa de la mascota, un código de la tienda o un regalo de la cuenta (CUPON, migración 24)
+let CUPON = null, CARTERA = [], CARTERA_TODAS = [], MSC_CLI = null;
+const descPremio = s => { if (CUPON) return descCodigo(s); if (!premioVivo() || !USAR_PREMIO) return 0; const tp = tipoPremio();
   if (tp === "descuento") return Math.round(s * PREMIO.pct) / 100;
   return faltanPremio() ? 0 : Math.min(s, precioDe(todos[PREMIO.pid])); };
 const textoPremio = en => MASCOTA.premioTexto({ ...PREMIO, tipo: tipoPremio(), producto: PREMIO.pid && todos[PREMIO.pid] ? (en ? todos[PREMIO.pid].nombre.en || todos[PREMIO.pid].nombre.es : todos[PREMIO.pid].nombre.es) : PREMIO.producto }, en);
@@ -778,7 +800,7 @@ function datosDeCuenta(f, pisar){
   if (Array.isArray(d.direcciones) && d.direcciones.length && (pisar || !(datos.direcciones || []).length)) datos.direcciones = d.direcciones;
   if (d.ubi && isFinite(d.ubi.lat) && isFinite(d.ubi.lng) && (pisar || !datos.ubi)) datos.ubi = { lat: +d.ubi.lat, lng: +d.ubi.lng };
 }
-function cerrarSesionLocal(){ CTA = null; try { localStorage.removeItem("menuqr-cuenta"); } catch (e) {} if (typeof pintaCtaTop === "function") pintaCtaTop(); if (typeof formEntrega === "function") { formEntrega(); } }
+function cerrarSesionLocal(){ CTA = null; try { LEAL = null; MSC_CLI = null; if (CUPON && CUPON.k === "regalo") CUPON = null; cargarCartera(); } catch (e) {} try { localStorage.removeItem("menuqr-cuenta"); } catch (e) {} if (typeof pintaCtaTop === "function") pintaCtaTop(); if (typeof formEntrega === "function") { formEntrega(); } }
 if (CTA && CTA.token && API.listo && !VISTA) {
   datosDeCuenta(CTA, false);
   API.rpc("cuenta_yo", { p_token: CTA.token }).then(f => {
@@ -1099,8 +1121,104 @@ function faltaGratis(n, s){
   if (!CON_GRATIS) return null;
   return ENVIO.regla === "monto" ? Math.max(0, Math.round((ENVIO.monto - s) * 100) / 100) : Math.max(0, ENVIO.piezas - n);
 }
+/* ---------- Cupones: códigos de la tienda y regalos (migración 24) ---------- */
+const CODS_K = "menuqr-codigos";   // códigos que se escribieron en este teléfono: [{slug, codigo}]
+const CUPONES_ON = PEDIDOS && API.listo && !VISTA && FON("promos");
+// ¿Por qué no se puede usar ahora? (null = sí). El servidor dice los fijos; aquí se suman la compra mínima y el modo de entrega.
+function motivoCupon(c, s){
+  if (!c || c.k === "regalo") return null;
+  if (c.motivo) return c.motivo;
+  if (c.minimo && (s ?? cuentas().s) < c.minimo) return "minimo";
+  if (c.tipo === "envio" && (modo !== "domicilio" || !ENVIO.activo)) return "solo_domicilio";
+  return null;
+}
+const descCodigo = s => { const c = CUPON; if (!c || c.k !== "codigo" || motivoCupon(c, s)) return 0;
+  return c.tipo === "pct" ? Math.round(s * Math.min(+c.valor, 100)) / 100 : c.tipo === "monto" ? Math.min(+c.valor, s) : 0; };
+const envioGratisCupon = () => !!(CUPON && CUPON.k === "codigo" && CUPON.tipo === "envio" && !motivoCupon(CUPON));
+const CUP_T = {
+  es: { tit: "🏷️ Tus cupones", sin: "Sin cupón", tengo: "¿Tienes un código?", aplicar: "Aplicar", ph: "Escribe tu código", buscando: "Revisando…", noExiste: "Ese código no existe en esta tienda.",
+        listo: c => `Listo: ${c} quedó guardado${CTA ? " en tu cuenta" : " en este teléfono"}.`, sorpresa: "Cupón sorpresa", regalo: "Regalo", conPedido: "Te lo entregan con tu pedido", incluido: "Incluido",
+        envio: "Envío gratis", pct: v => `${v}% de descuento`, monto: v => `${v} de descuento`, hasta: f => `Vence el ${f}`, falta: v => `te faltan ${v}`,
+        m: { pausado: "En pausa", aun_no: "Aún no empieza", vencido: "Ya venció", agotado: "Se agotó", solo_cuenta: "Solo con cuenta: entra o crea la tuya", ya_usado: "Ya lo usaste",
+             minimo: v => `Compra mínima ${v}`, solo_domicilio: "Solo para envío a domicilio", regalo: "Ese regalo ya no está disponible", no_existe: "Ese código ya no existe" } },
+  en: { tit: "🏷️ Your coupons", sin: "No coupon", tengo: "Have a code?", aplicar: "Apply", ph: "Type your code", buscando: "Checking…", noExiste: "That code doesn't exist at this store.",
+        listo: c => `Done: ${c} was saved${CTA ? " to your account" : " on this phone"}.`, sorpresa: "Surprise coupon", regalo: "Gift", conPedido: "Delivered with your order", incluido: "Included",
+        envio: "Free delivery", pct: v => `${v}% off`, monto: v => `${v} off`, hasta: f => `Expires ${f}`, falta: v => `${v} to go`,
+        m: { pausado: "Paused", aun_no: "Not active yet", vencido: "Expired", agotado: "All used up", solo_cuenta: "Account only: sign in or create one", ya_usado: "Already used",
+             minimo: v => `Minimum ${v}`, solo_domicilio: "Delivery orders only", regalo: "That gift is no longer available", no_existe: "That code no longer exists" } } };
+const textoCodigo = (c, en) => { const t = CUP_T[en ? "en" : "es"]; return c.descripcion || (c.tipo === "envio" ? t.envio : c.tipo === "pct" ? t.pct(+c.valor) : t.monto(dinero(+c.valor))); };
+function textoMotivo(c, s){
+  const t = CUP_T[lang], m = motivoCupon(c, s); if (!m) return "";
+  if (m === "minimo") { const sub = s ?? cuentas().s; return t.m.minimo(dinero(+c.minimo)) + (sub > 0 ? ` (${t.falta(dinero(Math.max(0, c.minimo - sub)))})` : ""); }
+  return t.m[m] || m;
+}
+const fechaDia = f => f ? new Date(String(f).slice(0, 10) + "T12:00:00").toLocaleDateString(lang === "en" ? "en-US" : "es-MX", { day: "numeric", month: "short" }) : "";
+const regalosCuenta = () => CTA && CUENTAS_ON && LEAL ? (LEAL.cupones || []).map(u => ({ k: "regalo", codigo: u.codigo, descripcion: u.descripcion, hasta: u.vence, tipo: u.tipo })) : [];
+const codigosLocales = () => store.get(CODS_K, []).filter(x => x && x.slug && x.codigo);
+function guardarCodigoLocal(cod){ const L = codigosLocales().filter(x => !(x.slug === SLUG && x.codigo === cod)); L.unshift({ slug: SLUG, codigo: cod }); store.set(CODS_K, L.slice(0, 30)); }
+const tokenCta = () => CTA && CTA.token && CUENTAS_ON ? CTA.token : null;
+const ponEnCartera = c => { CARTERA = [c, ...CARTERA.filter(x => x.codigo !== c.codigo)]; CARTERA_TODAS = [c, ...CARTERA_TODAS.filter(x => !(x.codigo === c.codigo && x.slug === c.slug))]; };
+// Carga la cartera: la de la cuenta (todas las tiendas) y los códigos escritos en este teléfono
+async function cargarCartera(){
+  if (!CUPONES_ON) return;
+  const tok = tokenCta();
+  if (tok) { try { const l = await API.rpc("cuenta_cartera", { p_token: tok, p_dispositivo: DISP }); if (Array.isArray(l)) { CARTERA_TODAS = l.map(c => ({ ...c, k: "codigo" })); CARTERA = CARTERA_TODAS.filter(c => c.slug === SLUG); } } catch (e) {} }
+  else { CARTERA = []; CARTERA_TODAS = []; }
+  const faltan = codigosLocales().filter(x => x.slug === SLUG && !CARTERA.some(c => c.codigo === x.codigo)).slice(0, 8);
+  await Promise.all(faltan.map(x => API.rpc("codigo_revisar", { p_slug: SLUG, p_codigo: x.codigo, p_token: tok, p_dispositivo: DISP })
+    .then(c => { if (c && c.codigo) ponEnCartera({ ...c, k: "codigo" }); }).catch(() => {})));
+  if (CUPON && CUPON.k === "codigo") { const n = CARTERA.find(c => c.codigo === CUPON.codigo); CUPON = n || null; }
+  pedidoUI();
+}
+// Escribir un código (o abrirlo de un link ?cupon=CODIGO)
+async function aplicarCodigo(cod, callado){
+  const t = CUP_T[lang], msg = x => { const e = $("cupMsg"); if (e && !callado) e.textContent = x; };
+  cod = String(cod || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); if (!cod) return;
+  msg(t.buscando);
+  let c = null; try { c = await API.rpc("codigo_revisar", { p_slug: SLUG, p_codigo: cod, p_token: tokenCta(), p_dispositivo: DISP }); } catch (e) { return msg(CT[lang].e.red); }
+  if (!c || c.error || !c.codigo) return msg(t.noExiste);
+  c = { ...c, k: "codigo" }; ponEnCartera(c); guardarCodigoLocal(c.codigo);
+  if (!c.motivo) { CUPON = c; USAR_PREMIO = false; }
+  pedidoUI(); msg(c.motivo ? textoMotivo(c) : t.listo(c.codigo));
+  return c;
+}
+// La caja de cupones del carrito: elige uno con un toque
+function cajaCupones(n){
+  const t = CUP_T[lang], en = lang === "en", s = cuentas().s, reg = regalosCuenta();
+  if (!PEDIDOS || !n || (!CUPONES_ON && !premioVivo() && !reg.length)) return "";
+  const elegido = CUPON ? CUPON.k + ":" + CUPON.codigo : premioVivo() && USAR_PREMIO ? "premio:" + PREMIO.codigo : "";
+  const op = (val, html, sub, off) => `<label class="cup-op${off ? " off" : ""}${val === elegido ? " sel" : ""}"><input type="radio" name="cupon" value="${esc(val)}"${val === elegido ? " checked" : ""}${off ? " disabled" : ""}><span>${html}${sub ? `<small>${sub}</small>` : ""}</span></label>`;
+  let h = "";
+  if (premioVivo()) h += op("premio:" + PREMIO.codigo, `🎁 ${t.sorpresa} <b>${esc(PREMIO.codigo)}</b> · ${esc(textoPremio(en))}`, "");
+  CARTERA.forEach(c => { const mot = textoMotivo(c, s), fijo = c.motivo || motivoCupon(c, s) === "solo_domicilio";
+    h += op("codigo:" + c.codigo, `🏷️ <b>${esc(c.codigo)}</b> · ${esc(textoCodigo(c, en))}`, mot ? esc(mot) : c.hasta ? esc(t.hasta(fechaDia(c.hasta))) : "", !!mot && fijo || motivoCupon(c, s) === "minimo"); });
+  reg.forEach(c => { h += op("regalo:" + c.codigo, `🎁 ${esc(c.descripcion)}`, esc(t.conPedido + (c.hasta ? " · " + t.hasta(fechaDia(c.hasta)) : "")), false); });
+  const hay = !!h;
+  return `<div class="cupones-c"><b>${t.tit}</b>${hay ? `<div class="cup-lista">${op("", t.sin, "", false)}${h}</div>` : ""}
+    ${CUPONES_ON ? `<details class="cup-tengo"${hay ? "" : " open"}><summary>${t.tengo}</summary><div class="cup-fila"><input id="cupInput" maxlength="20" autocapitalize="characters" autocomplete="off" placeholder="${t.ph}" aria-label="${t.tengo}"><button type="button" class="btn sec" id="cupAplicar">${t.aplicar}</button></div></details>` : ""}
+    <p class="cup-msg" id="cupMsg" role="status"></p></div>`;
+}
+// Texto del cupón para el mensaje de WhatsApp y las notas del pedido
+function lineaCupon(dp){
+  if (CUPON && CUPON.k === "codigo" && !motivoCupon(CUPON)) return `🏷️ Código ${CUPON.codigo}: ${textoCodigo(CUPON, false)}${dp ? ` (−${dinero(dp)})` : ""}`;
+  if (CUPON && CUPON.k === "regalo") return `🎁 Regalo ${CUPON.codigo}: ${CUPON.descripcion}`;
+  if (!CUPON && dp && premioVivo()) return `🎁 Cupón sorpresa ${PREMIO.codigo}: ${textoPremio(false)} (−${dinero(dp)})`;
+  return "";
+}
+document.addEventListener("change", e => {
+  if (e.target.name !== "cupon") return;
+  const v = e.target.value, [k, cod] = [v.split(":")[0], v.slice(v.indexOf(":") + 1)];
+  if (!v) { CUPON = null; USAR_PREMIO = false; }
+  else if (k === "premio") { CUPON = null; USAR_PREMIO = true; }
+  else if (k === "codigo") { CUPON = CARTERA.find(c => c.codigo === cod) || null; USAR_PREMIO = false; }
+  else if (k === "regalo") { CUPON = regalosCuenta().find(c => c.codigo === cod) || null; USAR_PREMIO = false; }
+  pedidoUI();
+});
+document.addEventListener("click", e => { if (e.target.id === "cupAplicar") aplicarCodigo($("cupInput").value); });
+document.addEventListener("keydown", e => { if (e.target.id === "cupInput" && e.key === "Enter") { e.preventDefault(); aplicarCodigo(e.target.value); } });
 function costoEnvio(){
   if (modo !== "domicilio" || !PEDIDOS || !ENVIO.activo) return 0;
+  if (envioGratisCupon()) return 0;
   const { n, s } = cuentas(); return faltaGratis(n, s) === 0 ? 0 : (precioEnvio() || 0);
 }
 const totalFinal = () => { const s = cuentas().s; return s - descPremio(s) + costoEnvio(); };
@@ -1321,7 +1439,7 @@ const CT = {
       entraVer:"¿Pediste con tu cuenta? Entra con tu celular y PIN para ver todos tus pedidos, desde cualquier teléfono.",entraVerCon:"Con tu cuenta ves tus pedidos desde cualquier teléfono.",
       miCuentaDe:n=>`👤 Mi cuenta${n ? " · " + n : ""}`,enProceso:"En proceso",hallar:"Siempre lo encuentras en «📦 Mis pedidos», arriba del menú.",
       bienvenida:n=>`¡Listo, ${n}! Tus datos quedaron guardados en tu cuenta.`,
-      pedidos:n=>n === 1 ? "1 pedido" : `${n} pedidos`,tusTiendas:"Dónde has pedido",misPedidos:"Mis pedidos",cargandoP:"Cargando tus pedidos…",verP:"Ver",tarjeta:t=>`Tu tarjeta en ${t}`,visitas:(n,m)=>m ? `${n % m} de ${m} visitas para tu cortesía` : `${n} visita${n === 1 ? "" : "s"}`,cortesiaEs:c=>`Cortesía: ${c}`,tusRegalos:"Tus regalos para canjear",codigo:"Código",estP:{nuevo:"Recibido",aceptado:"Aceptado",preparando:"En preparación",listo:"Listo",en_camino:"En camino",entregado:"Entregado",cancelado:"Cancelado"},sinPedidos:"Aún no hay pedidos con tu cuenta.",
+      pedidos:n=>n === 1 ? "1 pedido" : `${n} pedidos`,tusTiendas:"Dónde has pedido",misPedidos:"Mis pedidos",tusCodigos:"Tus códigos de descuento",cargandoP:"Cargando tus pedidos…",verP:"Ver",tarjeta:t=>`Tu tarjeta en ${t}`,visitas:(n,m)=>m ? `${n % m} de ${m} visitas para tu cortesía` : `${n} visita${n === 1 ? "" : "s"}`,cortesiaEs:c=>`Cortesía: ${c}`,tusRegalos:"Tus regalos para canjear",codigo:"Código",estP:{nuevo:"Recibido",aceptado:"Aceptado",preparando:"En preparación",listo:"Listo",en_camino:"En camino",entregado:"Entregado",cancelado:"Cancelado"},sinPedidos:"Aún no hay pedidos con tu cuenta.",
       guardado:"Dirección guardada",sinDir:"Aún no tienes dirección guardada. Se guarda sola cuando la escribes en tu pedido.",
       salir:"Salir en este teléfono",borrar:"Borrar mi cuenta",borrarSeguro:"Toca otra vez para borrarla para siempre",borrada:"Tu cuenta se borró.",
       e:{celular_invalido:"Revisa tu celular: deben ser 10 dígitos.",pin_invalido:"El PIN debe tener 4 números.",pin_facil:"Ese PIN es muy fácil de adivinar. Elige otro.",
@@ -1329,7 +1447,9 @@ const CT = {
          ya_existe:"Ese celular ya tiene cuenta. Entra con tu PIN.",no_existe:"No encontramos una cuenta con ese celular. Puedes crearla.",
          bloqueada:"Por seguridad, la cuenta está pausada 15 minutos por varios intentos. Mientras, puedes pedir sin cuenta.",
          pin_incorrecto:q=>q > 0 ? `PIN incorrecto. Te quedan ${q} intento${q === 1 ? "" : "s"}.` : "PIN incorrecto. La cuenta se pausó 15 minutos.",
-         sesion_vencida:"Tu sesión terminó. Vuelve a entrar.",red:"No pudimos conectar. Revisa tu internet e intenta otra vez."}},
+         sesion_vencida:"Tu sesión terminó. Vuelve a entrar.",red:"No pudimos conectar. Revisa tu internet e intenta otra vez.",
+         espera:t=>`Por seguridad, la cuenta está pausada por varios intentos. Intenta de nuevo en ${t}. Mientras, puedes pedir sin cuenta.`,
+         esperaPin:t=>`PIN incorrecto. Por seguridad, la cuenta se pausó. Intenta de nuevo en ${t}.`}},
   en:{dirTit:"Deliver to the same address?",dirMisma:"Yes, here",dirUsar:"Use this one",dirNueva:"Another address",dirNuevaTxt:"Use your location and we'll fill it in",
       dirOtraGuardada:"Pick another saved address",dirElige:"Choose where we deliver: the same address or another one.",
       hola:n=>`Hi, ${n}`,enCuenta:"Your details are saved in your account.",miCuenta:"My account",
@@ -1348,7 +1468,7 @@ const CT = {
       entraVer:"Ordered with your account? Sign in with your cell number and PIN to see all your orders, from any phone.",entraVerCon:"With an account you see your orders from any phone.",
       miCuentaDe:n=>`👤 My account${n ? " · " + n : ""}`,enProceso:"In progress",hallar:"You can always find it in «📦 My orders», at the top of the menu.",
       bienvenida:n=>`All set, ${n}! Your details are saved in your account.`,
-      pedidos:n=>n === 1 ? "1 order" : `${n} orders`,tusTiendas:"Where you've ordered",misPedidos:"My orders",cargandoP:"Loading your orders…",verP:"View",tarjeta:t=>`Your card at ${t}`,visitas:(n,m)=>m ? `${n % m} of ${m} visits to your free treat` : `${n} visit${n === 1 ? "" : "s"}`,cortesiaEs:c=>`Treat: ${c}`,tusRegalos:"Your gifts to redeem",codigo:"Code",estP:{nuevo:"Received",aceptado:"Accepted",preparando:"Preparing",listo:"Ready",en_camino:"On the way",entregado:"Delivered",cancelado:"Cancelled"},sinPedidos:"No orders with your account yet.",
+      pedidos:n=>n === 1 ? "1 order" : `${n} orders`,tusTiendas:"Where you've ordered",misPedidos:"My orders",tusCodigos:"Your discount codes",cargandoP:"Loading your orders…",verP:"View",tarjeta:t=>`Your card at ${t}`,visitas:(n,m)=>m ? `${n % m} of ${m} visits to your free treat` : `${n} visit${n === 1 ? "" : "s"}`,cortesiaEs:c=>`Treat: ${c}`,tusRegalos:"Your gifts to redeem",codigo:"Code",estP:{nuevo:"Received",aceptado:"Accepted",preparando:"Preparing",listo:"Ready",en_camino:"On the way",entregado:"Delivered",cancelado:"Cancelled"},sinPedidos:"No orders with your account yet.",
       guardado:"Saved address",sinDir:"No saved address yet. It's saved when you type it in your order.",
       salir:"Sign out on this phone",borrar:"Delete my account",borrarSeguro:"Tap again to delete it forever",borrada:"Your account was deleted.",
       e:{celular_invalido:"Check your number: it must be 10 digits.",pin_invalido:"The PIN must be 4 digits.",pin_facil:"That PIN is too easy to guess. Pick another.",
@@ -1356,7 +1476,9 @@ const CT = {
          ya_existe:"That number already has an account. Sign in with your PIN.",no_existe:"We couldn't find an account with that number. You can create one.",
          bloqueada:"For security, the account is paused for 15 minutes after several attempts. You can still order without an account.",
          pin_incorrecto:q=>q > 0 ? `Wrong PIN. ${q} attempt${q === 1 ? "" : "s"} left.` : "Wrong PIN. The account was paused for 15 minutes.",
-         sesion_vencida:"Your session ended. Please sign in again.",red:"We couldn't connect. Check your internet and try again."}}
+         sesion_vencida:"Your session ended. Please sign in again.",red:"We couldn't connect. Check your internet and try again.",
+         espera:t=>`For security, the account is paused after several attempts. Try again in ${t}. Meanwhile, you can order without an account.`,
+         esperaPin:t=>`Wrong PIN. For security, the account was paused. Try again in ${t}.`}}
 };
 const CUENTAS_ON = API.listo && !VISTA && TI.cuentas_activas !== false && FON("cuentas");
 const celBonito = c => String(c || "").replace(/^52/, "").replace(/(\d{3})(\d{3})(\d{4})/, "$1 $2 $3");
@@ -1390,6 +1512,9 @@ function abrirCuenta(v){
 }
 function cerrarCuenta(){ $("ctaVelo").classList.remove("ver"); if (!document.querySelector(".hoja.ver")) document.body.style.overflow = ""; }
 function pintarCuenta(msg){
+  pintarCuenta2(msg); if (BLOQ && vistaCta !== "pedidos") tickBloq();
+}
+function pintarCuenta2(msg){
   const c = CT[lang], v = vistaCta, H = $("ctaHoja");
   const cel = celPrev || (datos.tel ? String(datos.tel).replace(/\D/g, "").replace(/^52/, "").slice(0, 10) : "");
   const cab = t => `<header class="cta-cab"><h3 id="ctaTit">${t}</h3><button class="cerrar" type="button" data-cta="cerrar" aria-label="${c.cerrar}">×</button></header>`;
@@ -1432,6 +1557,7 @@ function pintarMisPedidos(c, H, cab, msg){
       <div class="cta-sec"><small>${c.guardado}</small><p>${dir ? esc(dir) + (d.ubi ? " · 📍" : "") : c.sinDir}</p></div>
       ${LEAL ? `<div class="cta-sec cta-leal"><small>${c.tarjeta(esc(N.nombre))}</small><p><b>🎟️ ${esc(c.visitas(LEAL.visitas || 0, LEAL.para_cortesia))}</b>${LEAL.cortesia ? `<br><span class="mute">${esc(c.cortesiaEs(LEAL.cortesia))}</span>` : ""}</p>
           ${(LEAL.cupones || []).length ? `<small>${c.tusRegalos}</small><ul>${LEAL.cupones.map(u => `<li><span>🎁 ${esc(u.descripcion)}</span><b>${c.codigo} ${esc(u.codigo)}</b></li>`).join("")}</ul>` : ""}</div>` : ""}
+      ${CARTERA_TODAS.length ? `<div class="cta-sec cta-cart"><small>${c.tusCodigos}</small><ul>${CARTERA_TODAS.map(k => `<li><span><b>🏷️ ${esc(k.codigo)}</b> · ${esc(textoCodigo(k, lang === "en"))}<small>${esc(k.tienda || "")}${k.motivo ? " · " + esc(typeof CUP_T[lang].m[k.motivo] === "string" ? CUP_T[lang].m[k.motivo] : k.motivo) : k.hasta ? " · " + esc(CUP_T[lang].hasta(fechaDia(k.hasta))) : ""}</small></span></li>`).join("")}</ul></div>` : ""}
       <div class="cta-acc"><button class="btn sec" type="button" data-cta="salir">${c.salir}</button><button class="btn sec peligro" type="button" data-cta="borrar">${borrarArmado ? c.borrarSeguro : c.borrar}</button></div></div></details>`;
   }
   H.innerHTML = cab(c.tPedidos) + lista + sinCuenta + `<p class="error" role="alert">${msg || ""}</p>` + yo;
@@ -1440,6 +1566,7 @@ function abrirMisPedidos(yo){
   yoAbierto = !!yo; MISP = null; celPrev = ""; abrirCuenta("pedidos");
   const conCta = !!(CTA && CTA.token && CUENTAS_ON), repinta = m => { if (vistaCta === "pedidos" && $("ctaVelo").classList.contains("ver")) pintarCuenta(m); };
   if (conCta) inscribirLealtad();
+  cargarCartera().then(() => repinta());
   MisPedidos.cargar(conCta ? CTA.token : null).then(r => {
     if (r.sesionVencida) cerrarSesionLocal();
     MISP = r.lista; repinta(r.sesionVencida ? CT[lang].e.sesion_vencida : ""); miPedido();
@@ -1447,15 +1574,27 @@ function abrirMisPedidos(yo){
       API.rpc("cuenta_yo", { p_token: CTA.token }).then(f => { if (!f || !CTA) return; CTA = Object.assign({}, CTA, f); store.set("menuqr-cuenta", CTA); repinta(); }).catch(() => {});
   });
 }
+// Cuenta pausada por intentos: cuenta regresiva en vivo y el botón apagado hasta que llegue a cero (migración 24)
+let BLOQ = null, tBloq = null;
+const mmss = r => Math.floor(r / 60) + ":" + String(r % 60).padStart(2, "0");
+function bloquear(seg, porPin){ BLOQ = { hasta: Date.now() + seg * 1000, porPin: !!porPin }; tickBloq(); }
+function tickBloq(){
+  clearTimeout(tBloq); if (!BLOQ) return;
+  const e = $("cErr"), b = $("ctaForm") && $("ctaForm").querySelector("button[type=submit]"), r = Math.ceil((BLOQ.hasta - Date.now()) / 1000);
+  if (r <= 0) { BLOQ = null; if (e) e.textContent = ""; if (b) b.disabled = false; return; }
+  if (e) e.textContent = CT[lang].e[BLOQ.porPin ? "esperaPin" : "espera"](mmss(r));
+  if (b) b.disabled = true; if ($("pinAyuda")) $("pinAyuda").hidden = false;
+  tBloq = setTimeout(tickBloq, 1000);
+}
 function errCuenta(m, quedan){ const e = CT[lang].e; if (m === "pin_incorrecto") return e.pin_incorrecto(quedan); return e[m] || e.red; }
 // Cliente con cuenta: queda inscrito solo en el programa de lealtad de esta tienda (migración 18)
 let LEAL = null, MISP = null;
 function inscribirLealtad(){
   if (!CTA || !CTA.token || !FON("regalos")) return;
-  API.rpc("cuenta_lealtad", { p_token: CTA.token, p_slug: SLUG }).then(l => { LEAL = l || null; if (vistaCta === "pedidos" && $("ctaVelo").classList.contains("ver")) pintarCuenta(); }).catch(() => {});
+  API.rpc("cuenta_lealtad", { p_token: CTA.token, p_slug: SLUG }).then(l => { LEAL = l || null; pedidoUI(); if (vistaCta === "pedidos" && $("ctaVelo").classList.contains("ver")) pintarCuenta(); }).catch(() => {});
 }
 function entrarCon(res, nueva){
-  CTA = Object.assign({ token: res.token }, res.cuenta); store.set("menuqr-cuenta", CTA); inscribirLealtad();
+  CTA = Object.assign({ token: res.token }, res.cuenta); store.set("menuqr-cuenta", CTA); inscribirLealtad(); cargarCartera(); cargarMascotaCliente();
   datosDeCuenta(res.cuenta, !nueva);
   guardarDatos(); formEntrega(); pedidoUI(); pintaCtaTop();
 }
@@ -1463,7 +1602,7 @@ $("ctaVelo").addEventListener("click", e => { if (e.target === $("ctaVelo")) cer
 $("ctaHoja").addEventListener("input", () => { const x = $("cErr"); if (x) x.textContent = ""; });
 $("ctaHoja").addEventListener("submit", async e => {
   e.preventDefault();
-  const c = CT[lang], err = (m, q) => { $("cErr").textContent = errCuenta(m, q); if ($("pinAyuda") && (m === "pin_incorrecto" || m === "bloqueada")) $("pinAyuda").hidden = false; };
+  const c = CT[lang], err = (m, q, seg) => { if (seg > 0) { bloquear(seg, m === "pin_incorrecto"); return; } $("cErr").textContent = errCuenta(m, q); if ($("pinAyuda") && (m === "pin_incorrecto" || m === "bloqueada")) $("pinAyuda").hidden = false; };
   const cel = ($("cCel")?.value || "").replace(/\D/g, ""), pin = ($("cPin")?.value || "").trim(), nom = ($("cNom")?.value || "").trim();
   if (!(cel.length === 10 || (cel.length === 12 && cel.startsWith("52")))) return err("celular_invalido");
   if (!/^\d{4}$/.test(pin)) return err("pin_invalido");
@@ -1473,13 +1612,14 @@ $("ctaHoja").addEventListener("submit", async e => {
     let res;
     if (vistaCta === "entrar") {
       res = await API.rpc("cuenta_entrar", { p_celular: cel, p_pin: pin });
-      if (res && res.error) { b.disabled = false; b.textContent = txt; $("cPin").value = ""; return err(res.error, res.quedan); }
+      if (res && res.error) { b.disabled = false; b.textContent = txt; $("cPin").value = ""; return err(res.error, res.quedan, res.segundos); }
       entrarCon(res, false);
     } else {
       if (!datos.nombre) datos.nombre = nom;
       if (!datos.tel) datos.tel = cel.slice(-10);
       const d = { calle: unirDir(datos.calle, datos.num), colonia: datos.colonia || "", ref: datos.ref || "", ubi: datos.ubi || null, direcciones: datos.direcciones || [] };
       res = await API.rpc(vistaCta === "crear" ? "cuenta_crear" : "cuenta_reiniciar", { p_celular: cel, p_pin: pin, p_nombre: nom, p_datos: d, p_acepta_aviso: true });
+      if (res && res.error) { b.disabled = false; b.textContent = txt; return err(res.error, res.quedan, res.segundos); }
       entrarCon(res, true);
     }
     celPrev = ""; $("eError").textContent = ""; avisoCuenta(c.bienvenida((CTA.nombre || "").split(" ")[0]));
@@ -1498,6 +1638,7 @@ document.addEventListener("click", async e => {
     const abierta = $("ctaVelo").classList.contains("ver");
     if (abierta && vistaCta === "pedidos") volverAPedidos = true; else if (!abierta) volverAPedidos = false;
     if ($("cCel") && $("cCel").value.trim()) celPrev = $("cCel").value.replace(/\D/g, "").replace(/^52/, "").slice(0, 10);   // no volver a escribir el celular
+    if ($("reg").classList.contains("ver")) { if ($("rCel").value.trim()) celPrev = $("rCel").value.replace(/\D/g, "").replace(/^52/, "").slice(0, 10); abrirReg(false); }
     return abrirCuenta(que);
   }
   if (que === "pedidos" || que === "yo") { e.preventDefault(); return abrirMisPedidos(que === "yo"); }
@@ -1531,7 +1672,8 @@ $("entrega").addEventListener("change", e => {
 function registrarPedido(){
   if (VISTA || !API.listo) return;
   const { n, s: s0 } = cuentas(), u = datos.ubi, mesa = String(datos.mesa || "").trim(), ce = modo === "domicilio" ? costoEnvio() : 0;
-  const dp = descPremio(s0), s = s0 - dp, prem = dp ? { ...PREMIO } : null;
+  const dp = descPremio(s0), s = s0 - dp, prem = dp && !CUPON ? { ...PREMIO } : null, lc = lineaCupon(dp);
+  const cup = CUPON && (CUPON.k === "regalo" || !motivoCupon(CUPON, s0)) ? { tipo: CUPON.k, codigo: CUPON.codigo } : null;
   const listo = () => { if (CTA) { CTA.pedidos = (CTA.pedidos || 0) + 1; store.set("menuqr-cuenta", CTA); } };
   const viejo = () => API.rpc("registrar_pedido", { p_slug: SLUG, p_token: CTA && CUENTAS_ON ? CTA.token : null, p_dispositivo: DISP, p_modo: modo,
     p_total: s + ce, p_envio: modo === "domicilio" && ENVIO.activo ? ce : null, p_piezas: n,
@@ -1546,13 +1688,22 @@ function registrarPedido(){
     direccion: modo === "domicilio" ? [unirDir(datos.calle, datos.num), datos.colonia && "col. " + datos.colonia].filter(Boolean).join(", ") : "",
     referencia: modo === "domicilio" ? (datos.ref || "") : modo === "recoger" ? "Hora: " + (datos.hora || f.pronto) : "",
     pago: modo === "mesa" ? "" : lineaPago(f, datos).replace(/^Pago: /, ""), pago_metodo: modo === "mesa" ? null : pagoElegido(),
-    notas: [datos.notas || "", prem ? `🎁 Cupón sorpresa ${prem.codigo}: ${textoPremio(false)} (−${dinero(dp)})` : ""].filter(Boolean).join(" · "),
+    notas: [datos.notas || "", lc].filter(Boolean).join(" · "),
+    subtotal: s0, envio_base: modo === "domicilio" && ENVIO.activo ? (faltaGratis(n, s0) === 0 ? 0 : (precioEnvio() || 0)) : 0, cupon: cup,
     items: pedido.map(l => { const p = todos[l.pid]; return { pid: p.paquete ? null : l.pid, nombre: (p.paquete ? "Paquete " : "") + p.nombre.es, opciones: opcionesES(l), cant: l.cant, precio: unitario(l) }; }) };
-  const pr = API.rpc("registrar_pedido2", { p_slug: SLUG, p_token: CTA && CUENTAS_ON ? CTA.token : null, p_dispositivo: DISP, p_codigo: cod, p_datos: datosP })
-    .then(r => { if (r && r.codigo) { listo(); recordarPedido(r.codigo, s + ce, r.id); if (prem) usarPremioEn(prem, r.codigo); } return r || null; })
+  const manda = dp2 => API.rpc("registrar_pedido2", { p_slug: SLUG, p_token: CTA && CUENTAS_ON ? CTA.token : null, p_dispositivo: DISP, p_codigo: cod, p_datos: dp2 });
+  const pr = manda(datosP)
+    // Por WhatsApp el pedido ya salió: si el cupón ya no sirve, igual se guarda (sin cupón) para que la tienda lo vea en su panel
+    .then(r => r && r.error && !DIRECTO ? manda({ ...datosP, cupon: null }) : r)
+    .then(r => { if (r && r.codigo) { listo(); recordarPedido(r.codigo, s + ce, r.id); if (prem) usarPremioEn(prem, r.codigo); if (cup) cuponUsado(); } return r || null; })
     .catch(e => { if (!DIRECTO && /registrar_pedido2|Could not find|404/.test(e.message)) viejo(); return null; });
   setTimeout(() => { CODIGO = nuevoCodigo(); pedidoUI(); }, DIRECTO ? 0 : 1500);   // el siguiente pedido lleva otro código
   return pr;
+}
+// Después de pedir con cupón: el regalo ya no se puede volver a elegir y la cartera se pone al día
+function cuponUsado(){
+  if (CUPON && CUPON.k === "regalo" && LEAL) LEAL.cupones = (LEAL.cupones || []).filter(u => u.codigo !== CUPON.codigo);
+  CUPON = null; cargarCartera();
 }
 // "Mis pedidos": cada pedido se guarda en este teléfono para volver a su link de seguimiento (mis-pedidos.js)
 function recordarPedido(c, total, id){
@@ -1641,9 +1792,9 @@ function mensaje(){
     if (p.paquete) r.push("   • Incluye: " + p.items.map(i => i.cantidad + " × " + i.nombre.es).join(", "));
     (p.grupos || []).forEach(g => { const xs = l.sel.filter(x => x.g === g.id); if (xs.length) r.push(`   • ${etiquetaGrupo(g.nombre.es)}: ${xs.map(x => opcion(l.pid, x.g, x.o).nombre.es + (x.n > 1 ? " ×" + x.n : "")).join(", ")}`); });
   });
-  const ce = costoEnvio(), dp = descPremio(s), lp = dp ? `🎁 Cupón sorpresa ${PREMIO.codigo}: ${textoPremio(false)} (−${dinero(dp)})` : "";
+  const ce = costoEnvio(), dp = descPremio(s), lp = lineaCupon(dp);
   if (modo === "domicilio" && ENVIO.activo) r.push("", "Subtotal: " + dinero(s), ...(lp ? [lp] : []), "Envío: " + (ce ? dinero(ce) : "gratis") + (ENVIO.dist && kmCliente() !== null ? " (" + kmTxt(kmCliente()) + ")" : ""), "Total: " + dinero(s - dp + ce), "");
-  else if (dp) r.push("", "Subtotal: " + dinero(s), lp, "Total: " + dinero(s - dp), "");
+  else if (lp) r.push("", "Subtotal: " + dinero(s), lp, "Total: " + dinero(s - dp), "");
   else r.push("", "Total: " + dinero(s), "");
   r.push("Entrega: " + T.es.modos[modo]);
   if (modo === "domicilio") {
@@ -1669,12 +1820,15 @@ function pedidoUI(){
   const dp = descPremio(s), en = lang === "en";
   $("cuenta").textContent = n; $("flotaTotal").textContent = dinero(s - dp); $("total").textContent = dinero(s - dp + ce);
   const conEnvio = modo === "domicilio" && PEDIDOS && ENVIO.activo;
-  $("desglose").hidden = !conEnvio && !dp;
-  const filaDesc = dp ? `<div class="desc-premio"><span>🎁 ${en ? "Surprise coupon" : "Cupón sorpresa"} (${esc(textoPremio(en))})</span><span>−${dinero(dp)}</span></div>` : "";
-  const faltan = premioVivo() && USAR_PREMIO ? faltanPremio() : 0, nomPr = faltan ? esc(lang === "en" ? todos[PREMIO.pid].nombre.en || todos[PREMIO.pid].nombre.es : todos[PREMIO.pid].nombre.es) : "";
-  $("premioCarrito").innerHTML = premioVivo() && PEDIDOS && n ? `<label class="premio-c"><input type="checkbox" id="usarPremio"${USAR_PREMIO ? " checked" : ""}><span>🎁 ${en ? `Use my surprise coupon <b>${esc(PREMIO.codigo)}</b> (${esc(textoPremio(true))})` : `Usar mi cupón sorpresa <b>${esc(PREMIO.codigo)}</b> (${esc(textoPremio(false))})`}</span></label>`
-    + (faltan ? `<p class="premio-falta">${en ? (tipoPremio() === "2x1" ? `Take 2 ${nomPr} to use it (${faltan} to go).` : `Add ${nomPr} to your order to use it.`) : (tipoPremio() === "2x1" ? `Lleva 2 de ${nomPr} para usarlo (te falta${faltan > 1 ? "n" : ""} ${faltan}).` : `Agrega ${nomPr} a tu pedido para usarlo.`)} <button type="button" class="btn-premio-add" data-premio-add="${esc(PREMIO.pid)}">+ ${en ? "Add" : "Agregar"}</button></p>` : "") : "";
-  $("desglose").innerHTML = !conEnvio ? (dp ? `<div><span>${f.subtotal}</span><span>${dinero(s)}</span></div>${filaDesc}` : "") : `<div><span>${f.subtotal}</span><span>${dinero(s)}</span></div>${filaDesc}<div><span>${f.envio}${ENVIO.dist && kmCliente() !== null ? ` · ${kmTxt(kmCliente())}` : ""}</span>${ENVIO.dist && precioEnvio() === null && faltaGratis(n, s) !== 0 ? `<span class="gratis" style="color:var(--mute)">${f.envioMarca}</span>` : ce ? `<span>${dinero(ce)}</span>` : `<span class="gratis">${f.envioGratis}</span>`}</div>`;
+  const ct = CUP_T[lang], cOk = CUPON && (CUPON.k === "regalo" || !motivoCupon(CUPON, s));
+  $("desglose").hidden = !conEnvio && !dp && !cOk;
+  const filaDesc = CUPON ? (!cOk ? "" : CUPON.k === "regalo" ? `<div class="desc-premio"><span>🎁 ${esc(CUPON.descripcion)}</span><span>${ct.incluido}</span></div>`
+      : `<div class="desc-premio"><span>🏷️ ${esc(CUPON.codigo)} (${esc(textoCodigo(CUPON, en))})</span><span>${CUPON.tipo === "envio" ? ct.envio : "−" + dinero(dp)}</span></div>`)
+    : dp ? `<div class="desc-premio"><span>🎁 ${en ? "Surprise coupon" : "Cupón sorpresa"} (${esc(textoPremio(en))})</span><span>−${dinero(dp)}</span></div>` : "";
+  const faltan = premioVivo() && USAR_PREMIO && !CUPON ? faltanPremio() : 0, nomPr = faltan ? esc(lang === "en" ? todos[PREMIO.pid].nombre.en || todos[PREMIO.pid].nombre.es : todos[PREMIO.pid].nombre.es) : "";
+  $("premioCarrito").innerHTML = cajaCupones(n)
+    + (faltan ? `<p class="premio-falta">${en ? (tipoPremio() === "2x1" ? `Take 2 ${nomPr} to use it (${faltan} to go).` : `Add ${nomPr} to your order to use it.`) : (tipoPremio() === "2x1" ? `Lleva 2 de ${nomPr} para usarlo (te falta${faltan > 1 ? "n" : ""} ${faltan}).` : `Agrega ${nomPr} a tu pedido para usarlo.`)} <button type="button" class="btn-premio-add" data-premio-add="${esc(PREMIO.pid)}">+ ${en ? "Add" : "Agregar"}</button></p>` : "");
+  $("desglose").innerHTML = !conEnvio ? (dp || cOk ? `<div><span>${f.subtotal}</span><span>${dinero(s)}</span></div>${filaDesc}` : "") : `<div><span>${f.subtotal}</span><span>${dinero(s)}</span></div>${filaDesc}<div><span>${f.envio}${ENVIO.dist && kmCliente() !== null ? ` · ${kmTxt(kmCliente())}` : ""}</span>${ENVIO.dist && precioEnvio() === null && faltaGratis(n, s) !== 0 ? `<span class="gratis" style="color:var(--mute)">${f.envioMarca}</span>` : ce ? `<span>${dinero(ce)}</span>` : `<span class="gratis">${f.envioGratis}</span>`}</div>`;
   const textoFalta = falta === null ? "" : falta === 0 ? f.logrado : ENVIO.regla === "monto" ? f.faltaMonto(dinero(falta)) : f.faltaPiezas(falta);
   const avance = falta === null ? 0 : ENVIO.regla === "monto" ? Math.min(1, s / ENVIO.monto) : Math.min(1, n / ENVIO.piezas);
   $("envioMeta").innerHTML = HAY_DOMICILIO && modo === "domicilio" && falta !== null && n ? `<div class="envio-meta${falta === 0 ? " lograda" : ""}">🚚 ${textoFalta}${falta ? `<i><b style="width:${Math.round(avance * 100)}%"></b></i>` : ""}</div>` : "";
@@ -1688,6 +1842,7 @@ function pedidoUI(){
   $("wa").href = DIRECTO ? "#" : "https://wa.me/" + encodeURIComponent(N.whatsapp || "") + "?text=" + encodeURIComponent(mensaje());
   if (!n) mostrar("hoja", false);
   store.set(clave+"-pedido2", pedido);
+  document.dispatchEvent(new Event("menuqr:carrito"));
 }
 $("lineas").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
@@ -1718,8 +1873,13 @@ $("wa").addEventListener("click", e => {
     const tot = cuentas().s;
     registrarPedido().then(r => {
       enviando = false; b.removeAttribute("aria-disabled"); b.style.opacity = "";
+      if (r && r.error && /^cupon_/.test(r.error)) {   // el cupón ya no sirve: se quita y el cliente decide
+        const m = r.error.replace(/^cupon_/, ""), c = CUPON; CUPON = null; if (c && c.k === "codigo") { c.motivo = m === "minimo" || m === "solo_domicilio" ? null : m; } cargarCartera(); botonPedido(); pedidoUI();
+        $("eError").textContent = (en ? "Your coupon couldn't be applied: " : "No se pudo aplicar tu cupón: ") + ((CUP_T[lang].m[m] && typeof CUP_T[lang].m[m] === "string") ? CUP_T[lang].m[m] : m) + (en ? ". Check your total and tap the button again." : ". Revisa tu total y vuelve a tocar el botón.");
+        return;
+      }
       if (r && r.codigo) {
-        ev("pedido", null, tot, meta); recordarDireccion();
+        ev("pedido", null, tot, meta); ventaMascota(tot); recordarDireccion();
         const pg = modo === "mesa" ? "" : pagoElegido();
         pedido = []; refrescarControles(); pedidoUI(); mostrar("hoja", false); botonPedido(); confirmarPedido({ ...r, pago: pg === "transferencia" || pg === "link" });
       } else {
@@ -1730,7 +1890,7 @@ $("wa").addEventListener("click", e => {
     });
     return;
   }
-  if (v.ok) { const meta = { modo, piezas: cuentas().n }; if (modo === "mesa" && /^\d{1,3}$/.test(String(datos.mesa || "").trim())) meta.mesa = +String(datos.mesa).trim(); ev("pedido", null, cuentas().s, meta); registrarPedido(); recordarDireccion(); }
+  if (v.ok) { const meta = { modo, piezas: cuentas().n }; if (modo === "mesa" && /^\d{1,3}$/.test(String(datos.mesa || "").trim())) meta.mesa = +String(datos.mesa).trim(); ev("pedido", null, cuentas().s, meta); ventaMascota(cuentas().s); registrarPedido(); recordarDireccion(); }
   if (!v.ok) { e.preventDefault(); $("eError").textContent = v.msg; $("entrega").querySelector('[aria-invalid="true"]')?.focus(); }
 });
 $("copiar").onclick = async () => { const v = validar(true); if (!v.ok) { $("eError").textContent = v.msg; return; } try { await navigator.clipboard.writeText(mensaje()); $("copiar").textContent = T[lang].copiado; setTimeout(() => $("copiar").textContent = T[lang].copiar, 2000); } catch(err) {} };
@@ -1797,7 +1957,10 @@ const R = {
       meses:["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"],
       e:{nombre_invalido:"Escribe tu nombre.",celular_invalido:"Revisa tu celular: deben ser 10 dígitos.",fecha_invalida:"Elige un día y mes válidos.",falta_aviso:"Para registrarte necesitas aceptar el aviso de privacidad.",red:"No pudimos registrarte. Revisa tu conexión e inténtalo de nuevo."},
       listoTit:n=>`¡Listo, ${n}!`,listoTxt:"Muestra este código en caja para recibir tu regalo:",vence:f=>`Válido hasta el ${f}.`,verTarjeta:"Ver mi tarjeta",seguir:"Seguir viendo el menú",
-      yaTit:"Este número ya está registrado",yaTxt:"El regalo de bienvenida es uno por persona. Si perdiste tu código, pídelo en caja con tu número."},
+      yaTit:"Este número ya está registrado",yaTxt:"El regalo de bienvenida es uno por persona. Si perdiste tu código, pídelo en caja con tu número.",
+      pinNuevo:"Inventa un PIN de 4 números",pinAyudaN:"Con tu celular y este PIN entras a tu cuenta: ahí ves tu regalo, tu tarjeta y tus pedidos, en cualquier teléfono.",
+      pinYa:"Tu PIN de 4 números",yaCuenta:"Ese celular ya tiene cuenta. Escribe tu PIN para entrar y recibir tu regalo.",conCuenta:(n,c)=>`👤 Con tu cuenta: <b>${n}</b> · ${c}`,
+      olvide:"🔑 ¿Olvidaste tu PIN?",canjeado:"Ya canjeaste tu regalo de bienvenida. Aquí está tu tarjeta para juntar visitas."},
   en:{btn:"🎁 Sign up and get a free gift",tarjeta:"🎁 My card and rewards",invTit:"Want a free gift?",invSi:"Yes, please",tit:"Your gift is waiting",intro:"Sign up in 20 seconds and get: ",nom:"Your name",cel:"Mobile number (10 digits)",cum:"Your birthday (so we can treat you)",
       avisoChk:(n,u)=>`I have read and accept ${n}'s <a href="${u}" target="_blank" rel="noopener">privacy notice</a>.`,
       promos:n=>`Send me ${n} promotions on WhatsApp (optional). I can opt out anytime by replying BAJA.`,
@@ -1806,7 +1969,10 @@ const R = {
       meses:["January","February","March","April","May","June","July","August","September","October","November","December"],
       e:{nombre_invalido:"Please enter your name.",celular_invalido:"Check your number: it must be 10 digits.",fecha_invalida:"Pick a valid day and month.",falta_aviso:"You need to accept the privacy notice to sign up.",red:"We couldn't sign you up. Check your connection and try again."},
       listoTit:n=>`You're in, ${n}!`,listoTxt:"Show this code at the counter to get your gift:",vence:f=>`Valid until ${f}.`,verTarjeta:"See my card",seguir:"Back to the menu",
-      yaTit:"This number is already registered",yaTxt:"The welcome gift is one per person. If you lost your code, ask at the counter with your number."}
+      yaTit:"This number is already registered",yaTxt:"The welcome gift is one per person. If you lost your code, ask at the counter with your number.",
+      pinNuevo:"Make up a 4-digit PIN",pinAyudaN:"With your number and this PIN you sign in to your account: your gift, card and orders, on any phone.",
+      pinYa:"Your 4-digit PIN",yaCuenta:"That number already has an account. Enter your PIN to sign in and get your gift.",conCuenta:(n,c)=>`👤 With your account: <b>${n}</b> · ${c}`,
+      olvide:"🔑 Forgot your PIN?",canjeado:"You already redeemed your welcome gift. Here's your card to collect visits."}
 };
 const urlAviso = "aviso.html?t=" + encodeURIComponent(SLUG);
 const urlTarjeta = c => "tarjeta.html?c=" + encodeURIComponent(c);
@@ -1823,27 +1989,37 @@ function regTextos(){
   $("rAvisoTxt").innerHTML = r.avisoChk(n, urlAviso); $("rPromosTxt").textContent = r.promos(N.nombre);
   $("rAvisoCorto").innerHTML = r.corto(n, urlAviso);
   $("rEnviar").textContent = r.enviar;
+  // Un solo inicio de sesión: el registro crea la cuenta (o entra a la que ya existe)
+  const md = REG_MODO;
+  $("rCuentaYa").hidden = md !== "cuenta"; if (md === "cuenta" && CTA) $("rCuentaYa").innerHTML = r.conCuenta(API.esc((CTA.nombre || "").split(" ")[0]), celBonito(CTA.celular));
+  $("rNomCampo").hidden = md === "cuenta" || md === "entrar"; $("rCelCampo").hidden = md === "cuenta";
+  $("rPinCampo").hidden = !(md === "crear" || md === "entrar"); $("rOlvide").hidden = md !== "entrar";
+  $("rPinTxt").textContent = md === "entrar" ? r.pinYa : r.pinNuevo; $("rPinAyuda").textContent = md === "entrar" ? "" : r.pinAyudaN; $("rOlvide").textContent = r.olvide;
+  $("rPin").autocomplete = md === "entrar" ? "current-password" : "new-password";
   const d = $("rDia").value, m = $("rMes").value;
   $("rDia").innerHTML = `<option value="">${r.dia}</option>` + Array.from({length:31},(_, i)=>`<option>${i+1}</option>`).join("");
   $("rMes").innerHTML = `<option value="">${r.mes}</option>` + r.meses.map((x, i)=>`<option value="${i+1}">${x}</option>`).join("");
   $("rDia").value = d; $("rMes").value = m;
 }
 
+let REG_MODO = "viejo";
 function abrirReg(si){
   if (si && miTarjeta) { location.href = urlTarjeta(miTarjeta); return; }
+  if (si) { REG_MODO = tokenCta() ? "cuenta" : CUENTAS_ON ? "crear" : "viejo"; regTextos(); $("regForm").hidden = false; $("regListo").hidden = true; }
   $("invita").classList.remove("ver");
   $("reg").classList.toggle("ver", si); $("velo").classList.toggle("ver", si); document.body.style.overflow = si ? "hidden" : "";
   if (si) {   // ya conocemos su nombre y celular: no los vuelve a escribir
     if (!$("rNom").value && (datos.nombre || datos.quien)) $("rNom").value = datos.nombre || datos.quien;
     if (!$("rCel").value && datos.tel) $("rCel").value = String(datos.tel).replace(/\D/g, "").replace(/^52/, "").slice(0, 10);
   }
-  if (si) setTimeout(() => $("rNom").focus(), 50);
+  if (si) setTimeout(() => (REG_MODO === "cuenta" ? $("rDia") : $("rNom")).focus(), 50);
 }
 
 function mostrarListo(res){
   const r = R[lang];
   $("regForm").hidden = true; $("regListo").hidden = false;
-  if (!res.nuevo) {
+  if (!res.nuevo && !(res.cupon && !res.canjeado)) {
+    if (res.tarjeta) { $("regListo").innerHTML = `<div class="cupon"><div class="emoji">🎟️</div><h3>${API.esc(r.listoTit(res.nombre || ""))}</h3><p>${r.canjeado}</p></div><div class="acciones"><a class="btn pri" href="${urlTarjeta(res.tarjeta)}">${r.verTarjeta}</a><button class="btn sec" type="button" data-cerrar-reg>${r.seguir}</button></div>`; return; }
     $("regListo").innerHTML = `<div class="cupon"><div class="emoji">👋</div><h3>${r.yaTit}</h3><p>${r.yaTxt}</p></div><div class="acciones"><button class="btn sec" type="button" data-cerrar-reg>${r.seguir}</button></div>`;
     return;
   }
@@ -1855,21 +2031,46 @@ function mostrarListo(res){
 
 $("regForm").addEventListener("submit", async e => {
   e.preventDefault();
-  const r = R[lang], err = k => { $("rError").textContent = r.e[k] || r.e.red; };
+  const r = R[lang], err = (k, q) => { $("rError").textContent = r.e[k] || (k === "pin_incorrecto" ? CT[lang].e.pin_incorrecto(q) : CT[lang].e[k] && typeof CT[lang].e[k] === "string" ? CT[lang].e[k] : r.e.red); };
   $("rError").textContent = "";
-  const nom = $("rNom").value.trim(), cel = $("rCel").value.replace(/\D/g, ""), dia = +$("rDia").value, mes = +$("rMes").value;
-  if (!nom) return err("nombre_invalido");
-  if (!(cel.length === 10 || (cel.length === 12 && cel.startsWith("52")))) return err("celular_invalido");
+  const md = REG_MODO, nom = $("rNom").value.trim(), cel = $("rCel").value.replace(/\D/g, ""), dia = +$("rDia").value, mes = +$("rMes").value, pin = $("rPin").value.trim();
+  if (md === "crear" || md === "viejo") { if (!nom) return err("nombre_invalido"); }
+  if (md !== "cuenta" && !(cel.length === 10 || (cel.length === 12 && cel.startsWith("52")))) return err("celular_invalido");
+  if ((md === "crear" || md === "entrar") && !/^\d{4}$/.test(pin)) return err("pin_invalido");
   if (!dia || !mes) return err("fecha_invalida");
   if (!$("rAviso").checked) return err("falta_aviso");
   $("rEnviar").disabled = true; $("rEnviar").textContent = r.enviando;
   try {
-    const res = await API.rpc("registrar_cliente", { p_tienda: SLUG, p_celular: cel, p_nombre: nom, p_dia: dia, p_mes: mes, p_acepta_aviso: true, p_acepta_promos: $("rPromos").checked });
-    if (res.nuevo) { miTarjeta = res.tarjeta; store.set(clave + "-tarjeta", miTarjeta); ev("registro"); }
-    if (!datos.nombre) datos.nombre = nom; if (!datos.tel) datos.tel = cel.slice(-10); guardarDatos();
+    let res;
+    if (md === "viejo") res = await API.rpc("registrar_cliente", { p_tienda: SLUG, p_celular: cel, p_nombre: nom, p_dia: dia, p_mes: mes, p_acepta_aviso: true, p_acepta_promos: $("rPromos").checked });
+    else {
+      if (md === "crear" || md === "entrar") {
+        let a;
+        if (md === "crear") {
+          if (!datos.nombre) datos.nombre = nom; if (!datos.tel) datos.tel = cel.slice(-10);
+          const d = { calle: unirDir(datos.calle, datos.num), colonia: datos.colonia || "", ref: datos.ref || "", ubi: datos.ubi || null, direcciones: datos.direcciones || [] };
+          try { a = await API.rpc("cuenta_crear", { p_celular: cel, p_pin: pin, p_nombre: nom, p_datos: d, p_acepta_aviso: true }); }
+          catch (x) { if (/ya_existe/.test(x.message)) { REG_MODO = "entrar"; regTextos(); $("rPin").value = ""; $("rError").textContent = r.yaCuenta; $("rPin").focus(); return; } throw x; }
+        } else {
+          a = await API.rpc("cuenta_entrar", { p_celular: cel, p_pin: pin });
+          if (a && a.error) { $("rPin").value = ""; if (a.segundos > 0) { $("rError").textContent = CT[lang].e[a.error === "pin_incorrecto" ? "esperaPin" : "espera"](mmss(a.segundos)); return; } return err(a.error, a.quedan); }
+        }
+        entrarCon(a, md === "crear");
+      }
+      try { res = await API.rpc("cuenta_registro_regalo", { p_token: CTA.token, p_slug: SLUG, p_dia: dia, p_mes: mes, p_acepta_promos: $("rPromos").checked }); }
+      catch (x) {   // sin la migración 24: el registro de siempre con los datos de la cuenta
+        if (!/cuenta_registro_regalo|Could not find|404/.test(x.message)) throw x;
+        res = await API.rpc("registrar_cliente", { p_tienda: SLUG, p_celular: CTA.celular, p_nombre: CTA.nombre || nom, p_dia: dia, p_mes: mes, p_acepta_aviso: true, p_acepta_promos: $("rPromos").checked });
+      }
+      inscribirLealtad();
+    }
+    if (res.tarjeta) { miTarjeta = res.tarjeta; store.set(clave + "-tarjeta", miTarjeta); }
+    if (res.nuevo) ev("registro");
+    if (md === "viejo") { if (!datos.nombre) datos.nombre = nom; if (!datos.tel) datos.tel = cel.slice(-10); }
+    guardarDatos();
     store.set(clave + "-invitado", true);
-    mostrarListo(res); regTextos();
-  } catch (x) { err(x.message); }
+    mostrarListo({ ...res, nombre: res.nombre || (CTA && (CTA.nombre || "").split(" ")[0]) || nom }); regTextos();
+  } catch (x) { const m = (x.message || "").match(/[a-z_]+/); err(m ? m[0] : "red"); }
   finally { $("rEnviar").disabled = false; $("rEnviar").textContent = r.enviar; }
 });
 $("regForm").addEventListener("input", () => { $("rError").textContent = ""; });
@@ -1900,7 +2101,63 @@ function ctxMascota(){
     populares: () => API.rpc("mascota_populares", { p_slug: SLUG }),
     premio: pedirPremio, alPremio: p => { PREMIO = p; USAR_PREMIO = true; try { localStorage.setItem("msc-tengo-premio-" + SLUG, "1"); } catch (e) {} pedidoUI(); },
     usarPremio: () => { USAR_PREMIO = true; pedidoUI(); if (faltanPremio() && todos[PREMIO.pid]) { accionAgregar(PREMIO.pid); return; } if (cuentas().n) abrir(true); else avisoCuenta(lang === "en" ? "🎁 Your coupon will be applied to your order" : "🎁 Tu cupón se aplicará en tu pedido"); },
-    ocupado: () => !!document.querySelector(".hoja.ver,.velo.ver,.ubi-velo.ver,.lupa-velo.ver,.cerrado-modal.ver,.ok-fondo,.msc-velo,.msc-juego") });
+    ocupado: () => !!document.querySelector(".hoja.ver,.velo.ver,.ubi-velo.ver,.lupa-velo.ver,.cerrado-modal.ver,.ok-fondo,.msc-velo,.msc-juego"),
+    // Lo que la mascota sabe del cliente (migración 24) y lo que puede hacer por él
+    mascotaCliente: () => MSC_CLI, cargarCliente: cargarMascotaCliente, verRegalos: () => abrirMisPedidos(true),
+    pedidoVivo, repetible, porVencer, empujon,
+    ev: (k, a, v) => ev("mascota", null, v ?? null, { k, a }),
+    marca: k => { try { sessionStorage.setItem("msc-ult-" + SLUG, JSON.stringify({ k, t: Date.now() })); } catch (e) {} } });
+}
+/* ---------- La mascota ayuda a vender (migración 24) ---------- */
+function cargarMascotaCliente(){
+  const tok = tokenCta(); if (!tok || !API.listo || VISTA) { MSC_CLI = null; return Promise.resolve(null); }
+  return API.rpc("mascota_cliente", { p_token: tok, p_slug: SLUG }).then(r => (MSC_CLI = r || null)).catch(() => null);
+}
+const nomProd = pid => todos[pid] ? tx(todos[pid].nombre) : "";
+// 📦 El pedido de esta tienda que sigue abierto (el estado se pone al día al abrir el menú)
+function pedidoVivo(){
+  if (!SEGUIR) return null;
+  const x = MisPedidos.locales().find(p => p.slug === SLUG && MisPedidos.enCurso(p));
+  return x ? { c: x.c, id: x.id, estado: x.estado || "nuevo", url: linkSeguir(x.c) } : null;
+}
+// 🔁 "¿Lo de siempre?": el último pedido del cliente con cuenta, si sus productos siguen en el menú
+function repetible(){
+  const it = MSC_CLI && MSC_CLI.ultimo && Array.isArray(MSC_CLI.ultimo.items) ? MSC_CLI.ultimo.items.filter(x => x && x.pid && todos[x.pid] && !todos[x.pid].paquete) : [];
+  if (!it.length || cuentas().n || !PEDIDOS) return null;
+  const nombres = [...new Set(it.map(x => nomProd(x.pid)))], resumen = nombres.slice(0, 2).join(", ") + (nombres.length > 2 ? " +" + (nombres.length - 2) : "");
+  return { resumen, fn: () => {
+    const conOpc = [];
+    it.forEach(x => { if ((todos[x.pid].grupos || []).length) conOpc.push(x.pid); else agregarLinea(x.pid, [], Math.max(1, Math.min(20, +x.cant || 1))); });
+    if (cuentas().n) abrir(true);
+    if (conOpc.length) { avisoCuenta((lang === "en" ? "Choose the options for: " : "Elige las opciones de: ") + [...new Set(conOpc.map(nomProd))].join(", ")); if (!cuentas().n) abrirProducto(conOpc[0]); }
+  } };
+}
+// 🏷️ Cupones de la cartera o regalos que vencen hoy o mañana
+function porVencer(){
+  const hoy = new Date(new Date().toDateString()), dias = f => Math.round((new Date(String(f).slice(0, 10) + "T00:00:00") - hoy) / 864e5);
+  const elegir = c => () => { CUPON = c; USAR_PREMIO = false; pedidoUI(); if (cuentas().n) abrir(true); else avisoCuenta(lang === "en" ? "🏷️ Your coupon will be applied to your order." : "🏷️ Tu cupón ya quedó elegido para tu pedido."); };
+  return [...CARTERA.filter(c => !c.motivo && c.hasta), ...regalosCuenta().filter(c => c.hasta)]
+    .map(c => ({ c, d: dias(c.hasta) })).filter(x => x.d >= 0 && x.d <= 1).map(x => ({ codigo: x.c.codigo, dias: x.d, fn: elegir(x.c) }));
+}
+// 🛒 Empujoncito: cupón o envío gratis casi alcanzado, o algo que va bien con lo que lleva
+let POPS = null;
+function empujon(t){
+  const { n, s } = cuentas(); if (!n || !PEDIDOS) return null;
+  const c = CARTERA.find(k => !k.motivo && k.minimo && s < k.minimo && (k.minimo - s) <= Math.max(60, k.minimo * .4) && (k.tipo !== "envio" || modo === "domicilio"));
+  if (c) return { clave: "cup-" + c.codigo, txt: t.cuponFalta(dinero(c.minimo - s), c.codigo) };
+  const f = faltaGratis(n, s);
+  if (HAY_DOMICILIO && modo === "domicilio" && ENVIO.regla === "monto" && f && f <= Math.max(60, ENVIO.monto * .4)) return { clave: "envio", txt: t.envioFalta(dinero(f)) };
+  const enCarrito = new Set(pedido.map(l => String(l.pid))), ok = pid => todos[pid] && !enCarrito.has(String(pid)) && !todos[pid].paquete;
+  const par = ((TI.mascota || {}).parejas || []).find(x => x && enCarrito.has(String(x.si)) && ok(x.sug));
+  if (par) return { clave: "par-" + par.si + "-" + par.sug, txt: t.pareja(nomProd(par.si), nomProd(par.sug)), accion: { txt: t.agregar, fn: () => accionAgregar(par.sug) } };
+  if (POPS === null) { POPS = []; API.rpc("mascota_populares", { p_slug: SLUG }).then(l => { POPS = l || []; }).catch(() => {}); return null; }
+  const pop = POPS.find(ok);
+  return pop ? { clave: "pop-" + pop, txt: t.agrega(nomProd(pop)), accion: { txt: t.agregar, fn: () => accionAgregar(pop) } } : null;
+}
+// Venta que salió de un mensaje de la mascota (tocado en las últimas 2 horas)
+function ventaMascota(total){
+  let x = null; try { x = JSON.parse(sessionStorage.getItem("msc-ult-" + SLUG) || "null"); sessionStorage.removeItem("msc-ult-" + SLUG); } catch (e) {}
+  if (x && x.k && Date.now() - x.t < 72e5) ev("mascota", null, total, { k: x.k, a: "venta" });
 }
 document.addEventListener("change", e => { if (e.target.id === "usarPremio") { USAR_PREMIO = e.target.checked; pedidoUI(); } });
 document.addEventListener("click", e => { const b = e.target.closest("[data-premio-add]"); if (b && todos[b.dataset.premioAdd]) accionAgregar(b.dataset.premioAdd); });
@@ -1928,6 +2185,8 @@ if (MASCOTA_ON) {
   document.querySelector(".pie .wrap").insertBefore(a, $("hechoCon"));
 }
 miPedido();
+cargarCartera();
+{ const qc = new URLSearchParams(location.search).get("cupon"); if (qc && CUPONES_ON) aplicarCodigo(qc, true); }   // link con cupón: queda guardado y elegido
 // Al abrir el menú: pone al día el estado de los pedidos de este teléfono (el botón flotante se va cuando ya se entregaron)
 if (SEGUIR && MisPedidos.locales().length) MisPedidos.cargar(CTA && CTA.token && CUENTAS_ON ? CTA.token : null).then(miPedido);
 if (CON16 && FON("opiniones") && TI.resenas_activas !== false && API.listo) API.rpc("resenas_menu", { p_slug: SLUG }).then(r => { if (r && typeof r === "object" && Object.keys(r).length) { RESENAS = r; menu(); } }).catch(() => {});

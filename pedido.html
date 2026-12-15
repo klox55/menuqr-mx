@@ -146,7 +146,7 @@ function pintar(){
       : wa ? `<section class="caja" style="text-align:center"><a class="btn ancho" href="${esc(wa)}">💬 Escribir por WhatsApp</a></section>` : ""}
     <section class="caja"><details${(P.items || []).length <= 3 ? " open" : ""}><summary>🧾 Tu pedido (${(P.items || []).reduce((s, x) => s + (x.cant || 1), 0)} artículos)</summary>
       <ul class="items" style="margin-top:10px">${(P.items || []).map(x => `<li><span><b>${x.cant || 1} ×</b> ${esc(x.nombre)}${x.opciones ? `<small>${esc(x.opciones)}</small>` : ""}</span><span>${x.precio != null ? dinero(x.precio * (x.cant || 1)) : ""}</span></li>`).join("")}</ul>
-      ${P.envio ? `<p class="mute" style="text-align:right;margin:8px 0 0">Envío ${dinero(P.envio)}</p>` : ""}<div class="total"><span>Total</span><span>${dinero(P.total)}</span></div>${P.pago ? `<p class="mute" style="margin:6px 0 0">💳 ${esc(P.pago)}</p>` : ""}</details></section>
+      ${P.envio ? `<p class="mute" style="text-align:right;margin:8px 0 0">Envío ${dinero(P.envio)}</p>` : ""}${P.cupon ? `<p class="mute" style="text-align:right;margin:4px 0 0">${String(P.cupon).startsWith("🎁") ? esc(P.cupon) + " · regalo incluido" : "🏷️ Cupón " + esc(P.cupon) + (Number(P.descuento) ? " · −" + dinero(P.descuento) : "")}</p>` : ""}<div class="total"><span>Total</span><span>${dinero(P.total)}</span></div>${P.pago ? `<p class="mute" style="margin:6px 0 0">💳 ${esc(P.pago)}</p>` : ""}</details></section>
     <p class="pie"><a href="/${esc(t.slug)}">← Volver al menú de ${esc(t.nombre)}</a></p>`;
   const ch = $("chat"); if (ch) ch.scrollTop = ch.scrollHeight;
   const f = $("fChat"); if (f) f.onsubmit = enviarMsj;
@@ -225,6 +225,7 @@ async function enviarMsj(e){
   catch (x) { b.disabled = false; $("eChat").textContent = /demasiados/.test(x.message) ? "Mandaste muchos mensajes seguidos. Espera un momento." : /pedido_viejo/.test(x.message) ? "Este pedido ya es de hace varios días. Escríbele a la tienda por WhatsApp." : "No se envió. Revisa tu conexión e inténtalo de nuevo."; }
 }
 await cargar(); pintar();
+if (location.hash === "#opinion") setTimeout(() => { const o = $("opinion"); if (o) o.scrollIntoView({ block: "center", behavior: "smooth" }); }, 300);   // viene de la mascota: "Califícalo"
 // "Mis pedidos": si tienes más de un pedido, aquí arriba cambias de uno a otro
 const EST = { nuevo: "Recibido", aceptado: "Aceptado", preparando: "En preparación", listo: "Listo", en_camino: "En camino", entregado: "Entregado", cancelado: "Cancelado" };
 async function pintarOtros(){

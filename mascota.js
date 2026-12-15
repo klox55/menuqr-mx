@@ -44,6 +44,25 @@ window.MASCOTA = (() => {
     if (a === "bigote") return `<path transform="translate(${ex} ${ey + 8 * s}) scale(${s})" d="M0 0q-6-5-13-1q-5 3-11 0q5 9 13 6q7-2 11-5q4 3 11 5q8 3 13-6q-6 3-11 0q-7-4-13 1z" fill="#3a2414"/>`;
     return "";
   }
+  // Disfraces de temporada: "auto" se pone solo según la fecha (hora de México); también se puede elegir uno fijo o "no"
+  const DISFRACES = { auto: "🗓️ Automático según la fecha", no: "Sin disfraz", navidad: "🎅 Navidad (gorro)", muertos: "🌼 Día de Muertos (corona de cempasúchil)", sanvalentin: "💘 San Valentín (corazones)", patrias: "🇲🇽 Fiestas patrias (banderita)" };
+  function disfrazHoy(m){
+    const d = m && m.disfraz; if (d === "no") return null; if (d && d !== "auto") return DISFRACES[d] ? d : null;
+    let mes, dia; try { const f = new Intl.DateTimeFormat("en-US", { timeZone: "America/Mexico_City", month: "numeric", day: "numeric" }).formatToParts(new Date()); mes = +f.find(x => x.type === "month").value; dia = +f.find(x => x.type === "day").value; } catch (e) { const x = new Date(); mes = x.getMonth() + 1; dia = x.getDate(); }
+    if ((mes === 12 && dia >= 1) || (mes === 1 && dia <= 6)) return "navidad";
+    if ((mes === 10 && dia >= 28) || (mes === 11 && dia <= 2)) return "muertos";
+    if (mes === 2 && dia >= 7 && dia <= 14) return "sanvalentin";
+    if (mes === 9 && dia <= 16) return "patrias";
+    return null;
+  }
+  function disfraz(dz, tipo){
+    const [hx, hy] = ANCLA[tipo] || ANCLA.generico;
+    if (dz === "navidad") return `<g transform="translate(${hx - 24} ${hy - 30})"><path d="M2 26Q10 2 30 1Q46 1 52 14L44 18Q38 9 30 10Q18 12 14 26Z" fill="#d62f2f"/><circle cx="50" cy="17" r="5.5" fill="#fff"/><rect x="0" y="22" width="34" height="9" rx="4.5" fill="#fff"/></g>`;
+    if (dz === "muertos") return `<g transform="translate(${hx} ${hy - 4})">${[-22, -11, 0, 11, 22].map((x, i) => `<circle cx="${x}" cy="${Math.abs(x) / 3}" r="${i % 2 ? 5.2 : 6.4}" fill="${i % 2 ? "#ff9e1b" : "#f57c00"}"/><circle cx="${x}" cy="${Math.abs(x) / 3}" r="2" fill="#b34700"/>`).join("")}</g>`;
+    if (dz === "sanvalentin") return `<g fill="#e5364f"><path transform="translate(${hx + 22} ${hy - 12}) scale(.9)" d="M0 4C0-2 8-2 8 4C8-2 16-2 16 4C16 10 8 14 8 16C8 14 0 10 0 4Z"/><path transform="translate(${hx - 36} ${hy - 4}) scale(.6)" d="M0 4C0-2 8-2 8 4C8-2 16-2 16 4C16 10 8 14 8 16C8 14 0 10 0 4Z"/></g>`;
+    if (dz === "patrias") return `<g transform="translate(${hx + 18} ${hy - 26})"><rect x="0" y="0" width="1.8" height="30" fill="#8a6a4a"/><rect x="1.8" y="1" width="7" height="13" fill="#0b7a3e"/><rect x="8.8" y="1" width="7" height="13" fill="#fff"/><rect x="15.8" y="1" width="7" height="13" fill="#ce1126"/><circle cx="12.3" cy="7.5" r="1.8" fill="#8a5a2b"/></g>`;
+    return "";
+  }
   const SVG = {
     cafe: c => `<ellipse cx="60" cy="107" rx="46" ry="8" fill="#e6d6bf"/><ellipse cx="60" cy="104" rx="36" ry="5" fill="#f2e7d6"/>
       <g class="m-vapor" fill="none" stroke="#cdbba6" stroke-width="3.2" stroke-linecap="round"><path d="M46 28c-5-6 5-10 0-17"/><path d="M60 26c-5-6 5-10 0-17"/><path d="M74 28c-5-6 5-10 0-17"/></g>
@@ -76,7 +95,8 @@ window.MASCOTA = (() => {
     m = m || {}; const tipo = tipoDe(m), c = color(m.color, COLOR_DEF[tipo]);
     if (tipo === "propia") return `<img class="m-img${extra ? " " + extra : ""}" src="${esc(m.imagen)}" alt="" draggable="false">`;
     const [, , ex, ey, s] = ANCLA[tipo];
-    return `<svg class="m-svg${extra ? " " + extra : ""}" viewBox="0 0 120 120" aria-hidden="true">${SVG[tipo](c)}${cara(ex, ey, s)}${accesorio(m.accesorio, tipo, c)}</svg>`;
+    const dz = disfrazHoy(m), acc = dz && ["gorro", "gorra", "mono"].includes(m.accesorio) && dz !== "sanvalentin" ? "" : accesorio(m.accesorio, tipo, c);
+    return `<svg class="m-svg${extra ? " " + extra : ""}" viewBox="0 0 120 120" aria-hidden="true">${SVG[tipo](c)}${cara(ex, ey, s)}${acc}${dz ? disfraz(dz, tipo) : ""}</svg>`;
   }
 
   /* ---------- Sonidos cortitos (se hacen en el momento, sin archivos) ---------- */
@@ -147,6 +167,9 @@ window.MASCOTA = (() => {
 @keyframes mChispa{0%{opacity:0;transform:translate(-50%,0) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx,0px)),-70px) scale(1.1) rotate(var(--rot,0deg))}}
 .msc-globo{position:absolute;bottom:calc(100% + 8px);right:0;width:max-content;max-width:min(270px,calc(100vw - 28px));background:#fff;color:#2b2118;border-radius:16px;padding:10px 32px 10px 13px;box-shadow:0 10px 28px rgba(0,0,0,.2);font:500 14px/1.38 var(--f-txt,system-ui),system-ui,sans-serif;text-align:left;transform-origin:bottom right;animation:mGlobo .35s cubic-bezier(.3,1.5,.5,1)}
 .msc.izq .msc-globo{right:auto;left:0;transform-origin:bottom left}
+.msc-preg{display:grid;gap:6px;margin-top:8px}
+.msc-preg button{border:1px solid #e6dccd;background:#fffaf2;color:#2b2118;border-radius:12px;padding:8px 10px;font:600 13px/1.3 var(--f-txt,system-ui),system-ui,sans-serif;text-align:left;cursor:pointer}
+.msc-preg button:hover{border-color:var(--top,#1f5a57)}
 .msc-globo:after{content:"";position:absolute;top:100%;right:24px;border:8px solid transparent;border-top-color:#fff}
 .msc.izq .msc-globo:after{right:auto;left:24px}
 .msc-globo .x{position:absolute;top:2px;right:2px;width:30px;height:30px;border:0;background:none;font-size:18px;color:#8a7b6c;cursor:pointer;border-radius:50%}
@@ -479,7 +502,14 @@ window.MASCOTA = (() => {
       instrucciones: (n, s) => `Tócame ${n} veces en ${s} segundos`, gano: "¡Me atrapaste! 🎉", perdio: "¡Casi! Inténtalo otra vez", llevas: (n, m) => `Me atrapaste ${n} de ${m} veces.`,
       burlas: ["¡Por aquí! 😜", "¡Muy lento! 😝", "¡Uy, casi! 🙈", "¡Atrápame si puedes! 🏃"], ay: ["¡Ay! 😵", "¡Me diste! 😳", "¡Nooo! 🙀", "¡Otra vez no! 😆"], campeon: "¡Eres rapidísimo! 🏆",
       premioT: "🎁 ¡Sorpresa!", yaTienes: "🎁 ¡Ya tienes tu sorpresa!", premioTxt: p => `Descubriste: ${premioTexto(p, false)}.`, tuCodigo: "Tu código", uno: "Es uno por cliente.",
-      comoUsar: "Se aplica al hacer tu pedido desde este teléfono, o muéstralo en caja.", vence: d => `Válido hasta el ${d}.`, usar: "Usarlo en mi pedido", copiar: "Copiar código", copiado: "Código copiado ✓", despues: "Lo uso después", jugar: "🎮 ¡Atrápame!" },
+      comoUsar: "Se aplica al hacer tu pedido desde este teléfono, o muéstralo en caja.", vence: d => `Válido hasta el ${d}.`, usar: "Usarlo en mi pedido", copiar: "Copiar código", copiado: "Código copiado ✓", despues: "Lo uso después", jugar: "🎮 ¡Atrápame!",
+      cumple: "¡Feliz cumpleaños{, nombre}! 🎂🎉 Hoy es tu día.", cumpleRegalo: r => `¡Feliz cumpleaños{, nombre}! 🎂 Tienes de regalo: ${r}.`, verRegalo: "Ver mi regalo",
+      vivo: { nuevo: n => `Tu pedido #${n} ya llegó a la tienda 📨`, aceptado: n => `¡Ya aceptaron tu pedido #${n}! 👍`, preparando: n => `Tu pedido #${n} se está preparando 👩‍🍳`, listo: n => `¡Tu pedido #${n} ya está listo! ✅`, en_camino: n => `Tu pedido #${n} ya va en camino 🛵`, otro: n => `Tu pedido #${n} va avanzando 📦` }, verPedido: "Ver pedido",
+      calificar: n => `¿Qué tal estuvo tu pedido #${n}? Califícalo en 10 segundos ⭐`, calificarB: "Calificar",
+      repetir: n => `¿Lo de siempre{, nombre}? Repito tu último pedido${n ? ` (${n})` : ""} con un toque 🔁`, repetirB: "¡Sí, repítelo!",
+      vence: (c, d) => `Tu cupón ${c} vence ${d}. ¿Lo usamos? 🏷️`, manana: "mañana", hoy: "hoy", usarlo: "Usarlo",
+      envioFalta: v => `¡Te faltan ${v} para el envío gratis! 🚚`, cuponFalta: (v, c) => `Te faltan ${v} para usar tu cupón ${c} 🏷️`, pareja: (a, b) => `${a} va muy bien con ${b} 😋`, agrega: p => `¿Le agregas ${p}? Es de lo más pedido 🔥`, agregar: "Agregar", verCarrito: "Ver mi pedido",
+      ayuda: "¿En qué te ayudo?", historia: "📖 Nuestra historia" },
     en: { manana: "Good morning{, nombre}! ☀️ What are you craving?", tarde: "Good afternoon{, nombre}! 😊 Feeling hungry?", noche: "Good evening{, nombre}! 🌙 What are you craving?",
       cafeManana: "Good morning{, nombre}! ☕ Coffee to start your day?", regresas: "So good to see you again{, nombre}! 🤗",
       leal: (v, n, c) => `You have ${v} of ${n} visits for your ${c} 🎁`, lealListo: c => `You did it! Ask for your ${c} 🎉`,
@@ -493,13 +523,25 @@ window.MASCOTA = (() => {
       instrucciones: (n, s) => `Tap me ${n} times in ${s} seconds`, gano: "You caught me! 🎉", perdio: "So close! Try again", llevas: (n, m) => `You caught me ${n} of ${m} times.`,
       burlas: ["Over here! 😜", "Too slow! 😝", "Oops, almost! 🙈", "Catch me if you can! 🏃"], ay: ["Ouch! 😵", "Got me! 😳", "Nooo! 🙀", "Not again! 😆"], campeon: "You're super fast! 🏆",
       premioT: "🎁 Surprise!", yaTienes: "🎁 You already have your surprise!", premioTxt: p => `You found: ${premioTexto(p, true)}.`, tuCodigo: "Your code", uno: "One per customer.",
-      comoUsar: "It applies when you order from this phone, or show it at the counter.", vence: d => `Valid until ${d}.`, usar: "Use it in my order", copiar: "Copy code", copiado: "Code copied ✓", despues: "Use it later", jugar: "🎮 Catch me!" }
+      comoUsar: "It applies when you order from this phone, or show it at the counter.", vence: d => `Valid until ${d}.`, usar: "Use it in my order", copiar: "Copy code", copiado: "Code copied ✓", despues: "Use it later", jugar: "🎮 Catch me!",
+      cumple: "Happy birthday{, nombre}! 🎂🎉 Today is your day.", cumpleRegalo: r => `Happy birthday{, nombre}! 🎂 Your gift: ${r}.`, verRegalo: "See my gift",
+      vivo: { nuevo: n => `Your order #${n} reached the store 📨`, aceptado: n => `Your order #${n} was accepted! 👍`, preparando: n => `Your order #${n} is being prepared 👩‍🍳`, listo: n => `Your order #${n} is ready! ✅`, en_camino: n => `Your order #${n} is on its way 🛵`, otro: n => `Your order #${n} is moving along 📦` }, verPedido: "See order",
+      calificar: n => `How was your order #${n}? Rate it in 10 seconds ⭐`, calificarB: "Rate it",
+      repetir: n => `The usual{, nombre}? I can repeat your last order${n ? ` (${n})` : ""} in one tap 🔁`, repetirB: "Yes, repeat it!",
+      vence: (c, d) => `Your coupon ${c} expires ${d}. Shall we use it? 🏷️`, manana: "tomorrow", hoy: "today", usarlo: "Use it",
+      envioFalta: v => `You're ${v} away from free delivery! 🚚`, cuponFalta: (v, c) => `You're ${v} away from using your coupon ${c} 🏷️`, pareja: (a, b) => `${a} goes great with ${b} 😋`, agrega: p => `Add ${p}? It's a favorite 🔥`, agregar: "Add", verCarrito: "See my order",
+      ayuda: "How can I help?", historia: "📖 Our story" }
   };
   // "{, nombre}" se vuelve ", Ana" si hay nombre y desaparece si no; "{nombre}" igual.
   const ponNombre = (s, n) => String(s || "").replace(/\{(,?\s*)nombre\}/gi, (_, pre) => n ? (pre || "") + n : "").replace(/\s+([!?.,])/g, "$1").trim();
   const horaEn = tz => { try { return +new Intl.DateTimeFormat("en-US", { timeZone: tz || "America/Mexico_City", hour: "numeric", hourCycle: "h23" }).format(new Date()) % 24; } catch (e) { return new Date().getHours(); } };
   const momento = tz => { const h = horaEn(tz); return h >= 5 && h < 12 ? "manana" : h >= 12 && h < 19 ? "tarde" : "noche"; };
   const FRECUENCIA = { pocas: 2, normal: 4, muchas: 6 };
+  // Frases propias: antes eran solo texto; ahora { t, on, alta } en el orden que eligió el dueño
+  const frasesDe = m => (Array.isArray(m && m.frases) ? m.frases : []).map(f => typeof f === "string" ? { t: f, on: true, alta: false }
+    : f && typeof f === "object" ? { t: String(f.t || ""), on: f.on !== false, alta: !!f.alta } : null).filter(f => f && f.t.trim());
+  const preguntasDe = m => (Array.isArray(m && m.preguntas) ? m.preguntas : []).filter(q => q && String(q.p || "").trim() && String(q.r || "").trim()).slice(0, 6);
+  const ses = { get: k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: k => { try { sessionStorage.setItem(k, "1"); } catch (e) {} } };
 
   /* ---------- Mascota flotante en el menú ---------- */
   // Partes que el súper admin puede apagar por tienda (tiendas.funciones.msc_*)
@@ -595,13 +637,15 @@ window.MASCOTA = (() => {
       btn.style.setProperty("--incl", Math.max(-12, Math.min(12, dy * .8)).toFixed(1) + "deg"); clearTimeout(tInc); tInc = setTimeout(() => btn.style.setProperty("--incl", "0deg"), 180); }, { passive: true });
 
     function quitarGlobo(){ clearTimeout(tGlobo); if (globo) { globo.remove(); globo = null; } }
-    function decir(texto, accion, forzar){
+    const evento = (k, a, v) => { if (k && ctx.ev) try { ctx.ev(k, a, v); } catch (e) {} };
+    function decir(texto, accion, forzar, k){
       quitarGlobo(); if (!texto || (callado && !forzar) || el.classList.contains("escondida")) return;
+      evento(k, "ver");
       globo = document.createElement("div"); globo.className = "msc-globo"; globo.setAttribute("role", "status");
       globo.innerHTML = `<span>${esc(texto)}</span>${accion ? `<br><button type="button" class="acc">${esc(accion.txt)} →</button>` : ""}<button type="button" class="x" aria-label="${L().cerrar}">×</button>`;
       el.appendChild(globo);
       globo.querySelector(".x").onclick = e => { e.stopPropagation(); quitarGlobo(); callado = true; try { sessionStorage.setItem(claveCalla, "1"); } catch (x) {} };
-      if (accion) globo.querySelector(".acc").onclick = e => { e.stopPropagation(); quitarGlobo(); accion.fn(); };
+      if (accion) globo.querySelector(".acc").onclick = e => { e.stopPropagation(); quitarGlobo(); evento(k, "toque"); if (ctx.marca) ctx.marca(k); accion.fn(); };
       tGlobo = setTimeout(quitarGlobo, accion ? 9000 : 7000);
     }
 
@@ -638,22 +682,38 @@ window.MASCOTA = (() => {
     let visitas = 0; try { visitas = +localStorage.getItem(claveV) || 0; if (!ctx.vista) localStorage.setItem(claveV, visitas + 1); } catch (e) {}
     function cola(){
       const t = L(), q = [], c = ctx.cliente && ctx.cliente(), nom = m.por_nombre !== false && c && c.nombre ? String(c.nombre).split(" ")[0] : "";
+      const mc = (ctx.mascotaCliente && ctx.mascotaCliente()) || {};
       const sal = m.saludos || {}, mo = momento(T.zona_horaria);
       let saludo = sal[mo] && String(sal[mo]).trim() ? sal[mo] : (mo === "manana" && tipo === "cafe" ? t.cafeManana : t[mo]);
       if (visitas > 0 && !(sal[mo] && String(sal[mo]).trim()) && Math.random() < .4) saludo = t.regresas;
-      q.push({ txt: ponNombre(saludo, nom) });
+      // 🎂 Cumpleaños: lo felicita por su nombre y le enseña su regalo
+      if (m.cumple !== false && mc.cumple) q.push(mc.regalo_cumple && ctx.verRegalos ? { k: "cumple", txt: ponNombre(t.cumpleRegalo(mc.regalo_cumple.descripcion), nom), accion: { txt: t.verRegalo, fn: ctx.verRegalos } } : { k: "cumple", txt: ponNombre(t.cumple, nom) });
+      else q.push({ k: "saludo", txt: ponNombre(saludo, nom) });
+      // 📦 Pedido en vivo: cómo va (una vez por estado)
+      const pv = m.vivo !== false && ctx.pedidoVivo ? ctx.pedidoVivo() : null;
+      if (pv && !ses.get("msc-vivo-" + pv.c + "-" + pv.estado)) { ses.set("msc-vivo-" + pv.c + "-" + pv.estado); q.push({ k: "pedido", txt: (t.vivo[pv.estado] || t.vivo.otro)(pv.id || ""), accion: { txt: t.verPedido, fn: () => { location.href = pv.url; } } }); }
+      // ⭐ Calificar el pedido anterior (una sola vez por pedido)
+      const cal = m.calificar !== false && mc.calificar;
+      if (cal && !lee("msc-calif-" + cal.id, false)) { guarda("msc-calif-" + cal.id, true); q.push({ k: "calificar", txt: t.calificar(cal.id), accion: { txt: t.calificarB, fn: () => { location.href = "/pedido?c=" + encodeURIComponent(cal.codigo) + "#opinion"; } } }); }
+      // Frases propias: primero las de prioridad alta, en el orden elegido y rotando entre visitas
+      const fr = frasesDe(m).filter(f => f.on), rota = (L2, n) => L2.length ? Array.from({ length: Math.min(n, L2.length) }, (_, i) => L2[(visitas + i) % L2.length]) : [];
+      rota(fr.filter(f => f.alta), 2).forEach(f => q.push({ k: "frase", txt: ponNombre(f.t, nom) }));
+      // 🔁 ¿Lo de siempre?
+      const rp = m.repetir !== false && ctx.repetible ? ctx.repetible() : null;
+      if (rp) q.push({ k: "repetir", txt: ponNombre(t.repetir(rp.resumen), nom), accion: { txt: t.repetirB, fn: rp.fn } });
+      // 🏷️ Cupones por vencer
+      (m.vencer !== false && ctx.porVencer ? ctx.porVencer() : []).slice(0, 1).forEach(x => q.push({ k: "vencer", txt: t.vence(x.codigo, x.dias <= 0 ? t.hoy : t.manana), accion: { txt: t.usarlo, fn: x.fn } }));
       const ab = ctx.abierto ? ctx.abierto() : null, min = ctx.minutosCierre ? ctx.minutosCierre() : null;
-      if (ab === false) q.push({ txt: t.cerrado });
-      else if (m.cierre !== false && min != null && min > 0 && min <= 45) q.push({ txt: t.cierra(min) });
+      if (ab === false) q.push({ k: "cierre", txt: t.cerrado });
+      else if (m.cierre !== false && min != null && min > 0 && min <= 45) q.push({ k: "cierre", txt: t.cierra(min) });
       q.push({ pista: true });
       const le = m.lealtad !== false && ctx.lealtad && ctx.lealtad();
-      if (le && le.para_cortesia && le.cortesia) q.push({ txt: (le.visitas || 0) >= le.para_cortesia ? t.lealListo(le.cortesia) : t.leal(le.visitas || 0, le.para_cortesia, le.cortesia) });
-      if (m.promos !== false && (ctx.paquetes || []).length) { const k = ctx.paquetes[Math.floor(Math.random() * ctx.paquetes.length)]; q.push({ txt: t.promo(tx(k.nombre, lang())), accion: { txt: t.ver, fn: () => ctx.abrirProducto(k.id) } }); }
-      else if (m.promos !== false) { const of = Object.values(ctx.productos || {}).filter(p => p.oferta != null); if (of.length) { const p = of[Math.floor(Math.random() * of.length)]; q.push({ txt: t.promo(tx(p.nombre, lang())), accion: { txt: t.ver, fn: () => ctx.abrirProducto(p.id) } }); } }
+      if (le && le.para_cortesia && le.cortesia) q.push({ k: "lealtad", txt: (le.visitas || 0) >= le.para_cortesia ? t.lealListo(le.cortesia) : t.leal(le.visitas || 0, le.para_cortesia, le.cortesia) });
+      if (m.promos !== false && (ctx.paquetes || []).length) { const k = ctx.paquetes[Math.floor(Math.random() * ctx.paquetes.length)]; q.push({ k: "promo", txt: t.promo(tx(k.nombre, lang())), accion: { txt: t.ver, fn: () => ctx.abrirProducto(k.id) } }); }
+      else if (m.promos !== false) { const of = Object.values(ctx.productos || {}).filter(p => p.oferta != null); if (of.length) { const p = of[Math.floor(Math.random() * of.length)]; q.push({ k: "promo", txt: t.promo(tx(p.nombre, lang())), accion: { txt: t.ver, fn: () => ctx.abrirProducto(p.id) } }); } }
       if (m.recomendar !== "no") q.push({ rec: true });
+      rota(fr.filter(f => !f.alta), 2).forEach(f => q.push({ k: "frase", txt: ponNombre(f.t, nom) }));
       if (P.juego) q.push({ reto: true });
-      const fr = (Array.isArray(m.frases) ? m.frases : []).map(s => String(s || "").trim()).filter(Boolean);
-      if (fr.length) q.push({ txt: ponNombre(fr[Math.floor(Math.random() * fr.length)], nom) });
       return q;
     }
     // La pista solo sale si la tienda da cupón y el cliente aún no lo descubre
@@ -661,7 +721,7 @@ window.MASCOTA = (() => {
       if (!P.pista) return null;
       await premioListo; if (premio) return null;
       const t = L();
-      return { txt: P.pistaTxt || (P.juego ? t.pistaJuego : t.pista), accion: P.juego ? { txt: t.aJugar, fn: iniciarJuego } : null, pista: true };
+      return { k: "pista", txt: P.pistaTxt || (P.juego ? t.pistaJuego : t.pista), accion: P.juego ? { txt: t.aJugar, fn: iniciarJuego } : null, pista: true };
     }
     let recPids = null;
     async function recomendacion(){
@@ -672,7 +732,7 @@ window.MASCOTA = (() => {
       if (!lista.length) lista = Object.values(PR).filter(p => p.foto).map(p => p.id);
       if (!lista.length) return null;
       const p = PR[lista[Math.floor(Math.random() * Math.min(lista.length, 3))]];
-      return { txt: (popular ? t.popular : t.recomienda)(tx(p.nombre, lang())), accion: { txt: t.ver, fn: () => ctx.abrirProducto(p.id) } };
+      return { k: "rec", txt: (popular ? t.popular : t.recomienda)(tx(p.nombre, lang())), accion: { txt: t.ver, fn: () => ctx.abrirProducto(p.id) } };
     }
     const max = FRECUENCIA[m.frecuencia] || FRECUENCIA.normal;
     let Q = null, pistaDada = false;
@@ -684,13 +744,26 @@ window.MASCOTA = (() => {
       if (it.pista) { it = await pista(); if (!it) return siguiente(); pistaDada = true; }
       else if (callado) return siguiente();   // con los mensajes apagados solo sale la pista
       else if (it.rec) { it = await recomendacion(); if (!it) return siguiente(); }
-      else if (it.reto) { if (pistaDada && P.pista && !premio) return siguiente(); it = { txt: L().reto, accion: { txt: L().aJugar, fn: iniciarJuego } }; }
-      mostrados++; decir(it.txt, it.accion, !!it.pista);
+      else if (it.reto) { if (pistaDada && P.pista && !premio) return siguiente(); it = { k: "reto", txt: L().reto, accion: { txt: L().aJugar, fn: iniciarJuego } }; }
+      mostrados++; decir(it.txt, it.accion, !!it.pista, it.k);
       // El siguiente mensaje sale después de un rato y solo si la persona sigue viendo el menú
       const espera = mostrados === 1 ? 14000 : 22000;
       setTimeout(function esperar(){ if (Date.now() - ultimoScroll < 60000 || mostrados < 2) siguiente(); else setTimeout(esperar, 8000); }, espera);
     }
-    setTimeout(siguiente, 2600);
+    const clienteListo = ctx.cargarCliente ? Promise.race([ctx.cargarCliente().catch(() => null), new Promise(r => setTimeout(r, 2500))]) : Promise.resolve();
+    setTimeout(() => clienteListo.then(siguiente), 2600);
+
+    /* --- Empujoncito cuando hay algo en el carrito (máximo 2 por visita, cada idea una sola vez) --- */
+    let tEmp = null, empujones = 0;
+    document.addEventListener("menuqr:carrito", () => {
+      clearTimeout(tEmp); if (m.empujon === false || !ctx.empujon || empujones >= 2) return;
+      tEmp = setTimeout(function probar(){
+        if (callado || jugando || el.classList.contains("escondida") || document.visibilityState !== "visible") return;
+        if ((ctx.ocupado && ctx.ocupado()) || globo) { tEmp = setTimeout(probar, 5000); return; }
+        const x = ctx.empujon(L()); if (!x || ses.get("msc-emp-" + sl + "-" + x.clave)) return;
+        ses.set("msc-emp-" + sl + "-" + x.clave); empujones++; decir(x.txt, x.accion, false, "empujon");
+      }, 6000);
+    });
 
     /* --- Esconderla 5 minutos --- */
     let tVuelve = null;
@@ -710,7 +783,20 @@ window.MASCOTA = (() => {
     }
 
     /* --- Tocar, dejar presionada (jugueteo) y arrastrar --- */
-    const alTocar = () => { quitarGlobo(); abrirHistoria(ctx); };
+    const PREG = preguntasDe(m);
+    function menuPreguntas(){
+      quitarGlobo(); globo = document.createElement("div"); globo.className = "msc-globo msc-menu"; globo.setAttribute("role", "dialog");
+      globo.innerHTML = `<span><b>${esc(L().ayuda)}</b></span><div class="msc-preg">${PREG.map((q, i) => `<button type="button" data-q="${i}">${esc(q.p)}</button>`).join("")}<button type="button" data-h>${esc(L().historia)}</button></div><button type="button" class="x" aria-label="${L().cerrar}">×</button>`;
+      el.appendChild(globo);
+      globo.onclick = e => {
+        e.stopPropagation(); const b = e.target.closest("button"); if (!b) return;
+        if (b.classList.contains("x")) return quitarGlobo();
+        if (b.hasAttribute("data-h")) { quitarGlobo(); return abrirHistoria(ctx); }
+        const q = PREG[+b.dataset.q]; evento("pregunta", "toque"); if (q) decir(ponNombre(q.r, ""), null, true, null);
+      };
+      evento("pregunta", "ver"); clearTimeout(tGlobo); tGlobo = setTimeout(quitarGlobo, 15000);
+    }
+    const alTocar = () => { if (PREG.length) { if (globo && globo.classList.contains("msc-menu")) return quitarGlobo(); return menuPreguntas(); } quitarGlobo(); abrirHistoria(ctx); };
     const alJugar = () => { if (!P.jugueteo) return; juguetear(btn, m, sonidoOn()); const c = L().cosquillas; if (!callado) decir(c[Math.floor(Math.random() * c.length)]); contarJuego(); };
     let tP = null, jugo = false, drag = null, movio = false;
     btn.addEventListener("pointerdown", e => {
@@ -964,5 +1050,5 @@ window.MASCOTA = (() => {
     return partes.join(" ");
   }
 
-  return { PARTES, partes, premioPct, tipoPremio, premioTexto, premioCorto, premioDemo, confeti, atrapame, mostrarPremio, TIPOS, COLOR_DEF, JUGUETEOS, SONIDOS, INGS, FORMAS, BLOQUES, svgMascota, adivinar, tipoDe, estilos, sonar, juguetear, presionable, montar, abrirHistoria, pintarHechos, vistaHechos, productosHechos, bloquesHTML, armarTexto, nomCapa, capasValidas, ponNombre, DEF, urlOk };
+  return { DISFRACES, disfrazHoy, frasesDe, preguntasDe, PARTES, partes, premioPct, tipoPremio, premioTexto, premioCorto, premioDemo, confeti, atrapame, mostrarPremio, TIPOS, COLOR_DEF, JUGUETEOS, SONIDOS, INGS, FORMAS, BLOQUES, svgMascota, adivinar, tipoDe, estilos, sonar, juguetear, presionable, montar, abrirHistoria, pintarHechos, vistaHechos, productosHechos, bloquesHTML, armarTexto, nomCapa, capasValidas, ponNombre, DEF, urlOk };
 })();
