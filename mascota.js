@@ -478,7 +478,7 @@ window.MASCOTA = (() => {
       reto: "¿A que no me atrapas? 😜", aJugar: "¡A jugar!", ya: "¡Ya! ¡Atrápame!", atrapame: "¡Atrápame!", segundos: "Segundos que quedan", salir: "Salir", otra: "Otra vez",
       instrucciones: (n, s) => `Tócame ${n} veces en ${s} segundos`, gano: "¡Me atrapaste! 🎉", perdio: "¡Casi! Inténtalo otra vez", llevas: (n, m) => `Me atrapaste ${n} de ${m} veces.`,
       burlas: ["¡Por aquí! 😜", "¡Muy lento! 😝", "¡Uy, casi! 🙈", "¡Atrápame si puedes! 🏃"], ay: ["¡Ay! 😵", "¡Me diste! 😳", "¡Nooo! 🙀", "¡Otra vez no! 😆"], campeon: "¡Eres rapidísimo! 🏆",
-      premioT: "🎁 ¡Sorpresa!", yaTienes: "🎁 ¡Ya tienes tu sorpresa!", premioTxt: p => `Descubriste un cupón de ${p}% de descuento.`, tuCodigo: "Tu código", uno: "Es uno por cliente.",
+      premioT: "🎁 ¡Sorpresa!", yaTienes: "🎁 ¡Ya tienes tu sorpresa!", premioTxt: p => `Descubriste: ${premioTexto(p, false)}.`, tuCodigo: "Tu código", uno: "Es uno por cliente.",
       comoUsar: "Se aplica al hacer tu pedido desde este teléfono, o muéstralo en caja.", vence: d => `Válido hasta el ${d}.`, usar: "Usarlo en mi pedido", copiar: "Copiar código", copiado: "Código copiado ✓", despues: "Lo uso después", jugar: "🎮 ¡Atrápame!" },
     en: { manana: "Good morning{, nombre}! ☀️ What are you craving?", tarde: "Good afternoon{, nombre}! 😊 Feeling hungry?", noche: "Good evening{, nombre}! 🌙 What are you craving?",
       cafeManana: "Good morning{, nombre}! ☕ Coffee to start your day?", regresas: "So good to see you again{, nombre}! 🤗",
@@ -492,7 +492,7 @@ window.MASCOTA = (() => {
       reto: "Bet you can't catch me! 😜", aJugar: "Let's play!", ya: "Go! Catch me!", atrapame: "Catch me!", segundos: "Seconds left", salir: "Exit", otra: "Try again",
       instrucciones: (n, s) => `Tap me ${n} times in ${s} seconds`, gano: "You caught me! 🎉", perdio: "So close! Try again", llevas: (n, m) => `You caught me ${n} of ${m} times.`,
       burlas: ["Over here! 😜", "Too slow! 😝", "Oops, almost! 🙈", "Catch me if you can! 🏃"], ay: ["Ouch! 😵", "Got me! 😳", "Nooo! 🙀", "Not again! 😆"], campeon: "You're super fast! 🏆",
-      premioT: "🎁 Surprise!", yaTienes: "🎁 You already have your surprise!", premioTxt: p => `You found a ${p}% off coupon.`, tuCodigo: "Your code", uno: "One per customer.",
+      premioT: "🎁 Surprise!", yaTienes: "🎁 You already have your surprise!", premioTxt: p => `You found: ${premioTexto(p, true)}.`, tuCodigo: "Your code", uno: "One per customer.",
       comoUsar: "It applies when you order from this phone, or show it at the counter.", vence: d => `Valid until ${d}.`, usar: "Use it in my order", copiar: "Copy code", copiado: "Code copied ✓", despues: "Use it later", jugar: "🎮 Catch me!" }
   };
   // "{, nombre}" se vuelve ", Ana" si hay nombre y desaparece si no; "{nombre}" igual.
@@ -524,6 +524,22 @@ window.MASCOTA = (() => {
     };
   }
   const premioPct = T => partes(T).premio;
+  // Tipos de premio: % de descuento, un producto gratis o 2x1 en un producto
+  const tipoPremio = p => p && ["producto", "2x1"].includes(p.tipo) && p.producto ? p.tipo : "descuento";
+  const nomP = n => typeof n === "string" ? n : (n && (n.es || n.en)) || "";
+  function premioTexto(p, en){
+    const tp = tipoPremio(p), n = nomP(p && p.producto);
+    if (tp === "producto") return en ? `a free ${n}` : `${n} gratis`;
+    if (tp === "2x1") return en ? `2-for-1 on ${n}` : `2x1 en ${n}`;
+    return en ? `${(p && p.pct) || 10}% off` : `${(p && p.pct) || 10}% de descuento`;
+  }
+  function premioCorto(p, en){ const tp = tipoPremio(p); return tp === "producto" ? (en ? "Free" : "Gratis") : tp === "2x1" ? "2x1" : `−${(p && p.pct) || 10}%`; }
+  // Premio de muestra (vista previa del panel): usa la configuración de la tienda. nombreDe(pid) devuelve el nombre del producto.
+  function premioDemo(T, nombreDe){
+    const c = (T && T.mascota && T.mascota.premio) || {}, pct = premioPct(T) || 10, n = c.pid && nombreDe ? nombreDe(c.pid) : "";
+    const tipo = ["producto", "2x1"].includes(c.tipo) && n ? c.tipo : "descuento";
+    return { codigo: "DEMO" + (tipo === "descuento" ? pct : tipo === "2x1" ? "2X1" : "GRATIS"), pct, tipo, pid: tipo === "descuento" ? null : c.pid, producto: tipo === "descuento" ? null : n, vence: null, usado: false, demo: true };
+  }
   const OCULTA_MS = 5 * 60 * 1000;
   const lee = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
   const guarda = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -747,8 +763,8 @@ window.MASCOTA = (() => {
     velo.innerHTML = `<div class="msc-hoja msc-premio"><button type="button" class="cerrar-h" aria-label="${t.cerrar}">×</button>
       <div class="pr-regalo" aria-hidden="true"><span class="pr-caja">🎁</span>${svgMascota(m)}</div>
       <h2>${esc(yaLoTenia ? t.yaTienes : t.premioT)}</h2>
-      <p>${esc(t.premioTxt(p.pct))}</p>
-      <div class="pr-ticket"><small>${t.tuCodigo}</small><b>${esc(p.codigo)}</b><span>−${p.pct}%</span></div>
+      <p>${esc(t.premioTxt(p))}</p>
+      <div class="pr-ticket"><small>${t.tuCodigo}</small><b>${esc(p.codigo)}</b><span>${esc(premioCorto(p, l === "en"))}</span></div>
       <p class="pr-nota">${esc(t.comoUsar)}${vence ? " " + esc(t.vence(vence)) : ""} ${esc(t.uno)}</p>
       <div class="h-acc">${ctx.usarPremio ? `<button type="button" class="h-btn" data-pr="usar">${t.usar}</button>` : ""}<button type="button" class="h-btn sec" data-pr="copiar">${t.copiar}</button><button type="button" class="h-btn sec" data-pr="cerrar">${t.despues}</button></div></div>`;
     const antes = document.body.style.overflow; document.body.style.overflow = "hidden";
@@ -948,5 +964,5 @@ window.MASCOTA = (() => {
     return partes.join(" ");
   }
 
-  return { PARTES, partes, premioPct, confeti, atrapame, mostrarPremio, TIPOS, COLOR_DEF, JUGUETEOS, SONIDOS, INGS, FORMAS, BLOQUES, svgMascota, adivinar, tipoDe, estilos, sonar, juguetear, presionable, montar, abrirHistoria, pintarHechos, vistaHechos, productosHechos, bloquesHTML, armarTexto, nomCapa, capasValidas, ponNombre, DEF, urlOk };
+  return { PARTES, partes, premioPct, tipoPremio, premioTexto, premioCorto, premioDemo, confeti, atrapame, mostrarPremio, TIPOS, COLOR_DEF, JUGUETEOS, SONIDOS, INGS, FORMAS, BLOQUES, svgMascota, adivinar, tipoDe, estilos, sonar, juguetear, presionable, montar, abrirHistoria, pintarHechos, vistaHechos, productosHechos, bloquesHTML, armarTexto, nomCapa, capasValidas, ponNombre, DEF, urlOk };
 })();

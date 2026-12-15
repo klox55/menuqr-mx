@@ -65,6 +65,8 @@ img{display:block}
 .premio-c{display:flex;gap:10px;align-items:center;margin:8px 0 4px;padding:10px 12px;border:2px dashed var(--top);border-radius:14px;background:var(--papel);font-size:15px;cursor:pointer}
 .premio-c input{width:22px;height:22px;accent-color:var(--top);flex:none;margin:0}
 .desc-premio span:last-child{color:var(--top);font-weight:700}
+.premio-falta{margin:0 0 6px;font-size:14px;color:var(--mute);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn-premio-add{border:1.5px solid var(--top);color:var(--top);background:transparent;border-radius:99px;padding:4px 12px;font:700 14px/1.2 inherit;cursor:pointer;min-height:34px}
 .hz-prod{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;border:1.5px solid var(--line);background:var(--papel);color:var(--cafe);border-radius:99px;padding:8px 14px;font:600 14px/1 var(--f-txt,Figtree),system-ui,sans-serif;cursor:pointer;min-height:40px}
 .redes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
 .redes a{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:7px 12px;background:var(--papel);border:1px solid var(--line);color:var(--cafe);font-weight:600;font-size:14px;text-decoration:none;min-height:40px}
@@ -719,7 +721,14 @@ const VOLVIO = !!(perfil.nombre || perfil.quien);   // ya había pedido antes de
 // Cupón sorpresa de la mascota (migración 20): {codigo, pct, vence, usado}. Se descuenta del subtotal si el cliente lo quiere usar.
 let PREMIO = null, USAR_PREMIO = true;
 const premioVivo = () => !!(PREMIO && PREMIO.codigo && !PREMIO.usado && !PREMIO.vencido);
-const descPremio = s => premioVivo() && USAR_PREMIO ? Math.round(s * PREMIO.pct) / 100 : 0;
+// Tipos: descuento (pct), producto gratis (1 pieza de pid) o 2x1 en pid (al llevar 2, una sale gratis)
+const piezasDe = pid => pedido.filter(l => l.pid === pid).reduce((a, l) => a + l.cant, 0);
+const tipoPremio = () => PREMIO && todos[PREMIO.pid] ? MASCOTA.tipoPremio(PREMIO) : "descuento";
+const faltanPremio = () => { const tp = tipoPremio(); return tp === "descuento" ? 0 : Math.max(0, (tp === "2x1" ? 2 : 1) - piezasDe(PREMIO.pid)); };
+const descPremio = s => { if (!premioVivo() || !USAR_PREMIO) return 0; const tp = tipoPremio();
+  if (tp === "descuento") return Math.round(s * PREMIO.pct) / 100;
+  return faltanPremio() ? 0 : Math.min(s, precioDe(todos[PREMIO.pid])); };
+const textoPremio = en => MASCOTA.premioTexto({ ...PREMIO, tipo: tipoPremio(), producto: PREMIO.pid && todos[PREMIO.pid] ? (en ? todos[PREMIO.pid].nombre.en || todos[PREMIO.pid].nombre.es : todos[PREMIO.pid].nombre.es) : PREMIO.producto }, en);
 const DISP = (() => { let x = store.get("menuqr-disp", null); if (!x) { x = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36)).replace(/-/g, "").slice(0, 32); store.set("menuqr-disp", x); } return x; })();
 let CTA = store.get("menuqr-cuenta", null);   // { token, nombre, celular, pedidos, tiendas, datos }
 function guardarDatos(){
@@ -1472,7 +1481,7 @@ function registrarPedido(){
     direccion: modo === "domicilio" ? [unirDir(datos.calle, datos.num), datos.colonia && "col. " + datos.colonia].filter(Boolean).join(", ") : "",
     referencia: modo === "domicilio" ? (datos.ref || "") : modo === "recoger" ? "Hora: " + (datos.hora || f.pronto) : "",
     pago: modo === "mesa" ? "" : lineaPago(f, datos).replace(/^Pago: /, ""), pago_metodo: modo === "mesa" ? null : pagoElegido(),
-    notas: [datos.notas || "", prem ? `🎁 Cupón sorpresa ${prem.codigo}: −${prem.pct}% (−${dinero(dp)})` : ""].filter(Boolean).join(" · "),
+    notas: [datos.notas || "", prem ? `🎁 Cupón sorpresa ${prem.codigo}: ${textoPremio(false)} (−${dinero(dp)})` : ""].filter(Boolean).join(" · "),
     items: pedido.map(l => { const p = todos[l.pid]; return { pid: p.paquete ? null : l.pid, nombre: (p.paquete ? "Paquete " : "") + p.nombre.es, opciones: opcionesES(l), cant: l.cant, precio: unitario(l) }; }) };
   const pr = API.rpc("registrar_pedido2", { p_slug: SLUG, p_token: CTA && CUENTAS_ON ? CTA.token : null, p_dispositivo: DISP, p_codigo: cod, p_datos: datosP })
     .then(r => { if (r && r.codigo) { listo(); recordarPedido(r.codigo, s + ce); if (prem) usarPremioEn(prem, r.codigo); } return r || null; })
@@ -1565,7 +1574,7 @@ function mensaje(){
     if (p.paquete) r.push("   • Incluye: " + p.items.map(i => i.cantidad + " × " + i.nombre.es).join(", "));
     (p.grupos || []).forEach(g => { const xs = l.sel.filter(x => x.g === g.id); if (xs.length) r.push(`   • ${etiquetaGrupo(g.nombre.es)}: ${xs.map(x => opcion(l.pid, x.g, x.o).nombre.es + (x.n > 1 ? " ×" + x.n : "")).join(", ")}`); });
   });
-  const ce = costoEnvio(), dp = descPremio(s), lp = dp ? `🎁 Cupón sorpresa ${PREMIO.codigo}: −${PREMIO.pct}% (−${dinero(dp)})` : "";
+  const ce = costoEnvio(), dp = descPremio(s), lp = dp ? `🎁 Cupón sorpresa ${PREMIO.codigo}: ${textoPremio(false)} (−${dinero(dp)})` : "";
   if (modo === "domicilio" && ENVIO.activo) r.push("", "Subtotal: " + dinero(s), ...(lp ? [lp] : []), "Envío: " + (ce ? dinero(ce) : "gratis") + (ENVIO.dist && kmCliente() !== null ? " (" + kmTxt(kmCliente()) + ")" : ""), "Total: " + dinero(s - dp + ce), "");
   else if (dp) r.push("", "Subtotal: " + dinero(s), lp, "Total: " + dinero(s - dp), "");
   else r.push("", "Total: " + dinero(s), "");
@@ -1594,8 +1603,10 @@ function pedidoUI(){
   $("cuenta").textContent = n; $("flotaTotal").textContent = dinero(s - dp); $("total").textContent = dinero(s - dp + ce);
   const conEnvio = modo === "domicilio" && PEDIDOS && ENVIO.activo;
   $("desglose").hidden = !conEnvio && !dp;
-  const filaDesc = dp ? `<div class="desc-premio"><span>🎁 ${en ? "Surprise coupon" : "Cupón sorpresa"} (−${PREMIO.pct}%)</span><span>−${dinero(dp)}</span></div>` : "";
-  $("premioCarrito").innerHTML = premioVivo() && PEDIDOS && n ? `<label class="premio-c"><input type="checkbox" id="usarPremio"${USAR_PREMIO ? " checked" : ""}><span>🎁 ${en ? `Use my surprise coupon <b>${esc(PREMIO.codigo)}</b> (−${PREMIO.pct}%)` : `Usar mi cupón sorpresa <b>${esc(PREMIO.codigo)}</b> (−${PREMIO.pct}%)`}</span></label>` : "";
+  const filaDesc = dp ? `<div class="desc-premio"><span>🎁 ${en ? "Surprise coupon" : "Cupón sorpresa"} (${esc(textoPremio(en))})</span><span>−${dinero(dp)}</span></div>` : "";
+  const faltan = premioVivo() && USAR_PREMIO ? faltanPremio() : 0, nomPr = faltan ? esc(lang === "en" ? todos[PREMIO.pid].nombre.en || todos[PREMIO.pid].nombre.es : todos[PREMIO.pid].nombre.es) : "";
+  $("premioCarrito").innerHTML = premioVivo() && PEDIDOS && n ? `<label class="premio-c"><input type="checkbox" id="usarPremio"${USAR_PREMIO ? " checked" : ""}><span>🎁 ${en ? `Use my surprise coupon <b>${esc(PREMIO.codigo)}</b> (${esc(textoPremio(true))})` : `Usar mi cupón sorpresa <b>${esc(PREMIO.codigo)}</b> (${esc(textoPremio(false))})`}</span></label>`
+    + (faltan ? `<p class="premio-falta">${en ? (tipoPremio() === "2x1" ? `Take 2 ${nomPr} to use it (${faltan} to go).` : `Add ${nomPr} to your order to use it.`) : (tipoPremio() === "2x1" ? `Lleva 2 de ${nomPr} para usarlo (te falta${faltan > 1 ? "n" : ""} ${faltan}).` : `Agrega ${nomPr} a tu pedido para usarlo.`)} <button type="button" class="btn-premio-add" data-premio-add="${esc(PREMIO.pid)}">+ ${en ? "Add" : "Agregar"}</button></p>` : "") : "";
   $("desglose").innerHTML = !conEnvio ? (dp ? `<div><span>${f.subtotal}</span><span>${dinero(s)}</span></div>${filaDesc}` : "") : `<div><span>${f.subtotal}</span><span>${dinero(s)}</span></div>${filaDesc}<div><span>${f.envio}${ENVIO.dist && kmCliente() !== null ? ` · ${kmTxt(kmCliente())}` : ""}</span>${ENVIO.dist && precioEnvio() === null && faltaGratis(n, s) !== 0 ? `<span class="gratis" style="color:var(--mute)">${f.envioMarca}</span>` : ce ? `<span>${dinero(ce)}</span>` : `<span class="gratis">${f.envioGratis}</span>`}</div>`;
   const textoFalta = falta === null ? "" : falta === 0 ? f.logrado : ENVIO.regla === "monto" ? f.faltaMonto(dinero(falta)) : f.faltaPiezas(falta);
   const avance = falta === null ? 0 : ENVIO.regla === "monto" ? Math.min(1, s / ENVIO.monto) : Math.min(1, n / ENVIO.piezas);
@@ -1821,14 +1832,15 @@ function ctxMascota(){
     redesHTML, urlHistoria: "nosotros.html?t=" + encodeURIComponent(SLUG),
     populares: () => API.rpc("mascota_populares", { p_slug: SLUG }),
     premio: pedirPremio, alPremio: p => { PREMIO = p; USAR_PREMIO = true; try { localStorage.setItem("msc-tengo-premio-" + SLUG, "1"); } catch (e) {} pedidoUI(); },
-    usarPremio: () => { USAR_PREMIO = true; pedidoUI(); if (cuentas().n) abrir(true); else avisoCuenta(lang === "en" ? "🎁 Your coupon will be applied to your order" : "🎁 Tu cupón se aplicará en tu pedido"); },
+    usarPremio: () => { USAR_PREMIO = true; pedidoUI(); if (faltanPremio() && todos[PREMIO.pid]) { accionAgregar(PREMIO.pid); return; } if (cuentas().n) abrir(true); else avisoCuenta(lang === "en" ? "🎁 Your coupon will be applied to your order" : "🎁 Tu cupón se aplicará en tu pedido"); },
     ocupado: () => !!document.querySelector(".hoja.ver,.velo.ver,.ubi-velo.ver,.lupa-velo.ver,.cerrado-modal.ver,.ok-fondo,.msc-velo,.msc-juego") });
 }
 document.addEventListener("change", e => { if (e.target.id === "usarPremio") { USAR_PREMIO = e.target.checked; pedidoUI(); } });
+document.addEventListener("click", e => { const b = e.target.closest("[data-premio-add]"); if (b && todos[b.dataset.premioAdd]) accionAgregar(b.dataset.premioAdd); });
 // El cupón sorpresa del cliente: con crear = true lo gana (si la tienda lo da y aún no tiene uno)
 let premioP = null;
 function pedirPremio(crear){
-  if (VISTA) { const pct = MASCOTA.premioPct(TI) || 10; return Promise.resolve(crear ? { codigo: "DEMO" + pct, pct, vence: null, usado: false, nuevo: true, demo: true } : null); }
+  if (VISTA) return Promise.resolve(crear ? { ...MASCOTA.premioDemo(TI, pid => todos[pid] && todos[pid].nombre.es), nuevo: true } : null);
   if (!API.listo) return Promise.resolve(null);
   const r = () => API.rpc("mascota_premio", { p_slug: SLUG, p_dispositivo: DISP, p_token: CTA && CUENTAS_ON ? CTA.token : null, p_crear: !!crear });
   if (crear) return r().catch(() => null);

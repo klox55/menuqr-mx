@@ -15,6 +15,15 @@ window.SITIO = (() => {
     minimalista: { nombre: "Minimalista", desc: "Blanco, negro y mucho aire", muestra: ["#111", "#fafafa", "#fff"], fuentes: "DM+Sans:wght@400;500;700" }
   };
   const plantillaDe = H => PLANTILLAS[H && H.plantilla] ? H.plantilla : "moderno";
+  // Estructuras: cambian el acomodo de la página (no solo colores). Se combinan con cualquier plantilla.
+  const ESTRUCTURAS = {
+    clasica: { nombre: "Clásica", desc: "Portada grande y secciones una tras otra" },
+    revista: { nombre: "Revista", desc: "Como revista de comida: portada partida y secciones numeradas" },
+    capitulos: { nombre: "Capítulos", desc: "Tu historia contada por capítulos, con índice y barra de avance" },
+    mosaico: { nombre: "Mosaico", desc: "Todo en tarjetas tipo bento, ideal para lucir tus productos" },
+    lateral: { nombre: "Menú lateral", desc: "Barra fija con tu logo e índice y el contenido a un lado" }
+  };
+  const estructuraDe = H => ESTRUCTURAS[H && H.estructura] ? H.estructura : "clasica";
 
   /* ---------- Secciones ---------- */
   // [nombre, sugerencia para llenarla]
@@ -33,8 +42,15 @@ window.SITIO = (() => {
     hechos: ["☕ De qué está hecho", "Muestra la animación de capas que armas en Mascota → ¿De qué está hecho?"],
     texto: ["📝 Texto libre", "Para lo que quieras contar: eventos, pedidos especiales, temporada…"],
     foto: ["🖼️ Foto grande", "Una foto que se luzca: tu local, tu equipo o tu producto estrella."],
-    cita: ["💬 Frase destacada", "Una frase que los represente, de ustedes o de un cliente."]
+    cita: ["💬 Frase destacada", "Una frase que los represente, de ustedes o de un cliente."],
+    html: ["🧩 Código HTML", "Para casos especiales: pega código HTML (un widget de reservas, un formulario, un diseño tuyo). Se muestra en una caja aislada del resto de tu página, así no puede tocar tu cuenta ni tus datos."]
   };
+  // El súper admin puede apagar las secciones de código en una tienda o en todas
+  const htmlOn = T => !(T && T.funciones && T.funciones.sitio_html === false);
+  // Documento aislado para una sección de código: sin acceso a la página (sandbox sin same-origin); solo avisa su alto
+  const docHTML = codigo => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base target="_blank">
+<style>html,body{margin:0}body{font-family:system-ui,sans-serif;overflow-wrap:anywhere}img,video,iframe{max-width:100%}</style></head><body>${String(codigo || "").slice(0, 20000)}
+<script>(function(){var u=0,f=function(){var h=Math.ceil(document.documentElement.scrollHeight);if(h!==u){u=h;parent.postMessage({tipo:"sitio-html-alto",h:h},"*")}};addEventListener("load",f);if(window.ResizeObserver)new ResizeObserver(f).observe(document.documentElement);setTimeout(f,60);setTimeout(f,800)})()<\/script></body></html>`;
   const nuevaSeccion = t => {
     const b = { t };
     if (t === "hero") Object.assign(b, { titulo: "", texto: "", foto: "", boton: "menu", boton_txt: "" });
@@ -47,19 +63,20 @@ window.SITIO = (() => {
     if (t === "faq") Object.assign(b, { titulo: "Preguntas frecuentes", items: [{ p: "", r: "" }] });
     if (t === "horario") b.titulo = "Visítanos";
     if (t === "redes") b.titulo = "Síguenos";
+    if (t === "html") Object.assign(b, { titulo: "", codigo: "" });
     return b;
   };
 
   /* ---------- Giros: textos de ejemplo para armar el sitio en un toque ---------- */
   const GIROS = {
-    cafe: { n: "☕ Cafetería", plantilla: "rustico", lema: "Café de verdad, hecho con calma", sobre: (n, a) => `${a ? `Desde ${a}, en` : "En"} ${n} creemos que una buena taza puede cambiarte el día. Elegimos granos de calidad, los preparamos con cuidado y te recibimos como en casa.`, cita: "La vida es muy corta para tomar mal café.", hoy: "Seguimos sirviendo cada taza como la primera." },
-    hamburguesas: { n: "🍔 Hamburguesas", plantilla: "divertido", lema: "Hamburguesas jugosas, hechas al momento", sobre: (n, a) => `${n} nació${a ? ` en ${a}` : ""} con una idea sencilla: hacer la hamburguesa que a nosotros nos gustaría comer. Carne a la parrilla, pan suave y mucho sabor.`, cita: "Cada hamburguesa se arma al momento, como debe ser.", hoy: "Hoy seguimos encendiendo la parrilla para ti." },
-    pizzeria: { n: "🍕 Pizzería", plantilla: "moderno", lema: "Pizza recién horneada, como en casa", sobre: (n, a) => `En ${n} amasamos todos los días${a ? ` desde ${a}` : ""}. Masa reposada, salsa de la casa y los ingredientes que te gustan, directo del horno a tu mesa.`, cita: "La masa reposa, el horno se calienta y la magia sucede.", hoy: "Hoy seguimos horneando con la misma receta." },
-    taqueria: { n: "🌮 Taquería", plantilla: "divertido", lema: "Tacos con sabor de barrio", sobre: (n, a) => `${n} es${a ? `, desde ${a},` : ""} el lugar para echarse unos buenos tacos. Tortillas calientitas, salsas de la casa y la carne como te gusta.`, cita: "Unos tacos bien servidos arreglan cualquier día.", hoy: "Hoy seguimos con el trompo encendido." },
-    panaderia: { n: "🥐 Panadería y postres", plantilla: "elegante", lema: "Pan y postres hechos a mano cada día", sobre: (n, a) => `En ${n} horneamos${a ? ` desde ${a}` : ""} con recetas de familia y mucha paciencia. Todo se hace a mano y en pequeñas cantidades para que llegue fresco a ti.`, cita: "Hecho a mano, horneado con cariño.", hoy: "Hoy el horno sigue encendido desde temprano." },
-    restaurante: { n: "🍽️ Restaurante", plantilla: "elegante", lema: "Comida casera con sazón de verdad", sobre: (n, a) => `${n} abrió sus puertas${a ? ` en ${a}` : ""} para compartir la comida que nos gusta: recetas con sazón, ingredientes frescos y un lugar donde te sientas a gusto.`, cita: "Aquí se come como en casa.", hoy: "Hoy seguimos cocinando cada platillo al momento." },
-    bebidas: { n: "🥤 Bebidas, jugos o bar", plantilla: "divertido", lema: "Bebidas preparadas al momento", sobre: (n, a) => `En ${n} preparamos${a ? ` desde ${a}` : ""} cada bebida al momento, con fruta fresca y mucha creatividad. Ven por tu favorita o descubre una nueva.`, cita: "Una bebida bien hecha alegra el día.", hoy: "Hoy seguimos inventando nuevas combinaciones." },
-    otro: { n: "🏪 Otro negocio", plantilla: "moderno", lema: "Hecho con cariño para ti", sobre: (n, a) => `${n}${a ? ` abrió en ${a} y` : ""} está hecho por personas que aman lo que hacen. Te atendemos con gusto y cuidamos cada detalle.`, cita: "Gracias por ser parte de nuestra historia.", hoy: "Hoy seguimos creciendo gracias a ti." }
+    cafe: { estructura: "capitulos", n: "☕ Cafetería", plantilla: "rustico", lema: "Café de verdad, hecho con calma", sobre: (n, a) => `${a ? `Desde ${a}, en` : "En"} ${n} creemos que una buena taza puede cambiarte el día. Elegimos granos de calidad, los preparamos con cuidado y te recibimos como en casa.`, cita: "La vida es muy corta para tomar mal café.", hoy: "Seguimos sirviendo cada taza como la primera." },
+    hamburguesas: { estructura: "mosaico", n: "🍔 Hamburguesas", plantilla: "divertido", lema: "Hamburguesas jugosas, hechas al momento", sobre: (n, a) => `${n} nació${a ? ` en ${a}` : ""} con una idea sencilla: hacer la hamburguesa que a nosotros nos gustaría comer. Carne a la parrilla, pan suave y mucho sabor.`, cita: "Cada hamburguesa se arma al momento, como debe ser.", hoy: "Hoy seguimos encendiendo la parrilla para ti." },
+    pizzeria: { estructura: "mosaico", n: "🍕 Pizzería", plantilla: "moderno", lema: "Pizza recién horneada, como en casa", sobre: (n, a) => `En ${n} amasamos todos los días${a ? ` desde ${a}` : ""}. Masa reposada, salsa de la casa y los ingredientes que te gustan, directo del horno a tu mesa.`, cita: "La masa reposa, el horno se calienta y la magia sucede.", hoy: "Hoy seguimos horneando con la misma receta." },
+    taqueria: { estructura: "clasica", n: "🌮 Taquería", plantilla: "divertido", lema: "Tacos con sabor de barrio", sobre: (n, a) => `${n} es${a ? `, desde ${a},` : ""} el lugar para echarse unos buenos tacos. Tortillas calientitas, salsas de la casa y la carne como te gusta.`, cita: "Unos tacos bien servidos arreglan cualquier día.", hoy: "Hoy seguimos con el trompo encendido." },
+    panaderia: { estructura: "revista", n: "🥐 Panadería y postres", plantilla: "elegante", lema: "Pan y postres hechos a mano cada día", sobre: (n, a) => `En ${n} horneamos${a ? ` desde ${a}` : ""} con recetas de familia y mucha paciencia. Todo se hace a mano y en pequeñas cantidades para que llegue fresco a ti.`, cita: "Hecho a mano, horneado con cariño.", hoy: "Hoy el horno sigue encendido desde temprano." },
+    restaurante: { estructura: "revista", n: "🍽️ Restaurante", plantilla: "elegante", lema: "Comida casera con sazón de verdad", sobre: (n, a) => `${n} abrió sus puertas${a ? ` en ${a}` : ""} para compartir la comida que nos gusta: recetas con sazón, ingredientes frescos y un lugar donde te sientas a gusto.`, cita: "Aquí se come como en casa.", hoy: "Hoy seguimos cocinando cada platillo al momento." },
+    bebidas: { estructura: "mosaico", n: "🥤 Bebidas, jugos o bar", plantilla: "divertido", lema: "Bebidas preparadas al momento", sobre: (n, a) => `En ${n} preparamos${a ? ` desde ${a}` : ""} cada bebida al momento, con fruta fresca y mucha creatividad. Ven por tu favorita o descubre una nueva.`, cita: "Una bebida bien hecha alegra el día.", hoy: "Hoy seguimos inventando nuevas combinaciones." },
+    otro: { estructura: "clasica", n: "🏪 Otro negocio", plantilla: "moderno", lema: "Hecho con cariño para ti", sobre: (n, a) => `${n}${a ? ` abrió en ${a} y` : ""} está hecho por personas que aman lo que hacen. Te atendemos con gusto y cuidamos cada detalle.`, cita: "Gracias por ser parte de nuestra historia.", hoy: "Hoy seguimos creciendo gracias a ti." }
   };
   const giroDeTipo = tipo => ({ cafe: "cafe", hamburguesa: "hamburguesas", pizza: "pizzeria", taco: "taqueria" })[tipo] || "otro";
 
@@ -85,7 +102,7 @@ window.SITIO = (() => {
     B.push({ t: "faq", titulo: "Preguntas frecuentes", items: faq });
     B.push({ t: "horario", titulo: "Visítanos" });
     B.push({ t: "redes", titulo: "Síguenos" });
-    return { plantilla: g.plantilla, bloques: B };
+    return { plantilla: g.plantilla, estructura: g.estructura || "clasica", bloques: B };
   }
 
   /* ---------- Estilos ---------- */
@@ -187,6 +204,7 @@ window.SITIO = (() => {
 .s-lupa img{max-height:88vh;border-radius:12px}
 @keyframes sFade{from{opacity:0}}
 .b-hechos-c .hz{max-width:560px}
+.s-html{display:block;width:100%;height:160px;border:0;background:transparent;color-scheme:normal}
 /* Animaciones de entrada (al bajar) */
 .sitio.anim .rv{opacity:0;transform:translateY(30px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
 .sitio.anim .rv.vis{opacity:1;transform:none}
@@ -244,6 +262,85 @@ window.SITIO = (() => {
 .tpl-minimalista .s-prod,.tpl-minimalista .s-res figure{border:1px solid var(--s-line)}
 .tpl-minimalista.anim .rv{transform:translateY(12px);transition:opacity 1.1s ease,transform 1.1s ease}
 .tpl-minimalista.anim .s-hero-bg{animation:none}
+/* ===== Estructuras (acomodo de la página) ===== */
+.sitio section[id]{scroll-margin-top:72px}
+/* Revista */
+.est-revista .s-hero-ed{padding:clamp(28px,6vw,72px) 0 clamp(28px,5vw,56px);border-bottom:1px solid var(--s-line)}
+.s-hed{display:grid;gap:clamp(22px,4vw,48px);align-items:center}
+@media(min-width:820px){.s-hed{grid-template-columns:1.1fr .9fr}}
+.s-hed-txt{display:grid;gap:16px;align-content:center}
+.s-hed-txt .s-ceja{color:var(--s-acc)}
+.sitio .s-hed-txt h1{font-size:clamp(44px,10vw,96px);line-height:.98;letter-spacing:-.02em}
+.s-hed-txt p{font-size:clamp(18px,3.6vw,22px);color:var(--s-mute);margin:0;max-width:36ch}
+.s-hed-txt .s-desde{background:var(--s-alt);border-color:var(--s-line);color:var(--s-tit)}
+.s-hed-foto{aspect-ratio:4/5;background:linear-gradient(135deg,var(--s-acc),var(--s-acc2))}
+@media(max-width:819px){.s-hed-foto{aspect-ratio:4/3}}
+.s-hed .s-hero-msc,.bt-cta .s-hero-msc{position:static}
+.est-revista .s-sec{padding:clamp(44px,7vw,88px) 0;border-bottom:1px solid var(--s-line);background:none}
+.s-ed{display:grid;gap:14px}
+.s-ed-l{display:flex;align-items:baseline;gap:12px}
+@media(min-width:820px){.s-ed{grid-template-columns:190px 1fr;gap:40px}.s-ed-l{position:sticky;top:84px;align-self:start;flex-direction:column;gap:8px}}
+.s-num{font:700 clamp(42px,7vw,78px)/1 var(--s-ftit);color:transparent;-webkit-text-stroke:1.5px var(--s-acc)}
+.s-ed-tag{font:700 12px/1.3 var(--s-ftxt);letter-spacing:.16em;text-transform:uppercase;color:var(--s-mute)}
+.est-revista .s-ojo,.est-capitulos .s-ojo{display:none}
+/* Capítulos */
+.s-prog{position:fixed;left:0;top:0;height:3px;width:100%;z-index:40;pointer-events:none}
+.s-prog i{display:block;height:100%;background:var(--s-acc);transform-origin:0 50%;transform:scaleX(var(--p,0))}
+.est-capitulos .s-cap{min-height:86vh;display:flex;align-items:center}
+.est-capitulos .s-cap>.s-cont{width:100%}
+.s-capn{display:flex;align-items:center;gap:10px;font:700 13px/1 var(--s-ftxt);letter-spacing:.2em;text-transform:uppercase;color:var(--s-acc);margin-bottom:18px}
+.s-capn:before{content:"";width:34px;height:2px;background:currentColor}
+.est-capitulos .s-sec h2{font-size:clamp(32px,7vw,58px)}
+.est-capitulos .s-hero{align-items:center;text-align:center;min-height:100vh}
+.est-capitulos .s-hero .s-in{justify-items:center}
+.est-capitulos .s-hero h1{max-width:18ch}
+.est-capitulos .s-hero .s-desde{justify-self:center}
+.s-indice{display:none}
+@media(min-width:1000px){.s-indice{display:grid;position:fixed;right:20px;top:50%;transform:translateY(-50%);z-index:25;gap:8px}
+  .s-indice a{display:flex;align-items:center;justify-content:flex-end;gap:10px;text-decoration:none;font:600 12px/1 var(--s-ftxt);color:var(--s-tit)}
+  .s-indice a span{opacity:0;transform:translateX(6px);transition:.25s;background:var(--s-card);padding:5px 9px;border-radius:6px;box-shadow:var(--s-sombra)}
+  .s-indice a:hover span,.s-indice a.act span{opacity:1;transform:none}
+  .s-indice a:after{content:"";width:10px;height:10px;border-radius:50%;border:2px solid var(--s-acc);transition:.25s}
+  .s-indice a.act:after{background:var(--s-acc);transform:scale(1.25)}
+  .est-capitulos .s-cap .s-cont{padding-right:max(5vw,110px)}}
+/* Mosaico */
+.est-mosaico{--s-gap:clamp(10px,1.6vw,16px)}
+.s-bhero{display:grid;gap:var(--s-gap);padding-top:var(--s-gap)}
+@media(min-width:760px){.s-bhero{grid-template-columns:1.3fr 1fr}.bt-tit{grid-row:span 2}}
+.bt{border-radius:var(--s-r);padding:clamp(22px,4vw,40px);background:var(--s-card);box-shadow:var(--s-sombra);position:relative;overflow:hidden}
+.bt-tit{background:var(--s-acc);color:var(--s-acc-ink);display:grid;align-content:end;gap:14px;min-height:clamp(300px,50vw,520px)}
+.sitio .bt-tit h1{color:inherit;font-size:clamp(40px,8vw,84px);line-height:1}
+.bt-tit p{margin:0;font-size:clamp(17px,2.6vw,21px);opacity:.92}
+.bt-foto{padding:0;min-height:230px;background:linear-gradient(135deg,var(--s-acc2),var(--s-acc)) center/cover no-repeat}
+.bt-cta{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:var(--s-alt)}
+.bt-cta b{font:700 clamp(20px,3vw,26px)/1.2 var(--s-ftit);color:var(--s-tit)}
+.bt-cta div{display:grid;gap:10px}
+.s-bento{display:grid;gap:var(--s-gap);padding-top:var(--s-gap)}
+@media(min-width:760px){.s-bento{grid-template-columns:1fr 1fr}.s-bento .s-ancho{grid-column:1/-1}}
+.est-mosaico .s-tile{padding:clamp(22px,4vw,40px);background:var(--s-card);border-radius:var(--s-r);box-shadow:var(--s-sombra);overflow:hidden}
+.est-mosaico .s-tile:nth-child(3n+2){background:var(--s-alt)}
+.est-mosaico .s-tile h2{font-size:clamp(24px,4.6vw,36px)}
+.est-mosaico .s-cita p{font-size:clamp(22px,3.6vw,30px)}
+.est-mosaico .s-pie{margin-top:var(--s-gap)}
+.tpl-rustico.est-mosaico .bt-tit,.tpl-elegante.est-mosaico .bt-tit{color:var(--s-acc-ink)}
+/* Menú lateral */
+.s-lado{padding:20px max(5vw,18px);display:grid;gap:10px;background:var(--s-alt);border-bottom:1px solid var(--s-line)}
+.s-lado .s-marca{font-size:22px}
+.s-lado .s-marca img{width:56px;height:56px;border-radius:16px}
+.s-lado p{margin:0;color:var(--s-mute);font-size:15px}
+.s-lado nav,.s-lado-pie{display:none}
+.s-chips{position:sticky;top:0;z-index:20;display:flex;gap:8px;overflow-x:auto;padding:10px max(5vw,18px);background:color-mix(in srgb,var(--s-bg) 90%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--s-line);scrollbar-width:none}
+.s-chips::-webkit-scrollbar{display:none}
+.s-chips a{flex:none;text-decoration:none;padding:8px 14px;border-radius:99px;background:var(--s-card);border:1px solid var(--s-line);font-weight:600;font-size:14px;color:var(--s-tit)}
+.s-chips a.act{background:var(--s-acc);color:var(--s-acc-ink);border-color:var(--s-acc)}
+.est-lateral .s-hero{min-height:min(72vh,640px)}
+@media(min-width:900px){.s-lat{display:grid;grid-template-columns:280px minmax(0,1fr)}
+  .s-lado{position:sticky;top:0;height:100vh;overflow:auto;align-content:start;gap:18px;padding:34px 24px;border-bottom:0;border-right:1px solid var(--s-line)}
+  .s-lado nav{display:grid;gap:2px}
+  .s-lado nav a{text-decoration:none;border-radius:10px;padding:9px 12px;font-weight:600;font-size:15px;color:var(--s-tit);transition:background .2s,color .2s}
+  .s-lado nav a.act,.s-lado nav a:hover{background:var(--s-card);color:var(--s-acc)}
+  .s-lado-pie{display:grid;gap:10px}
+  .s-chips{display:none}}
 @media(prefers-reduced-motion:reduce){.sitio .rv,.sitio .rv .it,.sitio .s-hero .w,.sitio .s-hero .ent{opacity:1!important;transform:none!important;animation:none!important;transition:none!important}.sitio .s-hero-bg,.s-baja,.tpl-divertido .s-hero:before,.tpl-divertido .s-hero:after{animation:none!important}.zm img{transform:none!important}}
 `;
   function estilos(){ if (document.getElementById("sitio-css")) return; const s = document.createElement("style"); s.id = "sitio-css"; s.textContent = CSS; document.head.appendChild(s); }
@@ -267,7 +364,7 @@ window.SITIO = (() => {
   function render(cont, D){
     estilos();
     const T = D.tienda || {}, H = T.historia || {}, l = D.lang === "en" ? "en" : "es", en = l === "en";
-    const pl = plantillaDe(H); fuentes(pl);
+    const pl = plantillaDe(H), es = estructuraDe(H); fuentes(pl);
     const P = D.productos || {}, urlMenu = D.urlMenu || "./";
     const R = T.redes || {}, U = T.ubicacion;
     const NOMR = { instagram: "📸 Instagram", facebook: "👍 Facebook", tiktok: "🎵 TikTok", web: en ? "🌐 Website" : "🌐 Sitio web" };
@@ -282,13 +379,31 @@ window.SITIO = (() => {
     // Portada: el primer bloque si es "hero"; si no, una con el título y la foto de portada
     let hero = bloques[0] && bloques[0].t === "hero" ? bloques.shift() : { titulo: H.titulo || (en ? "Our story" : "Nuestra historia"), texto: H.resumen && !bloques.length ? "" : tx(T.lema, l), foto: H.portada, boton: "menu" };
     const palabras = s => esc(s).split(/\s+/).map((w, i) => `<span class="w" style="--i:${i}">${w}</span>`).join(" ");
+    const mscH = D.mascotaHTML ? `<div class="s-hero-msc">${D.mascotaHTML}</div>` : "";
+    const fondo = urlOk(hero.foto) ? ` style="background-image:url('${esc(hero.foto)}')"` : "";
+    const desde = anio ? `<span class="s-desde ent" style="--i:5">✨ ${en ? "Since" : "Desde"} ${esc(anio)}</span>` : "";
+    const heroRevista = `<header class="s-hero-ed rv"><div class="s-cont s-hed"><div class="s-hed-txt"><span class="s-ceja">${esc(T.nombre || "")}</span><h1>${esc(hero.titulo || T.nombre || "")}</h1>
+        ${hero.texto ? `<p>${esc(hero.texto)}</p>` : ""}${desde}<div class="s-hero-acc">${boton(hero.boton || "menu", hero.boton_txt)}</div>${mscH}</div>
+        <div class="zm s-hed-foto">${urlOk(hero.foto) ? `<img src="${esc(hero.foto)}" alt="">` : ""}</div></div></header>`;
+    const heroMosaico = `<header class="s-bhero"><div class="bt bt-tit rv"><span class="s-ceja">${esc(T.nombre || "")}</span><h1>${esc(hero.titulo || T.nombre || "")}</h1>${hero.texto ? `<p>${esc(hero.texto)}</p>` : ""}</div>
+        <div class="bt bt-foto rv"${fondo}></div>
+        <div class="bt bt-cta rv"><div><b>${en ? "Hungry?" : "¿Se te antojó?"}</b>${desde}<span class="s-hero-acc" style="margin:0">${boton(hero.boton || "menu", hero.boton_txt)}</span></div>${mscH}</div></header>`;
     const heroHTML = `<header class="s-hero"><div class="s-hero-bg"${urlOk(hero.foto) ? ` style="background-image:url('${esc(hero.foto)}')"` : ""}></div><div class="s-hero-velo"></div>
       <div class="s-in"><span class="s-ceja ent" style="--i:0">${esc(T.nombre || "")}</span><h1>${palabras(hero.titulo || T.nombre || "")}</h1>
         ${hero.texto ? `<p class="ent" style="--i:4">${esc(hero.texto)}</p>` : ""}${anio ? `<span class="s-desde ent" style="--i:5">✨ ${en ? "Since" : "Desde"} ${esc(anio)}</span>` : ""}
         <div class="s-hero-acc ent" style="--i:6">${boton(hero.boton || "menu", hero.boton_txt)}</div></div>
-      ${D.mascotaHTML ? `<div class="s-hero-msc">${D.mascotaHTML}</div>` : ""}<span class="s-baja" aria-hidden="true">↓</span></header>`;
-    let n = 0;
-    const sec = (b, cuerpo, extra = "") => { const i = n++; return `<section class="s-sec sec-${b.t}${i % 2 ? " s-alt" : ""} rv"${extra}><div class="s-cont">${cuerpo}</div></section>`; };
+      ${mscH}<span class="s-baja" aria-hidden="true">↓</span></header>`;
+    let n = 0; const indice = [];
+    const ANCHO = { nosotros: 1, populares: 1, galeria: 1, linea: 1, equipo: 1, resenas: 1, video: 1, horario: 1, hechos: 1, foto: 1, hero: 1 };
+    const etiqueta = b => b.titulo || (b.t === "cita" ? (en ? "Our words" : "Frase") : (SECCIONES[b.t === "ubicacion" ? "horario" : b.t] || [""])[0].replace(/^\S+\s/, ""));
+    const sec = (b, cuerpo, extra = "") => {
+      const i = n++, id = "s-" + i, et = etiqueta(b); indice.push({ id, et });
+      const cl = `s-sec sec-${b.t}`;
+      if (es === "revista") return `<section id="${id}" class="${cl} rv"${extra}><div class="s-cont s-ed"><div class="s-ed-l"><span class="s-num">${String(i + 1).padStart(2, "0")}</span><span class="s-ed-tag">${esc(et)}</span></div><div class="s-ed-r">${cuerpo}</div></div></section>`;
+      if (es === "capitulos") return `<section id="${id}" class="${cl} s-cap${i % 2 ? " s-alt" : ""} rv"${extra}><div class="s-cont"><span class="s-capn">${en ? "Chapter" : "Capítulo"} ${i + 1}</span>${cuerpo}</div></section>`;
+      if (es === "mosaico") return `<section id="${id}" class="${cl} s-tile${ANCHO[b.t] ? " s-ancho" : ""} rv"${extra}>${cuerpo}</section>`;
+      return `<section id="${id}" class="${cl}${i % 2 ? " s-alt" : ""} rv"${extra}><div class="s-cont">${cuerpo}</div></section>`;
+    };
     const tit = (b, def) => (b.titulo || def) ? `<h2>${esc(b.titulo || def)}</h2>` : "";
     const html = bloques.map((b, bi) => {
       const t = b.t === "ubicacion" ? "horario" : b.t;
@@ -312,14 +427,23 @@ window.SITIO = (() => {
           ${okU ? `<div class="mapa"><iframe loading="lazy" title="${en ? "Map" : "Mapa"}" src="https://maps.google.com/maps?q=${q}&z=16&output=embed"></iframe></div>` : ""}</div>`);
       }
       if (t === "redes") return redes ? sec(b, `${tit(b, en ? "Follow us" : "Síguenos")}<div class="s-redes">${redes}</div>`) : "";
+      if (t === "html") return htmlOn(T) && String(b.codigo || "").trim() ? sec(b, `${tit(b)}<iframe class="s-html" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" loading="lazy" title="${esc(b.titulo || (en ? "Custom section" : "Sección personalizada"))}" srcdoc="${esc(docHTML(b.codigo))}"></iframe>`) : "";
       if (t === "hechos") return D.hechos ? sec(b, `${tit(b, en ? "What's inside?" : "¿De qué está hecho?")}<div class="b-hechos-c" data-hechos-bloque="${bi}"></div>`) : "";
       return "";
     }).join("");
     const logo = T.tema && urlOk(T.tema.logo) ? `<img src="${esc(T.tema.logo)}" alt="">` : "";
-    cont.innerHTML = `<div class="sitio tpl-${pl}${H.animaciones === false ? "" : " anim"}">
-      <nav class="s-nav"><a class="s-marca" href="${esc(urlMenu)}">${logo}<span>${esc(T.nombre || "")}</span></a><a class="s-btn" href="${esc(urlMenu)}">🍽️ ${en ? "Menu" : "Ver el menú"}</a></nav>
-      ${heroHTML}<main>${html}</main>
-      <footer class="s-pie"><div class="s-cont">${esc(T.nombre || "")}${H.seccion ? " · " + esc(H.seccion) : ""}</div></footer>
+    const navTop = `<nav class="s-nav"><a class="s-marca" href="${esc(urlMenu)}">${logo}<span>${esc(T.nombre || "")}</span></a><a class="s-btn" href="${esc(urlMenu)}">🍽️ ${en ? "Menu" : "Ver el menú"}</a></nav>`;
+    const pie = `<footer class="s-pie"><div class="s-cont">${esc(T.nombre || "")}${H.seccion ? " · " + esc(H.seccion) : ""}</div></footer>`;
+    const links = indice.map(x => `<a href="#${x.id}" data-ir="${x.id}"><span>${esc(x.et)}</span></a>`).join("");
+    let cuerpoHTML;
+    if (es === "revista") cuerpoHTML = navTop + heroRevista + `<main>${html}</main>` + pie;
+    else if (es === "mosaico") cuerpoHTML = navTop + `<div class="s-cont">${heroMosaico}<main class="s-bento">${html}</main></div>` + pie;
+    else if (es === "capitulos") cuerpoHTML = `<div class="s-prog" aria-hidden="true"><i></i></div>` + navTop + heroHTML + `<nav class="s-indice" aria-label="${en ? "Chapters" : "Capítulos"}">${links}</nav><main>${html}</main>` + pie;
+    else if (es === "lateral") cuerpoHTML = `<div class="s-lat"><aside class="s-lado"><a class="s-marca" href="${esc(urlMenu)}">${logo}<span>${esc(T.nombre || "")}</span></a>${tx(T.lema, l) ? `<p>${esc(tx(T.lema, l))}</p>` : ""}
+        <nav aria-label="${en ? "Sections" : "Secciones"}">${links}</nav><div class="s-lado-pie"><a class="s-btn" href="${esc(urlMenu)}">🍽️ ${en ? "See the menu" : "Ver el menú"}</a></div></aside>
+        <div class="s-lat-c">${indice.length ? `<nav class="s-chips" aria-label="${en ? "Sections" : "Secciones"}">${links}</nav>` : ""}${heroHTML}<main>${html}</main>${pie}</div></div>`;
+    else cuerpoHTML = navTop + heroHTML + `<main>${html}</main>` + pie;
+    cont.innerHTML = `<div class="sitio tpl-${pl} est-${es}${H.animaciones === false ? "" : " anim"}">${cuerpoHTML}
       <a class="s-btn s-flota" href="${esc(urlMenu)}">🍽️ ${en ? "See the menu" : "Ver el menú"}</a></div>`;
     const raiz = cont.querySelector(".sitio");
     // Lo más pedido
@@ -330,7 +454,7 @@ window.SITIO = (() => {
       if (ids.length < cant) ids = [...ids, ...Object.values(P).filter(p => urlOk(p.foto) && p.disponible !== false && !ids.includes(p.id)).map(p => p.id)];
       if (ids.length < cant) ids = [...ids, ...Object.values(P).filter(p => p.disponible !== false && !ids.includes(p.id)).map(p => p.id)];
       ids = ids.slice(0, cant);
-      if (!ids.length) { c.closest("section").remove(); return; }
+      if (!ids.length) { const sc = c.closest("section"); raiz.querySelectorAll(`[data-ir="${sc.id}"]`).forEach(a => a.remove()); sc.remove(); return; }
       c.innerHTML = ids.map((id, i) => { const p = P[id]; return `<a class="s-prod it" style="--i:${i}" href="${esc(urlMenu)}">${urlOk(p.foto) ? `<div class="zm"><img src="${esc(p.foto)}" alt="" loading="lazy"></div>` : `<span class="sin-f">🍽️</span>`}<div><b>${esc(tx(p.nombre, l))}</b><span>${esc(dinero(p.oferta != null ? p.oferta : p.precio))}</span></div></a>`; }).join("");
       const s = c.closest(".rv"); if (s && s.classList.contains("vis")) { s.classList.remove("vis"); void s.offsetWidth; s.classList.add("vis"); }
     });
@@ -340,6 +464,20 @@ window.SITIO = (() => {
       const b = e.target.closest("[data-lupa]"); if (!b) return;
       const v = document.createElement("div"); v.className = "s-lupa"; v.innerHTML = `<img src="${esc(b.dataset.lupa)}" alt="">`; v.onclick = () => v.remove(); document.body.appendChild(v);
     });
+    // Índice: ir a la sección sin cambiar la dirección, marcar la sección actual y barra de avance
+    raiz.addEventListener("click", e => { const a = e.target.closest("[data-ir]"); if (!a) return; const s = raiz.querySelector("#" + a.dataset.ir); if (s) { e.preventDefault(); s.scrollIntoView({ behavior: H.animaciones === false ? "auto" : "smooth" }); } });
+    if (render.limpiar) render.limpiar();
+    const ligas = raiz.querySelectorAll("[data-ir]"), barra = raiz.querySelector(".s-prog");
+    let ioN = null; const alScroll = () => { if (!barra) return; const d = document.documentElement, max = d.scrollHeight - innerHeight; barra.style.setProperty("--p", max > 0 ? Math.min(1, scrollY / max) : 0); };
+    if (ligas.length && "IntersectionObserver" in window) {
+      ioN = new IntersectionObserver(es2 => es2.forEach(x => { if (x.isIntersecting) ligas.forEach(a => { const on = a.dataset.ir === x.target.id; a.classList.toggle("act", on); if (on && a.parentElement.classList.contains("s-chips")) a.parentElement.scrollTo({ left: a.offsetLeft - 20, behavior: "smooth" }); }); }), { rootMargin: "-45% 0px -50% 0px" });
+      raiz.querySelectorAll("main section[id]").forEach(x => ioN.observe(x));
+    }
+    if (barra) { addEventListener("scroll", alScroll, { passive: true }); alScroll(); }
+    // Alto de las secciones de código: solo se acepta el mensaje si viene de uno de nuestros iframes
+    const alAlto = e => { if (!e.data || e.data.tipo !== "sitio-html-alto") return; const f = [...raiz.querySelectorAll("iframe.s-html")].find(x => x.contentWindow === e.source); if (f) f.style.height = Math.max(40, Math.min(5000, +e.data.h || 0)) + "px"; };
+    addEventListener("message", alAlto);
+    render.limpiar = () => { if (ioN) ioN.disconnect(); removeEventListener("scroll", alScroll); removeEventListener("message", alAlto); };
     // Aparecen al bajar
     const rv = raiz.querySelectorAll(".rv");
     if (H.animaciones === false || !("IntersectionObserver" in window)) rv.forEach(x => x.classList.add("vis"));
@@ -347,5 +485,5 @@ window.SITIO = (() => {
     return raiz;
   }
 
-  return { PLANTILLAS, SECCIONES, GIROS, nuevaSeccion, ejemplo, giroDeTipo, render, estilos, plantillaDe, videoEmbed };
+  return { htmlOn, ESTRUCTURAS, estructuraDe, PLANTILLAS, SECCIONES, GIROS, nuevaSeccion, ejemplo, giroDeTipo, render, estilos, plantillaDe, videoEmbed };
 })();
