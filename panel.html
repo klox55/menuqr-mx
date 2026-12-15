@@ -355,6 +355,7 @@ header.top .mas-menu a:hover,header.top .mas-menu button:hover{background:var(--
 .aviso-accion.ver{transform:translate(-50%,0)}
 .aviso-accion span{flex:1 1 auto}.aviso-accion .btn{background:#f2b84b;color:#2b2118;white-space:nowrap;flex:none}.aviso-accion .cerrar{flex:none}
 .aviso-accion .cerrar{background:none;border:0;color:#fff;opacity:.7;font-size:16px;min-width:36px;min-height:36px;border-radius:99px}
+.avisos-push{position:relative;border:2px solid var(--vio);background:linear-gradient(135deg,#eef6f4,#fffaf2)}.avisos-push>b{font-size:16px;color:var(--vio)}.avisos-push .cerrar{position:absolute;top:6px;right:6px;background:none;border:0;color:var(--mute);font-size:16px;min-width:36px;min-height:36px;border-radius:99px;cursor:pointer}
 @media(max-width:700px){
   .quita-movil{display:none!important}
   header.top .acciones-top .mas-btn,header.top .acciones-top .busca-btn{display:inline-grid;place-items:center;width:42px;height:42px;padding:0;font-size:19px;background:rgba(255,255,255,.12);margin-left:4px}
@@ -678,8 +679,11 @@ async function iniciar(){
   tiendas.sort((a, b) => a.nombre.localeCompare(b.nombre));
   if (!tiendas.length) { app.innerHTML = `<div class="login"><h1>Aún no tienes tienda</h1><p class="mute">Tu cuenta todavía no administra ninguna tienda. Créala gratis en unos minutos; te guiamos paso a paso.</p><a class="btn" href="registro.html?otra=1" style="text-align:center;text-decoration:none;display:grid;place-items:center">Crear mi tienda</a><button class="btn sec" type="button" id="salirSin">Usar otra cuenta</button></div>`; document.getElementById("salirSin").onclick = async () => { await sb.auth.signOut({ scope: "local" }); pantallaLogin(); }; return; }
   const guardada = localStorage.getItem("panel-tienda");
-  tienda = tiendas.find(t => t.id === guardada) || tiendas[0];
-  await cargarMenu(); pintar(); verMensajes(); revisarRespuestas(); revisarBuzonSuper(); revisarPedidos(); limpiarComprobantes();
+  const Q = new URLSearchParams(location.search);   // ¿Viene de tocar un aviso? (?tienda=…&ped=…)
+  tienda = tiendas.find(t => t.id === Q.get("tienda")) || tiendas.find(t => t.id === guardada) || tiendas[0];
+  if (Q.get("tienda")) localStorage.setItem("panel-tienda", tienda.id);
+  await cargarMenu(); pintar(); verMensajes(); revisarRespuestas(); revisarBuzonSuper(); revisarPedidos(); limpiarComprobantes(); renovarPush();
+  if (Q.get("ped") || Q.get("tab") === "pedidos") { history.replaceState(null, "", location.pathname); abrirDesdeAviso(Q); }
 }
 
 /* ---------- Mensajes del administrador (ventana emergente con "visto") ---------- */
@@ -3156,10 +3160,10 @@ function vistaCfgPedidos(){
   const edita = puedo("pedidos_config");
   cuerpo.innerHTML = `<div class="caja">${segPed()}<h2 style="margin-top:12px">⚙️ Configuración de pedidos</h2>
     <p class="mute" style="margin:0">${edita ? "Cómo te llegan los pedidos, los pasos que ve tu cliente y los mensajes que le mandas. Todo se guarda solo." : "🔒 Puedes ver la configuración, pero no cambiarla. Pídele al dueño el permiso \"Cambiar configuración de pedidos\"."}</p></div>
+    <div id="avisosPush"></div>
     <fieldset class="cfg-ped"${edita ? "" : " disabled"}>
     <details class="caja" id="cfgPedidos" open><summary><b>⚙️ Cómo recibes pedidos y pasos del seguimiento</b></summary>
-      <label class="fun" style="margin-top:10px"><input type="checkbox" id="pedDirecto"${cfgPed().directo ? " checked" : ""}><span><b>Recibir pedidos directo aquí, sin WhatsApp</b><small>El botón del menú dice "Realizar pedido". El cliente ve su link de seguimiento al instante y a ti te llega a esta pestaña con sonido${"Notification" in window ? " y notificación" : ""}.</small></span></label>
-      ${"Notification" in window ? `<p style="margin:8px 0 0"><button type="button" class="btn sec chico" id="pedNotif"${Notification.permission === "granted" ? " disabled" : ""}>${Notification.permission === "granted" ? "🔔 Notificaciones activadas" : "🔔 Activar notificaciones de pedidos"}</button></p>` : ""}
+      <label class="fun" style="margin-top:10px"><input type="checkbox" id="pedDirecto"${cfgPed().directo ? " checked" : ""}><span><b>Recibir pedidos directo aquí, sin WhatsApp</b><small>El botón del menú dice "Realizar pedido". El cliente ve su link de seguimiento al instante y a ti te llega a esta pestaña con sonido. Activa los avisos (arriba) para enterarte aunque tengas el panel cerrado.</small></span></label>
       <h3 style="margin:16px 0 4px;font-size:15px">Pasos que ve tu cliente</h3>
       <p class="mute" style="margin:0 0 8px">Ordénalos con ▲▼, apaga los que no uses y cámbiales el nombre si quieres. "En camino" es para domicilio; "Listo" para recoger y mesa. También puedes crear tus propios pasos, como "Empacando" o "Horneando".</p>
       <div class="pasos-cfg" id="pasosLista">${ordenCfgPasos().map(k => k.startsWith("x_") ? filaExtra(API.extrasPedido(cfgPed()).find(x => x.id === k)) : filaPaso(k)).join("")}</div>
@@ -3172,8 +3176,7 @@ function vistaCfgPedidos(){
       <p class="mute" style="margin:0 0 8px">Salen como botones en el chat de cada pedido. Crea los que más usas, apaga los que no uses ahorita.</p>
       <div class="rapidos-cfg" id="rapidosCfg">${rapidosPed().map(filaRapido).join("")}</div>
       <button type="button" class="btn sec chico" id="rapidoNuevo">+ Agregar mensaje</button></details></fieldset>`;
-  const nb = document.getElementById("pedNotif");
-  if (nb) nb.onclick = async () => { const r = await Notification.requestPermission(); if (r === "granted") { nb.disabled = true; nb.textContent = "🔔 Notificaciones activadas"; toast("Te avisaremos de cada pedido ✓"); } else toast("El navegador no dio permiso para notificaciones", true); };
+  pintarAvisos(document.getElementById("avisosPush"), "config");
   let tC = null;
   async function guardarCfg(){
     const c = { ...cfgPed(), directo: document.getElementById("pedDirecto").checked, estados: {} };
@@ -3233,16 +3236,17 @@ async function vistaPedidos(){
   if (error) { cuerpo.innerHTML = `<div class="caja"><h2>Pedidos</h2><p class="err">${/tienda_pedidos|Could not find/.test(error.message) ? "Falta correr la migración 16 en Supabase." : esc(error.message)}</p></div>`; return; }
   marcarPedidos(data.nuevos + data.sin_leer + (data.pagos || 0));
   const L = data.lista || [];
-  cuerpo.innerHTML = `<div class="caja">${segPed()}<h2 style="margin-top:12px">Pedidos ${data.nuevos ? `<span class="pill nuevo-p">${data.nuevos} nuevo${data.nuevos === 1 ? "" : "s"}</span>` : ""}
+  cuerpo.innerHTML = `<div id="avisosPush">${pintarAvisos.ultimo || ""}</div><div class="caja">${segPed()}<h2 style="margin-top:12px">Pedidos ${data.nuevos ? `<span class="pill nuevo-p">${data.nuevos} nuevo${data.nuevos === 1 ? "" : "s"}</span>` : ""}
       <span class="ped-tools"><select id="pedFiltro" aria-label="Qué pedidos ver">${[["pendientes", "Pendientes"], ["hoy", "De hoy"], ["entregados", "Entregados"], ["todos", "Todos (60 días)"]].map(([v, n]) => `<option value="${v}"${filtroPed === v ? " selected" : ""}>${n}</option>`).join("")}</select>
       <button type="button" class="btn sec chico" id="pedRecargar" title="Actualizar">🔄</button></span></h2>
-    <p class="mute" style="margin-top:0">${cfgPed().directo ? "Los clientes hacen su pedido desde tu menú y llega directo aquí (no por WhatsApp). Deja esta pestaña abierta para escuchar el aviso." : "Cada pedido que te mandan por WhatsApp aparece aquí."} Ábrelo para cambiar su estado y avisarle al cliente; él lo ve en su link de seguimiento.</p>
+    <p class="mute" style="margin-top:0">${cfgPed().directo ? "Los clientes hacen su pedido desde tu menú y llega directo aquí (no por WhatsApp)." : "Cada pedido que te mandan por WhatsApp aparece aquí."} Ábrelo para cambiar su estado y avisarle al cliente; él lo ve en su link de seguimiento.</p>
     <div class="ped-lista" id="pedLista">${L.length ? L.map(p => `<button type="button" class="ped-item est-${p.estado}${p.sin_leer ? " con-msj" : ""}" data-ped="${p.id}">
         <span class="ped-top"><b>#${p.id} · ${esc(p.cliente_nombre || "Cliente")}</b><span class="pill est est-${p.estado}">${emoEst(p.estado)} ${esc(nomEst(p.estado, p.modo))}</span></span>
         <span class="ped-sub">${MODO_PED[p.modo] || ""}${p.mesa ? " " + p.mesa : ""}${p.colonia ? " · " + esc(p.colonia) : ""} · ${p.piezas || 0} pza${p.piezas === 1 ? "" : "s"} · <b>${$$p(p.total)}</b></span>
         <span class="ped-sub"><span>🕒 ${horaCorta(p.creado)}</span>${p.pago_estado === "en_revision" ? `<span class="pago-n">💳 Revisar pago</span>` : p.pago_estado === "por_confirmar" ? `<span class="mute">💳 Pago pendiente</span>` : ""}${p.sin_leer ? `<span class="msj-n">💬 ${p.sin_leer} mensaje${p.sin_leer === 1 ? "" : "s"} nuevo${p.sin_leer === 1 ? "" : "s"}</span>` : ""}${p.estrellas ? `<span>${"⭐".repeat(p.estrellas)}</span>` : ""}</span></button>`).join("")
       : `<p class="mute">${filtroPed === "pendientes" ? "No tienes pedidos pendientes. 🎉" : "No hay pedidos en este filtro."}</p>`}</div></div>
     ${cfgPed().directo === undefined && puedoCfgPed() ? `<p class="caja mute" style="margin:0">⚙️ ¿Recibes pedidos por WhatsApp o directo aquí? Elígelo en <button type="button" class="btn texto" data-modo-ped="config">Configuración</button>.</p>` : ""}`;
+  pintarAvisos(document.getElementById("avisosPush"), "lista");
   document.getElementById("pedFiltro").onchange = e => { filtroPed = e.target.value; localStorage.setItem("filtro-pedidos", filtroPed); vistaPedidos(); };
   document.getElementById("pedRecargar").onclick = () => vistaPedidos();
   cuerpo.onclick = e => { const b = e.target.closest("[data-ped]"); if (b) return abrirPedido(+b.dataset.ped); };
@@ -3260,7 +3264,7 @@ async function revisarPedidos(){
   const n = data.nuevos + data.sin_leer + (data.pagos || 0); marcarPedidos(n);
   if (pedAntes !== null && (data.nuevos > pedAntes.nuevos || data.sin_leer > pedAntes.sin_leer || (data.pagos || 0) > (pedAntes.pagos || 0))) {
     sonar(); avisoAccion(data.nuevos > pedAntes.nuevos ? "🛒 ¡Llegó un pedido nuevo!" : (data.pagos || 0) > (pedAntes.pagos || 0) ? "💳 Te mandaron un comprobante de pago" : "💬 Un cliente te escribió", "Ver pedidos", () => { tab = "pedidos"; pintar(); });
-    if ("Notification" in window && Notification.permission === "granted" && document.visibilityState !== "visible") {
+    if ("Notification" in window && Notification.permission === "granted" && document.visibilityState !== "visible" && !localStorage.getItem("push-" + tienda.id)) {   // con avisos push activos, el aviso ya llega por ahí
       try { const nt = new Notification(data.nuevos > pedAntes.nuevos ? "🛒 Pedido nuevo en " + tienda.nombre : "💬 Un cliente te escribió", { body: "Ábrelo en tu panel → Pedidos", tag: "pedidos-" + tienda.id }); nt.onclick = () => { focus(); tab = "pedidos"; pintar(); nt.close(); }; } catch (e) {}
     }
     if (tab === "pedidos" && !document.querySelector(".ped-fondo")) vistaPedidos();
@@ -3269,6 +3273,109 @@ async function revisarPedidos(){
 }
 function sonar(){ try { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.connect(g); g.connect(a.destination); o.frequency.value = 880; g.gain.setValueAtTime(.001, a.currentTime); g.gain.exponentialRampToValueAtTime(.2, a.currentTime + .02); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .5); o.start(); o.stop(a.currentTime + .5); } catch (e) {} }
 setInterval(() => { if (document.visibilityState === "visible" || ("Notification" in window && Notification.permission === "granted")) revisarPedidos(); }, cfgPed().directo ? 30000 : 60000);
+
+/* ---------- Avisos de pedidos con el panel cerrado (notificaciones push, migración 22 + función avisar-pedido) ---------- */
+const PUSH_OK = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+const ES_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const ES_APP = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const pushClave = id => "push-" + id;
+let instalarApp = null;   // Android y computadora: botón "Instalar Mi panel"
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); instalarApp = e; document.querySelectorAll("[data-push=instalar]").forEach(b => b.hidden = false); });
+function nombreDispositivo(){
+  const u = navigator.userAgent, so = /iPhone/.test(u) ? "iPhone" : /iPad/.test(u) || ES_IOS ? "iPad" : /Android/.test(u) ? "Android" : /Windows/.test(u) ? "Windows" : /Mac/.test(u) ? "Mac" : "Computadora";
+  const nav = /Edg\//.test(u) ? "Edge" : /SamsungBrowser/.test(u) ? "Samsung" : /Firefox|FxiOS/.test(u) ? "Firefox" : /Chrome|CriOS/.test(u) ? "Chrome" : /Safari/.test(u) ? "Safari" : "";
+  return (so + (nav ? " · " + nav : "") + (ES_APP ? " (app)" : "")).slice(0, 80);
+}
+function b64aBytes(s){ const p = "=".repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(b, c => c.charCodeAt(0)); }
+async function swPanel(){ await navigator.serviceWorker.register("/sw.js", { scope: "/" }); return navigator.serviceWorker.ready; }
+async function pushEstado(){
+  if (!PUSH_OK) return { soporte: false, activo: false };
+  const reg = await navigator.serviceWorker.getRegistration("/"), sub = reg && await reg.pushManager.getSubscription();
+  return { soporte: true, permiso: Notification.permission, sub, activo: !!sub && Notification.permission === "granted" && localStorage.getItem(pushClave(tienda.id)) === sub.endpoint };
+}
+function errPush(e){
+  const m = String((e && (e.message || e.error)) || e || "");
+  if (/push_guardar|Could not find the function|push_config|migraci/i.test(m)) return "Falta correr la migración 22 en Supabase.";
+  if (/Failed to send|FunctionsFetchError|FunctionsHttpError|non-2xx|404|Function not found/i.test(m)) return "Falta publicar la función avisar-pedido en Supabase.";
+  if (/sin_permiso/.test(m)) return "Tu cuenta no tiene permiso de ver pedidos en esta tienda.";
+  return m || "No se pudo activar";
+}
+async function guardarSub(sub){
+  const j = sub.toJSON(), r = await sb.rpc("push_guardar", { p_tienda: tienda.id, p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_dispositivo: nombreDispositivo() });
+  if (r.error) throw r.error;
+  localStorage.setItem(pushClave(tienda.id), j.endpoint);
+}
+async function activarPush(){
+  const permiso = await Notification.requestPermission();   // primero, para que el celular lo tome como respuesta al toque
+  if (permiso !== "granted") throw new Error(permiso === "denied" ? "bloqueado" : "Necesitamos tu permiso para mandarte avisos");
+  const reg = await swPanel();
+  const r = await sb.functions.invoke("avisar-pedido", { body: { tipo: "clave" } });
+  if (r.error || !r.data || !r.data.clave) throw new Error(r.data && r.data.error || (r.error && r.error.name) || "FunctionsFetchError");
+  const clave = b64aBytes(r.data.clave);
+  let sub = await reg.pushManager.getSubscription();
+  if (sub && sub.options && sub.options.applicationServerKey && String(new Uint8Array(sub.options.applicationServerKey)) !== String(clave)) { await sub.unsubscribe(); sub = null; }
+  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: clave });
+  await guardarSub(sub);
+}
+async function desactivarPush(){
+  const e = await pushEstado(), ep = e.sub ? e.sub.endpoint : localStorage.getItem(pushClave(tienda.id));
+  if (ep) await sb.from("push_suscripciones").delete().eq("endpoint", ep).eq("tienda_id", tienda.id);
+  localStorage.removeItem(pushClave(tienda.id));
+  const otras = Object.keys(localStorage).some(k => k.startsWith("push-") && k !== "push-oculto");
+  if (e.sub && !otras) await e.sub.unsubscribe().catch(() => {});
+}
+// Al abrir el panel: si este dispositivo ya tenía avisos, se renuevan en silencio (por si el navegador cambió la suscripción)
+async function renovarPush(){
+  try { if (!PUSH_OK || !tienda || Notification.permission !== "granted" || !localStorage.getItem(pushClave(tienda.id))) return;
+    const reg = await swPanel(), sub = await reg.pushManager.getSubscription();
+    if (sub) await guardarSub(sub); else await activarPush();
+  } catch (e) {}
+}
+// Tarjeta de avisos. modo "lista": invitación arriba de los pedidos (se esconde si ya están activos). modo "config": todos los controles.
+async function pintarAvisos(caja, modo){
+  if (!caja || !tienda || !puedo("pedidos")) return;
+  const e = await pushEstado();
+  if (!document.body.contains(caja)) return;
+  if (modo === "lista" && (e.activo || localStorage.getItem("push-oculto") === tienda.id)) { caja.innerHTML = pintarAvisos.ultimo = ""; return; }
+  const iosSinApp = ES_IOS && !ES_APP, cel = /Android|iPhone|iPad/.test(navigator.userAgent) || ES_IOS;
+  let cuerpo;
+  if (e.activo) cuerpo = `<p style="margin:6px 0 10px">✅ <b>Avisos activos en este ${cel ? "celular" : "equipo"}.</b> Te llegará un aviso con cada pedido nuevo, mensaje del cliente o comprobante de pago, aunque tengas el panel cerrado.</p>
+      <p style="margin:0;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sec chico" data-push="probar">🔔 Mandarme un aviso de prueba</button><button type="button" class="btn texto" data-push="quitar">Apagar en este ${cel ? "celular" : "equipo"}</button></p>`;
+  else if (iosSinApp) cuerpo = `<p style="margin:6px 0 8px">En iPhone los avisos solo funcionan si agregas tu panel a la pantalla de inicio (es gratis y tarda un minuto):</p>
+      <ol style="margin:0 0 8px;padding-left:22px;line-height:1.6"><li>Abre esta página en <b>Safari</b>.</li><li>Toca el botón <b>Compartir</b> <span aria-hidden="true">(el cuadrito con flecha ⬆️)</span>.</li><li>Elige <b>"Agregar a pantalla de inicio"</b> y toca <b>Agregar</b>.</li><li>Abre <b>"Mi panel"</b> desde el ícono nuevo, entra a Pedidos y toca <b>Activar avisos</b>.</li></ol>
+      <p class="mute" style="margin:0;font-size:13px">Necesitas iOS 16.4 o más nuevo.</p>`;
+  else if (!e.soporte) cuerpo = `<p class="mute" style="margin:6px 0 0">Este navegador no puede recibir avisos. Usa Chrome, Edge, Firefox o Safari actualizados.</p>`;
+  else if (e.permiso === "denied") cuerpo = `<p style="margin:6px 0 0">🚫 Los avisos están <b>bloqueados</b> para este sitio. Para permitirlos: toca el candado 🔒 junto a la dirección (o Configuración del navegador → Sitios → Notificaciones), elige <b>Permitir</b> y vuelve a esta pantalla.</p>`;
+  else cuerpo = `<p style="margin:6px 0 10px">Recibe un aviso en ${cel ? "este celular" : "esta computadora"} cada vez que llegue un pedido, un mensaje o un comprobante, <b>aunque tengas el panel o el navegador cerrado</b>.${cel && !ES_APP ? " Tip: instala el panel como app para abrirlo de un toque." : ""}</p>
+      <p style="margin:0;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn chico" data-push="activar">🔔 Activar avisos de pedidos</button><button type="button" class="btn sec chico" data-push="instalar"${instalarApp ? "" : " hidden"}>📲 Instalar Mi panel</button></p>`;
+  caja.innerHTML = `<div class="caja avisos-push"><b>🔔 Avisos con el panel cerrado</b>${modo === "lista" ? `<button type="button" class="cerrar" data-push="ocultar" aria-label="Ocultar" title="Ocultar">✕</button>` : ""}${cuerpo}
+    ${modo === "config" ? `<p class="mute" style="margin:10px 0 0;font-size:13px">Actívalo en cada celular o computadora donde quieras enterarte. Cada persona de tu equipo lo activa en el suyo.</p>` : ""}</div>`;
+  if (modo === "lista") pintarAvisos.ultimo = caja.innerHTML;
+  caja.onclick = async ev => {
+    const b = ev.target.closest("[data-push]"); if (!b) return; const a = b.dataset.push;
+    if (a === "ocultar") { localStorage.setItem("push-oculto", tienda.id); caja.innerHTML = pintarAvisos.ultimo = ""; return toast("Lo puedes activar después en Pedidos → Configuración"); }
+    if (a === "instalar") { if (!instalarApp) return; instalarApp.prompt(); const r = await instalarApp.userChoice; instalarApp = null; b.hidden = true; if (r.outcome === "accepted") toast("¡Listo! Ya tienes Mi panel como app ✓"); return; }
+    b.disabled = true;
+    try {
+      if (a === "activar") { await activarPush(); toast("Avisos activados ✓ Te mandamos uno de prueba"); sb.functions.invoke("avisar-pedido", { body: { tipo: "prueba", tienda_id: tienda.id } }); }
+      if (a === "probar") { const r = await sb.functions.invoke("avisar-pedido", { body: { tipo: "prueba", tienda_id: tienda.id } });
+        if (r.error || !r.data || !r.data.enviados) { if (r.data && r.data.quitados) localStorage.removeItem(pushClave(tienda.id)); throw new Error(r.data && r.data.error || (r.error && r.error.name) || "No se pudo mandar"); }
+        toast("Aviso enviado. Debe llegarte en unos segundos 🔔"); }
+      if (a === "quitar") { await desactivarPush(); toast("Avisos apagados en este dispositivo"); }
+    } catch (er) { const m = String(er && er.message); toast(m === "bloqueado" ? "Bloqueaste los avisos. Permítelos desde el candado 🔒 del navegador." : errPush(er), true); }
+    pintarAvisos(caja, modo);
+  };
+}
+// Al tocar un aviso con el panel abierto: el service worker nos dice qué pedido abrir
+if (PUSH_OK) navigator.serviceWorker.addEventListener("message", ev => { if (ev.data && ev.data.tipo === "abrir-aviso") abrirDesdeAviso(new URL(ev.data.url).searchParams); });
+async function abrirDesdeAviso(q){
+  const tid = q.get("tienda"), ped = +q.get("ped");
+  if (!tid && !ped && q.get("tab") !== "pedidos") return;
+  if (tid && tienda && tid !== tienda.id) { const t = tiendas.find(x => x.id === tid); if (t) { tienda = t; localStorage.setItem("panel-tienda", t.id); pedAntes = null; avisoPedidos = 0; costosDatos = null; await cargarMenu(); } }
+  if (!tabVisible("pedidos")) return pintar();
+  tab = "pedidos"; modoPed = "lista"; pintar(); revisarPedidos();
+  if (ped) setTimeout(() => abrirPedido(ped), 300);
+}
 
 let tDet = null; const urlsComp = {};
 async function verComprobante(ruta, raiz){
