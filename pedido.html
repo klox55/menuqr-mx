@@ -76,12 +76,23 @@ details summary::after{content:" ▾";color:var(--mute)}details[open] summary::a
 .gracias{text-align:center}.gracias b{font-size:30px;color:var(--oro);letter-spacing:2px}
 .pie{text-align:center;margin:20px 0}.pie a{color:var(--top);font-weight:700}
 .cargando{text-align:center;color:var(--mute);padding:60px 0}
+.otros{background:var(--papel);border:1px solid var(--line);border-radius:16px;margin-top:14px;padding:0 14px}
+.otros summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;min-height:48px;font-weight:700;color:var(--top)}
+.otros summary::-webkit-details-marker{display:none}.otros summary::after{content:"▾";margin-left:auto;color:var(--mute)}.otros[open] summary::after{content:"▴"}
+.otros .n{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:var(--top);color:#fff;font-size:12px}
+.otros ul{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+.otros a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;border:1px solid var(--line);background:#fff;border-radius:14px;padding:9px 12px;text-decoration:none;color:var(--ink)}
+.otros a .ir{font-weight:800;color:var(--top);white-space:nowrap}.otros a .mute{font-size:13px}
+.otros li.este a{border-color:var(--top);background:color-mix(in srgb,var(--top) 8%,#fff)}
+.otros .est{display:inline-block;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:800;background:var(--soft)}
+.otros .vivo .est{background:var(--top);color:#fff}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div class="wrap" id="otros"></div>
 <div class="wrap" id="app"><p class="cargando">Cargando tu pedido…</p></div>
-<script src="config.js"></script><script src="api.js"></script>
+<script src="config.js"></script><script src="api.js"></script><script src="mis-pedidos.js"></script>
 <script>
 (async () => {
 const esc = API.esc, $ = id => document.getElementById(id), app = $("app");
@@ -102,6 +113,10 @@ if (!/^[A-Za-z0-9]{16,32}$/.test(COD) || !API.listo) { app.innerHTML = `<div cla
 let P = null, borrador = "", resp = { estrellas: 0, sabor: 0, tiempo: 0, atencion: 0, productos: {} }, enviada = false;
 async function cargar(){
   try { P = await API.rpc("pedido_ver", { p_codigo: COD }); } catch (e) { P = P || { error: e.message }; }
+  if (P && !P.error && P.id) {   // este pedido queda en "Mis pedidos" de este teléfono (aunque se abra desde el link de WhatsApp)
+    const t = P.tienda || {};
+    MisPedidos.guardar({ c: COD, id: P.id, slug: t.slug, tienda: t.nombre, total: P.total, fecha: new Date(P.creado).getTime(), estado: P.estado });
+  }
   return P;
 }
 function pintar(){
@@ -210,6 +225,17 @@ async function enviarMsj(e){
   catch (x) { b.disabled = false; $("eChat").textContent = /demasiados/.test(x.message) ? "Mandaste muchos mensajes seguidos. Espera un momento." : /pedido_viejo/.test(x.message) ? "Este pedido ya es de hace varios días. Escríbele a la tienda por WhatsApp." : "No se envió. Revisa tu conexión e inténtalo de nuevo."; }
 }
 await cargar(); pintar();
+// "Mis pedidos": si tienes más de un pedido, aquí arriba cambias de uno a otro
+const EST = { nuevo: "Recibido", aceptado: "Aceptado", preparando: "En preparación", listo: "Listo", en_camino: "En camino", entregado: "Entregado", cancelado: "Cancelado" };
+async function pintarOtros(){
+  const cta = MisPedidos.cuenta(), r = await MisPedidos.cargar(cta ? cta.token : null), L = r.lista, box = $("otros");
+  if (L.length < 2) { box.innerHTML = ""; return; }
+  const abierto = box.querySelector("details") ? box.querySelector("details").open : false, vivos = L.filter(MisPedidos.enCurso).length;
+  const cuando = t => new Date(t).toLocaleString("es-MX", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+  box.innerHTML = `<details class="otros"${abierto ? " open" : ""}><summary>📦 Mis pedidos <span class="n">${L.length}</span><span class="mute" style="font-weight:500">${vivos > 1 ? vivos + " en curso · " : ""}cambiar de pedido</span></summary>
+    <ul>${L.map(x => `<li class="${x.c === COD ? "este " : ""}${MisPedidos.enCurso(x) ? "vivo" : ""}"><a href="/pedido?c=${encodeURIComponent(x.c)}"${x.c === COD ? ' aria-current="page"' : ""}><span><b>${esc(x.tienda || "")}${x.id ? " · #" + x.id : ""}</b><br><span class="mute">${x.fecha ? cuando(x.fecha) : ""}${x.total != null ? " · " + dinero(x.total) : ""}</span>${x.estado ? `<br><span class="est">${esc(EST[x.estado] || (String(x.estado).startsWith("x_") ? "En proceso" : x.estado))}</span>` : ""}</span><span class="ir">${x.c === COD ? "Viendo" : "Ver ›"}</span></a></li>`).join("")}</ul></details>`;
+}
+pintarOtros();
 if (location.hash === "#opinion") setTimeout(() => $("opinion")?.scrollIntoView({ block: "start", behavior: "smooth" }), 300);
 // Se actualiza solo: estado y mensajes nuevos de la tienda
 setInterval(async () => {

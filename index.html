@@ -291,7 +291,7 @@ body.con-pedido .invita{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 112p
 .ubi-hoja h3{margin:0;font-family:var(--f-tit,Lora),serif}
 .ubi-hoja p{margin:0;color:var(--mute);font-size:14px}
 .ubi-hoja p.error{color:#c0262d;font-weight:600}
-.mi-pedido{position:fixed;left:12px;top:12px;transition:top .2s ease;z-index:25;background:var(--top);color:#fff;border-radius:99px;padding:9px 16px;font-weight:700;font-size:14px;text-decoration:none;box-shadow:0 8px 22px rgba(0,0,0,.18);animation:subeSuave .5s both}
+.mi-pedido{position:fixed;left:12px;top:12px;transition:top .2s ease;z-index:25;background:var(--top);color:#fff;border:0;font:inherit;cursor:pointer;border-radius:99px;padding:9px 16px;font-weight:700;font-size:14px;text-decoration:none;box-shadow:0 8px 22px rgba(0,0,0,.18);animation:subeSuave .5s both}
 .estrellas-p{display:inline-flex;align-items:center;gap:3px;font-size:13px;font-weight:700;color:#b7791f;margin:2px 0 4px}.estrellas-p small{color:var(--mute);font-weight:600}
 .prod-resenas{margin:4px 0 10px;padding:10px 12px;background:var(--soft);border-radius:14px;display:grid;gap:6px;font-size:14px}
 .prod-resenas .pr-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.prod-resenas .pr-top b{font-size:18px;color:#b7791f}
@@ -380,6 +380,26 @@ button.link{border:0;background:none;color:var(--top);font-weight:700;text-decor
 .cta-sec small{color:var(--mute);font-weight:700;text-transform:uppercase;font-size:12px;letter-spacing:.04em}.cta-sec p{margin:4px 0 0}
 .cta-sec ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}.cta-sec li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0}
 .cta-acc{display:grid;grid-template-columns:1fr 1fr;gap:8px}.btn.peligro{color:#b3362b}
+.cuenta-n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:6px;border-radius:99px;background:#fff;color:var(--top);font-size:12px;font-weight:800;line-height:1}
+.cta-top .cuenta-n{background:var(--top);color:#fff}
+.mp-grupo{margin:14px 0 0}.mp-grupo>small{color:var(--mute);font-weight:700;text-transform:uppercase;font-size:12px;letter-spacing:.04em}
+.mp-lista{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}
+.mp-lista a{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 10px;border:1px solid var(--line);background:#fff;border-radius:14px;padding:10px 12px;text-decoration:none;color:var(--ink)}
+.mp-lista a b{font-size:15px}.mp-lista a .mute{font-size:13px;color:var(--mute)}
+.mp-lista a .ir{font-weight:800;color:var(--top);white-space:nowrap}
+.mp-lista .vivo a{border-color:var(--top);box-shadow:0 0 0 3px color-mix(in srgb,var(--top) 14%,transparent)}
+.mp-est{display:inline-block;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:800;background:var(--soft);color:var(--ink)}
+.vivo .mp-est{background:var(--top);color:#fff}
+.mp-entra{background:var(--soft);border-radius:14px;padding:12px 14px;margin-top:12px;display:grid;gap:8px}
+.mp-entra p{margin:0;font-size:14px}.mp-entra .fila-b{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mp-entra .btn{min-height:42px;padding:6px 18px}
+.mp-yo{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}
+.mp-yo>summary{cursor:pointer;font-weight:800;list-style:none;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.mp-yo>summary::-webkit-details-marker{display:none}.mp-yo>summary::after{content:"▾";color:var(--mute)}.mp-yo[open]>summary::after{content:"▴"}
+.mp-yo>div{display:grid;gap:12px;margin-top:10px}
+.pin-olvide{display:flex;justify-content:flex-end;margin-top:-6px}
+.pin-ayuda{background:#fff6e0;border:1px solid #f1d79a;border-radius:14px;padding:10px 12px;display:grid;gap:6px;font-size:14px}
+.pin-ayuda .btn{min-height:42px}
 .cta-toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:40;background:var(--ink,#2b2118);color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:calc(100% - 32px);text-align:center}
 .solo-ver{background:var(--p1);border-radius:14px;padding:14px 16px;color:var(--cafe);font-weight:600;margin:12px 0;white-space:pre-line}
 .meta a.mapa-link{color:var(--top);font-weight:700;text-decoration:none}
@@ -453,7 +473,7 @@ body.estilo-carta .paso button{width:34px;height:34px}
 <body>
 <header class="hero">
   <div class="wrap">
-    <div class="hero-top"><button class="cta-top" id="ctaTop" type="button" data-cta="yo" hidden></button><div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-l="es" aria-pressed="true">ES</button><button type="button" data-l="en" aria-pressed="false">EN</button></div></div>
+    <div class="hero-top"><button class="cta-top" id="ctaTop" type="button" data-cta="pedidos" hidden></button><div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-l="es" aria-pressed="true">ES</button><button type="button" data-l="en" aria-pressed="false">EN</button></div></div>
     <div class="marca">
       <span class="logo-caja" id="logoCaja" hidden><img id="logo" alt=""></span>
       <h1 id="nombre"></h1>
@@ -474,7 +494,7 @@ body.estilo-carta .paso button{width:34px;height:34px}
   </div>
 </nav>
 <main class="wrap" id="menu"></main>
-<a class="mi-pedido" id="miPedido" hidden></a>
+<button class="mi-pedido" id="miPedido" type="button" data-cta="pedidos" hidden></button>
 <footer class="pie"><div class="wrap"><b id="pieTit"></b><small id="pieTxt"></small><div class="redes" id="redesPie" hidden></div><a class="hecho-con" id="hechoCon" href="unete?ref=gratis" hidden>Hecho con <b>Menú QR</b> · Crea el tuyo gratis</a><a class="crea-tuyo" href="unete?ref=menu">¿Tienes un negocio? Crea tu menú digital gratis →</a><a class="crea-tuyo" href="panel.html" style="margin-top:4px">¿Eres el dueño? Entra a tu panel</a></div></footer>
 <div class="cerrado-modal" id="cerradoM" role="dialog" aria-modal="true" aria-labelledby="cTit"><div class="caja-c"><div class="luna" aria-hidden="true">🌙</div><h2 id="cTit"></h2><p id="cTxt"></p><span class="horas" id="cHoras"></span><button class="btn pri" id="cOk" type="button" style="width:100%"></button></div></div>
 
@@ -565,7 +585,7 @@ body.estilo-carta .paso button{width:34px;height:34px}
 </div>
 
 
-<script src="config.js"></script><script src="api.js"></script><script src="mascota.js"></script>
+<script src="config.js"></script><script src="api.js"></script><script src="mis-pedidos.js"></script><script src="mascota.js"></script>
 <script>
 (async () => {
 // Tienda: la de la dirección (/mi-tienda o ?t=), o la "tienda de inicio" elegida en el súper panel.
@@ -1292,11 +1312,14 @@ const CT = {
       tEntrar:"Entra a tu cuenta",tCrear:"Crea tu cuenta",tOlvide:"Crear un PIN nuevo",tYo:"Mi cuenta",
       sCrear:"Así no vuelves a escribir tu nombre, teléfono ni dirección, en ningún teléfono. Sin correo ni contraseñas: solo tu celular y un PIN de 4 números.",
       sEntrar:"Escribe tu celular y tu PIN de 4 números.",
-      sOlvide:"Por tu seguridad, al crear un PIN nuevo se borran los datos que tenías guardados en tu cuenta. Los escribes una vez más y listo.",
+      sOlvide:"No pasa nada: crea un PIN nuevo con tu mismo celular. Por tu seguridad, se borran los datos guardados en tu cuenta (como tu dirección) y los escribes una vez más. Los pedidos que hiciste desde este teléfono siguen en «Mis pedidos».",
       nombre:"Tu nombre",cel:"Celular (10 dígitos)",pin:"PIN de 4 números",pinNuevo:"Inventa un PIN de 4 números",pinAyuda:"Lo vas a usar para entrar desde otro teléfono. Evita 1234 o 0000.",
       aviso:u=>`Acepto el <a href="${u}" target="_blank" rel="noopener">aviso de privacidad</a>`,
       bEntrar:"Entrar",bCrear:"Crear mi cuenta",bOlvide:"Crear PIN nuevo",cargando:"Un momento…",
-      aCrear:"¿No tienes cuenta? Crea una",aEntrar:"¿Ya tienes cuenta? Entra",aOlvide:"Olvidé mi PIN",cerrar:"Cerrar",
+      aCrear:"¿No tienes cuenta? Crea una",aEntrar:"¿Ya tienes cuenta? Entra",aOlvide:"Olvidé mi PIN",cerrar:"Cerrar",olvidePin:"¿Olvidaste tu PIN?",pinAyudaT:"¿No recuerdas tu PIN?",pinAyudaTxt:"Crea uno nuevo con tu mismo celular. Toma un minuto.",
+      tPedidos:"📦 Mis pedidos",enCursoT:"En curso",anteriores:"Anteriores",sinAun:"Aún no tienes pedidos. Cuando hagas uno, aquí lo encuentras.",deEsteTel:"Aquí ves los pedidos hechos desde este teléfono.",
+      entraVer:"¿Pediste con tu cuenta? Entra con tu celular y PIN para ver todos tus pedidos, desde cualquier teléfono.",entraVerCon:"Con tu cuenta ves tus pedidos desde cualquier teléfono.",
+      miCuentaDe:n=>`👤 Mi cuenta${n ? " · " + n : ""}`,enProceso:"En proceso",hallar:"Siempre lo encuentras en «📦 Mis pedidos», arriba del menú.",
       bienvenida:n=>`¡Listo, ${n}! Tus datos quedaron guardados en tu cuenta.`,
       pedidos:n=>n === 1 ? "1 pedido" : `${n} pedidos`,tusTiendas:"Dónde has pedido",misPedidos:"Mis pedidos",cargandoP:"Cargando tus pedidos…",verP:"Ver",tarjeta:t=>`Tu tarjeta en ${t}`,visitas:(n,m)=>m ? `${n % m} de ${m} visitas para tu cortesía` : `${n} visita${n === 1 ? "" : "s"}`,cortesiaEs:c=>`Cortesía: ${c}`,tusRegalos:"Tus regalos para canjear",codigo:"Código",estP:{nuevo:"Recibido",aceptado:"Aceptado",preparando:"En preparación",listo:"Listo",en_camino:"En camino",entregado:"Entregado",cancelado:"Cancelado"},sinPedidos:"Aún no hay pedidos con tu cuenta.",
       guardado:"Dirección guardada",sinDir:"Aún no tienes dirección guardada. Se guarda sola cuando la escribes en tu pedido.",
@@ -1316,11 +1339,14 @@ const CT = {
       tEntrar:"Sign in",tCrear:"Create your account",tOlvide:"Create a new PIN",tYo:"My account",
       sCrear:"Never type your name, phone or address again, on any phone. No email or passwords: just your cell number and a 4-digit PIN.",
       sEntrar:"Enter your cell number and your 4-digit PIN.",
-      sOlvide:"For your security, creating a new PIN erases the details saved in your account. You type them once more and that's it.",
+      sOlvide:"No problem: create a new PIN with the same cell number. For your security, the details saved in your account (like your address) are erased and you type them once more. Orders you placed from this phone stay in «My orders».",
       nombre:"Your name",cel:"Cell number (10 digits)",pin:"4-digit PIN",pinNuevo:"Make up a 4-digit PIN",pinAyuda:"You'll use it to sign in from another phone. Avoid 1234 or 0000.",
       aviso:u=>`I accept the <a href="${u}" target="_blank" rel="noopener">privacy notice</a>`,
       bEntrar:"Sign in",bCrear:"Create my account",bOlvide:"Create new PIN",cargando:"One moment…",
-      aCrear:"No account? Create one",aEntrar:"Have an account? Sign in",aOlvide:"I forgot my PIN",cerrar:"Close",
+      aCrear:"No account? Create one",aEntrar:"Have an account? Sign in",aOlvide:"I forgot my PIN",cerrar:"Close",olvidePin:"Forgot your PIN?",pinAyudaT:"Can't remember your PIN?",pinAyudaTxt:"Create a new one with the same cell number. It takes a minute.",
+      tPedidos:"📦 My orders",enCursoT:"In progress",anteriores:"Earlier",sinAun:"No orders yet. When you place one, you'll find it here.",deEsteTel:"These are the orders placed from this phone.",
+      entraVer:"Ordered with your account? Sign in with your cell number and PIN to see all your orders, from any phone.",entraVerCon:"With an account you see your orders from any phone.",
+      miCuentaDe:n=>`👤 My account${n ? " · " + n : ""}`,enProceso:"In progress",hallar:"You can always find it in «📦 My orders», at the top of the menu.",
       bienvenida:n=>`All set, ${n}! Your details are saved in your account.`,
       pedidos:n=>n === 1 ? "1 order" : `${n} orders`,tusTiendas:"Where you've ordered",misPedidos:"My orders",cargandoP:"Loading your orders…",verP:"View",tarjeta:t=>`Your card at ${t}`,visitas:(n,m)=>m ? `${n % m} of ${m} visits to your free treat` : `${n} visit${n === 1 ? "" : "s"}`,cortesiaEs:c=>`Treat: ${c}`,tusRegalos:"Your gifts to redeem",codigo:"Code",estP:{nuevo:"Received",aceptado:"Accepted",preparando:"Preparing",listo:"Ready",en_camino:"On the way",entregado:"Delivered",cancelado:"Cancelled"},sinPedidos:"No orders with your account yet.",
       guardado:"Saved address",sinDir:"No saved address yet. It's saved when you type it in your order.",
@@ -1337,15 +1363,18 @@ const celBonito = c => String(c || "").replace(/^52/, "").replace(/(\d{3})(\d{3}
 function barraCuenta(){
   if (!CUENTAS_ON) return "";
   const c = CT[lang];
-  if (CTA) return `<div class="cta-barra"><span><b>👤 ${esc(c.hola((CTA.nombre || "").split(" ")[0]))}</b><small>${c.enCuenta}</small></span><span class="cta-bots"><button type="button" data-cta="yo">📦 ${c.misPedidos}</button><button type="button" data-cta="yo">${c.miCuenta}</button></span></div>`;
+  if (CTA) return `<div class="cta-barra"><span><b>👤 ${esc(c.hola((CTA.nombre || "").split(" ")[0]))}</b><small>${c.enCuenta}</small></span><span class="cta-bots"><button type="button" data-cta="pedidos">📦 ${c.misPedidos}</button><button type="button" data-cta="yo">${c.miCuenta}</button></span></div>`;
   const nom = (datos.nombre || datos.quien || "").split(" ")[0];
   return `<div class="cta-barra">${VOLVIO && nom ? `<span><b>${esc(c.volviste(nom))}</b><small>${c.invita}</small></span>` : `<span><small>${c.invita}</small></span>`}`
     + `<span class="cta-bots"><button type="button" data-cta="entrar">${c.entrar}</button><button type="button" class="pri" data-cta="crear">${c.crear}</button></span></div>`;
 }
+// "📦 Mis pedidos" siempre a la vista arriba del menú: con o sin cuenta lleva al mismo lugar
 function pintaCtaTop(){
   const b = $("ctaTop"); if (!b) return;
-  b.hidden = !(CUENTAS_ON && CTA && CTA.token);
-  if (!b.hidden) b.textContent = "👤 " + CT[lang].misPedidos;
+  const L = API.listo && !VISTA ? MisPedidos.locales() : [], n = L.filter(MisPedidos.enCurso).length;
+  const flota = $("miPedido") && !$("miPedido").hidden;   // si ya está el botón flotante, no se repite arriba
+  b.hidden = flota || !(CUENTAS_ON || L.length);
+  if (!b.hidden) b.innerHTML = "📦 " + CT[lang].misPedidos + (n ? `<span class="cuenta-n" aria-label="${n}">${n}</span>` : "");
 }
 pintaCtaTop();
 function cajaRecordar(){
@@ -1353,45 +1382,77 @@ function cajaRecordar(){
   const c = CT[lang], hay = CAMPOS_P.some(k => datos[k]);
   return `<div class="recordar"><label class="check"><input type="checkbox" id="fRecordar"${recordar ? " checked" : ""}><span>💾 ${c.recordar}</span></label>${hay ? `<button type="button" class="link" data-cta="olvidar">${c.olvidar}</button>` : ""}</div>`;
 }
-let vistaCta = "entrar", borrarArmado = false;
+let vistaCta = "entrar", borrarArmado = false, yoAbierto = false, celPrev = "", volverAPedidos = false;
 function abrirCuenta(v){
   vistaCta = v; borrarArmado = false; pintarCuenta();
   $("ctaVelo").classList.add("ver"); document.body.style.overflow = "hidden";
-  setTimeout(() => { const i = $("ctaHoja").querySelector("input:not([type=checkbox]):not([value]), input:not([type=checkbox])"); if (i && v !== "yo") i.focus(); }, 60);
+  setTimeout(() => { const i = $("ctaHoja").querySelector("input:not([type=checkbox]):not([value]), input:not([type=checkbox])"); if (i && v !== "pedidos") i.focus(); }, 60);
 }
 function cerrarCuenta(){ $("ctaVelo").classList.remove("ver"); if (!document.querySelector(".hoja.ver")) document.body.style.overflow = ""; }
 function pintarCuenta(msg){
   const c = CT[lang], v = vistaCta, H = $("ctaHoja");
-  const cel = datos.tel ? String(datos.tel).replace(/\D/g, "").replace(/^52/, "").slice(0, 10) : "";
+  const cel = celPrev || (datos.tel ? String(datos.tel).replace(/\D/g, "").replace(/^52/, "").slice(0, 10) : "");
   const cab = t => `<header class="cta-cab"><h3 id="ctaTit">${t}</h3><button class="cerrar" type="button" data-cta="cerrar" aria-label="${c.cerrar}">×</button></header>`;
-  if (v === "yo" && CTA) {
-    const d = CTA.datos || {}, dir = [d.calle, d.colonia && ("col. " + d.colonia)].filter(Boolean).join(", ");
-    H.innerHTML = cab(c.tYo) + `<div class="cta-yo"><b>${esc(CTA.nombre || "")}</b><span>📱 ${esc(celBonito(CTA.celular))}</span><span>🧾 ${c.pedidos(CTA.pedidos || 0)}</span></div>`
-      + `<div class="cta-sec"><small>${c.guardado}</small><p>${dir ? esc(dir) + (d.ubi ? " · 📍" : "") : c.sinDir}</p></div>`
-      + (LEAL ? `<div class="cta-sec cta-leal"><small>${c.tarjeta(esc(N.nombre))}</small><p><b>🎟️ ${esc(c.visitas(LEAL.visitas || 0, LEAL.para_cortesia))}</b>${LEAL.cortesia ? `<br><span class="mute">${esc(c.cortesiaEs(LEAL.cortesia))}</span>` : ""}</p>
-          ${(LEAL.cupones || []).length ? `<small>${c.tusRegalos}</small><ul>${LEAL.cupones.map(u => `<li><span>🎁 ${esc(u.descripcion)}</span><b>${c.codigo} ${esc(u.codigo)}</b></li>`).join("")}</ul>` : ""}</div>` : "")
-      + `<div class="cta-sec"><small>${c.misPedidos}</small>${MISP == null ? `<p>${c.cargandoP}</p>` : MISP.length ? `<ul class="mis-ped">${MISP.map(x => `<li><span><b>${esc(x.tienda)}</b> · #${x.id}<br><span class="mute">${new Date(x.creado).toLocaleDateString(lang === "en" ? "en-US" : "es-MX", { day: "numeric", month: "short" })} · ${dinero(x.total)} · ${esc((c.estP || {})[x.estado] || (x.estado.startsWith("x_") ? "…" : x.estado))}</span></span><a href="pedido?c=${encodeURIComponent(x.codigo)}">${c.verP} ›</a></li>`).join("")}</ul>` : `<p>${c.sinPedidos}</p>`}</div>`
-      + `<p class="error" role="alert">${msg || ""}</p>`
-      + `<div class="cta-acc"><button class="btn sec" type="button" data-cta="salir">${c.salir}</button><button class="btn sec peligro" type="button" data-cta="borrar">${borrarArmado ? c.borrarSeguro : c.borrar}</button></div>`;
-    return;
-  }
+  if (v === "pedidos") return pintarMisPedidos(c, H, cab, msg);
   const pinCampo = (lbl, ayuda, ver) => `<label class="campo"><span>${lbl}</span><input id="cPin" type="${ver ? "tel" : "password"}" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="${ver ? "new-password" : "current-password"}" class="pin">${ayuda ? `<small style="color:var(--mute);font-weight:400">${ayuda}</small>` : ""}</label>`;
   const celCampo = `<label class="campo"><span>${c.cel}</span><input id="cCel" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="14" placeholder="311 123 4567" value="${esc(cel)}"></label>`;
   const nomCampo = `<label class="campo"><span>${c.nombre}</span><input id="cNom" maxlength="60" autocomplete="name" value="${esc(datos.nombre || datos.quien || "")}"></label>`;
   const avisoCampo = `<label class="check"><input type="checkbox" id="cAviso"><span>${c.aviso(esc(urlAviso))}</span></label>`;
-  if (v === "entrar") H.innerHTML = cab(c.tEntrar) + `<form id="ctaForm" novalidate><p class="cta-sub">${c.sEntrar}</p>${celCampo}${pinCampo(c.pin)}<p class="error" id="cErr" role="alert">${msg || ""}</p>
-      <button class="btn pri" type="submit">${c.bEntrar}</button><div class="cta-links"><button type="button" class="link" data-cta="crear">${c.aCrear}</button><button type="button" class="link" data-cta="olvide">${c.aOlvide}</button></div></form>`;
+  if (v === "entrar") H.innerHTML = cab(c.tEntrar) + `<form id="ctaForm" novalidate><p class="cta-sub">${c.sEntrar}</p>${celCampo}${pinCampo(c.pin)}
+      <div class="pin-olvide"><button type="button" class="link" data-cta="olvide">🔑 ${c.olvidePin}</button></div><p class="error" id="cErr" role="alert">${msg || ""}</p>
+      <div class="pin-ayuda" id="pinAyuda" hidden><b>🔑 ${c.pinAyudaT}</b><span>${c.pinAyudaTxt}</span><button type="button" class="btn sec" data-cta="olvide">${c.tOlvide}</button></div>
+      <button class="btn pri" type="submit">${c.bEntrar}</button><div class="cta-links"><button type="button" class="link" data-cta="crear">${c.aCrear}</button></div></form>`;
   else if (v === "crear") H.innerHTML = cab(c.tCrear) + `<form id="ctaForm" novalidate><p class="cta-sub">${c.sCrear}</p>${nomCampo}${celCampo}${pinCampo(c.pinNuevo, c.pinAyuda, true)}${avisoCampo}<p class="error" id="cErr" role="alert">${msg || ""}</p>
       <button class="btn pri" type="submit">${c.bCrear}</button><div class="cta-links"><button type="button" class="link" data-cta="entrar">${c.aEntrar}</button></div></form>`;
   else H.innerHTML = cab(c.tOlvide) + `<form id="ctaForm" novalidate><p class="cta-sub">${c.sOlvide}</p>${nomCampo}${celCampo}${pinCampo(c.pinNuevo, c.pinAyuda, true)}${avisoCampo}<p class="error" id="cErr" role="alert">${msg || ""}</p>
       <button class="btn pri" type="submit">${c.bOlvide}</button><div class="cta-links"><button type="button" class="link" data-cta="entrar">${c.aEntrar}</button></div></form>`;
+}
+// Una sola ventana: los pedidos (en curso primero, se puede abrir cualquiera) y abajo la cuenta.
+function pintarMisPedidos(c, H, cab, msg){
+  const loc = lang === "en" ? "en-US" : "es-MX", abierto = H.querySelector(".mp-yo") ? H.querySelector(".mp-yo").open : yoAbierto;
+  const cuando = t => { const d = new Date(t); return d.toLocaleDateString(loc, { day: "numeric", month: "short" }) + " · " + d.toLocaleTimeString(loc, { hour: "numeric", minute: "2-digit" }); };
+  const est = e => (c.estP || {})[e] || (String(e).startsWith("x_") ? c.enProceso : e);
+  const item = x => `<li class="${MisPedidos.enCurso(x) ? "vivo" : ""}"><a href="${esc(linkSeguir(x.c))}"><span><b>${esc(x.tienda || "")}${x.id ? " · #" + x.id : ""}</b><br><span class="mute">${x.fecha ? cuando(x.fecha) : ""}${x.total != null ? " · " + dinero(x.total) : ""}</span>${x.estado ? `<br><span class="mp-est">${esc(est(x.estado))}</span>` : ""}</span><span class="ir">${c.verP} ›</span></a></li>`;
+  let lista;
+  if (MISP == null) lista = `<p class="cta-sub">${c.cargandoP}</p>`;
+  else if (!MISP.length) lista = `<p class="cta-sub">${c.sinAun}</p>`;
+  else {
+    const vivos = MISP.filter(MisPedidos.enCurso), otros = MISP.filter(x => !MisPedidos.enCurso(x));
+    lista = (vivos.length ? `<div class="mp-grupo"><small>${c.enCursoT}</small><ul class="mp-lista">${vivos.map(item).join("")}</ul></div>` : "")
+      + (otros.length ? `<div class="mp-grupo"><small>${c.anteriores}</small><ul class="mp-lista">${otros.map(item).join("")}</ul></div>` : "");
+  }
+  const sinCuenta = !CTA && CUENTAS_ON ? `<div class="mp-entra"><p>${MISP && MISP.length ? c.deEsteTel + " " : ""}${c.entraVer}</p>
+      <div class="fila-b"><button type="button" class="btn pri" data-cta="entrar">${c.entrar}</button><button type="button" class="btn sec" data-cta="crear">${c.crear}</button></div>
+      <button type="button" class="link" data-cta="olvide" style="justify-self:start">🔑 ${c.olvidePin}</button></div>` : "";
+  let yo = "";
+  if (CTA && CUENTAS_ON) {
+    const d = CTA.datos || {}, dir = [d.calle, d.colonia && ("col. " + d.colonia)].filter(Boolean).join(", ");
+    yo = `<details class="mp-yo"${abierto ? " open" : ""}><summary>${esc(c.miCuentaDe((CTA.nombre || "").split(" ")[0]))}</summary><div>
+      <div class="cta-yo"><b>${esc(CTA.nombre || "")}</b><span>📱 ${esc(celBonito(CTA.celular))}</span><span>🧾 ${c.pedidos(CTA.pedidos || 0)}</span></div>
+      <div class="cta-sec"><small>${c.guardado}</small><p>${dir ? esc(dir) + (d.ubi ? " · 📍" : "") : c.sinDir}</p></div>
+      ${LEAL ? `<div class="cta-sec cta-leal"><small>${c.tarjeta(esc(N.nombre))}</small><p><b>🎟️ ${esc(c.visitas(LEAL.visitas || 0, LEAL.para_cortesia))}</b>${LEAL.cortesia ? `<br><span class="mute">${esc(c.cortesiaEs(LEAL.cortesia))}</span>` : ""}</p>
+          ${(LEAL.cupones || []).length ? `<small>${c.tusRegalos}</small><ul>${LEAL.cupones.map(u => `<li><span>🎁 ${esc(u.descripcion)}</span><b>${c.codigo} ${esc(u.codigo)}</b></li>`).join("")}</ul>` : ""}</div>` : ""}
+      <div class="cta-acc"><button class="btn sec" type="button" data-cta="salir">${c.salir}</button><button class="btn sec peligro" type="button" data-cta="borrar">${borrarArmado ? c.borrarSeguro : c.borrar}</button></div></div></details>`;
+  }
+  H.innerHTML = cab(c.tPedidos) + lista + sinCuenta + `<p class="error" role="alert">${msg || ""}</p>` + yo;
+}
+function abrirMisPedidos(yo){
+  yoAbierto = !!yo; MISP = null; celPrev = ""; abrirCuenta("pedidos");
+  const conCta = !!(CTA && CTA.token && CUENTAS_ON), repinta = m => { if (vistaCta === "pedidos" && $("ctaVelo").classList.contains("ver")) pintarCuenta(m); };
+  if (conCta) inscribirLealtad();
+  MisPedidos.cargar(conCta ? CTA.token : null).then(r => {
+    if (r.sesionVencida) cerrarSesionLocal();
+    MISP = r.lista; repinta(r.sesionVencida ? CT[lang].e.sesion_vencida : ""); miPedido();
+    if (conCta && !r.sesionVencida)   // después de cargar, para que el conteo de pedidos ya incluya los que se pasaron a la cuenta
+      API.rpc("cuenta_yo", { p_token: CTA.token }).then(f => { if (!f || !CTA) return; CTA = Object.assign({}, CTA, f); store.set("menuqr-cuenta", CTA); repinta(); }).catch(() => {});
+  });
 }
 function errCuenta(m, quedan){ const e = CT[lang].e; if (m === "pin_incorrecto") return e.pin_incorrecto(quedan); return e[m] || e.red; }
 // Cliente con cuenta: queda inscrito solo en el programa de lealtad de esta tienda (migración 18)
 let LEAL = null, MISP = null;
 function inscribirLealtad(){
   if (!CTA || !CTA.token || !FON("regalos")) return;
-  API.rpc("cuenta_lealtad", { p_token: CTA.token, p_slug: SLUG }).then(l => { LEAL = l || null; if (vistaCta === "yo" && $("ctaVelo").classList.contains("ver")) pintarCuenta(); }).catch(() => {});
+  API.rpc("cuenta_lealtad", { p_token: CTA.token, p_slug: SLUG }).then(l => { LEAL = l || null; if (vistaCta === "pedidos" && $("ctaVelo").classList.contains("ver")) pintarCuenta(); }).catch(() => {});
 }
 function entrarCon(res, nueva){
   CTA = Object.assign({ token: res.token }, res.cuenta); store.set("menuqr-cuenta", CTA); inscribirLealtad();
@@ -1402,7 +1463,7 @@ $("ctaVelo").addEventListener("click", e => { if (e.target === $("ctaVelo")) cer
 $("ctaHoja").addEventListener("input", () => { const x = $("cErr"); if (x) x.textContent = ""; });
 $("ctaHoja").addEventListener("submit", async e => {
   e.preventDefault();
-  const c = CT[lang], err = (m, q) => { $("cErr").textContent = errCuenta(m, q); };
+  const c = CT[lang], err = (m, q) => { $("cErr").textContent = errCuenta(m, q); if ($("pinAyuda") && (m === "pin_incorrecto" || m === "bloqueada")) $("pinAyuda").hidden = false; };
   const cel = ($("cCel")?.value || "").replace(/\D/g, ""), pin = ($("cPin")?.value || "").trim(), nom = ($("cNom")?.value || "").trim();
   if (!(cel.length === 10 || (cel.length === 12 && cel.startsWith("52")))) return err("celular_invalido");
   if (!/^\d{4}$/.test(pin)) return err("pin_invalido");
@@ -1421,8 +1482,8 @@ $("ctaHoja").addEventListener("submit", async e => {
       res = await API.rpc(vistaCta === "crear" ? "cuenta_crear" : "cuenta_reiniciar", { p_celular: cel, p_pin: pin, p_nombre: nom, p_datos: d, p_acepta_aviso: true });
       entrarCon(res, true);
     }
-    vistaCta = "yo"; pintarCuenta(); cerrarCuenta();
-    $("eError").textContent = ""; avisoCuenta(c.bienvenida((CTA.nombre || "").split(" ")[0]));
+    celPrev = ""; $("eError").textContent = ""; avisoCuenta(c.bienvenida((CTA.nombre || "").split(" ")[0]));
+    if (volverAPedidos) { volverAPedidos = false; abrirMisPedidos(false); } else { vistaCta = "pedidos"; cerrarCuenta(); }
   } catch (x) {
     b.disabled = false; b.textContent = txt;
     const m = (x.message || "").match(/[a-z_]+/); err(m ? m[0] : "red");
@@ -1432,11 +1493,15 @@ function avisoCuenta(t){ const a = document.createElement("div"); a.className = 
 document.addEventListener("click", async e => {
   const b = e.target.closest("[data-cta]"); if (!b) return;
   const que = b.dataset.cta, c = CT[lang];
-  if (que === "entrar" || que === "crear" || que === "olvide") { e.preventDefault(); return abrirCuenta(que); }
-  if (que === "yo") { e.preventDefault(); MISP = null; abrirCuenta("yo"); API.rpc("cuenta_yo", { p_token: CTA.token }).then(f => { if (!f) { cerrarSesionLocal(); cerrarCuenta(); return; } CTA = Object.assign({}, CTA, f); store.set("menuqr-cuenta", CTA); if (vistaCta === "yo") pintarCuenta(); }).catch(() => {});
-    API.rpc("cuenta_pedidos", { p_token: CTA.token }).then(l => { MISP = l || []; if (vistaCta === "yo") pintarCuenta(); }).catch(() => { MISP = []; if (vistaCta === "yo") pintarCuenta(); });
-    inscribirLealtad(); return; }
-  if (que === "cerrar") return cerrarCuenta();
+  if (que === "entrar" || que === "crear" || que === "olvide") {
+    e.preventDefault();
+    const abierta = $("ctaVelo").classList.contains("ver");
+    if (abierta && vistaCta === "pedidos") volverAPedidos = true; else if (!abierta) volverAPedidos = false;
+    if ($("cCel") && $("cCel").value.trim()) celPrev = $("cCel").value.replace(/\D/g, "").replace(/^52/, "").slice(0, 10);   // no volver a escribir el celular
+    return abrirCuenta(que);
+  }
+  if (que === "pedidos" || que === "yo") { e.preventDefault(); return abrirMisPedidos(que === "yo"); }
+  if (que === "cerrar") { celPrev = ""; volverAPedidos = false; return cerrarCuenta(); }
   if (que === "olvidar") {
     CAMPOS_P.forEach(k => delete datos[k]); perfil = {};
     try { localStorage.removeItem(PERFIL_K); } catch (x) {}
@@ -1444,12 +1509,12 @@ document.addEventListener("click", async e => {
   }
   if (que === "salir") {
     const tok = CTA && CTA.token; API.rpc("cuenta_salir", { p_token: tok }).catch(() => {});
-    cerrarSesionLocal(); cerrarCuenta(); return;
+    cerrarSesionLocal(); pintarCuenta(); return;
   }
   if (que === "borrar") {
     if (!borrarArmado) { borrarArmado = true; pintarCuenta(); return; }
     b.disabled = true;
-    try { await API.rpc("cuenta_borrar", { p_token: CTA.token }); cerrarSesionLocal(); cerrarCuenta(); avisoCuenta(c.borrada); }
+    try { await API.rpc("cuenta_borrar", { p_token: CTA.token }); cerrarSesionLocal(); borrarArmado = false; pintarCuenta(); avisoCuenta(c.borrada); }
     catch (x) { b.disabled = false; pintarCuenta(errCuenta((x.message || "").match(/[a-z_]+/)?.[0] || "red")); }
   }
 });
@@ -1484,16 +1549,15 @@ function registrarPedido(){
     notas: [datos.notas || "", prem ? `🎁 Cupón sorpresa ${prem.codigo}: ${textoPremio(false)} (−${dinero(dp)})` : ""].filter(Boolean).join(" · "),
     items: pedido.map(l => { const p = todos[l.pid]; return { pid: p.paquete ? null : l.pid, nombre: (p.paquete ? "Paquete " : "") + p.nombre.es, opciones: opcionesES(l), cant: l.cant, precio: unitario(l) }; }) };
   const pr = API.rpc("registrar_pedido2", { p_slug: SLUG, p_token: CTA && CUENTAS_ON ? CTA.token : null, p_dispositivo: DISP, p_codigo: cod, p_datos: datosP })
-    .then(r => { if (r && r.codigo) { listo(); recordarPedido(r.codigo, s + ce); if (prem) usarPremioEn(prem, r.codigo); } return r || null; })
+    .then(r => { if (r && r.codigo) { listo(); recordarPedido(r.codigo, s + ce, r.id); if (prem) usarPremioEn(prem, r.codigo); } return r || null; })
     .catch(e => { if (!DIRECTO && /registrar_pedido2|Could not find|404/.test(e.message)) viejo(); return null; });
   setTimeout(() => { CODIGO = nuevoCodigo(); pedidoUI(); }, DIRECTO ? 0 : 1500);   // el siguiente pedido lleva otro código
   return pr;
 }
-// "Mi pedido": los pedidos recientes de este teléfono, para volver a su link de seguimiento
-function recordarPedido(c, total){
+// "Mis pedidos": cada pedido se guarda en este teléfono para volver a su link de seguimiento (mis-pedidos.js)
+function recordarPedido(c, total, id){
   if (!SEGUIR) return;
-  const L = store.get("menuqr-pedidos", []).filter(x => x.c !== c);
-  L.unshift({ c, slug: SLUG, tienda: N.nombre, total, fecha: Date.now() }); store.set("menuqr-pedidos", L.slice(0, 10));
+  MisPedidos.guardar({ c, id: id || null, slug: SLUG, tienda: N.nombre, total, fecha: Date.now(), estado: "nuevo" });
   miPedido();
 }
 // "Mi pedido" baja un poco cuando la barra de buscar se queda pegada arriba, para no taparse
@@ -1503,10 +1567,13 @@ function acomodarMiPedido(){
   el.style.top = (pegada ? Math.max(base, bar.offsetHeight + 8) : base) + "px";
 }
 addEventListener("scroll", acomodarMiPedido, { passive: true }); addEventListener("resize", acomodarMiPedido);
+// Botón flotante: aparece mientras tengas un pedido en curso en esta tienda y abre la misma ventana "Mis pedidos"
 function miPedido(){
-  const el = $("miPedido"); if (!el) return;
-  const x = SEGUIR && store.get("menuqr-pedidos", []).find(p => p.slug === SLUG && Date.now() - p.fecha < 864e5);
-  el.hidden = !x; if (x) { el.href = linkSeguir(x.c); el.innerHTML = `📦 ${lang === "en" ? "My order" : "Mi pedido"}`; acomodarMiPedido(); }
+  const el = $("miPedido"); if (!el) return pintaCtaTop();
+  const vivos = SEGUIR ? MisPedidos.locales().filter(MisPedidos.enCurso) : [];
+  el.hidden = !vivos.some(p => p.slug === SLUG);
+  if (!el.hidden) { el.innerHTML = `📦 ${CT[lang].misPedidos}<span class="cuenta-n">${vivos.length}</span>`; acomodarMiPedido(); }
+  pintaCtaTop();
 }
 
 function validar(marcar){
@@ -1548,7 +1615,7 @@ function confirmarPedido(r){
   d.innerHTML = `<div class="ok-hoja" role="dialog" aria-modal="true" aria-labelledby="okTit"><span class="ok-ico" aria-hidden="true">🎉</span>
     <h2 id="okTit">${en ? "Order placed!" : "¡Pedido realizado!"}</h2>
     <p>${en ? esc(N.nombre) + " received your order <b>#" + r.id + "</b>." : esc(N.nombre) + " ya recibió tu pedido <b>#" + r.id + "</b>."}</p>
-    <p class="ok-mute">${en ? "Follow its status and chat with the store at this link. Save it!" : "En este link ves cómo va y puedes escribirle a la tienda. ¡Guárdalo!"}</p>
+    <p class="ok-mute">${en ? "Follow its status and chat with the store at this link." : "En este link ves cómo va y puedes escribirle a la tienda."} ${CT[lang].hallar}</p>
     ${r.pago ? `<p class="ok-pago">💳 ${en ? "Upload your payment receipt at this link so the store can accept your order." : "Sube ahí la captura de tu pago para que la tienda acepte tu pedido."}</p>` : ""}
     <div class="ok-link">${esc(link)}</div>
     <a class="btn pri" href="${esc(link)}">${en ? "Track my order" : "Ver mi pedido"}</a>
@@ -1861,6 +1928,8 @@ if (MASCOTA_ON) {
   document.querySelector(".pie .wrap").insertBefore(a, $("hechoCon"));
 }
 miPedido();
+// Al abrir el menú: pone al día el estado de los pedidos de este teléfono (el botón flotante se va cuando ya se entregaron)
+if (SEGUIR && MisPedidos.locales().length) MisPedidos.cargar(CTA && CTA.token && CUENTAS_ON ? CTA.token : null).then(miPedido);
 if (CON16 && FON("opiniones") && TI.resenas_activas !== false && API.listo) API.rpc("resenas_menu", { p_slug: SLUG }).then(r => { if (r && typeof r === "object" && Object.keys(r).length) { RESENAS = r; menu(); } }).catch(() => {});
 ev("visita", null, null, MESA ? { mesa: +MESA } : null);
 if (MESA && !VISTA) { const c = document.createElement("div"); c.className = "mesa-chip"; c.textContent = "🪑 " + (lang === "en" ? "Table " : "Mesa ") + MESA; document.body.appendChild(c); }
