@@ -2382,7 +2382,9 @@ const PG = (() => {
   const K = "menuqr-primera-ok", Lx = () => L[lang] || L.es;
   let paso = 0, el = null, enHoja = null, pulso = null;
   const cara = () => MASCOTA_ON ? `<span class="pg-cara">${MASCOTA.svgMascota(TI.mascota || {})}</span>` : `<span class="pg-cara pg-emoji">👋</span>`;
-  const nuevo = () => !VISTA && PEDIDOS && !CTA && !datos.nombre && !datos.tel && !store.get(K, false) && !(window.MisPedidos && MisPedidos.locales().length);
+  // Ya pidió antes si: tiene cuenta, datos guardados, algún pedido en este teléfono (de cualquier tienda) o ya terminó la guía
+  const yaPidio = () => !!CTA || !!datos.nombre || !!datos.tel || store.get(K, false) || !!(window.MisPedidos && MisPedidos.locales().length) || !!pedidoVivo();
+  const nuevo = () => !VISTA && PEDIDOS && !yaPidio();
   function caja(){
     if (el) return el;
     el = document.createElement("div"); el.className = "pg"; el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite"); el.hidden = true;
@@ -2422,6 +2424,7 @@ const PG = (() => {
     el.hidden = false;
   }
   function estado(){
+    if (!paso && el && !el.hidden && el.classList.contains("oferta") && yaPidio()) { el.hidden = true; return; }
     if (!paso) return;
     const hojaAbierta = $("hoja").classList.contains("ver"), n = cuentas().n;
     const nuevoPaso = hojaAbierta && n ? 3 : n ? 2 : 1;
