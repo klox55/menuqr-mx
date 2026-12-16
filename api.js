@@ -107,6 +107,8 @@ window.API = (() => {
     return "on";
   };
   const fOn = (t, k) => funEstado(t, k) === "on";
+  // El dueño puede ocultar su dirección y ubicación a los clientes (tiendas.preferencias.ocultar_direccion)
+  const dirOculta = t => !!(t && t.preferencias && t.preferencias.ocultar_direccion);
 
   // Pasos del seguimiento de un pedido. Cada tienda puede apagar pasos intermedios o cambiarles el nombre
   // (tiendas.pedido_config.estados = { preparando: { on: false }, listo: { nombre: "Ya puedes pasar" } }).
@@ -131,5 +133,5 @@ window.API = (() => {
   // Versión de la plataforma: súbela en cada entrega y anota los cambios en CAMBIOS.md (y aquí lo más visible).
   const VERSION = "1.8.0";
   const NOVEDADES = ["Paquetes paso a paso: tus clientes eligen una pieza a la vez, con \"Todos iguales\" y resumen final", "Ayuda para el primer pedido: la mascota acompaña a quien pide por primera vez", "Nuevo \"¿Cómo hago mi pedido?\" en el menú y en la mascota"];
-  return { VERSION, NOVEDADES, listo, slug, rpc, tema, esc, FUENTES: Object.keys(FUENTES), FUNCIONES, PARTES_MASCOTA, cobro, listoCobro, fOn, funEstado, planGratis, planInfo, LIMITE_GRATIS, PASOS_BASE, NOMBRE_PASO, pasoOn, nombrePaso, emojiPaso, extrasPedido, ordenPasos, pasosPedido };
+  return { VERSION, NOVEDADES, listo, slug, rpc, tema, esc, FUENTES: Object.keys(FUENTES), FUNCIONES, PARTES_MASCOTA, cobro, listoCobro, fOn, funEstado, dirOculta, planGratis, planInfo, LIMITE_GRATIS, PASOS_BASE, NOMBRE_PASO, pasoOn, nombrePaso, emojiPaso, extrasPedido, ordenPasos, pasosPedido };
 })();

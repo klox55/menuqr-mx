@@ -13,6 +13,8 @@ Formato: **mayor.menor.parche** — mayor = cambio grande de la plataforma, meno
 - Ayuda para el primer pedido: a quien entra por primera vez (sin cuenta, sin datos ni pedidos en ese teléfono) se le ofrece una guía de 3 pasos que lo acompaña mientras pide, con la mascota de la tienda. No tapa el menú y se quita con la ✕.
 - "¿Cómo hago mi pedido?" en el pie del menú y en las preguntas de la mascota, para iniciar la guía cuando quieran.
 - Estadísticas de la mascota: nueva fila "🧭 Guía del primer pedido" (vistos, tocados y ventas).
+- Opción "🙈 Ocultar mi dirección a los clientes" en Mi tienda → Datos del negocio: quita zona, dirección, mapa y "Cómo llegar" del menú, de Mi sitio y de la vista previa al compartir el link. El envío por distancia se sigue calculando; al pasar a recoger se avisa que la ubicación llega por WhatsApp.
+- La guía del primer pedido no se ofrece a quien ya pidió, tiene cuenta o tiene un pedido en curso.
 - No requiere migraciones.
 
 ## 1.7.0 — diciembre 2026

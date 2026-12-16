@@ -33,11 +33,11 @@ export default async (req: Request, context: Context) => {
   try {
     if (!slug) slug = (await supabase("/rest/v1/rpc/tienda_inicio", {})) || "";
     if (!slug) return;
-    const filas = await supabase(`/rest/v1/tiendas?slug=eq.${encodeURIComponent(slug)}&activa=eq.true&select=nombre,lema,zona,tema&limit=1`);
+    const filas = await supabase(`/rest/v1/tiendas?slug=eq.${encodeURIComponent(slug)}&activa=eq.true&select=nombre,lema,zona,tema,preferencias&limit=1`);
     const t = filas && filas[0];
     if (!t) return;
     const nombre = texto(t.nombre) || "Menú";
-    const lema = texto(t.lema), zona = texto(t.zona);
+    const lema = texto(t.lema), zona = t.preferencias?.ocultar_direccion ? "" : texto(t.zona);   // el dueño puede ocultar su dirección
     const desc = [lema, zona && "📍 " + zona, "Mira el menú y pide por WhatsApp."].filter(Boolean).join(" · ");
     // El logo puede ser un enlace completo o una ruta del sitio (img/logo.png); las imágenes incrustadas (data:) no sirven para la vista previa
     const l = String(t.tema?.logo || "").trim();

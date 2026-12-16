@@ -693,6 +693,7 @@ const PAQ = (DATA.paquetes || []).map(k => {
     hasta: k.hasta, items, foto: k.foto || fotos[0] || null, collage: !k.foto && fotos.length ? { fotos: fotos.slice(0, 4), sello } : null, dibujo: "taza", grupos, etiquetas: [] };
 });
 const M = { categorias: (PAQ.length ? [{ id: "promos", nombre: { es: "Promociones", en: "Deals" }, platillos: PAQ }] : []).concat(DATA.categorias) };
+const DIR_OCULTA = API.dirOculta ? API.dirOculta(TI) : false;   // el dueño ocultó su dirección
 const N = { nombre: TI.nombre, lema: TI.lema, zona: TI.zona, whatsapp: TI.whatsapp || "", horario: TI.horario, aviso: TI.aviso || "", redes: TI.redes || {}, apertura: TI.apertura || "auto", zonaH: TI.zona_horaria || "America/Mexico_City", direccion: TI.direccion || "" };
 const VISTA = new URLSearchParams(location.search).has("vista");          // vista previa dentro del panel
 // QR por mesa: el código de cada mesa abre el menú con ?mesa=N y el pedido ya lleva la mesa
@@ -701,7 +702,8 @@ const MESA = (() => { const m = FON("mesas") && new URLSearchParams(location.sea
 const UBI_T = TI.ubicacion && isFinite(TI.ubicacion.lat) && isFinite(TI.ubicacion.lng) ? TI.ubicacion : null;
 const mapsDe = (lat, lng) => "https://www.google.com/maps/search/?api=1&query=" + (+lat).toFixed(6) + "," + (+lng).toFixed(6);
 const PEDIDOS = TI.pedidos_activos !== false && FON("pedidos") && (TI.entregas || ["domicilio"]).length > 0;
-const urlMapa = () => UBI_T ? mapsDe(UBI_T.lat, UBI_T.lng) : /^https:\/\//i.test(N.redes.mapa || "") ? N.redes.mapa : (N.direccion || N.zona) ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(N.nombre + " " + (N.direccion || N.zona)) : null;
+if (DIR_OCULTA) { N.zona = ""; N.direccion = ""; N.redes = { ...N.redes }; delete N.redes.mapa; }
+const urlMapa = () => DIR_OCULTA ? null : UBI_T ? mapsDe(UBI_T.lat, UBI_T.lng) : /^https:\/\//i.test(N.redes.mapa || "") ? N.redes.mapa : (N.direccion || N.zona) ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(N.nombre + " " + (N.direccion || N.zona)) : null;
 const SES = (() => { try { let x = sessionStorage.getItem("ses"); if (!x) { x = Math.random().toString(36).slice(2) + Date.now().toString(36); sessionStorage.setItem("ses", x); } return x; } catch (e) { return null; } })();
 function ev(tipo, ref, valor, meta){ if (tipo === "pedido") document.dispatchEvent(new CustomEvent("menuqr:pedido", { detail: valor })); if (VISTA) return; API.rpc("registrar_evento", { p_slug: SLUG, p_tipo: tipo, p_ref: ref || null, p_valor: valor ?? null, p_meta: meta || null, p_sesion: SES }).catch(() => {}); }
 const ENTREGAS = (TI.entregas && TI.entregas.length ? TI.entregas : ["domicilio"]);
@@ -1444,8 +1446,9 @@ function formEntrega(){
     h = campo("mesa", f.mesa, true, 'inputmode="numeric" maxlength="4"' + (MESA && datos.mesa === MESA ? " readonly" : "")) + campo("nombre", f.nombre, false, 'autocomplete="given-name" maxlength="50"');
   } else {
     const dir = N.direccion || N.zona, um = urlMapa();
-    const qMapa = UBI_T ? (+UBI_T.lat).toFixed(6) + "," + (+UBI_T.lng).toFixed(6) : dir ? N.nombre + ", " + dir : "";
-    if (dir || um) h += `<div class="recoger-mapa">${qMapa ? `<iframe loading="lazy" title="Mapa" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${encodeURIComponent(qMapa)}&z=16&output=embed"></iframe>` : ""}<div><span>📍 ${esc(dir || N.nombre)}</span>${um ? `<a href="${esc(um)}" target="_blank" rel="noopener">${f.llegar} ↗</a>` : ""}</div></div>`;
+    const qMapa = DIR_OCULTA ? "" : UBI_T ? (+UBI_T.lat).toFixed(6) + "," + (+UBI_T.lng).toFixed(6) : dir ? N.nombre + ", " + dir : "";
+    if (DIR_OCULTA) h += `<p class="nota-envio">📍 ${lang === "en" ? "We'll send you our location on WhatsApp when we confirm your order." : "Te mandamos nuestra ubicación por WhatsApp al confirmar tu pedido."}</p>`;
+    else if (dir || um) h += `<div class="recoger-mapa">${qMapa ? `<iframe loading="lazy" title="Mapa" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${encodeURIComponent(qMapa)}&z=16&output=embed"></iframe>` : ""}<div><span>📍 ${esc(dir || N.nombre)}</span>${um ? `<a href="${esc(um)}" target="_blank" rel="noopener">${f.llegar} ↗</a>` : ""}</div></div>`;
     h += campo("quien", f.quien, true, 'autocomplete="name" maxlength="50"') + campo("tel", f.tel, DIRECTO, 'type="tel" inputmode="numeric" maxlength="14"')
       + `<label class="campo"><span>${f.hora}</span><input id="f_hora" data-f="hora" type="time" value="${esc(datos.hora || "")}"><small style="color:var(--mute)">${f.pronto} si lo dejas vacío</small></label>`
       + (METODOS.length > 1 || METODOS[0] !== "efectivo" ? selectorPago() : "");
@@ -1487,7 +1490,7 @@ async function abrirUbi(conGps, centro){
   $("ubiVelo").classList.add("ver"); document.body.style.overflow = "hidden"; est.textContent = f.ubiCargando;
   let L; try { L = await cargarLeaflet(); } catch (e) { est.textContent = f.ubiMapaMal; return; }
   const inicio = centro ? [centro.lat, centro.lng] : ubiValida(datos.ubi) ? [datos.ubi.lat, datos.ubi.lng] : UBI_T ? [UBI_T.lat, UBI_T.lng] : [23.6, -102.5];
-  const zoom = centro ? 18 : ubiValida(datos.ubi) || UBI_T ? 16 : 5;
+  const zoom = centro ? 18 : ubiValida(datos.ubi) ? 16 : UBI_T ? (DIR_OCULTA ? 13 : 16) : 5;
   if (!ubiMapa) {
     ubiMapa = L.map("ubiMapa", { zoomControl: true, attributionControl: true }).setView(inicio, zoom);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(ubiMapa);

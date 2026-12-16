@@ -2477,6 +2477,7 @@ function vistaTienda(){
       ${campo("horario.cierra", "Cierra", h.cierra, 'type="time"')}
       ${campoFoto("Logo", 'data-t="tema.logo"', tm.logo)}
       ${campo("direccion", "Dirección completa (para el mapa y Cómo llegar)", t.direccion, 'placeholder="Av. México 123 Nte, Centro, Tepic, Nay."')}
+      <label class="switch" style="grid-column:1/-1;align-items:flex-start"><input type="checkbox" data-ocultar-dir${API.dirOculta(t) ? " checked" : ""}><span><b>🙈 Ocultar mi dirección a los clientes</b><br><small class="mute">No se muestran tu zona, tu dirección, el mapa ni "Cómo llegar" en el menú ni en Mi sitio. El envío por distancia se sigue calculando. A quien pase a recoger le dirá que le mandas la ubicación por WhatsApp.</small></span></label>
       ${campo("pie_titulo", "Título del pie de página", t.pie_titulo, 'placeholder="Hecho con pasión" maxlength="60"')}
       ${campo("pie_texto", "Texto del pie de página", t.pie_texto, 'placeholder="Vacío = muestra tu WhatsApp" maxlength="140"')}
     </div><p class="mute">Días que abre: ${["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"].map((d, i) => `<label class="switch" style="display:inline-flex;margin-right:10px"><input type="checkbox" data-dia="${i}"${(h.dias || []).includes(i) ? " checked" : ""}>${d}</label>`).join("")}</p></form>
@@ -2586,6 +2587,9 @@ function vistaTienda(){
       if (["desde_monto", "desde_piezas"].includes(k) && v === 0) { toast("Escribe una cantidad mayor a 0", true); return; }
       cambio.envio = { ...(tienda.envio || {}), [k]: v };
       const ej = document.getElementById("envioEjemplo"); if (ej) ej.textContent = ejemploEnvio(cambio.envio);
+    } else if (el.hasAttribute("data-ocultar-dir")) {
+      cambio.preferencias = { ...(tienda.preferencias || {}), ocultar_direccion: el.checked };
+      toast(el.checked ? "Listo: tu dirección ya no se muestra a los clientes" : "Tu dirección se vuelve a mostrar");
     } else if (el.dataset.pmet) {
       const metodos = [...document.querySelectorAll("[data-pmet]")].filter(x => x.checked).map(x => x.dataset.pmet);
       if (!metodos.length) { el.checked = true; toast("Deja al menos una forma de pago", true); return; }
