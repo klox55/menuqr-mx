@@ -5,6 +5,9 @@ Para una entrega nueva: sube `VERSION` en `api.js`, actualiza `NOVEDADES` y agre
 
 Formato: **mayor.menor.parche** — mayor = cambio grande de la plataforma, menor = funciones nuevas, parche = correcciones.
 
+## 1.8.1 — diciembre 2026
+- Seguimiento del pedido: los pasos (Aceptado, En preparación…) siguen en fila, parejos, con una línea que los une y el texto centrado bajo cada círculo. Si algún nombre no cabe, primero se hacen un poco más chicos; si aun así no caben, se acomodan en 2 filas, para que se vean los pasos y el chat al mismo tiempo.
+
 ## 1.8.0 — diciembre 2026
 - Paquetes personalizables paso a paso: una pieza por pantalla con barra de avance, botones Atrás/Siguiente y resumen "Revisa tu paquete" con "Cambiar" en cada pieza.
 - Si el paquete trae piezas repetidas (ej. 2 lattes) se pregunta "¿Todos iguales o cada uno diferente?". Con "Todos iguales" se elige una sola vez.
