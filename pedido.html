@@ -32,25 +32,18 @@ header.cab h1{font-size:22px;color:var(--cafe);margin-top:6px}
 .estado h2{font-size:24px;margin:8px 0 4px;color:var(--ink)}
 .estado p{margin:0;color:var(--mute)}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
-.pasos{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:0 4px;margin-top:18px;list-style:none;padding:0}
-.pasos span{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;font-size:12px;font-weight:700;line-height:1.25;color:var(--mute);text-align:center}
-.pasos span b{font-weight:inherit;overflow-wrap:break-word;hyphens:auto;max-width:100%}
-.pasos span+span::before{content:"";position:absolute;top:17px;right:calc(50% + 21px);width:calc(100% - 38px);height:3px;margin-top:-1.5px;border-radius:3px;background:var(--line)}
+.pasos{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:12px 2px;margin-top:16px}
+.pasos span{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;font-size:11.5px;font-weight:700;line-height:1.2;color:var(--mute);text-align:center}
+.pasos span b{display:block;max-width:100%;font-weight:inherit;overflow-wrap:normal}
+.pasos.partir span b{overflow-wrap:anywhere}
+.pasos.chico{gap:12px 0}.pasos.chico span{font-size:10px;letter-spacing:-.1px}.pasos.chico i{width:26px;height:26px;font-size:12px}
+.pasos.chico span+span::before{top:13px;right:calc(50% + 16px);width:calc(100% - 32px)}
+.pasos span+span::before{content:"";position:absolute;top:15px;right:calc(50% + 18px);width:calc(100% - 34px);height:2px;margin-top:-1px;border-radius:2px;background:var(--line)}
+.pasos span.fila::before{display:none}
 .pasos span.hecho::before{background:var(--top)}
-.pasos i{flex:none;position:relative;z-index:1;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-style:normal;font-size:16px;border:2px solid var(--line);transition:background-color .3s,border-color .3s}
+.pasos i{flex:none;position:relative;z-index:1;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-style:normal;font-size:14px;border:2px solid var(--line);transition:background-color .3s,border-color .3s}
 .pasos span.hecho i{background:var(--top);border-color:var(--top);color:#fff}
-.pasos span.ahora{color:var(--top)}.pasos span.ahora i{box-shadow:0 0 0 5px color-mix(in srgb,var(--top) 18%,transparent)}
-/* En celular: lista vertical, cada paso en su renglón (6 pasos desde 560px, cualquier cantidad desde 420px) */
-@media (max-width:560px){
-.pasos.muchos{display:flex;flex-direction:column;gap:14px;max-width:300px;margin:20px auto 0}
-.pasos.muchos span{flex-direction:row;gap:12px;font-size:15px;text-align:left}
-.pasos.muchos span+span::before{top:auto;bottom:100%;right:auto;left:17px;width:3px;height:16px;margin:0 0 -1px -1.5px}
-}
-@media (max-width:420px){
-.pasos{display:flex;flex-direction:column;gap:14px;max-width:300px;margin:20px auto 0}
-.pasos span{flex-direction:row;gap:12px;font-size:15px;text-align:left}
-.pasos span+span::before{top:auto;bottom:100%;right:auto;left:17px;width:3px;height:16px;margin:0 0 -1px -1.5px}
-}
+.pasos span.ahora{color:var(--top)}.pasos span.ahora i{box-shadow:0 0 0 4px color-mix(in srgb,var(--top) 18%,transparent)}
 .cancel{background:#fdecec;color:var(--mal);border-radius:12px;padding:10px 12px;font-weight:700;text-align:center;margin-top:10px}
 .chat{display:flex;flex-direction:column;gap:6px;max-height:360px;overflow:auto;background:var(--soft);border-radius:16px;padding:10px;margin-bottom:10px;min-height:80px}
 .burbuja{max-width:84%;padding:8px 12px;border-radius:16px;display:grid;gap:2px;font-size:15px;box-shadow:0 1px 2px rgba(0,0,0,.05);animation:pop .25s ease-out both}
@@ -148,7 +141,7 @@ function pintar(){
   const wa = t.whatsapp ? "https://wa.me/" + t.whatsapp + "?text=" + encodeURIComponent("Hola " + t.nombre + ", te escribo sobre mi pedido #" + P.id + ".") : "";
   app.innerHTML = `<header class="cab">${tm.logo ? `<img src="${esc(tm.logo)}" alt="${esc(t.nombre)}">` : ""}<h1>${esc(t.nombre)}</h1><p class="mute" style="margin:2px 0 0">Pedido #${P.id} · ${hora(P.creado)}</p></header>
     <section class="caja estado" aria-live="polite"><span class="ico">${e[0]}</span><h2>${e[1]}</h2><p>${e[2]}</p>
-      ${P.estado === "cancelado" ? "" : `<div class="pasos${pasos.length > 4 ? " muchos" : ""}" style="--n:${pasos.length}">${pasos.map(([k, n], i) => `<span class="${i <= idx ? "hecho" : ""}${i === idx ? " ahora" : ""}"><i>${i < idx || (i === idx && k === "entregado") ? "✓" : i + 1}</i><b>${API.esc(n)}</b></span>`).join("")}</div>`}</section>
+      ${P.estado === "cancelado" ? "" : `<div class="pasos" style="--cols:${pasos.length}">${pasos.map(([k, n], i) => `<span class="${i <= idx ? "hecho" : ""}${i === idx ? " ahora" : ""}"><i>${i < idx || (i === idx && k === "entregado") ? "✓" : i + 1}</i><b>${API.esc(n)}</b></span>`).join("")}</div>`}</section>
     ${P.pago_estado ? seccionPago(t) : ""}
     ${opinion ? seccionOpinion(conPid) : ""}
     ${P.encuesta || enviada ? `<section class="caja gracias" id="opinion"><b>${"★".repeat((P.encuesta && P.encuesta.estrellas) || resp.estrellas)}</b><p>¡Gracias por tu opinión! Nos ayuda mucho a mejorar. 💛</p></section>` : ""}
@@ -164,10 +157,29 @@ function pintar(){
     <p class="pie"><a href="/${esc(t.slug)}">← Volver al menú de ${esc(t.nombre)}</a></p>`;
   const ch = $("chat"); if (ch) ch.scrollTop = ch.scrollHeight;
   const f = $("fChat"); if (f) f.onsubmit = enviarMsj;
+  acomodarPasos();
   if (opinion) activarOpinion(conPid);
   const fa = $("compArchivo"); if (fa) fa.onchange = () => subirComprobante(fa.files[0]);
   app.querySelectorAll("[data-copiar]").forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copiar); b.textContent = "Copiado ✓"; setTimeout(() => b.textContent = "Copiar", 1600); } catch (e) {} });
 }
+// Pasos en una sola fila (si hace falta, con letra más chica); si aun así algún nombre no cabe completo, se reparten en 2 filas (o más) para que el texto se lea sin encimarse.
+function acomodarPasos(){
+  const el = app.querySelector(".pasos"); if (!el) return;
+  const items = [...el.children], n = items.length, cabe = () => items.every(s => { const b = s.querySelector("b"); return b.scrollWidth <= b.clientWidth + 1; });
+  el.classList.remove("partir", "chico");
+  el.style.setProperty("--cols", n); items.forEach(s => s.classList.remove("fila"));
+  if (cabe()) return;
+  el.classList.add("chico"); if (cabe()) return;   // primero, un poco más chico en una sola fila
+  el.classList.remove("chico");
+  for (let filas = 2; ; filas++) {
+    const cols = Math.ceil(n / filas);
+    el.style.setProperty("--cols", cols);
+    items.forEach((s, i) => s.classList.toggle("fila", i > 0 && i % cols === 0));
+    if (cabe()) return;
+    if (cols <= 2) { el.classList.add("partir"); return; }
+  }
+}
+addEventListener("resize", acomodarPasos);
 function estrellas(clave, chica){ const v = clave.startsWith("p") ? (resp.productos[clave.slice(1)] || {}).estrellas || 0 : resp[clave];
   return `<div class="estrellas${chica ? " chica" : ""}" role="radiogroup" aria-label="Calificación">${[1, 2, 3, 4, 5].map(n => `<button type="button" role="radio" aria-checked="${v === n}" aria-label="${n} estrella${n === 1 ? "" : "s"}" data-est="${clave}" data-v="${n}" class="${n <= v ? "on" : ""}">★</button>`).join("")}</div>`; }
 // Pago por transferencia o link: el cliente sube su captura aquí o la manda por WhatsApp
