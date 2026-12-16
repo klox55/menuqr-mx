@@ -155,12 +155,15 @@ main{padding-bottom:90px}
   <button type="button" data-fuente="galeria">🖼️ Elegir de la galería</button>
   <button type="button" class="cancelar" data-fuente="">Cancelar</button></div></div>
 
-<script src="config.js"></script><script src="api.js"></script><script src="mascota.js"></script>
+<script src="config.js"></script><script src="api.js"></script><script src="mascota.js"></script><script src="visitas.js"></script>
 <script src="vendor/supabase.js"></script><script src="vendor/qrcode.js"></script><script src="estilos.js"></script>
 <script>
 (async () => {
 await API.listoCobro;
 const EQUIPO = new URLSearchParams(location.search).has("equipo");
+// Estadísticas de la página Únete (migración 26): abrió el registro, creó su cuenta y creó su tienda
+const V = window.VISITAS_UNETE;
+if (V && !EQUIPO) V.paso("registro");
 const C = window.PLATAFORMA, esc = API.esc, app = document.getElementById("app"), $ = id => document.getElementById(id);
 const sb = supabase.createClient(C.supabaseUrl, C.supabaseKey);
 const PASOS = ["Cuenta", "Negocio", "Estilo", "Productos", "Opciones", "Pedidos", "Funciones", "Historia", "¡Listo!"];
@@ -257,6 +260,7 @@ function pasoCuenta(modo = "nuevo", msg = ""){
           body: JSON.stringify({ correo, clave, nombre: $("cNombre").value.trim(), sitio_web: $("cSitio").value }) });
         let j = {}; try { j = await r.json(); } catch (x) {}
         if (!r.ok || j.error) { if (j.existe) { pasoCuenta("entrar", j.error); $("cCorreo").value = correo; return; } throw new Error(j.error || "No se pudo crear la cuenta (" + r.status + ")"); }
+        if (V && !EQUIPO) V.paso("cuenta");
       }
       const { error } = await sb.auth.signInWithPassword({ email: correo, password: clave });
       if (error) throw new Error(/invalid/i.test(error.message) ? "Correo o contraseña incorrectos." : error.message);
@@ -371,6 +375,7 @@ Pago: Efectivo (pago con $200)</pre>
     try {
       const { data, error } = await sb.rpc("crear_mi_tienda", { p_nombre: nombre, p_slug: slug, p_whatsapp: "52" + wa, p_zona: $("nZona").value.trim() || null, p_tema: PLANTILLAS["AO Café"] });
       if (error) throw error;
+      if (V && !V.robot) sb.rpc("registrar_visita_unete", V.datos("tienda", data.id)).then(() => {}, () => {});
       const r = await sb.from("tiendas").select("*").eq("id", data.id).single(); if (r.error) throw r.error;
       tienda = r.data; toast("¡Tienda creada! ✓"); ir(2);
     } catch (x) { err.textContent = msgError(x); btn.disabled = false; btn.textContent = "Crear mi tienda →"; }

@@ -56,6 +56,7 @@ input,select{border:1px solid var(--line);background:var(--soft);border-radius:1
 .tabla td{padding:9px 6px;border-bottom:1px dashed var(--line);white-space:nowrap}.tabla td:first-child{white-space:normal;font-weight:700}
 .tabla td.n{text-align:right;font-variant-numeric:tabular-nums}.tabla th.n{text-align:right}
 .tabla a{color:var(--vio)}
+.barras-une{display:flex;align-items:flex-end;gap:2px;height:120px;padding:0 2px;border-bottom:1px solid var(--line);overflow-x:auto}.barras-une span{position:relative;height:100%;display:flex;align-items:flex-end;flex:1 1 0;min-width:2px;max-width:28px;cursor:default}.barras-une i{display:block;width:100%;min-height:2px;background:var(--vio);border-radius:4px 4px 0 0}.barras-une span:hover i{background:var(--cafe)}.barras-une b{position:absolute;left:50%;top:2px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 2px var(--bg)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
 .kpi{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.kpi b{display:block;font:700 26px Lora,serif;color:var(--cafe)}.kpi span{font-size:13px;color:var(--mute)}
 .pill.ok{background:#d8efe2;color:#1f6b45}.pill.medio{background:#fbecc8;color:#7a5a12}
@@ -100,7 +101,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--vio);box
 (async () => {
 const C = window.PLATAFORMA, esc = API.esc, app = document.getElementById("app");
 const sb = supabase.createClient(C.supabaseUrl, C.supabaseKey);
-let pagos = null; let yo = null, tiendas = [], miembros = [], resumen = {}, mensajes = [], orden = "recientes", inicio = null, recuperar = true, comentarios = null, filtroBuzon = "pendientes", supCli = undefined, diasSup = 30;
+let pagos = null; let yo = null, tiendas = [], miembros = [], resumen = {}, mensajes = [], orden = "recientes", inicio = null, recuperar = true, comentarios = null, filtroBuzon = "pendientes", supCli = undefined, diasSup = 30, supUne = undefined, diasUne = 30;
 const $ = id => document.getElementById(id);
 function toast(msg, mal){ const t = $("toast"); t.textContent = msg; t.classList.toggle("mal", !!mal); t.classList.add("ver"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("ver"), mal ? 5000 : 2000); }
 const generarClave = () => { const a = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"; const r = crypto.getRandomValues(new Uint32Array(12)); return [...r].map(n => a[n % a.length]).join(""); };
@@ -173,9 +174,43 @@ async function cargar(){
   tiendas = t.data || []; miembros = m.data || []; mensajes = ms.data || []; inicio = ini.error ? undefined : ini.data; recuperar = rc.error ? undefined : rc.data !== false;
   resumen = Object.fromEntries((r.data || []).map(x => [x.id, x]));
   { const pg = await sb.from("pagos_plan").select("*").order("creado", { ascending: false }).limit(300); pagos = pg.error ? null : pg.data; }
-  await cargarSupCli();
+  await Promise.all([cargarSupCli(), cargarUnete()]);
 }
 async function cargarSupCli(){ const sc = await sb.rpc("super_clientes", { p_dias: diasSup }); supCli = sc.error ? null : sc.data; }
+async function cargarUnete(){ const r = await sb.rpc("super_visitas_unete", { p_dias: diasUne }); supUne = r.error ? null : r.data; }
+// Quién visita la página Únete y cuántos terminan creando su tienda (SQL 26)
+const ORIGENES = { menu: "Abajo del menú de una tienda", gratis: "Sello “Hecho con Menú QR”", directo: "Directo (escribió la dirección o sin datos)" };
+function nombreOrigen(o){
+  if (ORIGENES[o]) return ORIGENES[o];
+  if (o.startsWith("página: ")) return "Desde " + o.slice(8);
+  const [r, t] = o.split("."); if (t && ORIGENES[r]) return ORIGENES[r] + " · " + t;
+  return "Liga ?ref=" + o;
+}
+function vistaUnete(){
+  if (supUne === null) return `<section class="caja" id="uneteSup"><h2>🚀 Visitas a la página Únete</h2><p class="err">Falta correr la migración 26 en Supabase.</p></section>`;
+  if (!supUne) return "";
+  const d = supUne, pct = (a, b) => b ? Math.round(a * 100 / b) + "%" : "—";
+  const max = Math.max(1, ...d.por_dia.map(x => x.personas));
+  const dia = s => new Date(s + "T12:00:00").toLocaleDateString("es-MX", { weekday: "short", day: "numeric", month: "short" });
+  return `<section class="caja" id="uneteSup"><h2>🚀 Visitas a la página Únete <select id="diasUne" style="width:auto;min-height:36px;padding:4px 8px">${[[7,"7 días"],[30,"30 días"],[90,"3 meses"],[365,"1 año"]].map(([v, n]) => `<option value="${v}"${diasUne === v ? " selected" : ""}>${n}</option>`).join("")}</select></h2>
+    <p class="mute" style="margin-top:0">Personas que entran a <a href="unete" target="_blank" rel="noopener">la página para crear una tienda</a> y cuántas llegan hasta el final. Se cuentan personas (teléfonos o computadoras), no clics.</p>
+    <div class="kpis"><div class="kpi"><b>${d.personas}</b><span>personas vieron Únete (${d.visitas} visitas)</span></div>
+      <div class="kpi"><b>${d.registro}</b><span>abrieron “Crear mi tienda”</span></div>
+      <div class="kpi"><b>${d.cuenta}</b><span>crearon su cuenta</span></div>
+      <div class="kpi"><b>${d.tiendas}</b><span>crearon su tienda · ${pct(d.tiendas, d.personas)} de los que vieron Únete</span></div></div>
+    ${d.personas ? `<p class="mute" style="margin:-4px 0 10px">📱 ${d.cel} desde celular · 💻 ${d.compu} desde computadora</p>` : ""}
+    <div class="barras-une" role="img" aria-label="Personas que vieron Únete por día">${d.por_dia.map(x => `<span title="${esc(dia(x.dia))}: ${x.personas} persona${x.personas === 1 ? "" : "s"}${x.tiendas ? ` · ${x.tiendas} tienda${x.tiendas === 1 ? "" : "s"} nueva${x.tiendas === 1 ? "" : "s"}` : ""}"><i style="height:${Math.round(x.personas * 100 / max)}%"></i>${x.tiendas ? "<b></b>" : ""}</span>`).join("")}</div>
+    <p class="mute" style="margin:4px 0 2px;display:flex;justify-content:space-between"><span>${d.por_dia.length ? esc(dia(d.por_dia[0].dia)) : ""}</span><span>Hoy</span></p>
+    <p class="mute" style="margin:0 0 14px;font-size:13px">Cada barra = personas que vieron Únete ese día · punto verde = se creó una tienda. Toca una barra para ver el número.</p>
+    ${d.origenes.length ? `<h3 style="margin:6px 0 6px">¿De dónde llegan?</h3><div class="tabla"><table><thead><tr><th>Origen</th><th class="n">Vieron Únete</th><th class="n">Abrieron registro</th><th class="n">Crearon cuenta</th><th class="n">Crearon tienda</th><th class="n">% que crea tienda</th></tr></thead>
+      <tbody>${d.origenes.map(o => `<tr><td>${esc(nombreOrigen(o.origen))}</td><td class="n">${o.personas}</td><td class="n">${o.registro}</td><td class="n">${o.cuenta}</td><td class="n">${o.tiendas}</td><td class="n">${pct(o.tiendas, Math.max(o.personas, o.registro))}</td></tr>`).join("")}</tbody></table></div>` : `<p class="mute">Todavía no hay visitas en este periodo.</p>`}
+    ${d.ultimas.length ? `<h3 style="margin:16px 0 6px">Últimas tiendas creadas desde aquí</h3><div class="tabla"><table><thead><tr><th>Tienda</th><th>Llegó desde</th><th>Cuándo</th></tr></thead>
+      <tbody>${d.ultimas.map(u => `<tr><td><a href="${esc(new URL("./" + u.slug, location.href).href)}" target="_blank" rel="noopener">${esc(u.nombre)}</a></td><td>${esc(nombreOrigen(u.origen || "directo"))}</td><td>${hace(u.creado)}</td></tr>`).join("")}</tbody></table></div>` : ""}
+    <details style="margin-top:14px"><summary>🔗 Crear una liga para saber de dónde llegan</summary>
+      <p class="mute" style="margin:6px 0">Ponle un nombre corto a cada lugar donde compartes la invitación (por ejemplo <b>facebook</b>, <b>volante</b> o <b>grupo-whatsapp</b>) y aquí verás cuántas tiendas trae cada una.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><label style="flex:1;min-width:180px">Nombre<input id="refNom" maxlength="30" placeholder="volante"></label><button class="btn sec chico" type="button" id="refCopiar">Copiar liga</button></div>
+      <p class="mute" id="refUrl" style="margin:6px 0 0;word-break:break-all"></p></details></section>`;
+}
 // Clientes con cuenta y pedidos de toda la plataforma (SQL 15)
 function vistaClientes(){
   if (supCli === null) return `<section class="caja" id="clientesSup"><h2>Clientes y pedidos</h2><p class="err">Falta correr la migración 15 en Supabase.</p></section>`;
@@ -336,6 +371,7 @@ function pintar(){
     ${vistaInicio()}
     ${vistaBuzon()}
     ${vistaResumen()}
+    ${vistaUnete()}
     ${vistaCobranza()}
     ${vistaClientes()}
     ${vistaMensajes()}
@@ -394,6 +430,13 @@ function pintar(){
     const r = await sb.rpc("super_fijar_inicio", { p_tienda: v }); if (r.error) return toast(r.error.message, true);
     toast("Página principal actualizada ✓"); await cargar(); pintar(); document.getElementById("inicio").scrollIntoView();
   };
+  app.querySelectorAll(".barras-une span").forEach(sp => sp.onclick = () => toast(sp.title));
+  if ($("diasUne")) $("diasUne").onchange = async e => { diasUne = +e.target.value; await cargarUnete(); pintar(); document.getElementById("uneteSup").scrollIntoView(); };
+  if ($("refNom")) {
+    const ligaRef = () => { const n = $("refNom").value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9_]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 30); return n ? new URL("./unete?ref=" + n, location.href).href : ""; };
+    $("refNom").oninput = () => { $("refUrl").textContent = ligaRef(); };
+    $("refCopiar").onclick = async () => { const u = ligaRef(); if (!u) return toast("Escribe un nombre", true); try { await navigator.clipboard.writeText(u); toast("Liga copiada ✓"); } catch (x) { $("refUrl").textContent = u; toast("Cópiala de abajo", true); } };
+  }
   if ($("diasSup")) $("diasSup").onchange = async e => { diasSup = +e.target.value; await cargarSupCli(); pintar(); document.getElementById("clientesSup").scrollIntoView(); };
   $("ordenR").onchange = e => { orden = e.target.value; pintar(); document.getElementById("resumen").scrollIntoView(); };
   app.querySelectorAll("[data-ir-t]").forEach(a => a.onclick = e => { e.preventDefault(); const c = document.querySelector(`[data-t="${a.dataset.irT}"]`); c.scrollIntoView({ behavior: "smooth" }); });
