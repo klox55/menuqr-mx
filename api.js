@@ -129,7 +129,7 @@ window.API = (() => {
   };
   const pasosPedido = (cfg, modo) => ordenPasos(cfg, modo).filter(k => pasoOn(cfg, k));
   // Versión de la plataforma: súbela en cada entrega y anota los cambios en CAMBIOS.md (y aquí lo más visible).
-  const VERSION = "1.7.0";
-  const NOVEDADES = ["Avisos de pedidos en tu celular o computadora aunque tengas el panel cerrado", "Instala Mi panel como app (en iPhone: Compartir → Agregar a pantalla de inicio)", "Al tocar el aviso se abre el pedido directo"];
+  const VERSION = "1.8.0";
+  const NOVEDADES = ["Paquetes paso a paso: tus clientes eligen una pieza a la vez, con \"Todos iguales\" y resumen final", "Ayuda para el primer pedido: la mascota acompaña a quien pide por primera vez", "Nuevo \"¿Cómo hago mi pedido?\" en el menú y en la mascota"];
   return { VERSION, NOVEDADES, listo, slug, rpc, tema, esc, FUENTES: Object.keys(FUENTES), FUNCIONES, PARTES_MASCOTA, cobro, listoCobro, fOn, funEstado, planGratis, planInfo, LIMITE_GRATIS, PASOS_BASE, NOMBRE_PASO, pasoOn, nombrePaso, emojiPaso, extrasPedido, ordenPasos, pasosPedido };
 })();

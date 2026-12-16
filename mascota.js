@@ -786,17 +786,18 @@ window.MASCOTA = (() => {
     const PREG = preguntasDe(m);
     function menuPreguntas(){
       quitarGlobo(); globo = document.createElement("div"); globo.className = "msc-globo msc-menu"; globo.setAttribute("role", "dialog");
-      globo.innerHTML = `<span><b>${esc(L().ayuda)}</b></span><div class="msc-preg">${PREG.map((q, i) => `<button type="button" data-q="${i}">${esc(q.p)}</button>`).join("")}<button type="button" data-h>${esc(L().historia)}</button></div><button type="button" class="x" aria-label="${L().cerrar}">×</button>`;
+      globo.innerHTML = `<span><b>${esc(L().ayuda)}</b></span><div class="msc-preg">${ctx.comoPedir ? `<button type="button" data-como>🧭 ${esc(ctx.comoPedir.txt)}</button>` : ""}${PREG.map((q, i) => `<button type="button" data-q="${i}">${esc(q.p)}</button>`).join("")}<button type="button" data-h>${esc(L().historia)}</button></div><button type="button" class="x" aria-label="${L().cerrar}">×</button>`;
       el.appendChild(globo);
       globo.onclick = e => {
         e.stopPropagation(); const b = e.target.closest("button"); if (!b) return;
         if (b.classList.contains("x")) return quitarGlobo();
         if (b.hasAttribute("data-h")) { quitarGlobo(); return abrirHistoria(ctx); }
+        if (b.hasAttribute("data-como")) { quitarGlobo(); evento("guia", "toque"); return ctx.comoPedir.fn(); }
         const q = PREG[+b.dataset.q]; evento("pregunta", "toque"); if (q) decir(ponNombre(q.r, ""), null, true, null);
       };
       evento("pregunta", "ver"); clearTimeout(tGlobo); tGlobo = setTimeout(quitarGlobo, 15000);
     }
-    const alTocar = () => { if (PREG.length) { if (globo && globo.classList.contains("msc-menu")) return quitarGlobo(); return menuPreguntas(); } quitarGlobo(); abrirHistoria(ctx); };
+    const alTocar = () => { if (PREG.length || ctx.comoPedir) { if (globo && globo.classList.contains("msc-menu")) return quitarGlobo(); return menuPreguntas(); } quitarGlobo(); abrirHistoria(ctx); };
     const alJugar = () => { if (!P.jugueteo) return; juguetear(btn, m, sonidoOn()); const c = L().cosquillas; if (!callado) decir(c[Math.floor(Math.random() * c.length)]); contarJuego(); };
     let tP = null, jugo = false, drag = null, movio = false;
     btn.addEventListener("pointerdown", e => {

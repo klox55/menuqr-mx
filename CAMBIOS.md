@@ -5,6 +5,16 @@ Para una entrega nueva: sube `VERSION` en `api.js`, actualiza `NOVEDADES` y agre
 
 Formato: **mayor.menor.parche** — mayor = cambio grande de la plataforma, menor = funciones nuevas, parche = correcciones.
 
+## 1.8.0 — diciembre 2026
+- Paquetes personalizables paso a paso: una pieza por pantalla con barra de avance, botones Atrás/Siguiente y resumen "Revisa tu paquete" con "Cambiar" en cada pieza.
+- Si el paquete trae piezas repetidas (ej. 2 lattes) se pregunta "¿Todos iguales o cada uno diferente?". Con "Todos iguales" se elige una sola vez.
+- Botón "Igual que el anterior" en cada pieza. Los extras opcionales ya no detienen: quedan en "No, gracias" y se pueden abrir.
+- En el carrito, el paquete se resume por pieza y junta las iguales ("Latte Frío ×2: Vainilla · Entera"). El mensaje a la tienda no cambia.
+- Ayuda para el primer pedido: a quien entra por primera vez (sin cuenta, sin datos ni pedidos en ese teléfono) se le ofrece una guía de 3 pasos que lo acompaña mientras pide, con la mascota de la tienda. No tapa el menú y se quita con la ✕.
+- "¿Cómo hago mi pedido?" en el pie del menú y en las preguntas de la mascota, para iniciar la guía cuando quieran.
+- Estadísticas de la mascota: nueva fila "🧭 Guía del primer pedido" (vistos, tocados y ventas).
+- No requiere migraciones.
+
 ## 1.7.0 — diciembre 2026
 - Avisos de pedidos con el panel cerrado (notificaciones push): llegan al celular o a la computadora con cada pedido directo, mensaje del cliente o comprobante de pago. Se activan en Pedidos (tarjeta "Avisos con el panel cerrado") o en Pedidos → Configuración, con botón de aviso de prueba.
 - Al tocar el aviso se abre el panel en ese pedido (y en la tienda correcta si tienes varias).
