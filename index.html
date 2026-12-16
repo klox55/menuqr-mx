@@ -700,6 +700,7 @@ const VISTA = new URLSearchParams(location.search).has("vista");          // vis
 const MESA = (() => { const m = FON("mesas") && new URLSearchParams(location.search).get("mesa"); return /^\d{1,3}$/.test(m || "") && +m > 0 ? String(+m) : ""; })();
 // Punto exacto de la tienda en el mapa (lo pone el dueño en su panel)
 const UBI_T = TI.ubicacion && isFinite(TI.ubicacion.lat) && isFinite(TI.ubicacion.lng) ? TI.ubicacion : null;
+const UBI_SRV = !UBI_T && TI.tiene_ubicacion === true;   // la tienda tiene pin pero lo ocultó (migración 25)
 const mapsDe = (lat, lng) => "https://www.google.com/maps/search/?api=1&query=" + (+lat).toFixed(6) + "," + (+lng).toFixed(6);
 const PEDIDOS = TI.pedidos_activos !== false && FON("pedidos") && (TI.entregas || ["domicilio"]).length > 0;
 if (DIR_OCULTA) { N.zona = ""; N.direccion = ""; N.redes = { ...N.redes }; delete N.redes.mapa; }
@@ -1269,13 +1270,30 @@ const ENVIO = (() => { const e = TI.envio || {}, num = v => Number(v) > 0 ? Numb
   const regla = ["monto", "piezas"].includes(e.gratis) ? e.gratis : "no";
   const r = { costo: num(e.costo), regla, monto: num(e.desde_monto), piezas: Math.floor(num(e.desde_piezas)) };
   // Envío según la distancia: base que cubre "km_base" km + "por_km" por cada km extra, hasta "max_km"
-  r.dist = e.modo === "distancia" && !!UBI_T && (r.costo > 0 || num(e.por_km) > 0);
+  r.dist = e.modo === "distancia" && (!!UBI_T || UBI_SRV) && (r.costo > 0 || num(e.por_km) > 0);
   r.porKm = num(e.por_km); r.kmBase = num(e.km_base); r.maxKm = num(e.max_km);
   r.activo = r.costo > 0 || (r.dist && r.porKm > 0);
   return r; })();
 // Distancia en línea recta entre la tienda y el pin del cliente (km)
+// Si la tienda ocultó su dirección, Supabase no manda su pin: los km los calcula envio_km (migración 25).
+let KM_SRV = null;   // { k: "lat,lng", km } o { pend: "lat,lng" } mientras responde
 function kmCliente(){
-  if (!UBI_T || !ubiValida(datos.ubi)) return null;
+  if (!ubiValida(datos.ubi)) return null;
+  if (!UBI_T && UBI_SRV) {
+    const k = (+datos.ubi.lat).toFixed(5) + "," + (+datos.ubi.lng).toFixed(5);
+    if (KM_SRV && KM_SRV.k === k) return KM_SRV.km;
+    if (!KM_SRV || KM_SRV.pend !== k) {
+      KM_SRV = { pend: k };
+      API.rpc("envio_km", { p_slug: SLUG, p_lat: +datos.ubi.lat, p_lng: +datos.ubi.lng }).then(km => {
+        if (!KM_SRV || KM_SRV.pend !== k) return;
+        KM_SRV = { k, km: km == null || !isFinite(km) ? null : +km };
+        if ($("hoja").classList.contains("ver")) formEntrega();
+        pedidoUI();
+      }).catch(() => {});
+    }
+    return null;
+  }
+  if (!UBI_T) return null;
   const rad = x => x * Math.PI / 180, dLa = rad(datos.ubi.lat - UBI_T.lat), dLo = rad(datos.ubi.lng - UBI_T.lng);
   const a = Math.sin(dLa / 2) ** 2 + Math.cos(rad(UBI_T.lat)) * Math.cos(rad(datos.ubi.lat)) * Math.sin(dLo / 2) ** 2;
   return Math.round(6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) * 10) / 10;

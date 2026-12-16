@@ -14,8 +14,9 @@ Formato: **mayor.menor.parche** — mayor = cambio grande de la plataforma, meno
 - "¿Cómo hago mi pedido?" en el pie del menú y en las preguntas de la mascota, para iniciar la guía cuando quieran.
 - Estadísticas de la mascota: nueva fila "🧭 Guía del primer pedido" (vistos, tocados y ventas).
 - Opción "🙈 Ocultar mi dirección a los clientes" en Mi tienda → Datos del negocio: quita zona, dirección, mapa y "Cómo llegar" del menú, de Mi sitio y de la vista previa al compartir el link. El envío por distancia se sigue calculando; al pasar a recoger se avisa que la ubicación llega por WhatsApp.
+- Con la dirección oculta, Supabase ya no manda la zona, la dirección ni el pin al menú; el envío por distancia lo calcula Supabase (`envio_km`). Sin sesión ya no se pueden leer esas columnas directo de la tabla.
 - La guía del primer pedido no se ofrece a quien ya pidió, tiene cuenta o tiene un pedido en curso.
-- No requiere migraciones.
+- Requiere la migración 25 en Supabase (después de publicar).
 
 ## 1.7.0 — diciembre 2026
 - Avisos de pedidos con el panel cerrado (notificaciones push): llegan al celular o a la computadora con cada pedido directo, mensaje del cliente o comprobante de pago. Se activan en Pedidos (tarjeta "Avisos con el panel cerrado") o en Pedidos → Configuración, con botón de aviso de prueba.
