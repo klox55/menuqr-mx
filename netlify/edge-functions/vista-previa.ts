@@ -33,8 +33,8 @@ export default async (req: Request, context: Context) => {
   try {
     if (!slug) slug = (await supabase("/rest/v1/rpc/tienda_inicio", {})) || "";
     if (!slug) return;
-    const filas = await supabase(`/rest/v1/tiendas?slug=eq.${encodeURIComponent(slug)}&activa=eq.true&select=nombre,lema,zona,tema&limit=1`);
-    const t = filas && filas[0];
+    // tienda_vista_previa (migración 25) ya quita la zona si el dueño ocultó su dirección
+    const t = await supabase("/rest/v1/rpc/tienda_vista_previa", { p_slug: slug });
     if (!t) return;
     const nombre = texto(t.nombre) || "Menú";
     const lema = texto(t.lema), zona = texto(t.zona);

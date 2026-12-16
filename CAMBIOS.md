@@ -5,6 +5,19 @@ Para una entrega nueva: sube `VERSION` en `api.js`, actualiza `NOVEDADES` y agre
 
 Formato: **mayor.menor.parche** — mayor = cambio grande de la plataforma, menor = funciones nuevas, parche = correcciones.
 
+## 1.8.0 — diciembre 2026
+- Paquetes personalizables paso a paso: una pieza por pantalla con barra de avance, botones Atrás/Siguiente y resumen "Revisa tu paquete" con "Cambiar" en cada pieza.
+- Si el paquete trae piezas repetidas (ej. 2 lattes) se pregunta "¿Todos iguales o cada uno diferente?". Con "Todos iguales" se elige una sola vez.
+- Botón "Igual que el anterior" en cada pieza. Los extras opcionales ya no detienen: quedan en "No, gracias" y se pueden abrir.
+- En el carrito, el paquete se resume por pieza y junta las iguales ("Latte Frío ×2: Vainilla · Entera"). El mensaje a la tienda no cambia.
+- Ayuda para el primer pedido: a quien entra por primera vez (sin cuenta, sin datos ni pedidos en ese teléfono) se le ofrece una guía de 3 pasos que lo acompaña mientras pide, con la mascota de la tienda. No tapa el menú y se quita con la ✕.
+- "¿Cómo hago mi pedido?" en el pie del menú y en las preguntas de la mascota, para iniciar la guía cuando quieran.
+- Estadísticas de la mascota: nueva fila "🧭 Guía del primer pedido" (vistos, tocados y ventas).
+- Opción "🙈 Ocultar mi dirección a los clientes" en Mi tienda → Datos del negocio: quita zona, dirección, mapa y "Cómo llegar" del menú, de Mi sitio y de la vista previa al compartir el link. El envío por distancia se sigue calculando; al pasar a recoger se avisa que la ubicación llega por WhatsApp.
+- Con la dirección oculta, Supabase ya no manda la zona, la dirección ni el pin al menú; el envío por distancia lo calcula Supabase (`envio_km`). Sin sesión ya no se pueden leer esas columnas directo de la tabla.
+- La guía del primer pedido no se ofrece a quien ya pidió, tiene cuenta o tiene un pedido en curso.
+- Requiere la migración 25 en Supabase (después de publicar).
+
 ## 1.7.0 — diciembre 2026
 - Avisos de pedidos con el panel cerrado (notificaciones push): llegan al celular o a la computadora con cada pedido directo, mensaje del cliente o comprobante de pago. Se activan en Pedidos (tarjeta "Avisos con el panel cerrado") o en Pedidos → Configuración, con botón de aviso de prueba.
 - Al tocar el aviso se abre el panel en ese pedido (y en la tienda correcta si tienes varias).

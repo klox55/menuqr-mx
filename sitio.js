@@ -363,7 +363,7 @@ window.SITIO = (() => {
      D: { tienda, productos: {id: p}, lang, urlMenu, populares(): Promise<[pid]>, mascotaHTML, hechos(cont, bloque) } */
   function render(cont, D){
     estilos();
-    const T = D.tienda || {}, H = T.historia || {}, l = D.lang === "en" ? "en" : "es", en = l === "en";
+    const T0 = D.tienda || {}, T = window.API && API.dirOculta && API.dirOculta(T0) ? { ...T0, zona: "", direccion: "", ubicacion: null, redes: { ...(T0.redes || {}), mapa: "" } } : T0, H = T.historia || {}, l = D.lang === "en" ? "en" : "es", en = l === "en";
     const pl = plantillaDe(H), es = estructuraDe(H); fuentes(pl);
     const P = D.productos || {}, urlMenu = D.urlMenu || "./";
     const R = T.redes || {}, U = T.ubicacion;
