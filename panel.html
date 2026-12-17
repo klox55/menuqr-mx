@@ -93,6 +93,10 @@ th{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.04e
 .entregas small{display:block;color:var(--mute);font-weight:400;font-size:13px}
 .grupo .opc{display:grid;grid-template-columns:minmax(0,1fr) 96px auto auto;gap:8px;align-items:center;padding:6px 0;border-top:1px dashed var(--line)}
 .grupo .opc.agotada>input{opacity:.55;text-decoration:line-through}
+.aviso-coc{display:grid;gap:6px}.aviso-coc .fun{margin:0}
+.opc-ord{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 0;border-top:1px dashed var(--line)}.opc-ord span{font-weight:600;overflow-wrap:anywhere}.opc-ord .btn{min-width:44px;min-height:40px;font-size:18px}
+.g-acc-ops{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-top:8px}
+details.orden-prod>summary{cursor:pointer;display:flex;flex-direction:column;gap:2px;list-style:none}details.orden-prod>summary::-webkit-details-marker{display:none}details.orden-prod[open]>summary{margin-bottom:10px}.ord-lista{margin-top:8px}
 .grupo .opc-mas{grid-column:1/-1;display:flex;gap:14px;flex-wrap:wrap;align-items:center;background:var(--soft);border-radius:12px;padding:8px 10px}
 .grupo .op-mas{min-width:40px;font-weight:800;letter-spacing:1px}
 details.grupo{padding:0}details.grupo>summary{list-style:none;cursor:pointer;display:flex;gap:10px;align-items:center;padding:14px 16px}details.grupo>summary::-webkit-details-marker{display:none}
@@ -201,7 +205,8 @@ header.top .tabs-caja{order:5}
 .guia-lista li.hecho{opacity:.6}.guia-lista li.hecho b{text-decoration:line-through}
 .guia-ico{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;color:#fff}
 .guia-lista li.hecho .guia-ico{background:var(--vio);border-color:var(--vio)}
-.caja-busca{display:flex;gap:8px}.caja-busca input{flex:1;font:700 20px ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase}
+.caja-busca{display:flex;gap:8px}.caja-busca input{flex:1;min-width:0;font-size:19px;font-weight:700}
+.caja-varios{display:grid;gap:8px}.caja-varios .btn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;width:100%}.caja-varios small{font-weight:400;opacity:.8}
 .caja-res{display:grid;gap:12px}
 .caja-alerta{border-radius:14px;padding:12px 14px;font-weight:700}
 .caja-alerta.ok{background:#dff5e7;color:#14653a}.caja-alerta.mal{background:#fde3e0;color:var(--mal)}.caja-alerta.info{background:var(--soft);color:var(--cafe)}
@@ -274,7 +279,7 @@ header.top .tabs{flex-wrap:wrap;overflow:visible;width:100%;margin:0!important;p
 .est-acc{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .chat{display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto;background:var(--soft);border-radius:14px;padding:10px;margin-bottom:8px}
 .burbuja{max-width:82%;padding:8px 12px;border-radius:14px;display:grid;gap:2px;font-size:14.5px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
-.burbuja small{font-size:11px;color:var(--mute)}
+.burbuja a{color:var(--vio);font-weight:600;text-decoration:underline;overflow-wrap:anywhere}.burbuja small{font-size:11px;color:var(--mute)}
 .burbuja.cliente{align-self:flex-start;background:#fff;border-bottom-left-radius:4px}
 .burbuja.tienda{align-self:flex-end;background:#dcefe8;border-bottom-right-radius:4px}
 /* Cuentas de caja: ocultar lo que solo hace el dueño */
@@ -344,7 +349,7 @@ body.solo-precios [data-borrar-p],body.solo-precios [data-borrar-c],body.solo-pr
 .pago-sec{border-radius:14px;background:#fff7e0;border:1px solid #efd9a6;padding:12px 14px}.pago-sec.est-pago-confirmado{background:#eef7f1;border-color:#cfe6d8}
 .pago-estado{margin:0 0 8px;font-weight:600}.comp-img{display:block;margin:6px 0 10px}.comp-img img{max-width:100%;max-height:420px;border-radius:12px;border:1px solid var(--line);background:#fff;display:block}
 .pasos-cfg{display:grid;gap:8px}.paso-cfg{display:flex;gap:10px;align-items:center}.paso-cfg .sw{display:flex;align-items:center;gap:6px;flex:none;min-width:64px;font-size:18px}.paso-cfg input[type=text]{flex:1;min-width:0}
-#cfgPedidos .fun{display:flex;gap:10px;align-items:flex-start;padding:0}#cfgPedidos input[type=checkbox]{width:22px;height:22px;accent-color:var(--vio);flex:none;margin:2px 0 0}#cfgPedidos .fun small{display:block;color:var(--mute);font-weight:400;margin-top:2px}
+#cfgPedidos .fun{display:flex;gap:10px;align-items:flex-start;padding:0}#cfgPedidos input[type=checkbox],#cfgPedidos input[type=radio]{width:22px;height:22px;accent-color:var(--vio);flex:none;margin:2px 0 0}#cfgPedidos .fun small{display:block;color:var(--mute);font-weight:400;margin-top:2px}
 header.top .tabs .tg{display:inline-flex;align-items:center;color:rgba(255,255,255,.62);font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;padding:0 6px 0 12px;margin-left:6px;border-left:1px solid rgba(255,255,255,.22);white-space:nowrap;min-height:44px}
 header.top .tabs .tg:first-child{border-left:0;margin-left:0;padding-left:4px}
 .cuenta-tab{font-style:normal;margin-left:6px;background:#f2b84b;color:#2b2118;border-radius:99px;font-size:11px;font-weight:800;padding:1px 7px;line-height:1.5}
@@ -499,6 +504,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--vio);box
 /* Pedidos: buscar y corte */
 .caja.pleg>h2{cursor:pointer;user-select:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.caja.pleg>h2 .pleg-f{margin-left:auto;flex:none;width:32px;height:32px;border-radius:99px;background:var(--soft);display:grid;place-items:center;font-size:16px;color:var(--vio);transition:transform .15s}
 .caja.pleg:not(.cerrada)>h2 .pleg-f{transform:rotate(180deg)}.caja.pleg.cerrada>:not(h2){display:none!important}.caja.pleg.cerrada{padding-top:12px;padding-bottom:12px;margin-bottom:10px}.caja.pleg.cerrada>h2{margin:0}
+.tp-hoja .tp-pie{position:sticky;bottom:-22px;margin:16px -18px -22px;padding:12px 18px 16px;background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -6px 16px rgba(0,0,0,.06)}
+.tp-hoja .tp-pie .btn{width:100%;min-height:54px;font-size:17px}
+.tp-pieza{margin:16px 0 0;padding:6px 12px;border-radius:10px;background:var(--pzf);border-left:5px solid var(--pz);font-size:15px}
 .aj-grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
 .aj-t{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--soft);color:var(--ink);font:inherit;min-height:64px;cursor:pointer}
 .aj-t b{display:block;font-size:15px}.aj-t small{display:block;color:var(--mute);font-size:13px;margin-top:2px}.aj-e{font-size:24px;flex:none;width:32px;text-align:center}
@@ -535,7 +543,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--vio);box
 .coc ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:17px}.coc li small{display:block;color:var(--mute);font-size:15px}
 .coc .sin,.cmd .sin,.ped-items .sin{color:#b42318;font-weight:800}
 .ped-sec h3 .pill{font-size:12px;margin-left:6px;vertical-align:middle;font-family:inherit}.cta-si{background:#e6f4ea;color:#1e6b3a}.cta-no{background:#f1ece4;color:#6b5a48}.cta-n{background:#fff4d6;color:#8a5a00}
-.est-btns .est-cancel{background:#c62828;border-color:#c62828;color:#fff;margin-left:auto}.est-btns .est-cancel.sec{background:#fdecea;color:#b3261e;border:2px solid #c62828}
+.est-btns .est-cancel{background:#c62828;border-color:#c62828;color:#fff}.est-btns .est-cancel.sec{background:#fdecea;color:#b3261e;border:2px solid #c62828}
 #estAviso.aviso-cancel{border:2px solid #c62828;border-radius:14px;padding:10px;background:#fff5f4}#estAviso.aviso-cancel [data-avisar]:not([data-avisar=no]){background:#c62828;border-color:#c62828;color:#fff}
 .piezas{display:grid;gap:6px;margin-top:6px}.ped-items li>span:first-child{min-width:0;flex:1}
 .pz{border-left:5px solid var(--pz);background:var(--pzf);border-radius:10px;padding:6px 10px;display:grid;gap:1px;font-size:14px;color:var(--ink)}
@@ -1117,7 +1125,7 @@ const GUIAS = {
     { sel: "[data-c] .cat-cab", titulo: "Categorías", texto: "Cada caja es una categoría (Cafés, Postres…). Cambia el nombre escribiendo encima y ordénalas con las flechas ↑ ↓." },
     { sel: ".plat .precio", titulo: "Precios", texto: "Escribe el precio nuevo y listo: se guarda solo y tus clientes lo ven al instante." },
     { sel: ".plat .switch", titulo: "¿Se acabó?", texto: "Quita la palomita de <b>Disponible</b> para esconder un producto agotado sin borrarlo." },
-    { sel: ".plat details", titulo: "Más detalles", texto: "Aquí pones la foto, la descripción, el nombre en inglés y las etiquetas (favorito, nuevo, vegano)." },
+    { sel: ".plat details", titulo: "Más detalles", texto: "Aquí pones la foto, la descripción, el nombre en inglés (si tu menú también va en inglés) y las etiquetas (favorito, nuevo, vegano)." },
     { sel: "[data-nuevo-p]", titulo: "Agregar productos", texto: "Agrega un producto nuevo dentro de esa categoría." },
     { sel: "#nuevaCat", titulo: "Nueva categoría", texto: "Crea una categoría para agrupar tus productos." }
   ],
@@ -1333,10 +1341,10 @@ function filaPlatillo(p){
     <button class="btn peligro chico borrar" data-borrar-p="${p.id}" type="button" aria-label="Borrar ${esc(p.nombre.es)}">Borrar</button>
     <details><summary>Más detalles</summary><div class="grid">
       <label>Descripción<textarea data-f="descripcion.es">${esc(p.descripcion.es || "")}</textarea></label>
-      <label>Nombre en inglés<input data-f="nombre.en" value="${esc(p.nombre.en || "")}"></label>
-      <label>Descripción en inglés<textarea data-f="descripcion.en">${esc(p.descripcion.en || "")}</textarea></label>
+      ${API.soloEspanol(tienda) ? "" : `<label>Nombre en inglés<input data-f="nombre.en" value="${esc(p.nombre.en || "")}"></label>
+      <label>Descripción en inglés<textarea data-f="descripcion.en">${esc(p.descripcion.en || "")}</textarea></label>`}
       <label>¿Cómo se prepara? <span class="mute">(opcional, se ve en los estilos "Por grupos" e "Historias" al tocar el producto; un paso por renglón)</span><textarea data-f="preparacion.es" maxlength="1200" placeholder="Molemos el café al momento&#10;Extraemos un shot doble&#10;Texturizamos la leche y servimos">${esc((p.preparacion || {}).es || "")}</textarea></label>
-      <label>¿Cómo se prepara? en inglés<textarea data-f="preparacion.en" maxlength="1200">${esc((p.preparacion || {}).en || "")}</textarea></label>
+      ${API.soloEspanol(tienda) ? "" : `<label>¿Cómo se prepara? en inglés<textarea data-f="preparacion.en" maxlength="1200">${esc((p.preparacion || {}).en || "")}</textarea></label>`}
       <label>Etiquetas (separadas por coma)<input data-f="etiquetas" value="${esc((p.etiquetas || []).join(", "))}" placeholder="favorito, nuevo, vegano, estrella"></label>
       ${campoFoto("Foto del producto", 'data-f="foto"', p.foto)}
       <label>Categoría<select data-f="categoria_id">${cats.map(c => `<option value="${c.id}"${c.id === p.categoria_id ? " selected" : ""}>${esc(c.nombre.es)}</option>`).join("")}</select></label>
@@ -1426,8 +1434,8 @@ function vistaMenu(){
         <button class="btn sec chico" data-mover="${c.id}" data-dir="-1" type="button" ${i ? "" : "disabled"} aria-label="Subir categoría">↑</button>
         <button class="btn sec chico" data-mover="${c.id}" data-dir="1" type="button" ${i < cats.length - 1 ? "" : "disabled"} aria-label="Bajar categoría">↓</button>
         <button class="btn peligro chico" data-borrar-c="${c.id}" type="button">Borrar</button></div>
-      ${["grupos", "historias"].includes((tienda.tema || {}).estilo) ? `<details class="cat-foto"><summary>Foto del grupo <span class="mute">(opcional)</span></summary>
-        <p class="mute" style="margin:6px 0">${(tienda.tema || {}).estilo === "historias" ? "En el estilo \"Historias\" es la foto de la página de este grupo (abajo de la lista, arriba o de fondo, se acomoda sola). Usa una foto vertical o cuadrada." : "En el estilo \"Por grupos\" se ve junto a la lista."} Si no pones una, usamos la foto del primer producto que tenga.</p>
+      ${["grupos", "historias", "abajo"].includes((tienda.tema || {}).estilo) ? `<details class="cat-foto"><summary>Foto del grupo <span class="mute">(opcional)</span></summary>
+        <p class="mute" style="margin:6px 0">${["historias", "abajo"].includes((tienda.tema || {}).estilo) ? "En el estilo \"Historias\" es la foto de la página de este grupo (abajo de la lista, arriba o de fondo, se acomoda sola). Usa una foto vertical o cuadrada." : "En el estilo \"Por grupos\" se ve junto a la lista."} Si no pones una, usamos la foto del primer producto que tenga.</p>
         ${campoFoto("Foto del grupo", 'data-cf="foto"', c.foto)}</details>` : ""}
       ${plats.filter(p => p.categoria_id === c.id).map(filaPlatillo).join("")}
       <div style="padding-top:12px"><button class="btn sec chico" data-nuevo-p="${c.id}" type="button">+ Agregar platillo</button></div>
@@ -1491,7 +1499,28 @@ function vistaMenu(){
 /* ---------- Opciones (grupos reutilizables, tipo DiDi) ---------- */
 /* Opciones: cada grupo es una tarjeta que se abre y se cierra. Cerrada muestra un resumen; abierta, sus opciones en un renglón
    (lo que casi no se usa —veces, "Sola", borrar— queda en ⋯) y los productos solo cuando tocas "Elegir productos". */
-const OP = { abiertos: new Set(), elegir: new Set(), mas: new Set(), busca: "" };
+const OP = { abiertos: new Set(), elegir: new Set(), mas: new Set(), busca: "", ordenar: new Set(), prod: "", prodAb: false };
+// Modo "Cambiar orden" de un grupo: cada opción con ↑ ↓
+function filaOrden(o, i, n){
+  return `<div class="opc-ord" data-o="${o.id}"><span>${esc(o.nombre.es)}</span>
+    <button class="btn sec chico" type="button" data-mover-o="${o.id}" data-dir="-1"${i ? "" : " disabled"} aria-label="Subir ${esc(o.nombre.es)}">↑</button>
+    <button class="btn sec chico" type="button" data-mover-o="${o.id}" data-dir="1"${i < n - 1 ? "" : " disabled"} aria-label="Bajar ${esc(o.nombre.es)}">↓</button></div>`;
+}
+// Orden de las preguntas (grupos) dentro de un producto: Sabor, luego Leche, luego Extras…
+const gruposProd = pid => grupos.filter(g => g.platillo_grupos.some(x => x.platillo_id === pid))
+  .sort((a, b) => (a.platillo_grupos.find(x => x.platillo_id === pid).orden || 0) - (b.platillo_grupos.find(x => x.platillo_id === pid).orden || 0) || grupos.indexOf(a) - grupos.indexOf(b));
+function cajaOrdenProd(){
+  const ps = plats.filter(p => gruposProd(p.id).length > 1);
+  if (!ps.length) return "";
+  if (!ps.some(p => p.id === OP.prod)) OP.prod = ps[0].id;
+  const gs = gruposProd(OP.prod);
+  return `<details class="caja orden-prod" id="ordenProd"${OP.prodAb ? " open" : ""}><summary><b>↕️ Orden de las preguntas en cada producto</b><small class="mute">Por ejemplo: primero Sabor, luego Leche y al final Extras</small></summary>
+    <label class="lbl-g">Producto<select id="ordProdSel">${cats.map(c => { const xs = ps.filter(p => p.categoria_id === c.id); return xs.length ? `<optgroup label="${esc(c.nombre.es)}">${xs.map(p => `<option value="${p.id}"${p.id === OP.prod ? " selected" : ""}>${esc(p.nombre.es)}</option>`).join("")}</optgroup>` : ""; }).join("")}</select></label>
+    <div class="ord-lista">${gs.map((g, i) => `<div class="opc-ord"><span><b>${i + 1}.</b> ${esc(g.nombre.es)}</span>
+      <button class="btn sec chico" type="button" data-mover-pg="${g.id}" data-dir="-1"${i ? "" : " disabled"} aria-label="Subir ${esc(g.nombre.es)}">↑</button>
+      <button class="btn sec chico" type="button" data-mover-pg="${g.id}" data-dir="1"${i < gs.length - 1 ? "" : " disabled"} aria-label="Bajar ${esc(g.nombre.es)}">↓</button></div>`).join("")}</div>
+    <p class="mute" style="margin:8px 0 0;font-size:13px">Así se lo preguntamos al cliente en el menú y en Tomar pedido.</p></details>`;
+}
 function filaOpcion(o){
   const mas = OP.mas.has(o.id);
   return `<div class="opc${o.disponible ? "" : " agotada"}" data-o="${o.id}">
@@ -1523,9 +1552,9 @@ function cajaGrupo(g, i){
     <div class="g-reglas">
       <label class="switch largo"><input type="checkbox" data-gf="obligatorio"${g.minimo > 0 ? " checked" : ""}>Obligatorio (sin "No, gracias")</label>
       <label class="switch">Puede elegir hasta<input data-gf="maximo" type="number" min="1" max="20" value="${g.maximo}" style="width:64px;min-height:36px;padding:4px 6px"></label></div>
-    <p class="g-cab-ops mute"><span>Opción</span><span>Precio extra</span></p>
-    ${g.opciones.map(filaOpcion).join("")}
-    <div style="padding-top:8px"><button class="btn sec chico" data-nueva-o="${g.id}" type="button">+ Agregar opción</button></div>
+    ${OP.ordenar.has(g.id) ? `<p class="mute" style="margin:6px 0">Mueve las opciones con las flechas. Así aparecen en el menú.</p>` : `<p class="g-cab-ops mute"><span>Opción</span><span>Precio extra</span></p>`}
+    ${OP.ordenar.has(g.id) ? g.opciones.map((o, k) => filaOrden(o, k, g.opciones.length)).join("") : g.opciones.map(filaOpcion).join("")}
+    <div class="g-acc-ops">${OP.ordenar.has(g.id) ? `<button class="btn chico" data-ordenar-o="${g.id}" type="button">✓ Listo</button>` : `<button class="btn sec chico" data-nueva-o="${g.id}" type="button">+ Agregar opción</button>${g.opciones.length > 1 ? `<button class="btn texto chico" data-ordenar-o="${g.id}" type="button">↕️ Cambiar orden</button>` : ""}`}</div>
     ${productosGrupo(g)}
     <div class="g-pie"><span class="mute">Orden en el menú</span>
       <button class="btn sec chico" data-mover-g="${g.id}" data-dir="-1" type="button" ${i ? "" : "disabled"} aria-label="Subir grupo">↑</button>
@@ -1541,24 +1570,26 @@ function vistaOpciones(){
       <p class="mute" style="margin:0">Sabores, tamaños, leches, extras… Toca un grupo para abrirlo.</p>
       <details class="fino" style="margin-top:6px"><summary>¿Cómo funciona?</summary><p class="mute" style="margin:0">Crea un grupo una vez (por ejemplo "Sabor" o "Tipo de leche") y márcalo en los productos que lo usan. Si el grupo no es obligatorio, el cliente verá "No, gracias". En ⋯ de cada opción puedes marcar <b>Sola</b> para las que no se combinan con otras, como Regular.</p></details>
       ${grupos.length > 4 ? `<input type="search" id="buscaG" value="${esc(OP.busca)}" placeholder="🔍 Buscar grupo u opción" aria-label="Buscar grupo u opción" style="margin-top:10px">` : ""}</div>
+    ${cajaOrdenProd()}
     <div id="listaG">${grupos.map((g, i) => pasa(g) ? cajaGrupo(g, i) : "").join("") || `<p class="mute">${grupos.length ? "Ningún grupo coincide." : "Aún no tienes grupos."}</p>`}</div>`;
   scrollTo(0, y);
   const G = id => grupos.find(g => g.id === id);
   const bg = document.getElementById("buscaG");
   if (bg) bg.oninput = () => { OP.busca = bg.value; clearTimeout(bg.t); bg.t = setTimeout(() => { vistaOpciones(); const n = document.getElementById("buscaG"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); };
   // Abrir/cerrar un grupo: se pinta su contenido solo cuando está abierto
-  if (!cuerpo._togG) cuerpo._togG = true, cuerpo.addEventListener("toggle", e => { if (tab !== "opciones") return; const d = e.target; if (!d.matches || !d.matches("details.grupo")) return;
+  if (!cuerpo._togG) cuerpo._togG = true, cuerpo.addEventListener("toggle", e => { if (tab !== "opciones") return; const d = e.target; if (d.id === "ordenProd") { OP.prodAb = d.open; return; } if (!d.matches || !d.matches("details.grupo")) return;
     const id = d.dataset.g, ya = OP.abiertos.has(id); if (d.open === ya) return;
     // Solo uno abierto a la vez: al abrir uno se cierran los demás
     const repinta = gid => { const el = cuerpo.querySelector(`details.grupo[data-g="${gid}"]`), i = grupos.findIndex(x => x.id === gid); if (el && i >= 0) el.outerHTML = cajaGrupo(grupos[i], i); };
     if (d.open) { const otros = [...OP.abiertos]; OP.abiertos.clear(); OP.elegir.clear(); OP.abiertos.add(id); otros.forEach(repinta); }
-    else { OP.abiertos.delete(id); OP.elegir.delete(id); }
+    else { OP.abiertos.delete(id); OP.elegir.delete(id); OP.ordenar.delete(id); }
     repinta(id);
     if (OP.abiertos.has(id)) { const el = cuerpo.querySelector(`details.grupo[data-g="${id}"]`), top = document.querySelector("header.top"); const alto = top && getComputedStyle(top).position !== "fixed" && getComputedStyle(top).position !== "static" ? top.offsetHeight : 0; scrollTo({ top: el.getBoundingClientRect().top + scrollY - alto - 8, behavior: "smooth" }); } }, true);
   cuerpo.oninput = e => { const f = e.target.closest("[data-filtro-g]"); if (!f) return; const q = sinAcentos(f.value.trim()), cg = f.closest("[data-g]");
     cg.querySelectorAll(".liga label").forEach(l => l.hidden = !!q && !l.dataset.nom.includes(q)); cg.querySelectorAll("[data-cat]").forEach(c => c.hidden = ![...c.querySelectorAll(".liga label")].some(l => !l.hidden)); };
 
   cuerpo.onchange = async e => {
+    if (e.target.id === "ordProdSel") { OP.prod = e.target.value; document.getElementById("ordenProd").outerHTML = cajaOrdenProd(); return; }
     const el = e.target, cg = el.closest("[data-g]"); if (!cg) return;
     const g = G(cg.dataset.g), fo = el.closest("[data-o]");
     if (fo && el.dataset.of) {
@@ -1591,6 +1622,26 @@ function vistaOpciones(){
 
   cuerpo.onclick = async e => {
     const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.ordenarO) { const id = b.dataset.ordenarO; OP.ordenar.has(id) ? OP.ordenar.delete(id) : OP.ordenar.add(id); const i = grupos.findIndex(x => x.id === id); b.closest("details.grupo").outerHTML = cajaGrupo(grupos[i], i); return; }
+    if (b.dataset.moverO) {
+      const cg = b.closest("[data-g]"), g = G(cg.dataset.g), i = g.opciones.findIndex(x => x.id === b.dataset.moverO), j = i + Number(b.dataset.dir);
+      if (j < 0 || j >= g.opciones.length) return;
+      [g.opciones[i], g.opciones[j]] = [g.opciones[j], g.opciones[i]]; g.opciones.forEach((o, k) => o.orden = k);
+      const gi = grupos.indexOf(g); cg.outerHTML = cajaGrupo(g, gi);
+      document.querySelector(`[data-g="${g.id}"] [data-mover-o="${b.dataset.moverO}"][data-dir="${b.dataset.dir}"]`)?.focus();
+      const rs = await Promise.all([g.opciones[i], g.opciones[j]].map(o => sb.from("opciones").update({ orden: o.orden }).eq("id", o.id)));
+      ok(rs.find(r => r.error) || {}); return;
+    }
+    if (b.dataset.moverPg) {
+      const pid = OP.prod, gs = gruposProd(pid), i = gs.findIndex(x => x.id === b.dataset.moverPg), j = i + Number(b.dataset.dir);
+      if (j < 0 || j >= gs.length) return;
+      [gs[i], gs[j]] = [gs[j], gs[i]];
+      gs.forEach((g, k) => { g.platillo_grupos.find(x => x.platillo_id === pid).orden = k; });
+      document.getElementById("ordenProd").outerHTML = cajaOrdenProd();
+      document.querySelector(`[data-mover-pg="${b.dataset.moverPg}"][data-dir="${b.dataset.dir}"]`)?.focus();
+      const rs = await Promise.all(gs.map((g, k) => sb.from("platillo_grupos").update({ orden: k }).eq("platillo_id", pid).eq("grupo_id", g.id)));
+      ok(rs.find(r => r.error) || {}); return;
+    }
     if (b.dataset.masO) { const id = b.dataset.masO, v = !OP.mas.has(id); v ? OP.mas.add(id) : OP.mas.delete(id); b.setAttribute("aria-expanded", v); b.parentElement.querySelector(".opc-mas").hidden = !v; return; }
     if (b.dataset.elegir) { const id = b.dataset.elegir; OP.elegir.has(id) ? OP.elegir.delete(id) : OP.elegir.add(id); const cg = b.closest("[data-g]"); cg.querySelector(".g-prods").outerHTML = productosGrupo(G(id)); if (OP.elegir.has(id)) cg.querySelector(".g-prods").scrollIntoView({ block: "nearest" }); return; }
     if (b.dataset.todosCat) { const cats2 = b.closest("[data-cat]"); const cajas = [...cats2.querySelectorAll("[data-liga]")].filter(x => !x.checked && !x.closest("label").hidden);
@@ -2700,6 +2751,7 @@ function vistaTienda(){
       ${campoFoto("Logo", 'data-t="tema.logo"', tm.logo)}
       ${campo("direccion", "Dirección completa (para el mapa y Cómo llegar)", t.direccion, 'placeholder="Av. México 123 Nte, Centro, Tepic, Nay."')}
       <label class="switch largo" style="grid-column:1/-1;align-items:flex-start"><input type="checkbox" data-ocultar-dir${API.dirOculta(t) ? " checked" : ""}><span><b>🙈 Ocultar mi dirección a los clientes</b><br><small class="mute">No se muestran tu zona, tu dirección, el mapa ni "Cómo llegar" en el menú ni en Mi sitio. El envío por distancia se sigue calculando. A quien pase a recoger le dirá que le mandas la ubicación por WhatsApp.</small></span></label>
+      <label class="switch largo" style="grid-column:1/-1;align-items:flex-start"><input type="checkbox" data-ingles${API.soloEspanol(t) ? "" : " checked"}><span><b>🇺🇸 Mostrar el menú también en inglés</b><br><small class="mute">Tus clientes pueden cambiar el menú a inglés con un botón. Si lo apagas, todo queda solo en español, sin ese botón y sin campos en inglés en tu panel.</small></span></label>
       ${campo("pie_titulo", "Título del pie de página", t.pie_titulo, 'placeholder="Hecho con pasión" maxlength="60"')}
       ${campo("pie_texto", "Texto del pie de página", t.pie_texto, 'placeholder="Vacío = muestra tu WhatsApp" maxlength="140"')}
     </div><p class="mute">Días que abre: ${["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"].map((d, i) => `<label class="switch" style="display:inline-flex;margin-right:10px"><input type="checkbox" data-dia="${i}"${(h.dias || []).includes(i) ? " checked" : ""}>${d}</label>`).join("")}</p>
@@ -2814,6 +2866,9 @@ function vistaTienda(){
       if (["desde_monto", "desde_piezas"].includes(k) && v === 0) { toast("Escribe una cantidad mayor a 0", true); return; }
       cambio.envio = { ...(tienda.envio || {}), [k]: v };
       const ej = document.getElementById("envioEjemplo"); if (ej) ej.textContent = ejemploEnvio(cambio.envio);
+    } else if (el.hasAttribute("data-ingles")) {
+      cambio.preferencias = { ...(tienda.preferencias || {}), solo_es: !el.checked };
+      toast(el.checked ? "Listo: tu menú también se puede ver en inglés" : "Listo: tu menú queda solo en español");
     } else if (el.hasAttribute("data-ocultar-dir")) {
       cambio.preferencias = { ...(tienda.preferencias || {}), ocultar_direccion: el.checked };
       toast(el.checked ? "Listo: tu dirección ya no se muestra a los clientes" : "Tu dirección se vuelve a mostrar");
@@ -3005,27 +3060,27 @@ async function mapaTienda(){
 
 /* ---------- Caja: validar y canjear regalos, sumar visitas ---------- */
 const TIPO_REGALO = { bienvenida: "🎁 Regalo de bienvenida", cumple: "🎂 Regalo de cumpleaños", cortesia: "☕ Cortesía por visitas", promo: "🏷️ Promoción" };
-const ERR_CAJA = { ya_canjeado: "Ese regalo ya se había usado.", cupon_vencido: "Ese regalo ya venció.", visita_reciente: "Ya se registró una visita de este cliente hace menos de 2 horas.", texto_corto: "Escribe el código completo o los 10 dígitos del celular.", sin_permiso: "No tienes permiso para esta tienda." };
+const ERR_CAJA = { ya_canjeado: "Ese regalo ya se había usado.", cupon_vencido: "Ese regalo ya venció.", visita_reciente: "Ya se registró una visita de este cliente hace menos de 2 horas.", texto_corto: "Escribe al menos 3 letras del nombre, el código completo o los 10 dígitos del celular.", sin_permiso: "No tienes permiso para esta tienda." };
 const errCaja = e => { const m = (e && e.message) || String(e); return ERR_CAJA[m] || (/function .*caja_|Could not find the function/i.test(m) ? "Falta activar la sección Caja en la base de datos (archivo 13_caja_cupones_y_visitas.sql)." : m); };
 async function vistaCaja(){
   const cuerpo = document.getElementById("cuerpo");
   cuerpo.onchange = cuerpo.onclick = null;
   const fecha = f => f ? new Date(String(f).length === 10 ? f + "T12:00:00" : f).toLocaleDateString("es-MX", { day: "numeric", month: "long" }) : "";
   cuerpo.innerHTML = `<div class="caja"><h2>Caja: regalos y visitas</h2>
-      <p class="mute" style="margin-top:0">Cuando un cliente te enseñe el código de su regalo, escríbelo aquí. Verás si es válido y lo marcas como usado para que no se use dos veces. También puedes buscar por su celular o el código de su tarjeta para sumarle una visita.</p>
-      <form id="fCaja" class="caja-busca" autocomplete="off"><input id="cajaTxt" maxlength="20" placeholder="Código o celular" aria-label="Código del regalo, código de tarjeta o celular" autocapitalize="characters" spellcheck="false"><button class="btn" type="submit">Buscar</button></form></div>
+      <p class="mute" style="margin-top:0">Cuando un cliente te enseñe el código de su regalo, escríbelo aquí. Verás si es válido y lo marcas como usado para que no se use dos veces. También puedes buscarlo por su nombre, su celular o el código de su tarjeta para sumarle una visita.</p>
+      <form id="fCaja" class="caja-busca" autocomplete="off"><input id="cajaTxt" maxlength="40" placeholder="Nombre, código o celular" aria-label="Nombre del cliente, código del regalo, código de tarjeta o celular" spellcheck="false"><button class="btn" type="submit">Buscar</button></form></div>
     <div id="cajaRes" class="caja-res" aria-live="polite"></div>
     <div class="caja"><h2>¿Cómo funciona?</h2><ol class="mute" style="margin:0;padding-left:20px;display:grid;gap:4px">
       <li>El cliente se registra en tu menú y recibe un código de 6 letras con su regalo de bienvenida (${esc(tienda.regalo_bienvenida || "configúralo en Mi tienda → Regalos")}).</li>
       <li>Lo enseña al pagar. Tú lo buscas aquí y tocas <b>Canjear</b>.</li>
-      <li>Cada vez que te visita tocas <b>Sumar visita</b>.${tienda.visitas_para_cortesia ? ` Al llegar a ${tienda.visitas_para_cortesia} visitas se le crea solo: ${esc(tienda.cortesia || "su cortesía")}.` : ""}</li>
+      <li>Cada vez que te visita tocas <b>Sumar visita</b>. Si su pedido lleva su celular (también los de Tomar pedido), la visita se suma sola al entregarlo, aunque no tenga cuenta.${tienda.visitas_para_cortesia ? ` Al llegar a ${tienda.visitas_para_cortesia} visitas se le crea solo: ${esc(tienda.cortesia || "su cortesía")}.` : ""}</li>
       <li>En el mes de su cumpleaños le aparece solo su regalo de cumpleaños${tienda.regalo_cumple ? ` (${esc(tienda.regalo_cumple)})` : ""}.</li></ol></div>`;
   const res = document.getElementById("cajaRes"), txt = document.getElementById("cajaTxt");
   let ultimo = "";
   const pintarFicha = (c, marcado, alerta) => {
     const N = c.visitas_para_cortesia, v = N ? c.visitas % N : 0;
     res.innerHTML = `${alerta || ""}<div class="caja"><h2>${esc(c.nombre)} <span class="pill">${c.celular.slice(2).replace(/(\d{3})(\d{3})(\d{4})/, "$1 $2 $3")}</span></h2>
-      <p class="mute" style="margin:0">Cumpleaños: ${c.cumple_dia}/${c.cumple_mes} · Visitas: <b>${c.visitas}</b>${c.ultima_visita ? ` · Última: ${fecha(c.ultima_visita)}` : ""}</p>
+      <p class="mute" style="margin:0">${c.cumple_dia ? `Cumpleaños: ${c.cumple_dia}/${c.cumple_mes} · ` : ""}Visitas: <b>${c.visitas}</b>${c.ultima_visita ? ` · Última: ${fecha(c.ultima_visita)}` : ""}</p>
       ${N ? `<div class="sellos-caja" aria-label="${v} de ${N} visitas para su cortesía">${Array.from({ length: N }, (_, i) => `<i class="${i < v ? "on" : ""}">${i < v ? "★" : ""}</i>`).join("")}</div>` : ""}
       <button class="btn sec" type="button" data-visita="${c.id}">☕ Sumar visita</button></div>
       <div class="caja"><h2>Regalos por usar</h2>${c.pendientes.length ? c.pendientes.map(u => `<div class="regalo${u.id === marcado ? " marcado" : ""}"><span><b>${esc(u.descripcion)}</b><br><code>${esc(u.codigo)}</code></span>
@@ -3038,7 +3093,12 @@ async function vistaCaja(){
     res.innerHTML = `<p class="mute">Buscando…</p>`;
     const { data, error } = await sb.rpc("caja_buscar", { p_tienda: tienda.id, p_texto: q });
     if (error) { res.innerHTML = alerta("mal", esc(errCaja(error))); return; }
-    if (!data.encontrado) { res.innerHTML = alerta("mal", "No encontramos ese código ni ese celular en tu tienda. Revisa que esté bien escrito."); return; }
+    if (!data.encontrado && data.varios) {
+      res.innerHTML = `<div class="caja"><h2>Encontramos ${data.total} clientes</h2><p class="mute" style="margin-top:0">Toca el que buscas.${data.total > data.varios.length ? " Si no está, escribe su nombre más completo." : ""}</p>
+        <div class="caja-varios">${data.varios.map(c => `<button type="button" class="btn sec" data-cliente="${esc(c.id)}"><b>${esc(c.nombre)}</b><small>Cel. ···${esc(c.tel4)} · ${c.visitas} visita${c.visitas == 1 ? "" : "s"}</small></button>`).join("")}</div></div>`;
+      return;
+    }
+    if (!data.encontrado) { res.innerHTML = alerta("mal", "No encontramos ese nombre, código o celular en tu tienda. Revisa que esté bien escrito."); return; }
     if (data.premio) return pintarPremio(data.premio);
     const u = data.cupon;
     let a = "";
@@ -3056,6 +3116,12 @@ async function vistaCaja(){
       ${!u.canjeado_en && !u.vencido ? `<button class="btn chico" type="button" data-premio="${esc(u.id)}" data-txt="${esc(MASCOTA.premioTexto(u, false))}">Canjear</button>` : ""}<small>Lo ganó jugando con la mascota · ${fecha(u.creado)}${u.vence ? " · vence el " + fecha(u.vence) : ""}</small></div></div>`;
   }
   res.onclick = async e => {
+    const bk = e.target.closest("[data-cliente]");
+    if (bk) {
+      bk.disabled = true; const { data, error } = await sb.rpc("caja_cliente", { p_cliente: bk.dataset.cliente });
+      if (error) { bk.disabled = false; toast(errCaja(error), true); return; }
+      pintarFicha(data.cliente, null, ""); return;
+    }
     const bp = e.target.closest("[data-premio]");
     if (bp) {
       if (!confirm(`¿Marcar como usado este cupón (${bp.dataset.txt})? Ya no se podrá volver a usar.`)) return;
@@ -3190,6 +3256,8 @@ const filaPaso = k => { const c = (cfgPed().estados || {})[k] || {}, fin = k ===
   return `<div class="paso-cfg" data-k="${k}"><label class="sw"><input type="checkbox" data-paso-on="${k}"${fin ? " checked disabled" : API.pasoOn(cfgPed(), k) ? " checked" : ""}><span>${ESTADOS_PED[k][0]}</span></label><input type="text" data-paso-nom="${k}" maxlength="30" placeholder="${esc(API.NOMBRE_PASO[k])}" value="${esc(c.nombre || "")}" aria-label="Nombre del paso ${esc(API.NOMBRE_PASO[k])}">${fin ? `<span class="mover fijo" title="Siempre es el último paso">🔒</span>` : MOVER}</div>`; };
 const filaExtra = x => `<div class="extra-cfg" data-extra="${x.id}" data-k="${x.id}"><div class="extra-fila"><input type="checkbox" data-x-on${x.on !== false ? " checked" : ""} aria-label="Usar este estado"><input type="text" data-x-emo maxlength="4" value="${esc(x.emoji || "📌")}" aria-label="Emoji" class="emo"><input type="text" data-x-nom maxlength="30" value="${esc(x.nombre || "")}" placeholder="Nombre del estado (ej. Empacando)" aria-label="Nombre del estado">${MOVER}<button type="button" class="btn texto" data-x-borrar aria-label="Borrar estado">🗑️</button></div><textarea data-x-txt maxlength="500" rows="2" placeholder="Mensaje para el cliente (opcional). Puedes usar {nombre}, {pedido} y {link}.">${esc(x.texto || "")}</textarea></div>`;
 const filaRapido = r => `<div class="rapido-cfg" data-rapido="${esc(r.id)}"><input type="checkbox" data-r-on${r.on !== false ? " checked" : ""} aria-label="Mostrar este mensaje"><textarea data-r-txt maxlength="300" rows="2" placeholder="Escribe el mensaje…" aria-label="Mensaje de un toque">${esc(r.texto || "")}</textarea><span class="r-acc">${MOVER}<button type="button" class="btn texto" data-r-borrar aria-label="Borrar mensaje">🗑️</button></span></div>`;
+// Links dentro de un texto ya escapado: se vuelven hipervínculos que se pueden tocar
+const enlaces = t => t.replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)\]])/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
 const linkPedido = c => new URL("./pedido?c=" + encodeURIComponent(c), location.href).href;
 const $$p = n => n == null ? "" : "$" + Number(n).toLocaleString("es-MX", { minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: 2 });
 function llenarMsj(txt, p){
@@ -3407,6 +3475,9 @@ function vistaCfgPedidos(){
     <details class="caja" id="cfgPedidos" open><summary><b>⚙️ Cómo recibes pedidos y pasos del seguimiento</b></summary>
       <label class="fun" style="margin-top:10px"><input type="checkbox" id="pedDirecto"${cfgPed().directo ? " checked" : ""}><span><b>Recibir pedidos directo aquí, sin WhatsApp</b><small>El botón del menú dice "Realizar pedido". El cliente ve su link de seguimiento al instante y a ti te llega a esta pestaña con sonido. Activa los avisos (arriba) para enterarte aunque tengas el panel cerrado.</small></span></label>
       <label class="fun" style="margin-top:10px"><input type="checkbox" id="pedTablero"${cfgPed().tablero ? " checked" : ""}><span><b>📺 Pantalla de "Pedidos listos"</b><small>Ábrela en una tablet o tele del local: muestra el número de pedido y el primer nombre de quien pasa a recoger o está en mesa, y suena cuando uno queda listo. ${cfgPed().tablero ? `<a href="${esc(new URL("./listos?t=" + encodeURIComponent(tienda.slug), location.href).href)}" target="_blank" rel="noopener">Abrir la pantalla ↗</a>` : "Actívala para ver el link."}</small></span></label>
+      <h3 style="margin:16px 0 4px;font-size:15px">🔥 Cuando avanzas un pedido en Cocina</h3>
+      <p class="mute" style="margin:0 0 6px">Al tocar el botón grande de Cocina siempre le avisamos al cliente. Elige cómo:</p>
+      <div class="aviso-coc">${[["chat", "💬 Mensaje en su link de seguimiento", "Le llega al chat de su pedido, con notificación si las activó."], ["wa", "📲 Por WhatsApp", "Se abre WhatsApp con el mensaje listo para enviar (y también queda en su chat). Si el pedido no trae teléfono, se manda solo al chat."], ["auto", "🔔 Solo el aviso automático", "Cambia el estado en su link y le llega la notificación si las activó, sin mensaje."]].map(([k, n, d]) => `<label class="fun"><input type="radio" name="avisoCoc" value="${k}"${(cfgPed().aviso_cocina || "chat") === k ? " checked" : ""}><span><b>${n}</b><small>${d}</small></span></label>`).join("")}</div>
       <h3 style="margin:16px 0 4px;font-size:15px">Pasos que ve tu cliente</h3>
       <p class="mute" style="margin:0 0 8px">Ordénalos con ▲▼, apaga los que no uses y cámbiales el nombre si quieres. "En camino" es para domicilio; "Listo" para recoger y mesa. También puedes crear tus propios pasos, como "Empacando" o "Horneando".</p>
       <div class="pasos-cfg" id="pasosLista">${ordenCfgPasos().map(k => k.startsWith("x_") ? filaExtra(API.extrasPedido(cfgPed()).find(x => x.id === k)) : filaPaso(k)).join("")}</div>
@@ -3422,7 +3493,7 @@ function vistaCfgPedidos(){
   pintarAvisos(document.getElementById("avisosPush"), "config");
   let tC = null;
   async function guardarCfg(){
-    const c = { ...cfgPed(), directo: document.getElementById("pedDirecto").checked, tablero: document.getElementById("pedTablero").checked || undefined, estados: {} };
+    const c = { ...cfgPed(), directo: document.getElementById("pedDirecto").checked, tablero: document.getElementById("pedTablero").checked || undefined, aviso_cocina: (cuerpo.querySelector('[name="avisoCoc"]:checked') || {}).value || "chat", estados: {} };
     cuerpo.querySelectorAll("[data-paso-nom]").forEach(i => { const k = i.dataset.pasoNom, on = cuerpo.querySelector(`[data-paso-on="${k}"]`).checked, n = i.value.trim().slice(0, 30);
       if (!on && k !== "entregado" || n) c.estados[k] = { ...(on || k === "entregado" ? {} : { on: false }), ...(n ? { nombre: n } : {}) }; });
     c.extras = [...cuerpo.querySelectorAll("[data-extra]")].map(d => ({ id: d.dataset.extra, emoji: d.querySelector("[data-x-emo]").value.trim().slice(0, 4) || "📌",
@@ -3436,7 +3507,7 @@ function vistaCfgPedidos(){
   }
   ["cfgPedidos", "msjPedidos"].forEach(id => {
     const d = document.getElementById(id);
-    d.addEventListener("change", e => { if (e.target.matches("#pedDirecto,#pedTablero,[data-paso-on],[data-x-on],[data-r-on]")) { guardarCfg().then(() => { if (e.target.id === "pedDirecto" || e.target.id === "pedTablero") vistaPedidos(); }); } });
+    d.addEventListener("change", e => { if (e.target.matches("#pedDirecto,#pedTablero,[name=avisoCoc],[data-paso-on],[data-x-on],[data-r-on]")) { guardarCfg().then(() => { if (e.target.id === "pedDirecto" || e.target.id === "pedTablero") vistaPedidos(); }); } });
     d.addEventListener("input", e => { if (e.target.matches("[data-paso-nom],[data-x-nom],[data-x-emo],[data-x-txt],[data-r-txt]")) { e.stopPropagation(); clearTimeout(tC); tC = setTimeout(guardarCfg, 800); } });
     d.addEventListener("click", e => {
       const mv = e.target.closest("[data-subir],[data-bajar]");
@@ -3774,9 +3845,13 @@ async function vistaCocina(){
     if (b.dataset.cocVer) return abrirPedido(+b.dataset.cocVer);
     if (b.dataset.cocImp) return imprimirComanda(cocDatos.filter(p => p.id === +b.dataset.cocImp));
     if (b.dataset.cocSig) { const [id, est] = b.dataset.cocSig.split("|"); b.disabled = true;
-      const r = await sb.rpc("tienda_pedido_estado", { p_id: +id, p_estado: est, p_mensaje: null });
+      // Siempre se le avisa al cliente: por WhatsApp, en su chat o solo con el aviso automático (Configuración de pedidos)
+      const p = cocDatos.find(x => x.id === +id) || { id: +id }, como = cfgPed().aviso_cocina || "chat";
+      const msj = como === "auto" ? null : llenarMsj(textoMsj(est), p) || null;
+      if (como === "wa" && p.tel && msj) window.open(waCliente(p.tel, msj), "_blank", "noopener");
+      const r = await sb.rpc("tienda_pedido_estado", { p_id: +id, p_estado: est, p_mensaje: msj });
       if (r.error) { b.disabled = false; return toast(r.error.message, true); }
-      toast(`#${id} → ${nomEst(est, (cocDatos.find(p => p.id === +id) || {}).modo)} ✓`); vistaCocina(); }
+      toast(`#${id} → ${nomEst(est, p.modo)} ✓ ${como === "auto" ? "· aviso automático" : como === "wa" && p.tel ? "· WhatsApp" : "· avisado en su chat"}`); vistaCocina(); }
   };
   tCoc = setInterval(() => { if (tab !== "pedidos" || modoPed !== "cocina") return clearInterval(tCoc); if (document.visibilityState === "visible" && !document.querySelector(".ped-fondo")) vistaCocina(); }, 15000);
 }
@@ -3802,25 +3877,42 @@ const pagarTP = () => Math.max(totalTP() - (cuponTP()?.des || 0), 0);
 const ERR_CUPON = { cupon_no_existe: "Ese cupón no existe", cupon_solo_domicilio: "Ese cupón es de envío gratis, no aplica aquí", cupon_pausado: "Ese cupón está pausado",
   cupon_aun_no: "Ese cupón todavía no empieza", cupon_vencido: "Ese cupón ya venció", cupon_agotado: "Ese cupón ya se acabó", cupon_minimo: "No llega a la compra mínima del cupón" };
 function agregarTP(l){ const igual = TP.lineas.find(x => x.pid === l.pid && x.opciones === l.opciones && x.precio === l.precio); if (igual) igual.cant += l.cant; else TP.lineas.push(l); pintarTP(); }
-function elegirTP(p){
-  const gs = gruposDe(p.id).map(g => ({ ...g, opciones: g.opciones.filter(o => o.disponible !== false && !acabado(o.nombre.es)) })).filter(g => g.opciones.length);
-  const quitar = ingDe(p.id).filter(i => !i.fijo && !acabado(i.n)), base = ofertaVigente(p) ?? Number(p.precio);
-  if (!gs.length && !quitar.length) return agregarTP({ pid: p.id, nombre: p.nombre.es, opciones: "", precio: base, cant: 1 });
+// "¿Te gustaría agregar…?" → "Extras"; igual que en el menú, para que la comanda diga "Latte 1 · Sabor: Avellana"
+const etiquetaG = n => { const x = String(n || "").replace(/^¿\s*/, "").replace(/\?$/, "").replace(/^Te gustaría agregar\s*/i, "").replace(/^Elige\s+(el|la|los|las|tu|tus)?\s*/i, "").replace(/\s+(de|para)\s+tu\s+\S+$/i, "").trim(); return x ? x[0].toUpperCase() + x.slice(1) : n; };
+const opsVivas = g => ({ ...g, opciones: g.opciones.filter(o => o.disponible !== false && !acabado(o.nombre.es)) });
+function elegirTP(p, k){
+  // Paquete personalizable: cada pieza trae los grupos de su producto (Latte 1 · Sabor, Latte 2 · Sabor…)
+  let gs, quitar = [], base;
+  if (k) {
+    gs = []; base = Number(k.precio);
+    if (k.personalizable) k.paquete_items.forEach(it => { const pr = plats.find(x => x.id === it.platillo_id); if (!pr) return;
+      for (let n = 1; n <= it.cantidad; n++) gruposDe(pr.id).map(opsVivas).filter(g => g.opciones.length).forEach(g => {
+        const pieza = pr.nombre.es + (it.cantidad > 1 ? " " + n : "");
+        gs.push({ ...g, id: g.id + "~" + it.platillo_id + "~" + n, pieza, nombre: { es: pieza + " · " + etiquetaG(g.nombre.es) }, base: etiquetaG(g.nombre.es) }); }); });
+    p = { id: null, nombre: { es: (k.nombre || {}).es || "Paquete" } };
+    const incluye = k.paquete_items.map(it => `${it.cantidad}× ${(plats.find(x => x.id === it.platillo_id) || { nombre: { es: "" } }).nombre.es}`).join(", ");
+    if (!gs.length) return agregarTP({ pid: null, nombre: p.nombre.es, opciones: incluye, precio: base, cant: 1 });
+  } else {
+    gs = gruposDe(p.id).map(opsVivas).filter(g => g.opciones.length);
+    quitar = ingDe(p.id).filter(i => !i.fijo && !acabado(i.n)); base = ofertaVigente(p) ?? Number(p.precio);
+    if (!gs.length && !quitar.length) return agregarTP({ pid: p.id, nombre: p.nombre.es, opciones: "", precio: base, cant: 1 });
+  }
   const fondo = document.createElement("div"); fondo.className = "ped-fondo"; document.body.appendChild(fondo);
   fondo.innerHTML = `<div class="ped-hoja tp-hoja" role="dialog" aria-modal="true" aria-label="${esc(p.nombre.es)}"><header class="ped-cab"><div><h2>${esc(p.nombre.es)}</h2><p class="mute" style="margin:2px 0 0">${$$p(base)}</p></div><button type="button" class="cerrar-x" data-x aria-label="Cerrar">×</button></header>
-    ${gs.map(g => `<section class="ped-sec" data-g="${g.id}"><h3>${esc(g.nombre.es)} <small class="mute">${g.minimo > 0 ? (g.maximo > 1 ? `elige de ${g.minimo} a ${g.maximo}` : "elige 1") : g.maximo > 1 ? `opcional · hasta ${g.maximo}` : "opcional"}</small></h3>
+    ${gs.map((g, i) => `${g.pieza && (i === 0 || gs[i - 1].pieza !== g.pieza) ? `<p class="tp-pieza pz-${[...new Set(gs.map(x => x.pieza))].indexOf(g.pieza) % 6}"><b>${esc(g.pieza)}</b></p>` : ""}<section class="ped-sec" data-g="${g.id}"><h3>${esc(g.pieza ? g.base : g.nombre.es)} <small class="mute">${g.minimo > 0 ? (g.maximo > 1 ? `elige de ${g.minimo} a ${g.maximo}` : "elige 1") : g.maximo > 1 ? `opcional · hasta ${g.maximo}` : "opcional"}</small></h3>
       <div class="tp-ops">${g.opciones.map(o => `<label class="tp-op"><input type="${g.maximo > 1 ? "checkbox" : "radio"}" name="g${g.id}" value="${o.id}">${esc(o.nombre.es)}${Number(o.precio) ? ` <small>+${$$p(o.precio)}</small>` : ""}</label>`).join("")}</div></section>`).join("")}
     ${quitar.length ? `<section class="ped-sec"><h3>¿Le quitamos algo?</h3><div class="tp-ops">${quitar.map(i => `<label class="tp-op sin"><input type="checkbox" data-sin value="${esc(i.n)}">Sin ${esc(i.n.toLowerCase())}</label>`).join("")}</div></section>` : ""}
-    <p class="err" data-err hidden></p><div class="est-acc"><button type="button" class="btn" data-ok>Agregar</button></div></div>`;
+    <p class="err" data-err hidden></p><div class="tp-pie"><button type="button" class="btn" data-ok>Agregar · ${$$p(base)}</button></div></div>`;
   const cerrar = () => fondo.remove();
   fondo.onclick = e => { if (e.target === fondo || e.target.closest("[data-x]")) cerrar(); };
+  fondo.addEventListener("change", () => { let t = base; gs.forEach(g => fondo.querySelectorAll(`[data-g="${g.id}"] input:checked`).forEach(i => { const o = g.opciones.find(x => x.id === i.value); t += Number(o && o.precio) || 0; })); fondo.querySelector("[data-ok]").textContent = "Agregar · " + $$p(t); });
   fondo.querySelectorAll('input[type="checkbox"]').forEach(i => i.onchange = () => { const sec = i.closest("[data-g]"); if (!sec) return; const g = gs.find(x => x.id === sec.dataset.g), marcados = sec.querySelectorAll("input:checked");
     if (marcados.length > g.maximo) { i.checked = false; toast(`Máximo ${g.maximo}`, true); } });
   fondo.querySelector("[data-ok]").onclick = () => {
     let precio = base; const partes = [];
     for (const g of gs) { const sel = [...fondo.querySelectorAll(`[data-g="${g.id}"] input:checked`)].map(i => g.opciones.find(o => o.id === i.value));
       if (sel.length < g.minimo) { const er = fondo.querySelector("[data-err]"); er.hidden = false; er.textContent = "Falta elegir: " + g.nombre.es; return; }
-      sel.forEach(o => precio += Number(o.precio) || 0); if (sel.length) partes.push(sel.map(o => o.nombre.es).join(", ")); }
+      sel.forEach(o => precio += Number(o.precio) || 0); if (sel.length) partes.push(g.pieza ? `${g.pieza} · ${g.base}: ${sel.map(o => o.nombre.es).join(", ")}` : sel.map(o => o.nombre.es).join(", ")); }
     const sin = [...fondo.querySelectorAll("[data-sin]:checked")].map(i => "Sin " + i.value.toLowerCase()); if (sin.length) partes.push(sin.join(", "));
     agregarTP({ pid: p.id, nombre: p.nombre.es, opciones: partes.join(" · "), precio, cant: 1 }); cerrar();
   };
@@ -3831,12 +3923,13 @@ function pintarTP(){
   const modos = [["recoger", "🛍️ Para llevar"], ...(mesas || ents.includes("mesa") ? [["mesa", "🍽️ Mesa"]] : []), ...(ents.includes("domicilio") && fOn("domicilio") ? [["domicilio", "🛵 A domicilio"]] : [])];
   if (!modos.some(m => m[0] === TP.modo)) TP.modo = "recoger";
   c.innerHTML = `<h2>🧾 Pedido</h2>
-    ${TP.lineas.length ? `<ul class="ped-items">${TP.lineas.map((l, i) => `<li><span><b>${l.cant} ×</b> ${esc(l.nombre)}${l.opciones ? `<small>${esc(l.opciones)}</small>` : ""}</span><span class="tp-cant"><button type="button" class="btn sec chico" data-tp-menos="${i}" aria-label="Quitar uno">−</button><button type="button" class="btn sec chico" data-tp-mas="${i}" aria-label="Agregar otro">+</button><b>${$$p(l.precio * l.cant)}</b></span></li>`).join("")}</ul>
+    ${TP.lineas.length ? `<ul class="ped-items">${TP.lineas.map((l, i) => `<li><span><b>${l.cant} ×</b> ${esc(l.nombre)}${l.opciones ? opcHTML(l.opciones) : ""}</span><span class="tp-cant"><button type="button" class="btn sec chico" data-tp-menos="${i}" aria-label="Quitar uno">−</button><button type="button" class="btn sec chico" data-tp-mas="${i}" aria-label="Agregar otro">+</button><b>${$$p(l.precio * l.cant)}</b></span></li>`).join("")}</ul>
       ${(() => { const k = cuponTP(); return k && k.des ? `<p class="ped-total"><span>Subtotal ${$$p(totalTP())}</span><span>🏷️ ${esc(k.cod)} −${$$p(k.des)}</span><b>Total ${$$p(pagarTP())}</b></p>` : `<p class="ped-total"><b>Total ${$$p(totalTP())}</b></p>`; })()}` : `<p class="mute">Toca los productos para agregarlos.</p>`}
     <div class="apertura">${modos.map(([k, n]) => `<label><input type="radio" name="tpModo" data-tp-modo="${k}"${TP.modo === k ? " checked" : ""}>${n}</label>`).join("")}</div>
     <div class="grid">${TP.modo === "mesa" ? (mesas ? `<label>Mesa<select data-tp="mesa"><option value="">Elige…</option>${Array.from({ length: mesas }, (_, i) => `<option${String(i + 1) === TP.mesa ? " selected" : ""}>${i + 1}</option>`).join("")}</select></label>` : `<label>Mesa<input data-tp="mesa" inputmode="numeric" maxlength="4" value="${esc(TP.mesa)}"></label>`) : ""}
       <label>Nombre (opcional)<input data-tp="nombre" maxlength="50" value="${esc(TP.nombre)}" placeholder="Para llamarle cuando esté listo"></label>
-      ${TP.modo === "domicilio" ? `<label>Teléfono<input data-tp="tel" inputmode="numeric" maxlength="14" value="${esc(TP.tel)}"></label><label style="grid-column:1/-1">Dirección<input data-tp="direccion" maxlength="200" value="${esc(TP.direccion)}"></label>` : ""}
+      <label>${TP.modo === "domicilio" ? "Teléfono" : "Celular (opcional)"}<input data-tp="tel" type="tel" inputmode="numeric" maxlength="14" value="${esc(TP.tel)}"${TP.modo === "domicilio" ? "" : ` placeholder="${fOn("regalos") ? "Para sumarle su visita" : "10 dígitos"}"`}></label>
+      ${TP.modo === "domicilio" ? `<label style="grid-column:1/-1">Dirección<input data-tp="direccion" maxlength="200" value="${esc(TP.direccion)}"></label>` : ""}
       ${cuponesTP && cuponesTP.length ? `<label>🏷️ Cupón (opcional)<select data-tp-cupon><option value="">Sin cupón</option>${cuponesTP.map(c => `<option value="${esc(c.codigo)}"${TP.cupon === c.codigo ? " selected" : ""}>${esc(c.codigo)} · ${c.tipo === "pct" ? Number(c.valor) + "%" : $$p(c.valor)}${c.minimo ? ` (mín. ${$$p(c.minimo)})` : ""}</option>`).join("")}</select></label>`
         : `<label>🏷️ Cupón (opcional)<input data-tp-cupon maxlength="20" autocapitalize="characters" value="${esc(TP.cupon)}" placeholder="${cuponesTP ? "No hay cupones activos" : "Escribe el código"}"></label>`}
       ${(() => { const k = cuponTP(); return k && k.aviso ? `<p class="err" style="grid-column:1/-1;margin:0">${esc(k.aviso)}</p>` : ""; })()}
@@ -3865,7 +3958,7 @@ async function vistaTomar(){
     const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.tpAdd) { const id = b.dataset.tpAdd;
       if (id.startsWith("paq:")) { const k = paquetes.find(x => x.id === id.slice(4)); if (!k) return;
-        return agregarTP({ pid: null, nombre: (k.nombre || {}).es || "Paquete", opciones: k.paquete_items.map(it => `${it.cantidad}× ${(plats.find(p => p.id === it.platillo_id) || { nombre: { es: "" } }).nombre.es}`).join(", "), precio: Number(k.precio), cant: 1 }); }
+        return elegirTP(null, k); }
       const p = plats.find(x => x.id === id); if (p) elegirTP(p); return; }
     if (b.dataset.tpMas) { TP.lineas[+b.dataset.tpMas].cant++; return pintarTP(); }
     if (b.dataset.tpMenos) { const l = TP.lineas[+b.dataset.tpMenos]; if (--l.cant <= 0) TP.lineas.splice(+b.dataset.tpMenos, 1); return pintarTP(); }
@@ -3932,7 +4025,7 @@ async function abrirPedido(id){
         ${p.encuesta ? `<p class="mute">Calificó su pedido: ${"⭐".repeat(p.encuesta.estrellas)}${p.encuesta.comentario ? ` · "${esc(p.encuesta.comentario)}"` : ""}</p>` : ""}
         ${historialPed(p)}</section>
       <section class="ped-sec"><h3>💬 Chat con el cliente</h3><p class="mute" style="font-size:13px;margin-top:0">El cliente te escribe desde su link de seguimiento. Lo que respondas aquí lo ve ahí mismo.</p>
-        <div class="chat" id="pedChat">${(p.mensajes || []).length ? p.mensajes.map(m => `<div class="burbuja ${m.de}"><span>${esc(m.texto).replace(/\n/g, "<br>")}</span><small>${horaCorta(m.creado)}${m.de === "tienda" ? (m.leido ? " · ✓✓ visto" : " · ✓") : ""}</small></div>`).join("") : `<p class="mute" style="text-align:center;font-size:13px">Sin mensajes todavía.</p>`}</div>
+        <div class="chat" id="pedChat">${(p.mensajes || []).length ? p.mensajes.map(m => `<div class="burbuja ${m.de}"><span>${enlaces(esc(m.texto)).replace(/\n/g, "<br>")}</span><small>${horaCorta(m.creado)}${m.de === "tienda" ? (m.leido ? " · ✓✓ visto" : " · ✓") : ""}</small></div>`).join("") : `<p class="mute" style="text-align:center;font-size:13px">Sin mensajes todavía.</p>`}</div>
         <div class="rapidas">${rapidosPed().filter(r => r.on !== false && r.texto).map(r => `<button type="button" class="chip-r" data-rapida="${esc(r.id)}">${esc(r.texto.slice(0, 38))}${r.texto.length > 38 ? "…" : ""}</button>`).join("")}</div>
         <form class="chat-form" id="pedChatF"><textarea id="pedChatTxt" rows="1" maxlength="1000" placeholder="Escribe un mensaje…">${esc(borrador)}</textarea><button class="btn" type="submit">Enviar</button></form>
         <a class="btn sec chico" style="text-decoration:none;margin-top:8px" href="${esc(linkPedido(p.codigo))}" target="_blank" rel="noopener">Ver lo que ve el cliente ↗</a></section>`;
