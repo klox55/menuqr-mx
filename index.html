@@ -82,6 +82,7 @@ img{display:block}
 .cup-fila .btn{min-height:44px;padding:6px 16px}
 .cup-msg{margin:0;font-size:13px;color:var(--mute)}.cup-msg:empty{display:none}
 .cup-equipo{margin:0;font-size:12.5px;font-weight:600;color:var(--top)}
+.cup-sel{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--papel);color:var(--ink);font:inherit;font-size:14px}
 .cta-cart li{align-items:center}.cta-cart small{display:block;color:var(--mute);font-size:12px;font-weight:400}
 .premio-falta{margin:0 0 6px;font-size:14px;color:var(--mute);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .btn-premio-add{border:1.5px solid var(--top);color:var(--top);background:transparent;border-radius:99px;padding:4px 12px;font:700 14px/1.2 inherit;cursor:pointer;min-height:34px}
@@ -1000,9 +1001,13 @@ const faltanPremio = () => { const tp = tipoPremio(); return tp === "descuento" 
 let CUPON = null, CARTERA = [], CARTERA_TODAS = [], MSC_CLI = null;
 // Dueño, caja o súper admin con su sesión del panel en este navegador: la base les quita el límite de usos a los cupones.
 const EQ = { equipo: true };
-let EQUIPO = false;
+let EQUIPO = false, CUP_EQUIPO = [];
 if (API.listo && !VISTA && API.rpc.hayEquipo && API.rpc.hayEquipo())
-  API.rpc("cupon_soy_equipo", { p_slug: SLUG }, EQ).then(r => { EQUIPO = r === true; if (EQUIPO && typeof pedidoUI === "function") pedidoUI(); }).catch(() => {});
+  API.rpc("cupon_soy_equipo", { p_slug: SLUG }, EQ).then(async r => {
+    EQUIPO = r === true; if (!EQUIPO) return;
+    try { const l = await API.rpc("cupon_lista_equipo", { p_slug: SLUG }, EQ); if (Array.isArray(l)) CUP_EQUIPO = l; } catch (e) {}
+    if (typeof pedidoUI === "function") pedidoUI();
+  }).catch(() => {});
 const descPremio = s => { if (CUPON) return descCodigo(s); if (!premioVivo() || !USAR_PREMIO) return 0; const tp = tipoPremio();
   if (tp === "descuento") return Math.round(s * PREMIO.pct) / 100;
   return faltanPremio() ? 0 : Math.min(s, precioDe(todos[PREMIO.pid])); };
@@ -1685,12 +1690,12 @@ const descCodigo = s => { const c = CUPON; if (!c || c.k !== "codigo" || motivoC
   return c.tipo === "pct" ? Math.round(s * Math.min(+c.valor, 100)) / 100 : c.tipo === "monto" ? Math.min(+c.valor, s) : 0; };
 const envioGratisCupon = () => !!(CUPON && CUPON.k === "codigo" && CUPON.tipo === "envio" && !motivoCupon(CUPON));
 const CUP_T = {
-  es: { tit: "🏷️ Tus cupones", sin: "Sin cupón", equipo: "👤 Modo equipo: tus cupones no tienen límite de usos.", tengo: "¿Tienes un código?", aplicar: "Aplicar", ph: "Escribe tu código", buscando: "Revisando…", noExiste: "Ese código no existe en esta tienda.",
+  es: { tit: "🏷️ Tus cupones", sin: "Sin cupón", equipo: "👤 Modo equipo: tus cupones no tienen límite de usos.", lista: "Cupones de la tienda", elegir: "Elige un cupón para aplicarlo…", tengo: "¿Tienes un código?", aplicar: "Aplicar", ph: "Escribe tu código", buscando: "Revisando…", noExiste: "Ese código no existe en esta tienda.",
         listo: c => `Listo: ${c} quedó guardado${CTA ? " en tu cuenta" : " en este teléfono"}.`, sorpresa: "Cupón sorpresa", regalo: "Regalo", conPedido: "Te lo entregan con tu pedido", incluido: "Incluido",
         envio: "Envío gratis", pct: v => `${v}% de descuento`, monto: v => `${v} de descuento`, hasta: f => `Vence el ${f}`, falta: v => `te faltan ${v}`,
         m: { pausado: "En pausa", aun_no: "Aún no empieza", vencido: "Ya venció", agotado: "Se agotó", solo_cuenta: "Solo con cuenta: entra o crea la tuya", ya_usado: "Ya lo usaste",
              minimo: v => `Compra mínima ${v}`, solo_domicilio: "Solo para envío a domicilio", regalo: "Ese regalo ya no está disponible", no_existe: "Ese código ya no existe" } },
-  en: { tit: "🏷️ Your coupons", sin: "No coupon", equipo: "👤 Staff mode: your coupons have no usage limit.", tengo: "Have a code?", aplicar: "Apply", ph: "Type your code", buscando: "Checking…", noExiste: "That code doesn't exist at this store.",
+  en: { tit: "🏷️ Your coupons", sin: "No coupon", equipo: "👤 Staff mode: your coupons have no usage limit.", lista: "Store coupons", elegir: "Pick a coupon to apply…", tengo: "Have a code?", aplicar: "Apply", ph: "Type your code", buscando: "Checking…", noExiste: "That code doesn't exist at this store.",
         listo: c => `Done: ${c} was saved${CTA ? " to your account" : " on this phone"}.`, sorpresa: "Surprise coupon", regalo: "Gift", conPedido: "Delivered with your order", incluido: "Included",
         envio: "Free delivery", pct: v => `${v}% off`, monto: v => `${v} off`, hasta: f => `Expires ${f}`, falta: v => `${v} to go`,
         m: { pausado: "Paused", aun_no: "Not active yet", vencido: "Expired", agotado: "All used up", solo_cuenta: "Account only: sign in or create one", ya_usado: "Already used",
@@ -1743,7 +1748,7 @@ function cajaCupones(n){
     h += op("codigo:" + c.codigo, `🏷️ <b>${esc(c.codigo)}</b> · ${esc(textoCodigo(c, en))}`, mot ? esc(mot) : c.hasta ? esc(t.hasta(fechaDia(c.hasta))) : "", !!mot && fijo || motivoCupon(c, s) === "minimo"); });
   reg.forEach(c => { h += op("regalo:" + c.codigo, `🎁 ${esc(c.descripcion)}`, esc(t.conPedido + (c.hasta ? " · " + t.hasta(fechaDia(c.hasta)) : "")), false); });
   const hay = !!h;
-  return `<div class="cupones-c"><b>${t.tit}</b>${EQUIPO ? `<p class="cup-equipo">${t.equipo}</p>` : ""}${hay ? `<div class="cup-lista">${op("", t.sin, "", false)}${h}</div>` : ""}
+  return `<div class="cupones-c"><b>${t.tit}</b>${EQUIPO ? `<p class="cup-equipo">${t.equipo}</p>${CUP_EQUIPO.length ? `<select id="cupEquipo" class="cup-sel" aria-label="${t.lista}"><option value="">${t.elegir}</option>${CUP_EQUIPO.map(c => `<option value="${esc(c.codigo)}"${CUPON && CUPON.k === "codigo" && CUPON.codigo === c.codigo ? " selected" : ""}>${esc(c.codigo)} · ${esc(textoCodigo(c, en))}${c.minimo ? ` (${esc(t.m.minimo(dinero(+c.minimo)))})` : ""}</option>`).join("")}</select>` : ""}` : ""}${hay ? `<div class="cup-lista">${op("", t.sin, "", false)}${h}</div>` : ""}
     ${CUPONES_ON ? `<details class="cup-tengo"${hay ? "" : " open"}><summary>${t.tengo}</summary><div class="cup-fila"><input id="cupInput" maxlength="20" autocapitalize="characters" autocomplete="off" placeholder="${t.ph}" aria-label="${t.tengo}"><button type="button" class="btn sec" id="cupAplicar">${t.aplicar}</button></div></details>` : ""}
     <p class="cup-msg" id="cupMsg" role="status"></p></div>`;
 }
@@ -1764,6 +1769,7 @@ document.addEventListener("change", e => {
   pedidoUI();
 });
 document.addEventListener("click", e => { if (e.target.id === "cupAplicar") aplicarCodigo($("cupInput").value); });
+document.addEventListener("change", e => { if (e.target.id === "cupEquipo" && e.target.value) aplicarCodigo(e.target.value); });
 document.addEventListener("keydown", e => { if (e.target.id === "cupInput" && e.key === "Enter") { e.preventDefault(); aplicarCodigo(e.target.value); } });
 function costoEnvio(){
   if (modo !== "domicilio" || !PEDIDOS || !ENVIO.activo) return 0;
