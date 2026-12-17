@@ -665,7 +665,7 @@ document.addEventListener("click", async e => {
   txt.dispatchEvent(new Event("change", { bubbles: true }));
   const ruta = rutaSubida(url); if (!ruta) return;
   // Espera a que el cambio quede guardado (los datos en memoria ya no traen la URL); si no se guardó, no borra nada
-  const enUso = () => JSON.stringify([plats, paquetes, tiendas]).includes(url);
+  const enUso = () => JSON.stringify([plats, paquetes, tiendas, cats]).includes(url);
   for (let i = 0; i < 30 && enUso(); i++) await new Promise(r => setTimeout(r, 250));
   if (enUso()) return;
   try { const { error } = await sb.storage.from("menu").remove([ruta]); if (error) throw error; } catch (x) { console.warn("No se borró el archivo", x); }
@@ -676,7 +676,7 @@ document.addEventListener("input", e => { const t = e.target; if (t.matches && t
 function arribaDelTeclado(t){ const vv = window.visualViewport; t.style.marginTop = vv && matchMedia("(max-width:700px)").matches ? Math.max(0, vv.offsetTop) + "px" : ""; }
 if (window.visualViewport) ["scroll", "resize"].forEach(ev => visualViewport.addEventListener(ev, () => arribaDelTeclado(document.getElementById("toast"))));
 function toast(msg, mal){ const t = document.getElementById("toast"); arribaDelTeclado(t); t.textContent = msg; t.classList.toggle("mal", !!mal); t.classList.add("ver"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("ver"), mal ? 4000 : 1600); }
-const ok = ({ error }) => { if (error) { toast("No se guardó: " + error.message, true); return false; } toast("Guardado ✓"); return true; };
+const ok = ({ error }) => { if (error) { toast(/preparacion|categorias.*foto|'foto' column/i.test(error.message) ? "Falta correr la migración 31 en Supabase." : "No se guardó: " + error.message, true); return false; } toast("Guardado ✓"); return true; };
 
 /* ---------- Sesión ---------- */
 function pantallaLogin(msg){
@@ -1315,10 +1315,12 @@ function filaPlatillo(p){
       <label>Descripción<textarea data-f="descripcion.es">${esc(p.descripcion.es || "")}</textarea></label>
       <label>Nombre en inglés<input data-f="nombre.en" value="${esc(p.nombre.en || "")}"></label>
       <label>Descripción en inglés<textarea data-f="descripcion.en">${esc(p.descripcion.en || "")}</textarea></label>
+      <label>¿Cómo se prepara? <span class="mute">(opcional, se ve en el estilo "Por grupos" al tocar el producto; un paso por renglón)</span><textarea data-f="preparacion.es" maxlength="1200" placeholder="Molemos el café al momento&#10;Extraemos un shot doble&#10;Texturizamos la leche y servimos">${esc((p.preparacion || {}).es || "")}</textarea></label>
+      <label>¿Cómo se prepara? en inglés<textarea data-f="preparacion.en" maxlength="1200">${esc((p.preparacion || {}).en || "")}</textarea></label>
       <label>Etiquetas (separadas por coma)<input data-f="etiquetas" value="${esc((p.etiquetas || []).join(", "))}" placeholder="favorito, nuevo, vegano"></label>
       ${campoFoto("Foto del producto", 'data-f="foto"', p.foto)}
       <label>Categoría<select data-f="categoria_id">${cats.map(c => `<option value="${c.id}"${c.id === p.categoria_id ? " selected" : ""}>${esc(c.nombre.es)}</option>`).join("")}</select></label>
-      ${(() => { const L = ingDe(p.id); return `<div class="ing-cfg"><b>🥬 ¿Qué lleva?</b><span class="mute">El cliente toca lo que no quiere y en el pedido sale "Sin cebolla". Si se te acaba algo, márcalo en Pedidos → Cocina.</span>
+      ${(() => { const L = ingDe(p.id); return `<div class="ing-cfg"><b>🥬 ¿Qué lleva?</b><span class="mute">El cliente toca lo que no quiere y en el pedido sale "Sin cebolla". Si se te acaba algo, márcalo en Pedidos → Cocina. En el estilo "Por grupos" también se ve en la ficha del producto.</span>
         <label>Se puede quitar (separados por coma)<input data-ing="q" maxlength="300" value="${esc(L.filter(i => !i.fijo).map(i => i.n).join(", "))}" placeholder="cebolla, jitomate, mostaza, catsup, chiles"></label>
         <label>Lleva siempre (si se acaba, el producto se agota)<input data-ing="f" maxlength="200" value="${esc(L.filter(i => i.fijo).map(i => i.n).join(", "))}" placeholder="pan, salchicha"></label></div>`; })()}
     </div></details></div>`;
@@ -1404,6 +1406,9 @@ function vistaMenu(){
         <button class="btn sec chico" data-mover="${c.id}" data-dir="-1" type="button" ${i ? "" : "disabled"} aria-label="Subir categoría">↑</button>
         <button class="btn sec chico" data-mover="${c.id}" data-dir="1" type="button" ${i < cats.length - 1 ? "" : "disabled"} aria-label="Bajar categoría">↓</button>
         <button class="btn peligro chico" data-borrar-c="${c.id}" type="button">Borrar</button></div>
+      ${(tienda.tema || {}).estilo === "grupos" ? `<details class="cat-foto"><summary>Foto del grupo <span class="mute">(opcional)</span></summary>
+        <p class="mute" style="margin:6px 0">En el estilo "Por grupos" se ve junto a la lista. Si no pones una, usamos la foto del primer producto que tenga.</p>
+        ${campoFoto("Foto del grupo", 'data-cf="foto"', c.foto)}</details>` : ""}
       ${plats.filter(p => p.categoria_id === c.id).map(filaPlatillo).join("")}
       <div style="padding-top:12px"><button class="btn sec chico" data-nuevo-p="${c.id}" type="button">+ Agregar platillo</button></div>
     </div>`).join("")}
@@ -1417,10 +1422,14 @@ function vistaMenu(){
       if (f === "precio") { const v = Number(el.value); if (!(v >= 0) || el.value === "") { toast("Escribe un precio válido", true); el.value = p.precio; return; } cambio.precio = v; }
       else if (f === "disponible") { cambio.disponible = el.checked; fp.classList.toggle("agotado", !el.checked); }
       else if (f === "etiquetas") cambio.etiquetas = el.value.split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
-      else if (f.includes(".")) { const [k, l] = f.split("."); if (k === "nombre" && l === "es" && !el.value.trim()) { toast("El nombre no puede ir vacío", true); el.value = p.nombre.es; return; } cambio[k] = { ...p[k], [l]: el.value.trim() }; }
+      else if (f.includes(".")) { const [k, l] = f.split("."); if (k === "nombre" && l === "es" && !el.value.trim()) { toast("El nombre no puede ir vacío", true); el.value = p.nombre.es; return; } cambio[k] = { ...(p[k] || {}), [l]: el.value.trim() }; }
       else cambio[f] = el.value.trim() || null;
       const r = await sb.from("platillos").update(cambio).eq("id", p.id).select().single();
       if (ok(r)) { Object.assign(p, r.data); if (f === "categoria_id") vistaMenu(); }
+    } else if (cf === "foto") {
+      const c = cats.find(x => x.id === el.closest("[data-c]").dataset.c);
+      const r = await sb.from("categorias").update({ foto: el.value.trim() || null }).eq("id", c.id).select().single();
+      if (ok(r)) Object.assign(c, r.data);
     } else if (cf) {
       const c = cats.find(x => x.id === el.closest("[data-c]").dataset.c);
       if (!el.value.trim()) { toast("El nombre no puede ir vacío", true); el.value = c.nombre.es; return; }

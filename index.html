@@ -515,6 +515,53 @@ body.estilo-carta .item p{font-style:italic;-webkit-line-clamp:3}
 body.estilo-carta .mas{height:36px;min-width:36px;padding:0 12px;font-size:14px}
 body.estilo-carta .paso button{width:34px;height:34px}
 
+/* Por grupos: títulos grandes por grupo y solo nombres; al tocar un nombre se abre su ficha */
+.g-sec{display:grid;gap:18px;padding:6px 0 10px}
+.g-cab{display:flex;align-items:baseline;gap:10px;border-bottom:3px solid var(--ink);padding-bottom:8px}
+.g-cab .g-num{font:700 13px/1 var(--f-txt,Figtree),sans-serif;color:var(--mango);letter-spacing:.08em;flex:none}
+section.cat .g-cab h2{margin:0;font-weight:800;text-transform:uppercase;letter-spacing:-.01em;font-size:calc(34px*var(--esc-tit,1));color:var(--ink);line-height:1}
+.g-cuerpo{display:grid;gap:18px}
+.g-lista{list-style:none;margin:0;padding:0;display:grid}
+.g-nom{width:100%;border:0;background:none;padding:9px 2px;display:flex;align-items:baseline;gap:8px;text-align:left;border-bottom:1px solid var(--line);color:var(--ink)}
+.g-lista li:last-child .g-nom{border-bottom:0}
+.g-nom b{font:700 calc(21px*var(--esc-txt,1))/1.2 var(--f-txt,Figtree),sans-serif;letter-spacing:-.01em}
+.g-nom .g-pre{font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap}
+.g-nom .g-pre s{opacity:.7;margin-right:4px}
+.g-nom .g-pre.rebaja{color:#b3362b}
+.g-nom .g-mas{margin-left:auto;flex:none;align-self:center;display:flex;align-items:center;gap:6px;color:var(--mute);font-size:20px;line-height:1}
+.g-nom .g-mas i{font-style:normal;font-size:12px;font-weight:700;background:var(--top);color:#fff;border-radius:99px;min-width:22px;height:22px;display:grid;place-items:center;padding:0 6px}
+.g-nom .g-tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--top);background:color-mix(in srgb,var(--top) 12%,transparent);border-radius:99px;padding:2px 8px;align-self:center;white-space:nowrap}
+.g-nom .g-agot{font-size:12px;color:#b45309;font-weight:600}
+.g-nom:hover b,.g-nom:focus-visible b{text-decoration:underline;text-decoration-color:var(--mango);text-underline-offset:4px;text-decoration-thickness:2px}
+.g-foto{border:0;padding:0;background:var(--soft);border-radius:20px;overflow:hidden;aspect-ratio:4/3;width:100%}
+.g-foto img{width:100%;height:100%;object-fit:cover}
+@media(min-width:760px){.g-cuerpo{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start;gap:32px}
+  .g-sec.par .g-foto{order:-1}
+  .g-foto{position:sticky;top:150px;aspect-ratio:1/1}}
+body.estilo-grupos section.cat{margin-bottom:34px}
+
+/* Ficha del producto (al tocar el nombre en el estilo Por grupos) */
+.hoja.ficha{padding:0;overflow-x:hidden}
+.ficha-foto{position:relative;background:var(--soft);aspect-ratio:4/3;max-height:46vh;width:100%;overflow:hidden;border:0;padding:0;display:block}
+.ficha-foto img,.ficha-foto svg,.ficha-foto .collage{width:100%;height:100%;object-fit:cover}
+.ficha-foto.sin{aspect-ratio:auto;height:64px;background:none}
+.ficha .cerrar{position:sticky;top:12px;display:block;margin:12px 12px -56px auto;z-index:2;background:rgba(255,255,255,.92);box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.ficha-cuerpo{padding:18px max(4vw,18px) 6px;display:grid;gap:12px}
+.ficha-cuerpo h2{font-size:calc(28px*var(--esc-tit,1));font-weight:800;text-transform:uppercase;letter-spacing:-.01em;margin:0;padding-right:40px}
+.ficha-precio{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-weight:700;font-size:18px;color:var(--top)}
+.ficha-precio small{font-weight:600;font-size:14px;color:var(--mute)}
+.ficha-desc{margin:0;color:var(--ink);font-size:16px;line-height:1.5}
+.ficha-bloque{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.ficha-bloque h3{font:800 12px/1 var(--f-txt,Figtree),sans-serif;text-transform:uppercase;letter-spacing:.12em;color:var(--mango);margin:0}
+.ficha-bloque p{margin:0;color:var(--ink);font-size:15px;line-height:1.55;white-space:pre-line}
+.ficha-bloque ol{margin:0;padding-left:22px;display:grid;gap:4px;font-size:15px;line-height:1.5}
+.ficha-ings{display:flex;flex-wrap:wrap;gap:6px}
+.ficha-ings span{background:var(--soft);border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:14px;font-weight:600}
+.ficha-ings span.sin{text-decoration:line-through;color:var(--mute)}
+.ficha-pie{position:sticky;bottom:0;background:var(--papel);padding:12px max(4vw,18px) max(14px,env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;gap:10px;align-items:center}
+.ficha-pie .btn{flex:1}
+.ficha-pie .paso{flex:none}
+
 /* ---------- Datos para pagar (transferencia / link de pago) ---------- */
 .pago-datos{border:1px solid var(--line);background:#fff;border-radius:16px;padding:14px 16px;margin:4px 0 12px;display:grid;gap:8px}
 .pago-datos h4{margin:0;font-size:15px;color:var(--top)}
@@ -584,6 +631,20 @@ body.estilo-carta .paso button{width:34px;height:34px}
     <button class="btn pri" id="pAgregar" type="button"></button>
     <p class="falta" id="pFalta" hidden></p>
   </div>
+</div>
+
+<!-- Ficha del producto (estilo Por grupos): foto, qué lleva y cómo se prepara -->
+<div class="hoja ficha" id="ficha" role="dialog" aria-modal="true" aria-labelledby="fichaTit">
+  <button class="cerrar" id="fichaCerrar" type="button" aria-label="Cerrar">×</button>
+  <button class="ficha-foto" id="fichaFoto" type="button"></button>
+  <div class="ficha-cuerpo">
+    <h2 id="fichaTit"></h2>
+    <div class="ficha-precio" id="fichaPrecio"></div>
+    <div id="fichaTags"></div>
+    <p class="ficha-desc" id="fichaDesc"></p>
+    <div id="fichaMas"></div>
+  </div>
+  <div class="ficha-pie" id="fichaPie"></div>
 </div>
 
 <!-- Pedido -->
@@ -1081,6 +1142,7 @@ function menu(){
   const t = T[lang], b = q.trim().toLowerCase();
   const cats = M.categorias.map(c => ({...c, ps: c.platillos.filter(p => !b || (tx(p.nombre)+" "+tx(p.desc)).toLowerCase().includes(b))})).filter(c => c.ps.length);
   $("chips").innerHTML = cats.map((c,i) => `<button class="chip${i?"":" on"}" type="button" data-ir="${esc(c.id)}">${esc(tx(c.nombre))}</button>`).join("");
+  if (document.body.classList.contains("estilo-grupos")) { $("menu").innerHTML = cats.length ? menuGrupos(cats) : `<p class="vacio">${b ? t.nada : (lang === "en" ? "The menu is coming soon." : "Muy pronto verás aquí nuestro menú.")}</p>`; espia(); return; }
   $("menu").innerHTML = cats.length ? cats.map(c => `<section class="cat" id="cat-${esc(c.id)}" data-cat="${esc(c.id)}"><h2>${esc(tx(c.nombre))}</h2><div class="lista">${c.ps.map(p => `
     <article class="item">
       <button class="foto" type="button" data-lupa="${esc(p.id)}" aria-label="${t.verFoto}: ${esc(tx(p.nombre))}">${imagen(p)}${p.foto ? '<span class="lupa" aria-hidden="true">⤢</span>' : ""}</button>
@@ -1092,7 +1154,71 @@ function menu(){
     </article>`).join("")}</div></section>`).join("") : `<p class="vacio">${b ? t.nada : (lang === "en" ? "The menu is coming soon." : "Muy pronto verás aquí nuestro menú.")}</p>`;
   espia();
 }
-function refrescarControles(){ document.querySelectorAll("[data-ctl]").forEach(el => el.innerHTML = control(todos[el.dataset.ctl])); }
+function refrescarControles(){
+  document.querySelectorAll("[data-ctl]").forEach(el => el.innerHTML = control(todos[el.dataset.ctl]));
+  document.querySelectorAll("[data-gcuantos]").forEach(el => { const n = cuantosDe(el.dataset.gcuantos); el.innerHTML = n ? `<i>${n}</i>›` : "›"; });
+  if (FICHA && $("ficha").classList.contains("ver")) fichaPie();
+}
+
+/* ---------- Estilo "Por grupos": título grande por grupo, solo nombres y una foto del grupo ---------- */
+// Al tocar un nombre se abre su ficha: foto, descripción, qué lleva y cómo se prepara (lo que la tienda haya llenado).
+function menuGrupos(cats){
+  const en = lang === "en";
+  return cats.map((c, i) => {
+    const fotoP = c.ps.find(p => p.foto && !p.collage), foto = c.foto || (fotoP && fotoP.foto);
+    const fotoPid = !c.foto && fotoP ? fotoP.id : "";
+    return `<section class="cat" id="cat-${esc(c.id)}" data-cat="${esc(c.id)}"><div class="g-sec${i % 2 ? " par" : ""}">
+      <div class="g-cab"><span class="g-num">${String(i + 1).padStart(2, "0")}</span><h2>${esc(tx(c.nombre))}</h2></div>
+      <div class="g-cuerpo"><ul class="g-lista">${c.ps.map(p => {
+        const a = antesDe(p), n = cuantosDe(p.id), desde = (p.grupos || []).some(g => !g.sin && g.min > 0 && g.opciones.some(o => Number(o.precio) > 0));
+        const tag = p.paquete ? t0("paquete") : p.oferta != null ? t0("oferta") : (p.etiquetas || [])[0] || "";
+        return `<li><button class="g-nom" type="button" data-ficha="${esc(p.id)}" aria-label="${esc(tx(p.nombre))}, ${dinero(precioDe(p))}. ${en ? "See details" : "Ver detalles"}">
+          <b>${esc(tx(p.nombre))}</b><span class="g-pre${a ? " rebaja" : ""}">${a ? `<s>${dinero(a)}</s>` : ""}${desde ? (en ? "from " : "desde ") : ""}${dinero(precioDe(p))}</span>
+          ${tag ? `<span class="g-tag">${esc(tag)}</span>` : ""}${(p.sinHoy || []).length ? `<span class="g-agot">⚠️</span>` : ""}
+          <span class="g-mas" data-gcuantos="${esc(p.id)}" aria-hidden="true">${n ? `<i>${n}</i>` : ""}›</span></button></li>`; }).join("")}</ul>
+        ${foto ? `<button class="g-foto" type="button" ${fotoPid ? `data-ficha="${esc(fotoPid)}"` : ""} aria-label="${esc(tx(c.nombre))}" ${fotoPid ? "" : 'tabindex="-1"'}><img src="${esc(foto)}" alt="" loading="lazy"></button>` : ""}</div>
+    </div></section>`; }).join("");
+}
+const t0 = k => { const v = T[lang][k]; return typeof v === "string" ? v : k; };
+let FICHA = null;
+function abrirFicha(pid){
+  const p = todos[pid]; if (!p) return; FICHA = p;
+  const en = lang === "en", t = T[lang];
+  const ff = $("fichaFoto"); ff.classList.toggle("sin", !p.foto && !p.collage);
+  ff.innerHTML = p.foto || p.collage ? imagen(p, false) : ""; ff.disabled = !p.foto; ff.setAttribute("aria-label", t.verFoto + ": " + tx(p.nombre));
+  $("fichaTit").textContent = tx(p.nombre);
+  const a = antesDe(p);
+  $("fichaPrecio").innerHTML = `${a ? `<small><s>${dinero(a)}</s></small>` : ""}<span>${dinero(precioDe(p))}</span>${estrellasP(p.id)}${(p.oferta != null && p.oferta_hasta) || (p.paquete && p.hasta) ? `<small>${t.hasta(fechaCorta(p.oferta_hasta || p.hasta))}</small>` : ""}`;
+  const tg = [...(p.paquete ? [`<span class="tag paquete">${t.paquete}</span>`] : []), ...(p.oferta != null ? [`<span class="tag oferta">${t.oferta} −${Math.round(100 - 100 * p.oferta / p.precio)}%</span>`] : []), ...(p.etiquetas || []).map(g => `<span class="tag ${esc(g)}">${esc(g.charAt(0).toUpperCase() + g.slice(1))}</span>`)];
+  $("fichaTags").innerHTML = tg.length ? `<div class="tags">${tg.join("")}</div>` : "";
+  $("fichaDesc").textContent = tx(p.desc); $("fichaDesc").hidden = !tx(p.desc);
+  const bloques = [];
+  if (p.paquete) bloques.push([en ? "Includes" : "Incluye", `<ul class="incluye">${p.items.map(i => `<li>${i.cantidad} × ${esc(tx(i.nombre))}</li>`).join("")}</ul>`]);
+  if ((p.lleva || []).length || (p.sinHoy || []).length)
+    bloques.push([en ? "What's in it" : "¿Qué lleva?", `<div class="ficha-ings">${(p.lleva || []).map(n => `<span>${esc(n)}</span>`).join("")}${(p.sinHoy || []).map(n => `<span class="sin" title="${en ? "Not available today" : "Hoy no hay"}">${esc(n)}</span>`).join("")}</div>${(p.sinHoy || []).length ? `<p class="sin-hoy" style="color:#b45309;font-weight:600;font-size:14px">⚠️ ${en ? "Today without" : "Hoy va sin"} ${esc(p.sinHoy.join(", ").toLowerCase())}</p>` : ""}`]);
+  const prep = tx(p.prep).trim();
+  if (prep) { const pasos = prep.split(/\n+/).map(x => x.replace(/^\s*(\d+[.)-]|[-•*])\s*/, "").trim()).filter(Boolean);
+    bloques.push([en ? "How it's made" : "¿Cómo se prepara?", pasos.length > 1 ? `<ol>${pasos.map(x => `<li>${esc(x)}</li>`).join("")}</ol>` : `<p>${esc(prep)}</p>`]); }
+  const gs = (p.grupos || []).filter(g => !g.sin && !g.pieza);
+  if (gs.length) bloques.push([en ? "You can choose" : "Puedes elegir", `<div class="ficha-ings">${gs.map(g => `<span>${esc(etiquetaGrupo(tx(g.nombre)))}</span>`).join("")}</div>`]);
+  const hz = HECHOS_ON && window.MASCOTA ? MASCOTA.productosHechos(TI.historia, id => PRODS[id], lang).find(x => String(x.pid) === String(pid)) : null;
+  $("fichaMas").innerHTML = bloques.map(([h, c]) => `<div class="ficha-bloque"><h3>${h}</h3>${c}</div>`).join("")
+    + (hz ? `<button type="button" class="hz-prod" id="hzFicha">🔍 ${en ? "What's inside?" : "¿De qué está hecho?"}</button>` : "") + resenasHTML(p.id);
+  if (hz) $("hzFicha").onclick = () => MASCOTA.abrirHistoria(ctxMascota(), { hechos: true, pid });
+  fichaPie();
+  $("ficha").scrollTop = 0;
+  mostrar("ficha", true);
+}
+function fichaPie(){
+  const p = FICHA, t = T[lang], en = lang === "en", n = cuantosDe(p.id), nom = esc(tx(p.nombre));
+  if ((p.grupos || []).length) $("fichaPie").innerHTML = `<button class="btn pri" type="button" id="fichaElegir">${n ? `<span class="cuantos">${n}</span>` : ""}${t.elegir} · ${dinero(precioDe(p))}</button>`;
+  else if (n) $("fichaPie").innerHTML = `<div class="paso"><button type="button" data-menos="${esc(p.id)}" aria-label="${t.quitar} ${nom}">−</button><b>${n}</b><button type="button" data-mas="${esc(p.id)}" aria-label="${t.agregar} ${nom}">+</button></div><button class="btn sec" type="button" id="fichaListo">${en ? "Keep browsing" : "Seguir viendo"}</button>`;
+  else $("fichaPie").innerHTML = `<button class="btn pri" type="button" data-mas="${esc(p.id)}">${t.agregar} · ${dinero(precioDe(p))}</button>`;
+  const el = $("fichaElegir"); if (el) el.onclick = () => { mostrar("ficha", false); abrirProducto(p.id); };
+  const li = $("fichaListo"); if (li) li.onclick = () => mostrar("ficha", false);
+}
+$("fichaCerrar").onclick = () => mostrar("ficha", false);
+$("fichaFoto").onclick = () => { if (FICHA && FICHA.foto) lupa(FICHA.id, true); };
 
 /* ---------- Personalizar producto (grupos tipo acordeón) ---------- */
 // Los paquetes personalizables van paso a paso: una pieza por pantalla, con barra de avance y resumen al final.
@@ -2200,8 +2326,8 @@ function mostrar(id, si){
 function abrir(si){ if (si) { formEntrega(); $("eError").textContent = ""; } mostrar("hoja", si); }
 $("flota").onclick = () => abrir(true);
 $("cerrar").onclick = () => abrir(false);
-$("velo").addEventListener("click", () => { mostrar("hoja", false); mostrar("prod", false); });
-document.addEventListener("keydown", e => { if (e.key === "Escape") { cerrarLupa(); mostrar("hoja", false); mostrar("prod", false); } });
+$("velo").addEventListener("click", () => { mostrar("hoja", false); mostrar("prod", false); mostrar("ficha", false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { if ($("lupa").classList.contains("ver")) return cerrarLupa(); mostrar("hoja", false); mostrar("prod", false); mostrar("ficha", false); } });
 
 let obs, saltando = 0;
 function marcarChip(id){
@@ -2225,13 +2351,14 @@ function espia(){
 }
 
 document.addEventListener("click", e => {
-  const m = e.target.closest("[data-mas]"), l = e.target.closest("[data-menos]"), el = e.target.closest("[data-elegir]"), lu = e.target.closest("[data-lupa]"), ir = e.target.closest("[data-ir]"), lg = e.target.closest("[data-l]");
+  const m = e.target.closest("[data-mas]"), l = e.target.closest("[data-menos]"), el = e.target.closest("[data-elegir]"), lu = e.target.closest("[data-lupa]"), ir = e.target.closest("[data-ir]"), lg = e.target.closest("[data-l]"), fi = e.target.closest("[data-ficha]");
   if (m) agregarLinea(m.dataset.mas, [], 1);
   else if (l) { const i = pedido.findIndex(x => x.pid === l.dataset.menos && !x.sel.length); if (i >= 0) { pedido[i].cant--; if (!pedido[i].cant) pedido.splice(i, 1); refrescarControles(); pedidoUI(); } }
   else if (el) abrirProducto(el.dataset.elegir);
   else if (lu) lupa(lu.dataset.lupa);
+  else if (fi) abrirFicha(fi.dataset.ficha);
   else if (ir) irA(ir.dataset.ir);
-  else if (lg){ lang = lg.dataset.l; store.set(clave+"-lang", lang); portada(); menu(); pedidoUI(); miPedido(); if ($("hoja").classList.contains("ver")) formEntrega(); if (P && $("prod").classList.contains("ver")) abrirProducto(P.p.id); pintaCtaTop(); }
+  else if (lg){ lang = lg.dataset.l; store.set(clave+"-lang", lang); portada(); menu(); pedidoUI(); miPedido(); if ($("hoja").classList.contains("ver")) formEntrega(); if (P && $("prod").classList.contains("ver")) abrirProducto(P.p.id); if (FICHA && $("ficha").classList.contains("ver")) abrirFicha(FICHA.id); pintaCtaTop(); }
 });
 $("buscar").oninput = e => { q = e.target.value; menu(); };
 
@@ -2480,6 +2607,7 @@ const PG = (() => {
   const L = {
     es: { hola: "¿Es tu primera vez aquí?", holaTxt: "Te ayudo a hacer tu pedido en 3 pasos. Es muy fácil.", si: "Sí, ayúdame", no: "No, gracias",
       p1: a => `Busca lo que se te antoje y toca <b>${a}</b>. Si tiene opciones, te las pregunto una por una.`,
+      p1g: a => `Toca el nombre de lo que se te antoje para ver su foto y detalles, y luego <b>${a}</b>.`,
       p2: v => `¡Muy bien! Ya está en tu pedido 🎉 Puedes agregar más cosas. Cuando termines, toca <b>${v}</b> abajo.`,
       p3: b => `Elige cómo lo quieres recibir, escribe tus datos y al final toca <b>${b}</b>.`,
       p3wa: "Se abrirá WhatsApp con tu pedido ya escrito: solo presiona enviar ➤ y la tienda te confirma.",
@@ -2488,6 +2616,7 @@ const PG = (() => {
       como: "❓ ¿Cómo hago mi pedido?" },
     en: { hola: "First time here?", holaTxt: "I'll help you place your order in 3 steps. It's easy.", si: "Yes, help me", no: "No, thanks",
       p1: a => `Find something you like and tap <b>${a}</b>. If it has options, I'll ask you one at a time.`,
+      p1g: a => `Tap the name of something you like to see its photo and details, then tap <b>${a}</b>.`,
       p2: v => `Great! It's in your order 🎉 You can add more. When you're done, tap <b>${v}</b> below.`,
       p3: b => `Choose how you want to get it, fill in your details and tap <b>${b}</b> at the end.`,
       p3wa: "WhatsApp will open with your order already written: just press send ➤ and the shop will confirm.",
@@ -2517,7 +2646,7 @@ const PG = (() => {
     const x = typeof sel === "string" ? document.querySelector(sel) : sel;
     if (x) { x.classList.add("pg-pulso"); pulso = x; }
   }
-  const primerAgregar = () => [...document.querySelectorAll("#menu [data-ctl] button")].find(b => { const r = b.getBoundingClientRect(); return r.bottom > 60 && r.top < innerHeight - 150; }) || document.querySelector("#menu [data-ctl] button");
+  const primerAgregar = () => [...document.querySelectorAll("#menu [data-ctl] button, #menu .g-nom")].find(b => { const r = b.getBoundingClientRect(); return r.bottom > 60 && r.top < innerHeight - 150; }) || document.querySelector("#menu [data-ctl] button, #menu .g-nom");
   function pintar(){
     const t = Lx(), T0 = T[lang]; caja();
     document.body.classList.toggle("pg-on", paso > 0);
@@ -2533,7 +2662,7 @@ const PG = (() => {
       el.innerHTML = `${cara()}<div><b>${t.hola}</b><p>${t.holaTxt}</p><div class="pg-bot"><button type="button" class="btn pri" data-pg="si">${t.si}</button><button type="button" class="btn sec" data-pg="no">${t.no}</button></div></div>`;
     } else {
       el.className = "pg";
-      el.innerHTML = `${cara()}<div><small>${t.paso(paso, 3)}</small><p>${paso === 1 ? t.p1(esc(T0.agregar)) : t.p2(esc(T0.ver))}</p></div><button type="button" class="pg-x" data-pg="x" aria-label="${t.salir}">×</button>`;
+      el.innerHTML = `${cara()}<div><small>${t.paso(paso, 3)}</small><p>${paso === 1 ? (document.body.classList.contains("estilo-grupos") ? t.p1g : t.p1)(esc(T0.agregar)) : t.p2(esc(T0.ver))}</p></div><button type="button" class="pg-x" data-pg="x" aria-label="${t.salir}">×</button>`;
       marcar(paso === 1 ? primerAgregar() : "#flota");
       if (paso === 1 && pulso) { const r = pulso.getBoundingClientRect(); if (r.bottom > innerHeight - 190 || r.top < 70) pulso.scrollIntoView({ block: "center", behavior: "smooth" }); }
     }
@@ -2545,7 +2674,7 @@ const PG = (() => {
     const hojaAbierta = $("hoja").classList.contains("ver"), n = cuentas().n;
     const nuevoPaso = hojaAbierta && n ? 3 : n ? 2 : 1;
     // Mientras eligen opciones (o ven una foto) la ayuda se hace a un lado
-    const tapado = $("prod").classList.contains("ver") || $("lupa").classList.contains("ver") || !!document.querySelector(".ubi-velo.ver,.cerrado-modal.ver,.ok-fondo,.msc-velo");
+    const tapado = $("prod").classList.contains("ver") || $("ficha").classList.contains("ver") || $("lupa").classList.contains("ver") || !!document.querySelector(".ubi-velo.ver,.cerrado-modal.ver,.ok-fondo,.msc-velo");
     if (nuevoPaso !== paso) { paso = nuevoPaso; pintar(); }
     if (el && paso !== 3) el.hidden = tapado;
   }
@@ -2584,7 +2713,7 @@ ev("visita", null, null, MESA ? { mesa: +MESA } : null);
 if (MESA && !VISTA) { const c = document.createElement("div"); c.className = "mesa-chip"; c.textContent = "🪑 " + (lang === "en" ? "Table " : "Mesa ") + MESA; document.body.appendChild(c); }
 if (VISTA) window.addEventListener("message", e => {
   if (e.origin !== location.origin || !e.data || e.data.tipo !== "tema") return;
-  TI.tema = e.data.tema; API.tema(TI); portada();
+  TI.tema = e.data.tema; API.tema(TI); portada(); menu();
 });
 const insignia = () => document.body.classList.toggle("con-insignia", !!document.querySelector('#nl-badge-frame, iframe[id^="nl-badge"], [id^="netlify-badge"]'));
 insignia(); const obsI = new MutationObserver(insignia); obsI.observe(document.body, { childList: true }); obsI.observe(document.documentElement, { childList: true }); setTimeout(insignia, 1500); setTimeout(insignia, 4000);
