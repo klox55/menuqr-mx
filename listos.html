@@ -61,7 +61,7 @@ function campana(){
 }
 $("sonido").onclick = () => { sonar = !sonar; $("sonido").textContent = sonar ? "🔔 Sonido activo" : "🔕 Activar sonido"; campana(); };
 $("grande").onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {}); };
-const ficha = (p, nuevo) => `<div class="n${nuevo ? " nuevo" : ""}"><b>#${esc(p.id)}</b>${p.nombre ? `<span>${esc(p.nombre)}</span>` : ""}</div>`;
+const ficha = (p, nuevo) => `<div class="n${nuevo ? " nuevo" : ""}"><b>#${esc(p.numero ?? p.id)}</b>${p.nombre ? `<span>${esc(p.nombre)}</span>` : ""}</div>`;
 function aviso(html){ $("aviso").innerHTML = html; $("aviso").hidden = false; $("app").hidden = $("pie").hidden = true; }
 async function cargar(){
   let d;

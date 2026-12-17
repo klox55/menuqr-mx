@@ -34,6 +34,8 @@ Pensado para puestos de hotdogs, hamburguesas y comida rápida de noche, pero si
 - Registro: "Mismo horario todos los días" u "Horario distinto por día".
 - Casilla "Mostrar el menú también en inglés" en el registro y en Mi tienda. Apagada: todo en español, sin botón ES/EN y sin campos en inglés.
 - Requiere la migración 34 en Supabase (visitas por celular y búsqueda por nombre).
+- Cada tienda tiene su propio número de pedido (#1, #2, #3…). Los pedidos de antes se numeraron por fecha. Se ve en el panel, Cocina, la comanda, el seguimiento del cliente, el repartidor, la pantalla de pedidos listos, Mis pedidos, los mensajes y las notificaciones. Buscar "#12" encuentra el pedido 12 de tu tienda. Los links de seguimiento no cambian.
+- Requiere la migración 35 en Supabase y volver a publicar la función avisar-pedido.
 - Mi tienda más corta: cada sección (Datos del negocio, Formas de pago, Ubicación…) se abre tocando su título, una a la vez.
 - Opciones más cortas: cada grupo (Sabor, Tipo de leche…) es una tarjeta que se abre y cierra con su resumen; solo uno abierto a la vez; cada opción en un renglón (nombre, precio, Hay y ⋯ para lo demás); los productos se eligen con "Elegir productos", con buscador, por categoría y "Marcar todos"; buscador de grupos cuando hay más de 4.
 - Tomar pedido en el panel (Pedidos → ➕ Tomar pedido): el mesero o la caja arma el pedido de quien no usa celular o no tiene internet (para llevar, mesa o domicilio, con opciones y "Sin…"). Entra ya aceptado a Cocina, comanda y corte de ventas, sin mandar aviso push.

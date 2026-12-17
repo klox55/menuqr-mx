@@ -36,14 +36,14 @@ window.MisPedidos = (() => {
       deCuenta = true;
       r.forEach(p => {
         const a = porCod.get(p.codigo) || { local: false };
-        porCod.set(p.codigo, Object.assign(a, { c: p.codigo, id: p.id, slug: p.slug, tienda: p.tienda, total: p.total, fecha: new Date(p.creado).getTime(), estado: p.estado, cuenta: true }));
+        porCod.set(p.codigo, Object.assign(a, { c: p.codigo, id: p.numero ?? p.id, slug: p.slug, tienda: p.tienda, total: p.total, fecha: new Date(p.creado).getTime(), estado: p.estado, cuenta: true }));
       });
     }).catch(() => {}));
     if (cods.length) tareas.push(API.rpc("pedidos_estado", { p_codigos: cods }).then(r => {
       (r || []).forEach(p => {
         const a = porCod.get(p.codigo); if (!a) return;
-        Object.assign(a, { id: p.id, slug: p.slug, tienda: p.tienda, total: p.total, fecha: new Date(p.creado).getTime(), estado: p.estado });
-        guardar({ c: p.codigo, id: p.id, slug: p.slug, tienda: p.tienda, total: p.total, estado: p.estado });   // número y estado para el botón flotante
+        Object.assign(a, { id: p.numero ?? p.id, slug: p.slug, tienda: p.tienda, total: p.total, fecha: new Date(p.creado).getTime(), estado: p.estado });
+        guardar({ c: p.codigo, id: p.numero ?? p.id, slug: p.slug, tienda: p.tienda, total: p.total, estado: p.estado });   // número y estado para el botón flotante
       });
     }).catch(() => {}));   // sin la migración 23 la lista sale igual, solo sin el estado
     await Promise.all(tareas);

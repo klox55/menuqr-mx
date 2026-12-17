@@ -69,24 +69,24 @@ async function armarAviso(tipo: string, tiendaId: string, pedidoId: number | nul
     return { tipo, titulo: "🔔 ¡Listo! Así te avisaremos", texto: `Cuando llegue un pedido a ${t.nombre} verás un aviso como este, aunque el panel esté cerrado.`, url, tag: "prueba-" + tiendaId };
   }
   const { data: p } = await admin.from("pedidos")
-    .select("id, tienda_id, modo, mesa, total, cliente_nombre, piezas, creado")
+    .select("*")
     .eq("id", pedidoId).maybeSingle();
   if (!p || p.tienda_id !== tiendaId) return null;
-  const quien = p.cliente_nombre || "Un cliente";
+  const quien = p.cliente_nombre || "Un cliente", num = p.numero ?? p.id;   // número de la tienda (migración 35)
   if (tipo === "pedido") {
     // Evita avisos repetidos de pedidos viejos
     if (Date.now() - new Date(p.creado).getTime() > 15 * 60 * 1000) return null;
     const modo = p.modo === "mesa" && p.mesa ? `🍽️ Mesa ${p.mesa}` : MODO[p.modo] || "";
-    return { tipo, titulo: `🛒 Pedido nuevo · ${t.nombre}`, texto: [quien, modo, dinero(p.total)].filter(Boolean).join(" · "), url, tag: `pedido-${p.id}` };
+    return { tipo, titulo: `🛒 Pedido nuevo · ${t.nombre}`, texto: [`#${num}`, quien, modo, dinero(p.total)].filter(Boolean).join(" · "), url, tag: `pedido-${p.id}` };
   }
   if (tipo === "mensaje") {
     const { data: m } = await admin.from("pedido_mensajes").select("texto").eq("pedido_id", p.id).eq("de", "cliente")
       .order("creado", { ascending: false }).limit(1).maybeSingle();
     const txt = String(m?.texto || "").slice(0, 140);
-    return { tipo, titulo: `💬 ${quien} te escribió · pedido ${p.id}`, texto: txt || "Ábrelo en tu panel → Pedidos", url, tag: `mensaje-${p.id}` };
+    return { tipo, titulo: `💬 ${quien} te escribió · pedido #${num}`, texto: txt || "Ábrelo en tu panel → Pedidos", url, tag: `mensaje-${p.id}` };
   }
   if (tipo === "pago") {
-    return { tipo, titulo: `💳 Comprobante de pago · pedido ${p.id}`, texto: `${quien} mandó su comprobante${p.total != null ? " de " + dinero(p.total) : ""}. Revísalo en Pedidos.`, url, tag: `pago-${p.id}` };
+    return { tipo, titulo: `💳 Comprobante de pago · pedido #${num}`, texto: `${quien} mandó su comprobante${p.total != null ? " de " + dinero(p.total) : ""}. Revísalo en Pedidos.`, url, tag: `pago-${p.id}` };
   }
   return null;
 }
@@ -103,7 +103,7 @@ const ESTADOS: Record<string, [string, string, string]> = {
 };
 async function avisoCliente(tiendaId: string, pedidoId: number): Promise<Aviso | null> {
   const [{ data: p }, { data: t }] = await Promise.all([
-    admin.from("pedidos").select("id, tienda_id, estado, modo, codigo").eq("id", pedidoId).maybeSingle(),
+    admin.from("pedidos").select("*").eq("id", pedidoId).maybeSingle(),
     admin.from("tiendas").select("nombre, pedido_config").eq("id", tiendaId).maybeSingle(),
   ]);
   if (!p || !t || p.tienda_id !== tiendaId || !p.codigo) return null;
@@ -113,7 +113,7 @@ async function avisoCliente(tiendaId: string, pedidoId: number): Promise<Aviso |
   const base = ESTADOS[p.estado] || (extra ? [extra.emoji || "📌", extra.nombre || "Tu pedido avanzó", "Tu pedido va avanzando."] : ["📌", "Tu pedido avanzó", "Toca para ver cómo va."]);
   const nombre = String(propio.nombre || "").trim() || (p.estado === "listo" && p.modo === "domicilio" ? "Tu pedido está listo" : p.estado === "entregado" && p.modo === "mesa" ? "Servido" : base[1]);
   const texto = String(propio.texto || "").trim() || (p.estado === "listo" && p.modo === "mesa" ? "En un momento te lo llevan." : base[2]);
-  return { tipo: "estado", titulo: `${base[0]} ${nombre} · pedido #${p.id}`, texto: `${t.nombre}: ${texto}`.slice(0, 180), url: `/pedido?c=${p.codigo}`, tag: `cliente-${p.id}` };
+  return { tipo: "estado", titulo: `${base[0]} ${nombre} · pedido #${p.numero ?? p.id}`, texto: `${t.nombre}: ${texto}`.slice(0, 180), url: `/pedido?c=${p.codigo}`, tag: `cliente-${p.id}` };
 }
 async function enviarCliente(pedidoId: number, aviso: Aviso) {
   const { data: subs } = await admin.from("push_clientes").select("id, endpoint, p256dh, auth").eq("pedido_id", pedidoId);

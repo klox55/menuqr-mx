@@ -2335,7 +2335,7 @@ function registrarPedido(){
   const pr = manda(datosP)
     // Por WhatsApp el pedido ya salió: si el cupón ya no sirve, igual se guarda (sin cupón) para que la tienda lo vea en su panel
     .then(r => r && r.error && !DIRECTO ? manda({ ...datosP, cupon: null }) : r)
-    .then(r => { if (r && r.codigo) { listo(); recordarPedido(r.codigo, s + ce + pm, r.id); PROG.on = false; PROG.v = ""; PROPINA = 0; if (prem) usarPremioEn(prem, r.codigo); if (cup) cuponUsado(); } return r || null; })
+    .then(r => { if (r && r.codigo) { listo(); recordarPedido(r.codigo, s + ce + pm, r.numero ?? r.id); PROG.on = false; PROG.v = ""; PROPINA = 0; if (prem) usarPremioEn(prem, r.codigo); if (cup) cuponUsado(); } return r || null; })
     .catch(e => { if (!DIRECTO && /registrar_pedido2|Could not find|404/.test(e.message)) viejo(); return null; });
   setTimeout(() => { CODIGO = nuevoCodigo(); pedidoUI(); }, DIRECTO ? 0 : 1500);   // el siguiente pedido lleva otro código
   return pr;
@@ -2407,7 +2407,7 @@ function confirmarPedido(r){
   d.className = "ok-fondo";
   d.innerHTML = `<div class="ok-hoja" role="dialog" aria-modal="true" aria-labelledby="okTit"><span class="ok-ico" aria-hidden="true">🎉</span>
     <h2 id="okTit">${en ? "Order placed!" : "¡Pedido realizado!"}</h2>
-    <p>${en ? esc(N.nombre) + " received your order <b>#" + r.id + "</b>." : esc(N.nombre) + " ya recibió tu pedido <b>#" + r.id + "</b>."}</p>
+    <p>${en ? esc(N.nombre) + " received your order <b>#" + (r.numero ?? r.id) + "</b>." : esc(N.nombre) + " ya recibió tu pedido <b>#" + (r.numero ?? r.id) + "</b>."}</p>
     <p class="ok-mute">${en ? "Follow its status and chat with the store at this link." : "En este link ves cómo va y puedes escribirle a la tienda."} ${CT[lang].hallar}</p>
     ${r.pago ? `<p class="ok-pago">💳 ${en ? "Upload your payment receipt at this link so the store can accept your order." : "Sube ahí la captura de tu pago para que la tienda acepte tu pedido."}</p>` : ""}
     <div class="ok-link">${esc(link)}</div>

@@ -1297,7 +1297,7 @@ async function vistaHistorial(){
     const hora = `<span class="hora">${d.toLocaleTimeString("es-MX", { hour: "numeric", minute: "2-digit" })}</span>`;
     if (p) {
       const quien = p.por ? nombreDe(null, p.por) : "El cliente", tu = quien === "Tú";
-      const ped = `<button type="button" class="btn texto" data-h-ped="${p.id}">pedido #${p.id}</button>${p.cliente ? ` de ${esc(p.cliente)}` : ""}`;
+      const ped = `<button type="button" class="btn texto" data-h-ped="${p.id}">pedido #${nPed(p)}</button>${p.cliente ? ` de ${esc(p.cliente)}` : ""}`;
       let txt;
       if (p.e === "nuevo") txt = `<b>${esc(p.cliente || "Un cliente")}</b> hizo el ${ped.replace(/ de .*$/, "")} <span class="mute">${esc($$p(p.total))}</span>`;
       else if (p.e) txt = `<b>${quien}</b> ${tu ? "pasaste" : "pasó"} el ${ped} a <b>${emoEst(p.e)} ${esc(nomEst(p.e, p.modo))}</b>`;
@@ -3258,11 +3258,13 @@ const filaExtra = x => `<div class="extra-cfg" data-extra="${x.id}" data-k="${x.
 const filaRapido = r => `<div class="rapido-cfg" data-rapido="${esc(r.id)}"><input type="checkbox" data-r-on${r.on !== false ? " checked" : ""} aria-label="Mostrar este mensaje"><textarea data-r-txt maxlength="300" rows="2" placeholder="Escribe el mensaje…" aria-label="Mensaje de un toque">${esc(r.texto || "")}</textarea><span class="r-acc">${MOVER}<button type="button" class="btn texto" data-r-borrar aria-label="Borrar mensaje">🗑️</button></span></div>`;
 // Links dentro de un texto ya escapado: se vuelven hipervínculos que se pueden tocar
 const enlaces = t => t.replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)\]])/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+// Número de pedido de la tienda (#1, #2…, migración 35); sin la migración se usa el número interno
+const nPed = p => (p && p.numero != null ? p.numero : p && p.id);
 const linkPedido = c => new URL("./pedido?c=" + encodeURIComponent(c), location.href).href;
 const $$p = n => n == null ? "" : "$" + Number(n).toLocaleString("es-MX", { minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: 2 });
 function llenarMsj(txt, p){
   return txt.replace(/\{nombre\}/gi, (p.nombre || p.cliente_nombre || "").split(" ")[0] || "")
-    .replace(/\{pedido\}/gi, p.id).replace(/\{tienda\}/gi, tienda.nombre).replace(/\{total\}/gi, $$p(p.total))
+    .replace(/\{pedido\}/gi, nPed(p)).replace(/\{tienda\}/gi, tienda.nombre).replace(/\{total\}/gi, $$p(p.total))
     .replace(/\{link\}/gi, linkPedido(p.codigo)).replace(/ ,/g, ",").replace(/¡Hola !/g, "¡Hola!").trim();
 }
 const waCliente = (tel, txt) => { const t = String(tel || "").replace(/\D/g, ""); return t ? "https://wa.me/" + (t.length === 10 ? "52" + t : t) + "?text=" + encodeURIComponent(txt) : ""; };
@@ -3304,7 +3306,7 @@ function csvPedidos(L){
       nomEst(p.estado, p.modo), (PAGO_NOM[p.pago_metodo] || p.pago || "").replace(/^\S+\s/, ""), prodsTxt(p), p.piezas ?? "", p.envio ?? "", p.total ?? ""])]);
 }
 const itemPed = p => `<button type="button" class="ped-item est-${p.estado}" data-ped="${p.id}">
-  <span class="ped-top"><b>#${p.id} · ${esc(p.cliente_nombre || "Cliente")}</b><span class="pill est est-${p.estado}">${emoEst(p.estado)} ${esc(nomEst(p.estado, p.modo))}</span></span>
+  <span class="ped-top"><b>#${nPed(p)} · ${esc(p.cliente_nombre || "Cliente")}</b><span class="pill est est-${p.estado}">${emoEst(p.estado)} ${esc(nomEst(p.estado, p.modo))}</span></span>
   <span class="ped-sub">${MODO_PED[p.modo] || ""}${p.mesa ? " " + p.mesa : ""}${p.colonia ? " · " + esc(p.colonia) : ""} · ${p.piezas || 0} pza${p.piezas === 1 ? "" : "s"} · <b>${$$p(p.total)}</b>${p.pago_metodo ? " · " + PAGO_NOM[p.pago_metodo] : ""}</span>
   <span class="ped-sub"><span>📅 ${fechaDe(p.creado)} ${horaDe(p.creado)}</span>${p.cliente_tel ? `<span>📞 ${esc(p.cliente_tel)}</span>` : ""}</span>
   ${(p.items || []).length ? `<span class="ped-sub ped-prods">${esc(prodsTxt(p).slice(0, 160))}</span>` : ""}</button>`;
@@ -3557,7 +3559,7 @@ async function vistaPedidos(){
       <span class="ped-tools"><select id="pedFiltro" aria-label="Qué pedidos ver">${[["pendientes", "Pendientes"], ["hoy", "De hoy"], ["entregados", "Entregados"], ["todos", "Todos (60 días)"]].map(([v, n]) => `<option value="${v}"${filtroPed === v ? " selected" : ""}>${n}</option>`).join("")}</select>
       <button type="button" class="btn sec chico" id="pedRecargar" title="Actualizar">🔄</button></span></h2>
     <div class="ped-lista" id="pedLista">${L.length ? L.map(p => `<button type="button" class="ped-item est-${p.estado}${p.sin_leer ? " con-msj" : ""}" data-ped="${p.id}">
-        <span class="ped-top"><b>#${p.id} · ${esc(p.cliente_nombre || "Cliente")}</b><span class="pill est est-${p.estado}">${emoEst(p.estado)} ${esc(nomEst(p.estado, p.modo))}</span></span>
+        <span class="ped-top"><b>#${nPed(p)} · ${esc(p.cliente_nombre || "Cliente")}</b><span class="pill est est-${p.estado}">${emoEst(p.estado)} ${esc(nomEst(p.estado, p.modo))}</span></span>
         <span class="ped-sub">${MODO_PED[p.modo] || ""}${p.mesa ? " " + p.mesa : ""}${p.colonia ? " · " + esc(p.colonia) : ""} · ${p.piezas || 0} pza${p.piezas === 1 ? "" : "s"} · <b>${$$p(p.total)}</b></span>
         <span class="ped-sub"><span>🕒 ${horaCorta(p.creado)}</span>${p.pago_estado === "en_revision" ? `<span class="pago-n">💳 Revisar pago</span>` : p.pago_estado === "por_confirmar" ? `<span class="mute">💳 Pago pendiente</span>` : ""}${p.sin_leer ? `<span class="msj-n">💬 ${p.sin_leer} mensaje${p.sin_leer === 1 ? "" : "s"} nuevo${p.sin_leer === 1 ? "" : "s"}</span>` : ""}${p.estrellas ? `<span>${"⭐".repeat(p.estrellas)}</span>` : ""}</span></button>`).join("")
       : `<p class="mute">${filtroPed === "pendientes" ? "No tienes pedidos pendientes. 🎉" : "No hay pedidos en este filtro."}</p>`}</div>
@@ -3735,7 +3737,7 @@ function opcHTML(txt, imp){
 /* ---------- Comanda para la cocina (impresora térmica de 58 mm o cualquier impresora) ---------- */
 function comandaHTML(p){
   const hora = new Date(p.creado || Date.now()).toLocaleString("es-MX", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
-  return `<section class="cmd"><h1>${esc(tienda.nombre)}</h1><div class="num">#${p.id}</div><p class="c">${hora}</p>
+  return `<section class="cmd"><h1>${esc(tienda.nombre)}</h1><div class="num">#${nPed(p)}</div><p class="c">${hora}</p>
     <p class="modo">${(MODO_PED[p.modo] || "").replace(/^\S+\s/, "")}${p.mesa ? " " + p.mesa : ""}</p>${p.programado ? `<p class="modo">PARA: ${esc(progTxtP(p.programado))}</p>` : ""}${p.nombre && p.nombre !== "Mostrador" && p.nombre !== "Mesa " + p.mesa ? `<p class="c"><b>${esc(p.nombre)}</b>${p.tel ? " · " + esc(p.tel) : ""}</p>` : ""}
     ${p.modo === "domicilio" && p.direccion ? `<p>Dirección: ${esc(p.direccion)}${p.referencia ? " · " + esc(p.referencia) : ""}</p>` : ""}<hr>
     ${(p.items || []).map(x => `<div class="it"><b>${x.cant || 1} x ${esc(x.nombre)}</b>${opcHTML(x.opciones, true)}</div>`).join("")}
@@ -3796,7 +3798,7 @@ function tarjetaCocina(p){
   const ref = p.programado ? new Date(p.programado) : new Date(p.creado), falta = Math.round((ref - Date.now()) / 60000);   // programado: cuenta desde la hora pedida
   const min = Math.max(0, -falta), sig = siguientePaso(p);
   return `<article class="coc${min >= 25 ? " tarde" : min >= 15 ? " ojo" : ""} est-${p.estado}">
-    <header><b>#${p.id}</b><span>${MODO_PED[p.modo] || ""}${p.mesa ? " " + p.mesa : ""}</span><span class="coc-min">⏱ ${falta > 0 ? "en " + (falta >= 120 ? Math.round(falta / 60) + " h" : falta + " min") : min < 1 ? "ahorita" : min + " min"}</span></header>
+    <header><b>#${nPed(p)}</b><span>${MODO_PED[p.modo] || ""}${p.mesa ? " " + p.mesa : ""}</span><span class="coc-min">⏱ ${falta > 0 ? "en " + (falta >= 120 ? Math.round(falta / 60) + " h" : falta + " min") : min < 1 ? "ahorita" : min + " min"}</span></header>
     ${p.nombre ? `<p class="coc-nom">${esc(p.nombre)}</p>` : ""}${p.programado ? `<p class="coc-prog">📅 Para ${esc(progTxtP(p.programado))}</p>` : ""}
     <ul>${(p.items || []).map(x => `<li><b>${x.cant || 1} ×</b> ${esc(x.nombre)}${opcHTML(x.opciones)}</li>`).join("")}</ul>
     ${p.notas ? `<p class="coc-nota">📝 ${esc(p.notas)}</p>` : ""}
@@ -3851,7 +3853,7 @@ async function vistaCocina(){
       if (como === "wa" && p.tel && msj) window.open(waCliente(p.tel, msj), "_blank", "noopener");
       const r = await sb.rpc("tienda_pedido_estado", { p_id: +id, p_estado: est, p_mensaje: msj });
       if (r.error) { b.disabled = false; return toast(r.error.message, true); }
-      toast(`#${id} → ${nomEst(est, p.modo)} ✓ ${como === "auto" ? "· aviso automático" : como === "wa" && p.tel ? "· WhatsApp" : "· avisado en su chat"}`); vistaCocina(); }
+      toast(`#${nPed(p)} → ${nomEst(est, p.modo)} ✓ ${como === "auto" ? "· aviso automático" : como === "wa" && p.tel ? "· WhatsApp" : "· avisado en su chat"}`); vistaCocina(); }
   };
   tCoc = setInterval(() => { if (tab !== "pedidos" || modoPed !== "cocina") return clearInterval(tCoc); if (document.visibilityState === "visible" && !document.querySelector(".ped-fondo")) vistaCocina(); }, 15000);
 }
@@ -3977,9 +3979,9 @@ async function vistaTomar(){
       if (r.error) { b.disabled = false; const m = r.error.message, e = Object.keys(ERR_CUPON).find(x => m.includes(x));
         return toast(e ? ERR_CUPON[e] : /tienda_pedido_manual_cupon/.test(m) ? "Falta correr la migración 33 en Supabase para usar cupones." : /tienda_pedido_manual|Could not find/.test(m) ? "Falta correr la migración 27 en Supabase." : "No se guardó: " + m, true); }
       if (k) { const des = Number(r.data.descuento) || 0; datos.cupon = k.cod; datos.descuento = des; datos.total = Math.max(Math.round((datos.total - des) * 100) / 100, 0); }
-      const hecho = { id: r.data.id, creado: new Date().toISOString(), programado: datos.programado, modo: TP.modo, mesa: TP.modo === "mesa" ? TP.mesa : null, nombre: TP.nombre || (TP.modo === "mesa" ? "Mesa " + TP.mesa : "Mostrador"), tel: TP.tel, direccion: TP.direccion, notas: TP.notas, pago: PAGOS_TP[TP.pago], total: datos.total, cupon: datos.cupon || null, descuento: datos.descuento || null, items: datos.items };
+      const hecho = { id: r.data.id, numero: r.data.numero, creado: new Date().toISOString(), programado: datos.programado, modo: TP.modo, mesa: TP.modo === "mesa" ? TP.mesa : null, nombre: TP.nombre || (TP.modo === "mesa" ? "Mesa " + TP.mesa : "Mostrador"), tel: TP.tel, direccion: TP.direccion, notas: TP.notas, pago: PAGOS_TP[TP.pago], total: datos.total, cupon: datos.cupon || null, descuento: datos.descuento || null, items: datos.items };
       Object.assign(TP, { lineas: [], mesa: "", nombre: "", notas: "", tel: "", direccion: "", programado: "", cupon: "" }); pintarTP();
-      document.getElementById("tpPedido").insertAdjacentHTML("afterbegin", `<div class="tp-hecho">✅ Pedido <b>#${hecho.id}</b> enviado a cocina. <button type="button" class="btn sec chico" id="tpImp">🖨️ Imprimir comanda</button></div>`);
+      document.getElementById("tpPedido").insertAdjacentHTML("afterbegin", `<div class="tp-hecho">✅ Pedido <b>#${nPed(hecho)}</b> enviado a cocina. <button type="button" class="btn sec chico" id="tpImp">🖨️ Imprimir comanda</button></div>`);
       document.getElementById("tpImp").onclick = () => imprimirComanda([hecho]);
     }
   };
@@ -4007,14 +4009,14 @@ async function abrirPedido(id){
     let i = pasos.indexOf(p.estado); if (i < 0 && p.estado !== "nuevo" && p.estado !== "cancelado") i = pasos.filter(k => orden.indexOf(k) <= orden.indexOf(p.estado)).length - 1;
     const dir = p.modo === "domicilio" ? [p.direccion, p.referencia && "Ref: " + p.referencia].filter(Boolean).join(" · ") : "";
     const mapa = p.lat && p.lng ? `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}` : p.direccion ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(p.direccion) : "";
-    hoja.innerHTML = `<header class="ped-cab"><div><h2>Pedido #${p.id}</h2><p class="mute" style="margin:2px 0 0">${horaCorta(p.creado)} · ${MODO_PED[p.modo] || ""}${p.mesa ? " " + p.mesa : ""}</p></div><button type="button" class="btn sec chico" data-comanda title="Imprimir comanda para la cocina">🖨️ Comanda</button><button type="button" class="cerrar-x" data-x aria-label="Cerrar">×</button></header>
+    hoja.innerHTML = `<header class="ped-cab"><div><h2>Pedido #${nPed(p)}</h2><p class="mute" style="margin:2px 0 0">${horaCorta(p.creado)} · ${MODO_PED[p.modo] || ""}${p.mesa ? " " + p.mesa : ""}</p></div><button type="button" class="btn sec chico" data-comanda title="Imprimir comanda para la cocina">🖨️ Comanda</button><button type="button" class="cerrar-x" data-x aria-label="Cerrar">×</button></header>
       <div class="pasos-ped">${pasos.map((k, n) => `<span class="${n <= i ? "hecho" : ""}${k === p.estado ? " ahora" : ""}">${emoEst(k)}<small>${esc(nomEst(k, p.modo))}</small></span>`).join("")}</div>
       ${p.estado === "cancelado" ? `<p class="ped-cancel">✖️ Este pedido está cancelado</p>` : ""}
-      <section class="ped-sec"><h3>Cliente ${"con_cuenta" in p ? `<span class="pill ${p.con_cuenta ? "cta-si" : "cta-no"}">${p.con_cuenta ? "👤 Con cuenta" : "👻 Sin cuenta"}</span>` : ""}${p.num_pedido ? `<span class="pill cta-n" title="Pedidos de este cliente en tu tienda (por cuenta o celular)">${p.num_pedido === 1 ? "⭐ Primer pedido" : `${p.num_pedido}º pedido`}${p.pedidos_cliente > p.num_pedido ? ` de ${p.pedidos_cliente}` : ""}</span>` : ""}${p.avisos_cliente ? `<span class="pill cta-si" title="El cliente recibe una notificación cada vez que cambias el estado">🔔 Recibe avisos</span>` : ""}</h3><p><b>${esc(p.nombre || "Sin nombre")}</b>${p.tel ? ` · <a href="tel:${esc(p.tel)}">${esc(p.tel)}</a> · <a href="${esc(waCliente(p.tel, "Hola " + (p.nombre || "").split(" ")[0] + ", te escribo de " + tienda.nombre + " sobre tu pedido #" + p.id + "."))}" target="_blank" rel="noopener">WhatsApp ↗</a>` : ""}</p>
+      <section class="ped-sec"><h3>Cliente ${"con_cuenta" in p ? `<span class="pill ${p.con_cuenta ? "cta-si" : "cta-no"}">${p.con_cuenta ? "👤 Con cuenta" : "👻 Sin cuenta"}</span>` : ""}${p.num_pedido ? `<span class="pill cta-n" title="Pedidos de este cliente en tu tienda (por cuenta o celular)">${p.num_pedido === 1 ? "⭐ Primer pedido" : `${p.num_pedido}º pedido`}${p.pedidos_cliente > p.num_pedido ? ` de ${p.pedidos_cliente}` : ""}</span>` : ""}${p.avisos_cliente ? `<span class="pill cta-si" title="El cliente recibe una notificación cada vez que cambias el estado">🔔 Recibe avisos</span>` : ""}</h3><p><b>${esc(p.nombre || "Sin nombre")}</b>${p.tel ? ` · <a href="tel:${esc(p.tel)}">${esc(p.tel)}</a> · <a href="${esc(waCliente(p.tel, "Hola " + (p.nombre || "").split(" ")[0] + ", te escribo de " + tienda.nombre + " sobre tu pedido #" + nPed(p) + "."))}" target="_blank" rel="noopener">WhatsApp ↗</a>` : ""}</p>
         ${dir ? `<p>📍 ${esc(dir)}${mapa ? ` · <a href="${esc(mapa)}" target="_blank" rel="noopener">Abrir mapa ↗</a>` : ""}</p>` : ""}${p.programado ? `<p class="ped-prog">📅 <b>Programado para ${esc(progTxtP(p.programado))}</b></p>` : ""}${p.pago ? `<p>💳 ${esc(p.pago)}</p>` : ""}${p.notas ? `<p>📝 ${esc(p.notas)}</p>` : ""}${p.cupon ? `<p>🏷️ Cupón <b>${esc(p.cupon)}</b>${Number(p.descuento) ? ` · −$${Number(p.descuento).toLocaleString("es-MX")}` : ""}</p>` : ""}</section>
       ${p.pago_estado ? `<section class="ped-sec pago-sec est-pago-${p.pago_estado}"><h3>💳 Pago ${p.pago_metodo === "link" ? "con link" : "por transferencia"}</h3>
         <p class="pago-estado">${{ por_confirmar: "⏳ El cliente todavía no manda su comprobante.", en_revision: "👀 El cliente mandó su comprobante. Revísalo y confírmalo.", confirmado: "✅ Pago confirmado.", rechazado: "❌ Rechazaste el comprobante. Esperando uno nuevo." }[p.pago_estado]}</p>
-        ${p.comprobante ? `<a class="comp-img" id="compLink" target="_blank" rel="noopener"><img id="compImg" alt="Comprobante de pago del pedido #${p.id}"></a>` : `<p class="mute" style="font-size:13px">También te lo puede mandar por WhatsApp. Si ya lo recibiste por ahí, confírmalo aquí.</p>`}
+        ${p.comprobante ? `<a class="comp-img" id="compLink" target="_blank" rel="noopener"><img id="compImg" alt="Comprobante de pago del pedido #${nPed(p)}"></a>` : `<p class="mute" style="font-size:13px">También te lo puede mandar por WhatsApp. Si ya lo recibiste por ahí, confírmalo aquí.</p>`}
         ${p.pago_estado !== "confirmado" ? `<div class="est-btns"><button type="button" class="btn chico" data-pago="si">✅ Confirmar pago</button>${p.comprobante && p.pago_estado !== "rechazado" ? `<button type="button" class="btn sec chico" data-pago="no">❌ Rechazar</button>` : ""}</div>` : ""}</section>` : ""}
       <section class="ped-sec"><h3>Productos</h3><ul class="ped-items">${(p.items || []).map(x => `<li><span><b>${x.cant || 1} ×</b> ${esc(x.nombre)}${opcHTML(x.opciones)}</span><span>${x.precio != null ? $$p(x.precio * (x.cant || 1)) : ""}</span></li>`).join("")}</ul>
         <p class="ped-total">${p.envio ? `<span>Envío ${$$p(p.envio)}</span>` : ""}${Number(p.propina) ? `<span>Propina ${$$p(p.propina)}</span>` : ""}<b>Total ${$$p(p.total)}</b></p>
@@ -4049,7 +4051,7 @@ async function abrirPedido(id){
       if (r.error) { if (w) w.close(); return toast(/tienda_repartidor|Could not find/.test(r.error.message) ? "Falta correr la migración 28 en Supabase." : r.error.message, true); }
       const link = new URL("./entrega?c=" + encodeURIComponent(r.data.codigo) + "&k=" + encodeURIComponent(r.data.clave), location.href).href;
       const cobrar = /efectivo/i.test(p.pago || "") || !p.pago ? `Cobrar: ${$$p(p.total)}${p.pago ? " (" + p.pago + ")" : ""}` : `Pago: ${p.pago}`;
-      const txt = [`🛵 Pedido #${p.id} · ${tienda.nombre}`, `${p.nombre || ""}${p.tel ? " · " + p.tel : ""}`, `📍 ${p.direccion || ""}${p.referencia ? " · " + p.referencia : ""}`, cobrar, "", `Abre aquí el mapa y marca "Entregado": ${link}`].join("\n");
+      const txt = [`🛵 Pedido #${nPed(p)} · ${tienda.nombre}`, `${p.nombre || ""}${p.tel ? " · " + p.tel : ""}`, `📍 ${p.direccion || ""}${p.referencia ? " · " + p.referencia : ""}`, cobrar, "", `Abre aquí el mapa y marca "Entregado": ${link}`].join("\n");
       const url = "https://wa.me/?text=" + encodeURIComponent(txt);
       if (w) w.location = url; else location.href = url;
     };
@@ -4072,7 +4074,7 @@ async function abrirPedido(id){
     caja.scrollIntoView({ block: "nearest", behavior: "smooth" });
     caja.querySelectorAll("[data-avisar]").forEach(b => b.onclick = async () => {
       if (b.dataset.avisar === "no") { caja.hidden = true; return; }
-      if (est === "cancelado" && !confirm(`¿Seguro que quieres CANCELAR el pedido #${p.id}?\n\nEl cliente verá que su pedido fue cancelado.`)) return;
+      if (est === "cancelado" && !confirm(`¿Seguro que quieres CANCELAR el pedido #${nPed(p)}?\n\nEl cliente verá que su pedido fue cancelado.`)) return;
       const v = caja.querySelector("#estTxt").value.trim();
       if (b.dataset.avisar === "wa") window.open(waCliente(p.tel, v), "_blank", "noopener");
       b.disabled = true;
@@ -4260,7 +4262,7 @@ async function vistaOpiniones(){
       ${data.productos.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(nom(x.nombre))}</td><td>${"★".repeat(Math.round(x.prom))} <b>${Number(x.prom).toFixed(1)}</b></td><td>${x.n}</td></tr>`).join("")}</tbody></table></div></div>` : ""}
     ${(data.encuestas || []).length ? `<div class="caja" id="opEncuestas"><h2>Encuestas recientes</h2>
       ${esDueno() ? `<p class="mute" style="margin-top:-4px;font-size:14px">Puedes ocultar una encuesta (deja de contar en tu promedio) o borrarla para siempre.${data.ocultas ? ` <label class="switch" style="display:inline-flex;margin-left:6px"><input type="checkbox" id="opVerOcultas"${verOcultas ? " checked" : ""}> Ver las ${data.ocultas} oculta${data.ocultas === 1 ? "" : "s"}</label>` : ""}</p>` : ""}
-      <div class="op-lista">${data.encuestas.filter(e => verOcultas || !e.oculta).map(e => `<div class="op-item${e.estrellas <= 2 ? " baja" : ""}${e.oculta ? " oculta" : ""}"><div><b>${"⭐".repeat(e.estrellas)}</b> · ${esc(e.nombre || "Cliente")} · <span class="mute">Pedido #${e.pedido_id} · ${horaCorta(e.creado)}</span></div>
+      <div class="op-lista">${data.encuestas.filter(e => verOcultas || !e.oculta).map(e => `<div class="op-item${e.estrellas <= 2 ? " baja" : ""}${e.oculta ? " oculta" : ""}"><div><b>${"⭐".repeat(e.estrellas)}</b> · ${esc(e.nombre || "Cliente")} · <span class="mute">Pedido #${e.pedido_numero ?? e.pedido_id} · ${horaCorta(e.creado)}</span></div>
         ${[["Sabor", e.sabor], ["Tiempo", e.tiempo], ["Atención", e.atencion]].filter(x => x[1]).length ? `<small class="mute">${[["Sabor", e.sabor], ["Tiempo", e.tiempo], ["Atención", e.atencion]].filter(x => x[1]).map(([n, v]) => n + " " + v + "★").join(" · ")}</small>` : ""}
         ${e.comentario ? `<p>"${esc(e.comentario)}"</p>` : ""}${e.estrellas <= 2 && e.tel ? `<a class="wa-btn" style="width:max-content;justify-self:start;align-self:flex-start" href="${esc(waCliente(e.tel, "Hola " + (e.nombre || "").split(" ")[0] + ", gracias por tu opinión sobre tu pedido en " + tienda.nombre + ". Lamentamos que no haya sido lo que esperabas. ¿Nos cuentas qué pasó para mejorar?"))}" target="_blank" rel="noopener">💬 Dar seguimiento</a>` : ""}
         ${esDueno() ? `<span class="op-acc">${e.oculta ? `<small class="mute">Oculta: no cuenta en tu promedio</small>` : ""}<button type="button" class="btn texto" data-enc-ocultar="${e.id}" data-v="${e.oculta ? "0" : "1"}">${e.oculta ? "👁️ Volver a mostrar" : "🙈 Ocultar"}</button><button type="button" class="btn texto peligro-t" data-enc-borrar="${e.id}">🗑️ Borrar</button></span>` : ""}</div>`).join("") || `<p class="mute">Todas las encuestas de este periodo están ocultas.</p>`}</div></div>` : ""}

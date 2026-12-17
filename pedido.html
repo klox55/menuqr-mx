@@ -139,7 +139,7 @@ async function cargar(){
   try { P = await API.rpc("pedido_ver", { p_codigo: COD }); } catch (e) { P = P || { error: e.message }; }
   if (P && !P.error && P.id) {   // este pedido queda en "Mis pedidos" de este teléfono (aunque se abra desde el link de WhatsApp)
     const t = P.tienda || {};
-    MisPedidos.guardar({ c: COD, id: P.id, slug: t.slug, tienda: t.nombre, total: P.total, fecha: new Date(P.creado).getTime(), estado: P.estado });
+    MisPedidos.guardar({ c: COD, id: (P.numero ?? P.id), slug: t.slug, tienda: t.nombre, total: P.total, fecha: new Date(P.creado).getTime(), estado: P.estado });
   }
   return P;
 }
@@ -196,7 +196,7 @@ function cajaAvisos(){
   return enCamino() ? (avisarOn() ? `<p class="avisame on">🔔 Te avisamos con sonido cuando esté listo. Deja esta página abierta.</p>` : `<button type="button" class="avisame" id="avisame">🔔 Avísame cuando esté listo</button>`) : "";
 }
 async function avisarListo(){
-  const t = (P.tienda || {}).nombre || "", nom = P.modo === "domicilio" && P.estado === "en_camino" ? "¡Tu pedido va en camino! 🛵" : "¡Tu pedido #" + P.id + " está listo! 🎉";
+  const t = (P.tienda || {}).nombre || "", nom = P.modo === "domicilio" && P.estado === "en_camino" ? "¡Tu pedido va en camino! 🛵" : "¡Tu pedido #" + (P.numero ?? P.id) + " está listo! 🎉";
   const txt = P.modo === "domicilio" ? "Prepárate para recibirlo." : P.modo === "mesa" ? "En un momento te lo llevan." : "Ya puedes pasar por él.";
   campana(); setTimeout(campana, 1600);
   try { navigator.vibrate && navigator.vibrate([400, 150, 400, 150, 600]); } catch (e) {}
@@ -220,12 +220,12 @@ function pintar(){
   const e = [e0[0], propio || (P.estado === "entregado" && P.modo === "mesa" ? "Servido" : e0[1]), (cfg.estados && cfg.estados[P.estado] && String(cfg.estados[P.estado].texto || "").trim()) || e0[2]];
   let idx = pasos.findIndex(([k]) => k === P.estado); const tm = t.tema || {};
   if (idx < 0 && P.estado !== "nuevo") { const orden = API.ordenPasos(cfg, P.modo), j = orden.indexOf(P.estado); idx = pasos.filter(([k]) => orden.indexOf(k) <= j).length - 1; }
-  API.tema({ tema: tm }); document.title = "Pedido #" + P.id + " · " + t.nombre;
+  API.tema({ tema: tm }); document.title = "Pedido #" + (P.numero ?? P.id) + " · " + t.nombre;
   const chatEl = $("txt"); if (chatEl) borrador = chatEl.value;
   const opinion = P.opiniones && !P.encuesta && !enviada && P.estado !== "cancelado" && (P.estado === "entregado" || Date.now() - new Date(P.creado) > 2 * 36e5);
   const conPid = (P.items || []).map((x, i) => ({ ...x, i })).filter(x => x.pid);
-  const wa = t.whatsapp ? "https://wa.me/" + t.whatsapp + "?text=" + encodeURIComponent("Hola " + t.nombre + ", te escribo sobre mi pedido #" + P.id + ".") : "";
-  app.innerHTML = `<header class="cab">${tm.logo ? `<img src="${esc(tm.logo)}" alt="${esc(t.nombre)}">` : ""}<h1>${esc(t.nombre)}</h1><p class="mute" style="margin:2px 0 0">Pedido #${P.id} · ${hora(P.creado)}</p></header>
+  const wa = t.whatsapp ? "https://wa.me/" + t.whatsapp + "?text=" + encodeURIComponent("Hola " + t.nombre + ", te escribo sobre mi pedido #" + (P.numero ?? P.id) + ".") : "";
+  app.innerHTML = `<header class="cab">${tm.logo ? `<img src="${esc(tm.logo)}" alt="${esc(t.nombre)}">` : ""}<h1>${esc(t.nombre)}</h1><p class="mute" style="margin:2px 0 0">Pedido #${(P.numero ?? P.id)} · ${hora(P.creado)}</p></header>
     <section class="caja estado" aria-live="polite"><span class="ico">${e[0]}</span><h2>${e[1]}</h2><p>${e[2]}</p>
       ${P.programado ? `<p class="programado">📅 Pedido programado para <b>${new Date(P.programado).toLocaleString("es-MX", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" })}</b></p>` : ""}
       ${P.estado === "cancelado" ? "" : `<div class="pasos" style="grid-template-columns:repeat(${pasos.length},1fr)">${pasos.map(([k, n], i) => `<span class="${i <= idx ? "hecho" : ""}${i === idx ? " ahora" : ""}"><i>${i < idx || (i === idx && k === "entregado") ? "✓" : i + 1}</i>${n}</span>`).join("")}</div>`}
@@ -258,7 +258,7 @@ let subiendo = false;
 function seccionPago(t){
   const pi = P.pago_info || {}, est = P.pago_estado, link = P.pago_metodo === "link";
   const fila = (n, v) => v ? `<div class="pg-fila"><small>${n}</small><b>${esc(v)}</b><button type="button" class="pg-copiar" data-copiar="${esc(v)}">Copiar</button></div>` : "";
-  const waComp = t.whatsapp ? "https://wa.me/" + t.whatsapp + "?text=" + encodeURIComponent("Hola " + t.nombre + ", te mando el comprobante de pago de mi pedido #" + P.id + ".") : "";
+  const waComp = t.whatsapp ? "https://wa.me/" + t.whatsapp + "?text=" + encodeURIComponent("Hola " + t.nombre + ", te mando el comprobante de pago de mi pedido #" + (P.numero ?? P.id) + ".") : "";
   if (est === "confirmado") return `<section class="caja pago ok"><h2>✅ Pago confirmado</h2><p class="mute">${esc(t.nombre)} ya confirmó tu pago. ¡Gracias!</p></section>`;
   return `<section class="caja pago" id="pago"><h2>💳 ${est === "en_revision" ? "Comprobante enviado" : est === "rechazado" ? "Manda otro comprobante" : "Falta tu comprobante de pago"}</h2>
     <p class="mute">${est === "en_revision" ? "La tienda lo está revisando. Te avisamos aquí en cuanto lo confirme." : est === "rechazado" ? "La tienda no pudo confirmar tu pago. Revisa el chat y sube una nueva captura." : "Para que la tienda acepte tu pedido, " + (link ? "paga con el link y" : "haz la transferencia y") + " sube la captura del comprobante."}</p>

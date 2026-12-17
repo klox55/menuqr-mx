@@ -51,12 +51,12 @@ async function cargar(){ try { P = await API.rpc("entrega_ver", { p_codigo: C, p
 function pintar(){
   if (!P) return nada("Este link ya no sirve", "Pídele a la tienda que te lo mande de nuevo.");
   if (P.error) return nada("Sin conexión", "Revisa tu internet y vuelve a abrir el link.");
-  const t = P.tienda || {}; API.tema({ tema: t.tema || {} }); document.title = "Entrega #" + P.id + " · " + t.nombre;
+  const t = P.tienda || {}; API.tema({ tema: t.tema || {} }); document.title = "Entrega #" + (P.numero ?? P.id) + " · " + t.nombre;
   const mapa = P.lat && P.lng ? `https://www.google.com/maps/dir/?api=1&destination=${P.lat},${P.lng}` : P.direccion ? "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(P.direccion) : "";
   const tel = String(P.tel || "").replace(/\D/g, ""), wa = tel ? "https://wa.me/" + (tel.length === 10 ? "52" + tel : tel) + "?text=" + encodeURIComponent(`Hola ${(P.nombre || "").split(" ")[0]}, soy el repartidor de ${t.nombre}. Voy en camino con tu pedido #${P.id} 🛵`) : "";
   const pagado = P.pago_estado === "confirmado" || (P.pago && !/efectivo/i.test(P.pago) && !/tarjeta/i.test(P.pago));
   const fin = P.estado === "entregado" || P.estado === "cancelado";
-  app.innerHTML = `<header><h1>🛵 Entrega #${P.id}</h1><p>${esc(t.nombre)}</p></header>
+  app.innerHTML = `<header><h1>🛵 Entrega #${P.numero ?? P.id}</h1><p>${esc(t.nombre)}</p></header>
     ${fin ? `<div class="caja estado">${P.estado === "entregado" ? "✅ Entregado. ¡Gracias!" : "✖️ Este pedido se canceló"}</div>` : ""}
     <section class="caja">${P.programado ? `<p class="prog">📅 Para ${new Date(P.programado).toLocaleString("es-MX", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</p>` : ""}
       <h2>${esc(P.nombre || "Cliente")}</h2><p class="dir">📍 ${esc(P.direccion || "Sin dirección")}</p>${P.referencia ? `<p class="mute">${esc(P.referencia)}</p>` : ""}${P.notas ? `<p class="mute">📝 ${esc(P.notas)}</p>` : ""}
