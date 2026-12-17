@@ -105,14 +105,14 @@ footer{padding:30px 0 60px;text-align:center;color:var(--mute);font-size:14px}
 
 <header class="hero"><div class="wrap">
   <div>
-    <span class="sello">Gratis durante el lanzamiento · Listo en 10 minutos</span>
-    <h1>Tu menú digital con <em>pedidos por WhatsApp</em>, sin comisiones</h1>
-    <p class="sub">Tus clientes escanean un QR, ven tus productos con fotos y te mandan el pedido armado a tu WhatsApp. Tú cambias precios y promociones desde el celular, al instante.</p>
+    <span class="sello" id="hSello">Gratis durante el lanzamiento · Listo en 10 minutos</span>
+    <h1 id="hTit">Tu menú digital con <em>pedidos por WhatsApp</em>, sin comisiones</h1>
+    <p class="sub" id="hSub">Tus clientes escanean un QR, ven tus productos con fotos y te mandan el pedido armado a tu WhatsApp. Tú cambias precios y promociones desde el celular, al instante.</p>
     <div class="acciones"><a class="btn" href="registro.html">Crear mi tienda gratis →</a><a class="btn sec" href="#video">Ver cómo funciona</a></div>
     <p class="nota">Sin tarjeta de crédito. Sin apps que descargar. Sin comisiones por venta.</p>
-    <ul class="chips-neg" aria-label="Para qué negocios"><li>☕ Cafeterías</li><li>🌮 Taquerías</li><li>🍕 Restaurantes</li><li>🥐 Panaderías</li><li>🧁 Repostería</li><li>🛍️ Tiendas y boutiques</li></ul>
+    <ul class="chips-neg" id="hChips" aria-label="Para qué negocios"><li>☕ Cafeterías</li><li>🌮 Taquerías</li><li>🍕 Restaurantes</li><li>🥐 Panaderías</li><li>🧁 Repostería</li><li>🛍️ Tiendas y boutiques</li></ul>
   </div>
-  <div class="telefono" aria-hidden="true"><div class="pantalla">
+  <div class="telefono" aria-hidden="true"><div class="pantalla" id="hTel">
     <div class="p-cab"><b>Café La Esquina</b><small>Abierto · Pedidos por WhatsApp</small></div>
     <div class="p-chips"><i>Promociones</i><i>Cafés</i><i>Postres</i><i>Bebidas</i></div>
     <div class="p-item"><span class="f" style="background:linear-gradient(135deg,#c89b6d,#5a3a26)"></span><div><b>2x1 en Lattes</b>Solo martes <s>$110</s> <b style="display:inline">$55</b></div><span class="mas">+</span></div>
@@ -121,6 +121,12 @@ footer{padding:30px 0 60px;text-align:center;color:var(--mute);font-size:14px}
     <div class="p-wa">Enviar pedido por WhatsApp · $125</div>
   </div></div>
 </div></header>
+
+<section id="paraGiro" hidden><div class="wrap">
+  <h2 id="gTit"></h2>
+  <p class="intro" id="gIntro"></p>
+  <div class="ventajas" id="gVentajas"></div>
+</div></section>
 
 <section id="video"><div class="wrap">
   <h2>Míralo en un minuto</h2>
@@ -201,6 +207,50 @@ footer{padding:30px 0 60px;text-align:center;color:var(--mute);font-size:14px}
   v.addEventListener("loadedmetadata", mostrar, { once: true });
   v.querySelector("source").addEventListener("error", () => { v.hidden = true; pronto.hidden = false; });
   if (v.readyState >= 1) mostrar();
+})();
+</script>
+<script>
+// Únete por giro: /unete/hotdogs (o ?giro=hotdogs) cambia los textos y el registro llega con el giro ya elegido.
+(() => {
+  const GIROS = {
+    hotdogs: { titulo: "Menú y pedidos para tu puesto de <em>hotdogs y hamburguesas</em>", sello: "Para puestos de noche · Gratis durante el lanzamiento",
+      sub: "Tus clientes ven tu menú con el QR, quitan la cebolla con un toque y te mandan el pedido armado. Tú lo ves en la pantalla de cocina, imprimes la comanda y les avisas cuando está listo.",
+      chips: ["🌭 Hotdogs", "🍔 Hamburguesas", "🍟 Papas y snacks", "🚚 Food trucks", "🌙 Puestos de noche"],
+      tel: { nombre: "Dogos El Güero", sub: "Abierto hasta la 1 am · Pedidos por WhatsApp", cats: ["Combos", "Dogos", "Hamburguesas", "Bebidas"],
+        items: [["Combo dogo + papas + refresco", "Hoy <s>$100</s> <b style=\"display:inline\">$85</b>", "#f2b705,#b8321e"], ["Hotdog jumbo con tocino", "Sin cebolla ✓", "#e0a868,#7a2416"], ["Hamburguesa doble", "Queso, tocino y papas", "#c98b4a,#3b2414"]], total: "$185" },
+      seccion: "Hecho para la fila de la noche", intro: "Lo que más le duele a un puesto: la fila, los pedidos mal hechos y el cliente que pregunta \"¿ya está el mío?\".",
+      ventajas: [["🥬", "Sin cebolla, con un toque", "Escribes qué lleva cada producto y tu cliente quita lo que no quiere. En la comanda sale \"SIN CEBOLLA\" bien grande."],
+        ["🔥", "Pantalla de cocina y comanda", "Los pedidos en orden, con los minutos de espera en color, y comanda para impresora de tickets."],
+        ["🧑‍🍳", "Tu mesero también toma pedidos", "Quien no trae celular le dice al mesero, y él lo captura en el panel. Todo llega al mismo lugar y al mismo corte."],
+        ["📺", "\"Tu orden está lista\"", "Pantalla de pedidos listos para una tablet y aviso con sonido en el celular del cliente."],
+        ["⏱️", "Hoy vamos lentos", "Avisa el tiempo de espera o pausa los envíos a domicilio una hora sin cerrar el menú."],
+        ["🚫", "Se acabó el tocino", "Márcalo y se esconde todo lo que lo lleva. Mañana regresa solo."]] },
+    tacos: { titulo: "Menú y pedidos para tu <em>taquería</em>", sello: "Para taquerías · Gratis durante el lanzamiento",
+      sub: "Tu menú con QR por mesa, pedidos para llevar o a domicilio directo a tu WhatsApp, y una pantalla de cocina para que no se pierda ninguna orden.",
+      chips: ["🌮 Tacos", "🌯 Gringas y especialidades", "🍽️ Pedidos en mesa", "🌙 Taquerías de noche"],
+      seccion: "Hecho para taquerías", intro: "Mesas llenas, pedidos para llevar y la salsa aparte.",
+      ventajas: [["🍽️", "QR por mesa", "El pedido llega con el número de mesa."], ["🥬", "Sin cebolla, sin cilantro", "El cliente quita lo que no quiere con un toque."],
+        ["🔥", "Pantalla de cocina y comanda", "Pedidos en orden y comanda para impresora de tickets."], ["🧑‍🍳", "El mesero también toma pedidos", "Para quien prefiere pedir de palabra."]] },
+    pizza: { titulo: "Menú y pedidos para tu <em>pizzería</em>", sello: "Para pizzerías · Gratis durante el lanzamiento",
+      sub: "Tamaños, mitad y mitad, ingredientes extra y envío por distancia. El pedido te llega armado y tu cliente sabe cuándo va en camino.",
+      chips: ["🍕 Pizzas", "🍗 Alitas y complementos", "🛵 A domicilio"],
+      seccion: "Hecho para pizzerías", intro: "Pedidos a domicilio sin errores y sin comisiones.",
+      ventajas: [["📏", "Tamaños y extras", "El cliente elige tamaño e ingredientes; el precio se calcula solo."], ["🛵", "Envío por distancia", "Cobras según los kilómetros y pausas los envíos si se te juntan."],
+        ["🔥", "Pantalla de cocina y comanda", "Pedidos en orden y comanda para impresora de tickets."], ["📦", "Seguimiento", "Tu cliente ve cuando su pizza va en camino."]] },
+    cafe: { titulo: "Menú y pedidos para tu <em>cafetería</em>", sello: "Para cafeterías · Gratis durante el lanzamiento",
+      sub: "Tamaños, tipo de leche y sabores, pedidos para recoger sin fila y regalos para que tus clientes regresen.",
+      chips: ["☕ Cafés", "🥐 Pan y postres", "🧋 Frappés"], seccion: "", intro: "", ventajas: [] }
+  };
+  const g = new URLSearchParams(location.search).get("giro"), G = GIROS[g]; if (!G) return;
+  const $ = id => document.getElementById(id);
+  $("hTit").innerHTML = G.titulo; $("hSub").textContent = G.sub; $("hSello").textContent = G.sello;
+  $("hChips").innerHTML = G.chips.map(c => `<li>${c}</li>`).join("");
+  document.title = G.titulo.replace(/<[^>]+>/g, "") + " · Menú QR";
+  if (G.tel) $("hTel").innerHTML = `<div class="p-cab"><b>${G.tel.nombre}</b><small>${G.tel.sub}</small></div><div class="p-chips">${G.tel.cats.map(c => `<i>${c}</i>`).join("")}</div>`
+    + G.tel.items.map(([n, d, c]) => `<div class="p-item"><span class="f" style="background:linear-gradient(135deg,${c})"></span><div><b>${n}</b>${d}</div><span class="mas">+</span></div>`).join("") + `<div class="p-wa">Enviar pedido por WhatsApp · ${G.tel.total}</div>`;
+  if (G.ventajas.length) { $("paraGiro").hidden = false; $("gTit").textContent = G.seccion; $("gIntro").textContent = G.intro;
+    $("gVentajas").innerHTML = G.ventajas.map(([i, t, d]) => `<div class="ventaja"><div class="ico">${i}</div><h3>${t}</h3><p>${d}</p></div>`).join(""); }
+  document.querySelectorAll('a[href^="registro.html"]').forEach(a => { const u = new URL(a.getAttribute("href"), location.href); u.searchParams.set("giro", g); a.href = u.pathname.replace(/^\//, "") + u.search; });
 })();
 </script>
 <script src="config.js"></script><script src="visitas.js"></script>

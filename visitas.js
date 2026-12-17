@@ -20,7 +20,7 @@ window.VISITAS_UNETE = (() => {
   // De dónde llegó: se queda el primero durante 30 días (si después regresa directo, no se pierde el origen)
   function origen(){
     const q = new URLSearchParams(location.search);
-    let ref = (q.get("ref") || q.get("utm_source") || "").toLowerCase().replace(/[^a-z0-9_.]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 30);
+    let ref = (q.get("ref") || q.get("utm_source") || (q.get("giro") ? "giro-" + q.get("giro") : "")).toLowerCase().replace(/[^a-z0-9_.]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 30);
     let referente = "";
     try {
       if (document.referrer) {

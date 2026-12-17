@@ -144,6 +144,9 @@ main{padding-bottom:90px}
 .m-tipo{border:2px solid var(--line);background:var(--soft);border-radius:16px;padding:10px 6px;display:grid;justify-items:center;gap:4px;cursor:pointer;font:inherit;font-weight:700;font-size:13px;color:var(--ink)}
 .m-tipo .m-svg{width:64px;height:64px}
 .m-tipo[aria-checked=true]{border-color:var(--vio);background:var(--bg);box-shadow:0 0 0 3px rgba(31,90,87,.18)}
+.giros{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.giro{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:99px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;min-height:44px}
+.giro[aria-checked="true"]{background:var(--vio,#1f5a57);border-color:var(--vio,#1f5a57);color:#fff}
 </style>
 </head>
 <body>
@@ -173,6 +176,31 @@ const PLANTILLAS = {
   "Fresco": { principal: "#2f7a55", acento: "#f08a5d", fondo: "#f3f8f2", papel: "#ffffff", texto: "#1d2a22", suave: "#5d6f63", pie: "#245c41", linea: "#d9e8dd", fuente_titulos: "Montserrat", fuente_texto: "Lato" },
   "Noche": { principal: "#c9a45c", acento: "#e07a5f", fondo: "#1e1b18", papel: "#2a2622", texto: "#f5efe6", suave: "#b9ad9e", pie: "#e6c88f", linea: "#3d3731", fuente_titulos: "Playfair Display", fuente_texto: "Figtree" }
 };
+// Giro del negocio: prende lo que le sirve (colores, mascota, horario, entregas, opciones y menú de ejemplo).
+// Llega de la página Únete por giro (/unete/hotdogs → ?giro=hotdogs) o se elige en el paso 1.
+const GIROS = {
+  hotdogs: { nombre: "🌭 Hotdogs y hamburguesas", tema: "Burgers", mascota: "hamburguesa", abre: "19:00", cierra: "01:00", dias: [0, 1, 2, 3, 4, 5, 6], entregas: ["recoger", "domicilio"],
+    opc: ["🌶️ Salsas", "🍟 Hazlo combo", "➕ Extras"], cats: ["Dogos", "Hamburguesas", "Acompañamientos", "Bebidas"],
+    ejemplo: [["Hotdog sencillo", 35, "Dogos", "pan*, salchicha*, cebolla, jitomate, chiles, mostaza, catsup"], ["Hotdog jumbo con tocino", 50, "Dogos", "pan*, salchicha jumbo*, tocino, cebolla, jitomate, chiles"],
+      ["Hamburguesa sencilla", 65, "Hamburguesas", "pan*, carne*, queso, lechuga, jitomate, cebolla, pepinillos"], ["Hamburguesa doble", 95, "Hamburguesas", "pan*, doble carne*, queso, tocino, lechuga, jitomate, cebolla"],
+      ["Papas a la francesa", 40, "Acompañamientos", ""], ["Refresco", 25, "Bebidas", ""]] },
+  tacos: { nombre: "🌮 Tacos", tema: "Taquería", mascota: "taco", abre: "19:00", cierra: "01:00", dias: [0, 1, 2, 3, 4, 5, 6], entregas: ["recoger", "domicilio", "mesa"],
+    opc: ["🌶️ Salsa", "➕ Extras"], cats: ["Tacos", "Especialidades", "Bebidas"],
+    ejemplo: [["Taco de pastor", 18, "Tacos", "tortilla*, pastor*, piña, cebolla, cilantro"], ["Taco de asada", 22, "Tacos", "tortilla*, asada*, cebolla, cilantro"],
+      ["Gringa", 55, "Especialidades", "tortilla de harina*, pastor*, queso*, piña"], ["Agua fresca", 25, "Bebidas", ""]] },
+  pizza: { nombre: "🍕 Pizza", tema: "Pizzería", mascota: "pizza", abre: "13:00", cierra: "23:00", dias: [0, 1, 2, 3, 4, 5, 6], entregas: ["domicilio", "recoger"],
+    opc: ["📏 Tamaño", "➕ Extras"], cats: ["Pizzas", "Complementos", "Bebidas"],
+    ejemplo: [["Pizza pepperoni", 160, "Pizzas", "masa*, salsa de tomate, queso*, pepperoni*"], ["Pizza hawaiana", 170, "Pizzas", "masa*, salsa de tomate, queso*, jamón*, piña"],
+      ["Papas gajo", 60, "Complementos", ""], ["Refresco 2 L", 45, "Bebidas", ""]] },
+  cafe: { nombre: "☕ Cafetería", tema: "AO Café", mascota: "cafe", abre: "08:00", cierra: "21:00", dias: [1, 2, 3, 4, 5, 6], entregas: ["recoger", "domicilio"],
+    opc: ["📏 Tamaño", "🥛 Tipo de leche", "🍯 Sabor"], cats: ["Cafés", "Pan y postres"],
+    ejemplo: [["Americano", 40, "Cafés", ""], ["Capuchino", 55, "Cafés", ""], ["Latte", 58, "Cafés", ""], ["Pan de elote", 35, "Pan y postres", ""]] },
+  postres: { nombre: "🍰 Postres y panadería", tema: "Repostería", mascota: "generico", abre: "10:00", cierra: "20:00", dias: [1, 2, 3, 4, 5, 6], entregas: ["recoger", "domicilio"],
+    opc: ["🍯 Sabor", "📏 Tamaño"], cats: ["Pasteles", "Galletas y pan"], ejemplo: [] },
+  otro: { nombre: "🍽️ Otro", tema: "AO Café", entregas: ["recoger", "domicilio"], opc: [], cats: [], ejemplo: [] }
+};
+let giro = (() => { const g = new URLSearchParams(location.search).get("giro") || localStorage.getItem("registro-giro") || ""; return GIROS[g] ? g : ""; })();
+const giroDe = () => GIROS[(tienda && tienda.preferencias && tienda.preferencias.giro) || giro] || null;
 const DIAS = ["D", "L", "M", "M", "J", "V", "S"], DIAS_LARGO = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 let paso = 0, tienda = null, cats = [], plats = [], nuevos = [];
 
@@ -317,6 +345,8 @@ function pasoNegocio(){
   if (tienda) return ir(2);   // ya creada: no se vuelve a crear
   marco(`<h1>Tu negocio</h1><p class="intro">Estos datos aparecen arriba de tu menú. Podrás cambiarlos cuando quieras.</p>
     <form id="fNeg" class="campos" novalidate>
+      <div><b style="display:block;margin-bottom:8px">¿Qué vendes?</b><div class="giros" role="radiogroup" aria-label="Qué vendes">${Object.entries(GIROS).map(([k, g]) => `<button type="button" role="radio" class="giro" data-giro="${k}" aria-checked="${giro === k}">${g.nombre}</button>`).join("")}</div>
+        <small style="color:var(--mute)">Con esto te dejamos listos los colores, la mascota, tu horario y un menú de ejemplo. Todo se cambia después.</small></div>
       <label>Nombre del negocio<input id="nNombre" required maxlength="60" placeholder="Café La Esquina" autocomplete="organization"></label>
       <label>Dirección de tu menú
         <div class="prefijo"><span>/</span><input id="nSlug" required maxlength="40" placeholder="cafe-la-esquina" autocapitalize="off" spellcheck="false"></div>
@@ -361,6 +391,9 @@ Pago: Efectivo (pago con $200)</pre>
   const waEj = () => { const n = $("nWa").value.replace(/\D/g, "").replace(/^52(?=\d{10}$)/, ""); $("waEjNom").textContent = $("nNombre").value.trim() || "Café La Esquina";
     $("waProbar").hidden = n.length !== 10; $("waProbar").href = "https://wa.me/52" + n + "?text=" + encodeURIComponent("Prueba: así me llegarán los pedidos de mi menú."); };
   $("nWa").addEventListener("input", waEj); $("nNombre").addEventListener("input", waEj);
+  app.querySelectorAll("[data-giro]").forEach(b => b.onclick = () => { giro = b.dataset.giro; localStorage.setItem("registro-giro", giro);
+    app.querySelectorAll("[data-giro]").forEach(x => x.setAttribute("aria-checked", x === b));
+    $("nNombre").placeholder = { hotdogs: "Dogos El Güero", tacos: "Tacos Don Beto", pizza: "Pizzas La Nona", cafe: "Café La Esquina", postres: "Pastelería Dulce Ana" }[giro] || "Mi negocio"; });
   $("nNombre").oninput = () => { if (!$("nSlug").dataset.tocado) { $("nSlug").value = slugDe($("nNombre").value); revisar(); } };
   $("nSlug").oninput = () => { $("nSlug").dataset.tocado = 1; revisar(); };
   $("nSlug").onblur = () => { $("nSlug").value = slugDe($("nSlug").value); revisar(); };
@@ -371,20 +404,27 @@ Pago: Efectivo (pago con $200)</pre>
     if (slug.length < 3) return err.textContent = "La dirección debe tener al menos 3 letras.";
     if (wa && !/^\d{10}$/.test(wa)) return err.textContent = "El WhatsApp debe tener 10 dígitos.";
     if (!wa) return err.textContent = "Escribe tu WhatsApp: ahí te llegarán los pedidos.";
+    if (!giro) return err.textContent = "Elige qué vendes (arriba). Si no está, toca \"Otro\".";
     btn.disabled = true; btn.textContent = "Creando…";
     try {
-      const { data, error } = await sb.rpc("crear_mi_tienda", { p_nombre: nombre, p_slug: slug, p_whatsapp: "52" + wa, p_zona: $("nZona").value.trim() || null, p_tema: PLANTILLAS["AO Café"] });
+      const { data, error } = await sb.rpc("crear_mi_tienda", { p_nombre: nombre, p_slug: slug, p_whatsapp: "52" + wa, p_zona: $("nZona").value.trim() || null, p_tema: CATALOGO.TEMAS[GIROS[giro].tema] ? CATALOGO.colores(GIROS[giro].tema) : PLANTILLAS["AO Café"] });
       if (error) throw error;
       if (V && !V.robot) sb.rpc("registrar_visita_unete", V.datos("tienda", data.id)).then(() => {}, () => {});
-      const r = await sb.from("tiendas").select("*").eq("id", data.id).single(); if (r.error) throw r.error;
-      tienda = r.data; toast("¡Tienda creada! ✓"); ir(2);
+      let r = await sb.from("tiendas").select("*").eq("id", data.id).single(); if (r.error) throw r.error;
+      tienda = r.data;
+      { const G = GIROS[giro], hora = h => { const [a, m] = h.split(":").map(Number); return (a % 12 || 12) + (m ? ":" + String(m).padStart(2, "0") : "") + (a < 12 ? " am" : " pm"); };
+        const cambio = { preferencias: { ...(tienda.preferencias || {}), giro }, entregas: G.entregas };
+        if (G.abre) cambio.horario = { ...(tienda.horario || {}), abre: G.abre, cierra: G.cierra, dias: G.dias, texto: { es: (G.dias.length === 7 ? "Todos los días" : "Lun a Sáb") + ` · ${hora(G.abre)} a ${hora(G.cierra)}` } };
+        if (G.mascota && "mascota" in tienda) cambio.mascota = { ...(tienda.mascota || {}), tipo: G.mascota };
+        const u = await sb.from("tiendas").update(cambio).eq("id", tienda.id).select().single(); if (!u.error) tienda = u.data; }
+      toast("¡Tienda creada! ✓"); ir(2);
     } catch (x) { err.textContent = msgError(x); btn.disabled = false; btn.textContent = "Crear mi tienda →"; }
   };
 }
 
 /* ---------- Paso 2: estilo ---------- */
 function pasoEstilo(){
-  const tm = tienda.tema || {}; let elegida = CATALOGO.temaActual(tm) || "AO Café", estilo = tm.estilo || "clasico", logo = tm.logo || "";
+  const tm = tienda.tema || {}; let elegida = CATALOGO.temaActual(tm) || ((giroDe() || {}).tema in CATALOGO.TEMAS ? giroDe().tema : "AO Café"), estilo = tm.estilo || "clasico", logo = tm.logo || "";
   CATALOGO.cargarLetras();
   marco(`<h1>El estilo de tu menú</h1><p class="intro">Elige cómo se acomodan tus productos y los colores. Todo se puede cambiar después en <b>Diseño</b>, cuantas veces quieras.</p>
     <h3 style="margin:0 0 10px;font-size:18px">¿Cómo se ve tu menú?</h3>
@@ -422,7 +462,7 @@ async function cargarProductos(){
 function pasoProductos(){
   if (!nuevos.length) nuevos = plats.length ? [{}] : [{}, {}, {}];
   const nombresCat = () => [...new Set([...cats.map(c => c.nombre.es), ...(pasoProductos.extra || [])])];
-  if (!pasoProductos.extra) pasoProductos.extra = cats.length ? [] : ["Bebidas", "Comida"];
+  if (!pasoProductos.extra) pasoProductos.extra = cats.length ? [] : ((giroDe() || {}).cats || []).length ? [...giroDe().cats] : ["Bebidas", "Comida"];
   const dibujar = () => {
     const lista = nombresCat();
     marco(`<h1>Tus productos</h1><p class="intro">Agrega al menos uno. Empieza con tus más vendidos; puedes agregar el resto después desde tu panel.</p>
@@ -432,6 +472,7 @@ function pasoProductos(){
         <label><span class="ico">📄</span><b>Foto o PDF de tu menú</b><small>Carta, pizarrón, lista de precios o tu menú en PDF: llenamos todo por ti.</small><input type="file" accept="image/*,application/pdf,.pdf" data-ia-modo="menu" hidden></label>
         <label><span class="ico">🍰</span><b>Foto de un producto</b><small>Proponemos nombre, descripción y categoría.</small><input type="file" accept="image/*" data-ia-modo="producto" hidden></label>
       </div>
+      ${(giroDe() || {}).ejemplo && giroDe().ejemplo.length && !plats.length ? `<div class="ayuda"><span>¿Prefieres empezar con algo? <button type="button" class="btn sec chico" id="ejemplo">📋 Llenar con un menú de ejemplo</button><br><small>Pone productos típicos con lo que llevan. Solo cambia nombres y precios a los tuyos.</small></span></div>` : ""}
       <h3 style="font-size:17px;margin-bottom:8px">Categorías</h3>
       <div class="cats" id="cats">${lista.map(n => `<span class="cat">${esc(n)}${cats.some(c => c.nombre.es === n) ? "" : `<button type="button" data-qcat="${esc(n)}" aria-label="Quitar ${esc(n)}">×</button>`}</span>`).join("")}
         <form id="fCat" style="display:flex;gap:6px"><input id="nuevaCat" maxlength="40" placeholder="Nueva categoría" style="min-height:40px;width:170px"><button class="btn sec chico" type="submit">+ Agregar</button></form></div>
@@ -449,6 +490,10 @@ function pasoProductos(){
     const leer = () => app.querySelectorAll("#nuevos .prod").forEach(el => { const n = nuevos[+el.dataset.i]; el.querySelectorAll("[data-k]").forEach(x => n[x.dataset.k] = x.value); });
     $("fCat").onsubmit = e => { e.preventDefault(); leer(); const v = $("nuevaCat").value.trim(); if (v && !nombresCat().some(x => x.toLowerCase() === v.toLowerCase())) pasoProductos.extra.push(v); dibujar(); setTimeout(() => $("nuevaCat").focus(), 0); };
     app.querySelectorAll("[data-qcat]").forEach(b => b.onclick = () => { leer(); pasoProductos.extra = pasoProductos.extra.filter(x => x !== b.dataset.qcat); dibujar(); });
+    if ($("ejemplo")) $("ejemplo").onclick = () => { leer(); const G = giroDe();
+      G.cats.forEach(c => { if (!nombresCat().includes(c)) pasoProductos.extra.push(c); });
+      nuevos = nuevos.filter(n => (n.nombre || "").trim()).concat(G.ejemplo.map(([nombre, precio, cat, lleva]) => ({ nombre, precio: String(precio), cat, desc: "", lleva })));
+      dibujar(); toast("Listo: revisa nombres y precios ✓"); };
     $("otroProd").onclick = () => { leer(); nuevos.push({}); dibujar(); const u = app.querySelectorAll("#nuevos .prod"); u[u.length - 1].querySelector("input[data-k=nombre]").focus(); };
     app.querySelectorAll("[data-quitar]").forEach(b => b.onclick = () => { leer(); nuevos.splice(+b.closest(".prod").dataset.i, 1); dibujar(); });
     app.querySelectorAll("[data-foto]").forEach(inp => inp.onchange = async () => {
@@ -490,6 +535,9 @@ function pasoProductos(){
             nombre: n.en && n.en.nombre ? { es: n.nombre.trim(), en: n.en.nombre } : { es: n.nombre.trim() },
             descripcion: n.en && n.en.desc ? { es: (n.desc || "").trim(), en: n.en.desc } : { es: (n.desc || "").trim() }, precio: n.valor, foto: n.foto || null, disponible: true, orden: plats.length + i }))).select();
           if (r.error) throw r.error; plats = plats.concat(r.data);
+          // Lo que lleva cada producto del menú de ejemplo ("pan*" = lo lleva siempre). Sin la migración 27 se ignora.
+          await Promise.all(listos.map((n, i) => n.lleva ? sb.rpc("tienda_ingredientes", { p_tienda: tienda.id, p_platillo: r.data[i].id,
+            p_lista: n.lleva.split(",").map(x => x.trim()).filter(Boolean).map(x => x.endsWith("*") ? { n: x.slice(0, -1).trim(), fijo: true } : { n: x }) }).then(() => {}, () => {}) : null));
         }
         nuevos = []; pasoProductos.extra = []; ir(4);
       } catch (x) { err.textContent = msgError(x); btn.disabled = false; btn.textContent = "Guardar y seguir →"; }
@@ -504,8 +552,11 @@ const PLANT_OPC = {
   "🥛 Tipo de leche": { tipo: "obligatorio", ops: [["Entera", 0], ["Deslactosada", 0], ["Almendra", 10]] },
   "🍯 Sabor": { tipo: "uno", ops: [["Vainilla", 0], ["Caramelo", 0], ["Avellana", 0]] },
   "➕ Extras": { tipo: "varios", ops: [["Extra queso", 15], ["Tocino", 20]] },
-  "🌶️ Salsa": { tipo: "obligatorio", ops: [["Verde", 0], ["Roja", 0], ["Sin salsa", 0]] }
+  "🌶️ Salsa": { tipo: "obligatorio", ops: [["Verde", 0], ["Roja", 0], ["Sin salsa", 0]] },
+  "🌶️ Salsas": { tipo: "varios", ops: [["Catsup", 0], ["Mostaza", 0], ["Mayonesa", 0], ["Chipotle", 0]] },
+  "🍟 Hazlo combo": { tipo: "uno", ops: [["Con papas", 25], ["Con papas y refresco", 40]] }
 };
+const plantillasOrden = () => { const G = giroDe(), pri = G && G.opc ? G.opc.filter(k => PLANT_OPC[k]) : []; return [...pri, ...Object.keys(PLANT_OPC).filter(k => !pri.includes(k))]; };
 const TIPOS_G = { obligatorio: "Obligatorio: elige 1", uno: "Opcional: elige 1", varios: "Opcional: puede elegir varios" };
 let gruposN = [], gruposYa = 0;
 async function pasoOpciones(){
@@ -515,7 +566,7 @@ async function pasoOpciones(){
     marco(`<h1>Tamaños, sabores y extras</h1><p class="intro">¿Tus productos se piden en distintos tamaños, sabores o con extras? Agrégalos aquí y el cliente los elige al pedir. <b>Es opcional</b>: si no los usas, toca <b>Saltar</b>.</p>
       ${gruposYa ? `<div class="ayuda"><span>Ya tienes ${gruposYa} grupo${gruposYa === 1 ? "" : "s"} de opciones. Puedes agregar más aquí o editarlos después en tu panel, sección <b>Opciones</b>.</span></div>` : ""}
       <h3 style="font-size:17px;margin-bottom:8px">Empieza con un ejemplo</h3>
-      <div class="plantillas-g">${Object.keys(PLANT_OPC).map(k => `<button type="button" data-plant="${esc(k)}">${esc(k)}</button>`).join("")}<button type="button" data-plant="">✏️ En blanco</button></div>
+      <div class="plantillas-g">${plantillasOrden().map(k => `<button type="button" data-plant="${esc(k)}">${esc(k)}</button>`).join("")}<button type="button" data-plant="">✏️ En blanco</button></div>
       <div id="gruposN">${gruposN.map((g, i) => `<div class="grupo-n" data-g="${i}">
         <div class="cab"><input data-gk="nombre" maxlength="60" value="${esc(g.nombre)}" placeholder="Pregunta para el cliente (ej. Elige el tamaño)" aria-label="Nombre del grupo"><button type="button" class="quitar" data-qg>Quitar</button></div>
         <select data-gk="tipo" aria-label="Regla">${Object.entries(TIPOS_G).map(([k, v]) => `<option value="${k}"${g.tipo === k ? " selected" : ""}>${v}</option>`).join("")}</select>

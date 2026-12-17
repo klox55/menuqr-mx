@@ -16,6 +16,9 @@ Pensado para puestos de hotdogs, hamburguesas y comida rápida de noche, pero si
 - "Tu orden está lista": en su link de seguimiento el cliente toca "Avísame cuando esté listo" y le suena, vibra y le sale un aviso cuando el pedido pasa a Listo o En camino (con la página abierta, aunque esté en otra pestaña).
 - Pantalla de "Pedidos listos" para una tablet o tele del local (`/listos?t=tu-tienda`): número y primer nombre de quien pasa a recoger o está en mesa. Se prende en Pedidos → Configuración.
 - Horario distinto por día en Mi tienda (ej. viernes y sábado hasta las 2 am). El horario que pasa de medianoche ya funcionaba y ahora también por día.
+- Elegir el giro al crear la tienda (hotdogs y hamburguesas, tacos, pizza, cafetería, postres u otro): pone colores, mascota, horario, formas de entrega, las opciones más usadas primero y un menú de ejemplo con lo que lleva cada producto.
+- Únete por giro: `/unete/hotdogs`, `/unete/tacos`, `/unete/pizza` y `/unete/cafe` cambian textos, ejemplo del celular y ventajas; el registro llega con el giro ya elegido y las visitas se cuentan como `giro-hotdogs` en el súper panel.
+- Primeros pasos del panel: a las tiendas de hotdogs, tacos o pizza les sugiere escribir qué lleva cada producto.
 - Direcciones reservadas: `pedido`, `listos` y `nosotros` ya no se pueden usar como dirección de una tienda.
 - Requiere la migración 27 en Supabase (después de publicar).
 

@@ -1,5 +1,7 @@
 # Páginas del sitio (antes de la regla de tiendas)
 /unete     /unete.html     200
+# Únete por giro: /unete/hotdogs → /unete?giro=hotdogs
+/unete/:giro  /unete?giro=:giro  302
 /registro  /registro.html  200
 /pedido    /pedido.html    200
 /listos    /listos.html    200

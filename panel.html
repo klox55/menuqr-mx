@@ -1257,6 +1257,7 @@ function guiaPrimerosPasos(){
     [plats.length >= 3, "Agrega al menos 3 productos", `Llevas ${plats.length}. Usa ✨ "Foto de tu menú impreso" o "+ Agregar platillo".`, "menu"],
     [plats.length > 0 && conFoto >= Math.ceil(plats.length / 2), "Pon foto a tus productos", `${conFoto} de ${plats.length} tienen foto. Abre "Más detalles" y toca 📷.`, "menu"],
     [grupos.length > 0, "Sabores, tamaños o extras", "En <b>Opciones</b> crea grupos como \"Tipo de leche\" y asígnalos.", "opciones"],
+    ...(["hotdogs", "tacos", "pizza"].includes((tienda.preferencias || {}).giro) ? [[Object.keys(tienda.ingredientes || {}).length > 0, "Escribe qué lleva cada producto", "En <b>Menú y precios → Más detalles</b>, \"¿Qué lleva?\". Así tu cliente quita la cebolla con un toque.", "menu"]] : []),
     [plats.some(p => p.precio_oferta != null) || (paquetes || []).length > 0, "Crea una promoción", "En <b>Promociones</b>: descuentos, combos o 2x1.", "promos"],
     [!!(tienda.whatsapp && (tienda.horario || {}).abre), "WhatsApp y horario", "En <b>Mi tienda</b> revisa tu número y tus horas.", "tienda"],
     [!!localStorage.getItem("qr-bajado-" + tienda.id), "Descarga e imprime tu QR", "En <b>Mi tienda</b>, \"Descargar QR\". Pégalo en mesas y mostrador.", "tienda"]

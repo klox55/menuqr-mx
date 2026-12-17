@@ -1,1 +1,1 @@
-{"rewrites": [{"source": "/pedido", "destination": "/pedido.html"}, {"source": "/listos", "destination": "/listos.html"}, {"source": "/:slug([a-z0-9-]+)", "destination": "/index.html"}]}
+{"rewrites": [{"source": "/pedido", "destination": "/pedido.html"}, {"source": "/listos", "destination": "/listos.html"}, {"source": "/:slug([a-z0-9-]+)", "destination": "/index.html"}], "redirects": [{"source": "/unete/:giro", "destination": "/unete?giro=:giro", "permanent": false}]}
