@@ -542,6 +542,11 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--vio);box
 .pz-nom{display:flex;align-items:center;gap:6px;font-size:14.5px}.pz-nom i{font-style:normal;background:var(--pz);color:#fff;border-radius:99px;min-width:20px;height:20px;display:inline-grid;place-items:center;font-size:12px}
 .pz-l{display:block;padding-left:26px}.pz-gral{font-size:13px;color:var(--mute)}
 .pz-0{--pz:#1f6feb;--pzf:#eaf2ff}.pz-1{--pz:#c2410c;--pzf:#fff1e6}.pz-2{--pz:#15803d;--pzf:#e9f8ee}.pz-3{--pz:#9333ea;--pzf:#f5ecff}.pz-4{--pz:#be123c;--pzf:#ffecf0}.pz-5{--pz:#0e7490;--pzf:#e6f7fa}
+body.coc-grande header.top,body.coc-grande #avisoPrueba,body.coc-grande .version-pie,body.coc-grande .tp-barra,body.coc-grande .turno-pleg,body.coc-grande .coc-cab>p{display:none!important}
+body.coc-grande{padding-left:0!important}
+body.coc-grande main.wrap{max-width:none!important;padding:10px 12px!important;margin:0}
+body.coc-grande .coc-cab{padding:8px 12px;margin-bottom:10px}
+body.coc-grande .coc-cab h2{margin:0;font-size:18px}
 body.coc-grande .pz{font-size:19px}body.coc-grande .pz-nom{font-size:20px}.coc-nota{margin:0;background:#fff7e6;border-radius:10px;padding:6px 10px}
 .coc footer{display:flex;gap:8px;flex-wrap:wrap}.coc-sig{flex:1;min-height:48px;font-size:16px}
 body.coc-grande .coc ul{font-size:21px}body.coc-grande .coc header b{font-size:32px}
@@ -802,6 +807,7 @@ async function cargarMenu(){
 /* ---------- Estructura ---------- */
 function pintar(){
   if (tab !== "pedidos") document.getElementById("tpBarra")?.remove();
+  if ((tab !== "pedidos" || modoPed !== "cocina") && document.body.classList.contains("coc-grande")) cocinaCompleta(false);
   // Salir de Mi sitio con cambios sin guardar: se pregunta antes
   if (pintar.antes === "sitio" && tab !== "sitio" && ST.sucio && MS && MS.id === tienda.id) {
     if (confirm("Tienes cambios sin guardar en Mi sitio. ¿Salir sin guardarlos?")) descartarSitio(); else tab = "sitio";
@@ -3732,6 +3738,16 @@ function resumenTurno(){
   const tu = tienda.turno || {}, esp = Number(tu.espera) > 0 && vigT(tu.espera_hasta) ? Number(tu.espera) : 0, ag = agotadosHoy();
   return [esp ? `espera ${esp} min` : "espera normal", vigT(tu.domicilio_hasta) ? "envíos en pausa" : "", ag.length ? `${ag.length} agotado${ag.length === 1 ? "" : "s"}` : ""].filter(Boolean).join(" · ");
 }
+// Pantalla completa de Cocina: solo las comandas, sin la barra verde ni el menú del panel
+function cocinaCompleta(si){
+  document.body.classList.toggle("coc-grande", si);
+  const el = document.documentElement;
+  if (si && !document.fullscreenElement && el.requestFullscreen) el.requestFullscreen().catch(() => {});
+  if (!si && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  const b = document.getElementById("cocGrande"); if (b) b.textContent = si ? "✕ Salir de pantalla completa" : "⛶ Pantalla completa";
+  scrollTo(0, 0);
+}
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && document.body.classList.contains("coc-grande")) cocinaCompleta(false); });
 async function vistaCocina(){
   const cuerpo = document.getElementById("cuerpo"); cuerpo.onchange = cuerpo.onclick = cuerpo.oninput = cuerpo.onsubmit = null; clearInterval(tPed); clearInterval(tCoc);
   if (!cuerpo.querySelector("#cocLista")) cuerpo.innerHTML = `<p class="mute">Cargando cocina…</p>`;
@@ -3745,13 +3761,13 @@ async function vistaCocina(){
     ${despues.length ? `<details class="caja coc-luego"><summary><b>📅 Programados para más tarde (${despues.length})</b> <span class="mute">· pasan arriba una hora antes</span></summary><div class="coc-lista" style="margin-top:10px">${despues.map(tarjetaCocina).join("")}</div></details>` : ""}</div>`;
   if (cuerpo.querySelector("#cocLista") && enTurno) { cuerpo.querySelector("#cocLista").outerHTML = lista; }
   else {
-    cuerpo.innerHTML = `<div class="caja"><h2>🔥 Cocina <span class="ped-tools"><button type="button" class="btn sec chico" id="cocGrande">⛶ Pantalla completa</button><button type="button" class="btn sec chico" id="cocRecargar" title="Actualizar">🔄</button></span></h2>
+    cuerpo.innerHTML = `<div class="caja coc-cab"><h2>🔥 Cocina <span class="ped-tools"><button type="button" class="btn sec chico" id="cocGrande">${document.body.classList.contains("coc-grande") ? "✕ Salir de pantalla completa" : "⛶ Pantalla completa"}</button><button type="button" class="btn sec chico" id="cocRecargar" title="Actualizar">🔄</button></span></h2>
       <p class="mute" style="margin:0;font-size:14px">El más viejo primero. El botón grande lo pasa al siguiente paso. Se actualiza solo.</p></div>
       ${lista}${puedo("pedidos") ? `<details class="caja turno-pleg"${cocTurnoAbierto ? " open" : ""}><summary><b>⏱️ Cómo vamos hoy</b> <span class="mute">${esc(resumenTurno())}</span></summary><div id="cajaTurno">${cajaTurnoHTML()}</div></details>` : ""}`;
     const tp = cuerpo.querySelector(".turno-pleg"); if (tp) tp.ontoggle = () => { cocTurnoAbierto = tp.open; };
     const ct = document.getElementById("cajaTurno"); if (ct) activarTurno(ct);
     document.getElementById("cocRecargar").onclick = () => vistaCocina();
-    document.getElementById("cocGrande").onclick = () => { const el = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen().catch(() => {}); document.body.classList.toggle("coc-grande"); };
+    document.getElementById("cocGrande").onclick = () => cocinaCompleta(!document.body.classList.contains("coc-grande"));
   }
   document.getElementById("cocLista").onclick = async e => {
     const b = e.target.closest("button"); if (!b) return;
