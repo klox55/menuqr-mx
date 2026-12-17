@@ -81,6 +81,7 @@ img{display:block}
 .cup-fila input{border:1px solid var(--line);border-radius:12px;padding:8px 12px;font:inherit;font-size:16px;text-transform:uppercase;min-height:44px}
 .cup-fila .btn{min-height:44px;padding:6px 16px}
 .cup-msg{margin:0;font-size:13px;color:var(--mute)}.cup-msg:empty{display:none}
+.cup-equipo{margin:0;font-size:12.5px;font-weight:600;color:var(--top)}
 .cta-cart li{align-items:center}.cta-cart small{display:block;color:var(--mute);font-size:12px;font-weight:400}
 .premio-falta{margin:0 0 6px;font-size:14px;color:var(--mute);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .btn-premio-add{border:1.5px solid var(--top);color:var(--top);background:transparent;border-radius:99px;padding:4px 12px;font:700 14px/1.2 inherit;cursor:pointer;min-height:34px}
@@ -862,6 +863,11 @@ const tipoPremio = () => PREMIO && todos[PREMIO.pid] ? MASCOTA.tipoPremio(PREMIO
 const faltanPremio = () => { const tp = tipoPremio(); return tp === "descuento" ? 0 : Math.max(0, (tp === "2x1" ? 2 : 1) - piezasDe(PREMIO.pid)); };
 // Un solo cupón por pedido: el sorpresa de la mascota, un código de la tienda o un regalo de la cuenta (CUPON, migración 24)
 let CUPON = null, CARTERA = [], CARTERA_TODAS = [], MSC_CLI = null;
+// Dueño, caja o súper admin con su sesión del panel en este navegador: la base les quita el límite de usos a los cupones.
+const EQ = { equipo: true };
+let EQUIPO = false;
+if (API.listo && !VISTA && API.rpc.hayEquipo && API.rpc.hayEquipo())
+  API.rpc("cupon_soy_equipo", { p_slug: SLUG }, EQ).then(r => { EQUIPO = r === true; if (EQUIPO && typeof pedidoUI === "function") pedidoUI(); }).catch(() => {});
 const descPremio = s => { if (CUPON) return descCodigo(s); if (!premioVivo() || !USAR_PREMIO) return 0; const tp = tipoPremio();
   if (tp === "descuento") return Math.round(s * PREMIO.pct) / 100;
   return faltanPremio() ? 0 : Math.min(s, precioDe(todos[PREMIO.pid])); };
@@ -1394,12 +1400,12 @@ const descCodigo = s => { const c = CUPON; if (!c || c.k !== "codigo" || motivoC
   return c.tipo === "pct" ? Math.round(s * Math.min(+c.valor, 100)) / 100 : c.tipo === "monto" ? Math.min(+c.valor, s) : 0; };
 const envioGratisCupon = () => !!(CUPON && CUPON.k === "codigo" && CUPON.tipo === "envio" && !motivoCupon(CUPON));
 const CUP_T = {
-  es: { tit: "🏷️ Tus cupones", sin: "Sin cupón", tengo: "¿Tienes un código?", aplicar: "Aplicar", ph: "Escribe tu código", buscando: "Revisando…", noExiste: "Ese código no existe en esta tienda.",
+  es: { tit: "🏷️ Tus cupones", sin: "Sin cupón", equipo: "👤 Modo equipo: tus cupones no tienen límite de usos.", tengo: "¿Tienes un código?", aplicar: "Aplicar", ph: "Escribe tu código", buscando: "Revisando…", noExiste: "Ese código no existe en esta tienda.",
         listo: c => `Listo: ${c} quedó guardado${CTA ? " en tu cuenta" : " en este teléfono"}.`, sorpresa: "Cupón sorpresa", regalo: "Regalo", conPedido: "Te lo entregan con tu pedido", incluido: "Incluido",
         envio: "Envío gratis", pct: v => `${v}% de descuento`, monto: v => `${v} de descuento`, hasta: f => `Vence el ${f}`, falta: v => `te faltan ${v}`,
         m: { pausado: "En pausa", aun_no: "Aún no empieza", vencido: "Ya venció", agotado: "Se agotó", solo_cuenta: "Solo con cuenta: entra o crea la tuya", ya_usado: "Ya lo usaste",
              minimo: v => `Compra mínima ${v}`, solo_domicilio: "Solo para envío a domicilio", regalo: "Ese regalo ya no está disponible", no_existe: "Ese código ya no existe" } },
-  en: { tit: "🏷️ Your coupons", sin: "No coupon", tengo: "Have a code?", aplicar: "Apply", ph: "Type your code", buscando: "Checking…", noExiste: "That code doesn't exist at this store.",
+  en: { tit: "🏷️ Your coupons", sin: "No coupon", equipo: "👤 Staff mode: your coupons have no usage limit.", tengo: "Have a code?", aplicar: "Apply", ph: "Type your code", buscando: "Checking…", noExiste: "That code doesn't exist at this store.",
         listo: c => `Done: ${c} was saved${CTA ? " to your account" : " on this phone"}.`, sorpresa: "Surprise coupon", regalo: "Gift", conPedido: "Delivered with your order", incluido: "Included",
         envio: "Free delivery", pct: v => `${v}% off`, monto: v => `${v} off`, hasta: f => `Expires ${f}`, falta: v => `${v} to go`,
         m: { pausado: "Paused", aun_no: "Not active yet", vencido: "Expired", agotado: "All used up", solo_cuenta: "Account only: sign in or create one", ya_usado: "Already used",
@@ -1420,10 +1426,10 @@ const ponEnCartera = c => { CARTERA = [c, ...CARTERA.filter(x => x.codigo !== c.
 async function cargarCartera(){
   if (!CUPONES_ON) return;
   const tok = tokenCta();
-  if (tok) { try { const l = await API.rpc("cuenta_cartera", { p_token: tok, p_dispositivo: DISP }); if (Array.isArray(l)) { CARTERA_TODAS = l.map(c => ({ ...c, k: "codigo" })); CARTERA = CARTERA_TODAS.filter(c => c.slug === SLUG); } } catch (e) {} }
+  if (tok) { try { const l = await API.rpc("cuenta_cartera", { p_token: tok, p_dispositivo: DISP }, EQ); if (Array.isArray(l)) { CARTERA_TODAS = l.map(c => ({ ...c, k: "codigo" })); CARTERA = CARTERA_TODAS.filter(c => c.slug === SLUG); } } catch (e) {} }
   else { CARTERA = []; CARTERA_TODAS = []; }
   const faltan = codigosLocales().filter(x => x.slug === SLUG && !CARTERA.some(c => c.codigo === x.codigo)).slice(0, 8);
-  await Promise.all(faltan.map(x => API.rpc("codigo_revisar", { p_slug: SLUG, p_codigo: x.codigo, p_token: tok, p_dispositivo: DISP })
+  await Promise.all(faltan.map(x => API.rpc("codigo_revisar", { p_slug: SLUG, p_codigo: x.codigo, p_token: tok, p_dispositivo: DISP }, EQ)
     .then(c => { if (c && c.codigo) ponEnCartera({ ...c, k: "codigo" }); }).catch(() => {})));
   if (CUPON && CUPON.k === "codigo") { const n = CARTERA.find(c => c.codigo === CUPON.codigo); CUPON = n || null; }
   pedidoUI();
@@ -1433,7 +1439,7 @@ async function aplicarCodigo(cod, callado){
   const t = CUP_T[lang], msg = x => { const e = $("cupMsg"); if (e && !callado) e.textContent = x; };
   cod = String(cod || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); if (!cod) return;
   msg(t.buscando);
-  let c = null; try { c = await API.rpc("codigo_revisar", { p_slug: SLUG, p_codigo: cod, p_token: tokenCta(), p_dispositivo: DISP }); } catch (e) { return msg(CT[lang].e.red); }
+  let c = null; try { c = await API.rpc("codigo_revisar", { p_slug: SLUG, p_codigo: cod, p_token: tokenCta(), p_dispositivo: DISP }, EQ); } catch (e) { return msg(CT[lang].e.red); }
   if (!c || c.error || !c.codigo) return msg(t.noExiste);
   c = { ...c, k: "codigo" }; ponEnCartera(c); guardarCodigoLocal(c.codigo);
   if (!c.motivo) { CUPON = c; USAR_PREMIO = false; }
@@ -1452,7 +1458,7 @@ function cajaCupones(n){
     h += op("codigo:" + c.codigo, `🏷️ <b>${esc(c.codigo)}</b> · ${esc(textoCodigo(c, en))}`, mot ? esc(mot) : c.hasta ? esc(t.hasta(fechaDia(c.hasta))) : "", !!mot && fijo || motivoCupon(c, s) === "minimo"); });
   reg.forEach(c => { h += op("regalo:" + c.codigo, `🎁 ${esc(c.descripcion)}`, esc(t.conPedido + (c.hasta ? " · " + t.hasta(fechaDia(c.hasta)) : "")), false); });
   const hay = !!h;
-  return `<div class="cupones-c"><b>${t.tit}</b>${hay ? `<div class="cup-lista">${op("", t.sin, "", false)}${h}</div>` : ""}
+  return `<div class="cupones-c"><b>${t.tit}</b>${EQUIPO ? `<p class="cup-equipo">${t.equipo}</p>` : ""}${hay ? `<div class="cup-lista">${op("", t.sin, "", false)}${h}</div>` : ""}
     ${CUPONES_ON ? `<details class="cup-tengo"${hay ? "" : " open"}><summary>${t.tengo}</summary><div class="cup-fila"><input id="cupInput" maxlength="20" autocapitalize="characters" autocomplete="off" placeholder="${t.ph}" aria-label="${t.tengo}"><button type="button" class="btn sec" id="cupAplicar">${t.aplicar}</button></div></details>` : ""}
     <p class="cup-msg" id="cupMsg" role="status"></p></div>`;
 }
@@ -1967,7 +1973,7 @@ function registrarPedido(){
     notas: [datos.notas || "", lc].filter(Boolean).join(" · "),
     subtotal: s0, envio_base: modo === "domicilio" && ENVIO.activo ? (faltaGratis(n, s0) === 0 ? 0 : (precioEnvio() || 0)) : 0, cupon: cup,
     items: pedido.map(l => { const p = todos[l.pid]; return { pid: p.paquete ? null : l.pid, nombre: (p.paquete ? "Paquete " : "") + p.nombre.es, opciones: opcionesES(l), cant: l.cant, precio: unitario(l) }; }) };
-  const manda = dp2 => API.rpc("registrar_pedido2", { p_slug: SLUG, p_token: CTA && CUENTAS_ON ? CTA.token : null, p_dispositivo: DISP, p_codigo: cod, p_datos: dp2 });
+  const manda = dp2 => API.rpc("registrar_pedido2", { p_slug: SLUG, p_token: CTA && CUENTAS_ON ? CTA.token : null, p_dispositivo: DISP, p_codigo: cod, p_datos: dp2 }, EQ);
   const pr = manda(datosP)
     // Por WhatsApp el pedido ya salió: si el cupón ya no sirve, igual se guarda (sin cupón) para que la tienda lo vea en su panel
     .then(r => r && r.error && !DIRECTO ? manda({ ...datosP, cupon: null }) : r)
@@ -2449,14 +2455,14 @@ let premioP = null;
 function pedirPremio(crear){
   if (VISTA) return Promise.resolve(crear ? { ...MASCOTA.premioDemo(TI, pid => todos[pid] && todos[pid].nombre.es), nuevo: true } : null);
   if (!API.listo) return Promise.resolve(null);
-  const r = () => API.rpc("mascota_premio", { p_slug: SLUG, p_dispositivo: DISP, p_token: CTA && CUENTAS_ON ? CTA.token : null, p_crear: !!crear });
+  const r = () => API.rpc("mascota_premio", { p_slug: SLUG, p_dispositivo: DISP, p_token: CTA && CUENTAS_ON ? CTA.token : null, p_crear: !!crear }, EQ);
   if (crear) return r().catch(() => null);
   return premioP || (premioP = r().catch(() => null));
 }
 function usarPremioEn(prem, codPedido){
   if (VISTA || !prem || prem.demo) return;
-  API.rpc("mascota_premio_usar", { p_slug: SLUG, p_dispositivo: DISP, p_token: CTA && CUENTAS_ON ? CTA.token : null, p_codigo: prem.codigo, p_pedido: codPedido })
-    .then(ok => { if (ok && PREMIO && PREMIO.codigo === prem.codigo) { PREMIO.usado = true; pedidoUI(); } }).catch(() => {});
+  API.rpc("mascota_premio_usar", { p_slug: SLUG, p_dispositivo: DISP, p_token: CTA && CUENTAS_ON ? CTA.token : null, p_codigo: prem.codigo, p_pedido: codPedido }, EQ)
+    .then(ok => { if (ok && !prem.equipo && PREMIO && PREMIO.codigo === prem.codigo) { PREMIO.usado = true; pedidoUI(); } }).catch(() => {});
 }
 if (MASCOTA_ON) {
   if ((TI.mascota || {}).flotante !== false) try { MASCOTA.montar(ctxMascota()); } catch (e) { console.warn("Mascota", e); }
