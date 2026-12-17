@@ -87,6 +87,13 @@ details summary::after{content:" ▾";color:var(--mute)}details[open] summary::a
 .otros .est{display:inline-block;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:800;background:var(--soft)}
 .otros .vivo .est{background:var(--top);color:#fff}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.avisame{display:block;margin:14px auto 0;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+p.avisame.on{border:0;background:none;font-weight:500;color:var(--mute);font-size:14px;cursor:default}
+.listo-banner{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:20px}
+.listo-banner div{background:#fff;border-radius:22px;padding:28px 22px;text-align:center;max-width:360px;width:100%;animation:pop .5s cubic-bezier(.2,.9,.3,1.3) both}
+.listo-banner b{display:block;font-size:56px;line-height:1}
+.listo-banner h2{margin:10px 0 6px;font-size:26px}
+.listo-banner button{margin-top:16px;border:0;border-radius:99px;background:var(--top,#222);color:#fff;font:inherit;font-weight:700;padding:12px 22px;min-height:46px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -119,6 +126,43 @@ async function cargar(){
   }
   return P;
 }
+// "Avísame cuando esté listo": sonido, vibración y aviso del teléfono cuando el pedido pasa a Listo o En camino
+const AV_K = "avisar-" + COD;
+const LISTOS = ["listo", "en_camino", "entregado"];
+const enCamino = () => P && !LISTOS.includes(P.estado) && P.estado !== "cancelado";
+const avisarOn = () => { try { return localStorage.getItem(AV_K) === "1"; } catch (e) { return false; } };
+let audio = null;
+function campana(){
+  try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === "suspended") audio.resume();
+    [0, .35, .7].forEach((d, i) => { const o = audio.createOscillator(), g = audio.createGain(), t0 = audio.currentTime + d;
+      o.type = "sine"; o.frequency.value = [880, 1175, 1568][i]; o.connect(g); g.connect(audio.destination);
+      g.gain.setValueAtTime(.001, t0); g.gain.exponentialRampToValueAtTime(.35, t0 + .02); g.gain.exponentialRampToValueAtTime(.001, t0 + .6); o.start(t0); o.stop(t0 + .65); });
+  } catch (e) {}
+}
+async function activarAviso(){
+  try { localStorage.setItem(AV_K, "1"); } catch (e) {}
+  campana();   // el primer sonido con el toque desbloquea el audio del navegador
+  try { if ("Notification" in window && Notification.permission === "default") await Notification.requestPermission(); } catch (e) {}
+  try { if ("serviceWorker" in navigator) await navigator.serviceWorker.register("/sw.js", { scope: "/" }); } catch (e) {}
+  pintar();
+}
+async function avisarListo(){
+  const t = (P.tienda || {}).nombre || "", nom = P.modo === "domicilio" && P.estado === "en_camino" ? "¡Tu pedido va en camino! 🛵" : "¡Tu pedido #" + P.id + " está listo! 🎉";
+  const txt = P.modo === "domicilio" ? "Prepárate para recibirlo." : P.modo === "mesa" ? "En un momento te lo llevan." : "Ya puedes pasar por él.";
+  campana(); setTimeout(campana, 1600);
+  try { navigator.vibrate && navigator.vibrate([400, 150, 400, 150, 600]); } catch (e) {}
+  if (document.visibilityState !== "visible") {
+    try { if ("Notification" in window && Notification.permission === "granted" && "serviceWorker" in navigator) {
+      const reg = await navigator.serviceWorker.getRegistration("/");
+      if (reg) reg.showNotification(nom, { body: t + " · " + txt, icon: "/img/icono-192.png", tag: "pedido-" + COD, renotify: true, vibrate: [400, 150, 400], data: { url: "/pedido?c=" + COD } });
+    } } catch (e) {}
+    let n = 0; const tit = document.title; clearInterval(avisarListo.t);
+    avisarListo.t = setInterval(() => { document.title = n++ % 2 ? tit : "🔔 " + nom; if (document.visibilityState === "visible") { clearInterval(avisarListo.t); document.title = tit; } }, 1000);
+  }
+  const b = document.createElement("div"); b.className = "listo-banner"; b.setAttribute("role", "alertdialog");
+  b.innerHTML = `<div><b>${P.estado === "en_camino" ? "🛵" : "✅"}</b><h2>${esc(nom)}</h2><p class="mute" style="margin:0">${esc(txt)}</p><button type="button">¡Va!</button></div>`;
+  b.querySelector("button").onclick = () => b.remove(); document.body.appendChild(b);
+}
 function pintar(){
   if (!P || P.error) { app.innerHTML = `<div class="caja" style="margin-top:40px;text-align:center"><h2>${P && P.error ? "No pudimos cargar tu pedido" : "No encontramos tu pedido"}</h2><p class="mute">${P && P.error ? "Revisa tu conexión e inténtalo de nuevo." : "Puede que el link esté incompleto o que el pedido todavía se esté guardando. Inténtalo en unos segundos."}</p><button class="btn" type="button" onclick="location.reload()">Reintentar</button></div>`; return; }
   const t = P.tienda || {}, cfg = P.config || {}, pasos = API.pasosPedido(cfg, P.modo).map(k => [k, API.nombrePaso(cfg, k, P.modo)]);
@@ -134,7 +178,8 @@ function pintar(){
   const wa = t.whatsapp ? "https://wa.me/" + t.whatsapp + "?text=" + encodeURIComponent("Hola " + t.nombre + ", te escribo sobre mi pedido #" + P.id + ".") : "";
   app.innerHTML = `<header class="cab">${tm.logo ? `<img src="${esc(tm.logo)}" alt="${esc(t.nombre)}">` : ""}<h1>${esc(t.nombre)}</h1><p class="mute" style="margin:2px 0 0">Pedido #${P.id} · ${hora(P.creado)}</p></header>
     <section class="caja estado" aria-live="polite"><span class="ico">${e[0]}</span><h2>${e[1]}</h2><p>${e[2]}</p>
-      ${P.estado === "cancelado" ? "" : `<div class="pasos" style="grid-template-columns:repeat(${pasos.length},1fr)">${pasos.map(([k, n], i) => `<span class="${i <= idx ? "hecho" : ""}${i === idx ? " ahora" : ""}"><i>${i < idx || (i === idx && k === "entregado") ? "✓" : i + 1}</i>${n}</span>`).join("")}</div>`}</section>
+      ${P.estado === "cancelado" ? "" : `<div class="pasos" style="grid-template-columns:repeat(${pasos.length},1fr)">${pasos.map(([k, n], i) => `<span class="${i <= idx ? "hecho" : ""}${i === idx ? " ahora" : ""}"><i>${i < idx || (i === idx && k === "entregado") ? "✓" : i + 1}</i>${n}</span>`).join("")}</div>`}
+      ${enCamino() ? (avisarOn() ? `<p class="avisame on">🔔 Te avisamos con sonido cuando esté listo. Deja esta página abierta.</p>` : `<button type="button" class="avisame" id="avisame">🔔 Avísame cuando esté listo</button>`) : ""}</section>
     ${P.pago_estado ? seccionPago(t) : ""}
     ${opinion ? seccionOpinion(conPid) : ""}
     ${P.encuesta || enviada ? `<section class="caja gracias" id="opinion"><b>${"★".repeat((P.encuesta && P.encuesta.estrellas) || resp.estrellas)}</b><p>¡Gracias por tu opinión! Nos ayuda mucho a mejorar. 💛</p></section>` : ""}
@@ -152,6 +197,7 @@ function pintar(){
   const f = $("fChat"); if (f) f.onsubmit = enviarMsj;
   if (opinion) activarOpinion(conPid);
   const fa = $("compArchivo"); if (fa) fa.onchange = () => subirComprobante(fa.files[0]);
+  { const av = $("avisame"); if (av) av.onclick = activarAviso; }
   app.querySelectorAll("[data-copiar]").forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copiar); b.textContent = "Copiado ✓"; setTimeout(() => b.textContent = "Copiar", 1600); } catch (e) {} });
 }
 function estrellas(clave, chica){ const v = clave.startsWith("p") ? (resp.productos[clave.slice(1)] || {}).estrellas || 0 : resp[clave];
@@ -240,10 +286,12 @@ pintarOtros();
 if (location.hash === "#opinion") setTimeout(() => $("opinion")?.scrollIntoView({ block: "start", behavior: "smooth" }), 300);
 // Se actualiza solo: estado y mensajes nuevos de la tienda
 setInterval(async () => {
-  if (document.visibilityState !== "visible" || !P || P.error) return;
+  if (!P || P.error) return;
+  if (document.visibilityState !== "visible" && !(avisarOn() && enCamino())) return;
   if (document.activeElement && document.activeElement.closest && document.activeElement.closest("#opinion")) return;
-  const antes = JSON.stringify([P.estado, P.mensajes]); await cargar();
+  const antes = JSON.stringify([P.estado, P.mensajes]), estAntes = P.estado; await cargar();
   if (JSON.stringify([P.estado, P.mensajes]) !== antes) pintar();
+  if (P && !P.error && estAntes !== P.estado && !LISTOS.includes(estAntes) && ["listo", "en_camino"].includes(P.estado)) avisarListo();
 }, 10000);
 })();
 </script>

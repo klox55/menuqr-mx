@@ -525,6 +525,11 @@ body.estilo-carta .paso button{width:34px;height:34px}
 .pago-fila button.ok{background:var(--top);color:#fff;border-color:var(--top)}
 .pago-nota{margin:0;font-size:13px;color:var(--mute)}
 .pago-link{display:flex;justify-content:center;align-items:center;gap:8px;border-radius:12px;min-height:48px;background:var(--top);color:#fff;font-weight:700;text-decoration:none}
+.item-cuerpo .lleva{font-size:13px;color:var(--mute);margin:2px 0 0}
+.item-cuerpo .sin-hoy{font-size:13px;color:#b45309;font-weight:600;margin:2px 0 0}
+.turno-t{background:#fff7e6;color:#7a4a00;border-color:#f5c76b}
+.turno-f{background:#fff7e6;color:#7a4a00;border:1px solid #f5c76b;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:14px}
+.turno-f.pausa{background:#fdecea;color:#8a1c1c;border-color:#f3b4ae}
 </style>
 </head>
 <body>
@@ -543,6 +548,7 @@ body.estilo-carta .paso button{width:34px;height:34px}
   </div>
 </header>
 <div class="aviso-t" id="avisoT" role="note" hidden></div>
+<div class="aviso-t turno-t" id="turnoT" role="note" hidden></div>
 <div class="wrap sabores" id="sabores" hidden><div class="caja"><h2 id="saboresTit"></h2><div class="pastillas" id="pastillas"></div></div></div>
 <nav class="bar" aria-label="Categorías">
   <div class="wrap">
@@ -677,7 +683,29 @@ if (GRATIS) {
   let n = 0; DATA.categorias.forEach(c => { c.platillos = (c.platillos || []).filter(() => ++n <= API.LIMITE_GRATIS); }); DATA.categorias = DATA.categorias.filter(c => c.platillos.length);
   API.tema({ tema: { principal: TM.principal } });
 } else API.tema(TI);
+// Ingredientes (migración 27): el cliente quita lo que no quiere; lo que se acabó hoy se respeta solo.
+const TURNO = TI.turno && typeof TI.turno === "object" ? TI.turno : {};
+const ING = TI.ingredientes && typeof TI.ingredientes === "object" ? TI.ingredientes : {};
+const sinAcento = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+const HOY_T = (() => { try { return new Intl.DateTimeFormat("en-CA", { timeZone: TI.zona_horaria || "America/Mexico_City" }).format(new Date()); } catch (e) { return new Date().toISOString().slice(0, 10); } })();
+const AGOTADOS = TURNO.agotados_fecha === HOY_T && Array.isArray(TURNO.agotados) ? TURNO.agotados.map(sinAcento).filter(Boolean) : [];
+const seAcabo = nom => { const n = " " + sinAcento(nom) + " "; return AGOTADOS.some(a => n.includes(" " + a + " ")); };
+DATA.categorias.forEach(c => { c.platillos = (c.platillos || []).filter(p => {
+  const L = (Array.isArray(ING[p.id]) ? ING[p.id] : []).filter(i => i && typeof i.n === "string" && i.n.trim());
+  if (L.some(i => i.fijo && seAcabo(i.n))) return false;                       // se acabó algo que no se puede quitar
+  p.grupos = (p.grupos || []).map(g => ({ ...g, opciones: (g.opciones || []).filter(o => !seAcabo(o.nombre.es)) }));   // "Extra tocino" se esconde
+  if (p.grupos.some(g => g.min > 0 && g.opciones.length < 1)) return false;
+  p.grupos = p.grupos.filter(g => g.opciones.length);
+  p.sinHoy = L.filter(i => !i.fijo && seAcabo(i.n)).map(i => i.n.trim());
+  p.lleva = L.filter(i => !seAcabo(i.n)).map(i => i.n.trim());
+  const q = L.filter(i => !i.fijo && !seAcabo(i.n));
+  if (q.length) p.grupos.push({ id: "sin", sin: true, nombre: { es: "¿Le quitamos algo?", en: "Remove anything?" }, min: 0, max: q.length,
+    opciones: q.map((i, k) => ({ id: "sin" + k, nombre: { es: "Sin " + i.n.trim().toLowerCase(), en: "No " + i.n.trim().toLowerCase() }, precio: 0, max: 1, exclusiva: false })) });
+  return true;
+}); });
+DATA.categorias = DATA.categorias.filter(c => c.platillos.length);
 const PRODS = {}; DATA.categorias.forEach(c => (c.platillos || []).forEach(p => PRODS[p.id] = p));
+DATA.paquetes = (DATA.paquetes || []).filter(k => (k.items || []).every(i => PRODS[i.id]));
 const PAQ = (DATA.paquetes || []).map(k => {
   const items = k.items || [], antes = items.reduce((a, i) => a + i.cantidad * Number(i.precio), 0);
   // Paquete personalizable: cada pieza trae los grupos de su producto (Latte 1 · Sabor, Latte 2 · Sabor…)
@@ -793,6 +821,8 @@ const todos = {}; M.categorias.forEach(c => c.platillos.forEach(p => todos[p.id]
 /* Pedido: lista de líneas { k, pid, cant, sel: [{g, o, n}] } */
 let pedido = store.get(clave+"-pedido2", []).filter(l => todos[l.pid] && l.sel.every(s => opcion(l.pid, s.g, s.o)));
 let modo = store.get(clave+"-modo", ENTREGAS[0]); if (!ENTREGAS.includes(modo)) modo = ENTREGAS[0];
+// Envíos a domicilio en pausa (Pedidos → Cocina): se empieza en otra forma de entrega
+if (modo === "domicilio" && Date.parse(TURNO.domicilio_hasta || "") > Date.now() && ENTREGAS.some(m => m !== "domicilio")) modo = ENTREGAS.find(m => m !== "domicilio");
 let datos = store.get(clave+"-datos", {});
 if (MESA && ENTREGAS.includes("mesa")) { modo = "mesa"; datos.mesa = MESA; }
 
@@ -907,25 +937,48 @@ const dibujo = p => (DIB[p.dibujo] || DIB.taza)(esc(p.color || "#c99a6b"));
 const imagen = (p, lazy = true) => p.collage ? `<span class="collage n${p.collage.fotos.length}" role="img" aria-label="${esc(tx(p.nombre))}">${p.collage.fotos.map(f => `<img src="${esc(f)}" alt=""${lazy ? ' loading="lazy"' : ""}>`).join("")}${p.collage.sello ? `<span class="sello${lazy ? "" : " chico"}">${esc(p.collage.sello)}</span>` : ""}</span>`
   : p.foto ? `<img src="${esc(p.foto)}" alt="${esc(tx(p.nombre))}"${lazy ? ' loading="lazy"' : ""}>` : dibujo(p);
 
+// Rango [abre, cierra] en minutos de un día (0 = domingo). horario.por_dia cambia el horario de ese día (migración 27).
+function rangoDia(h, d){
+  const x = h.por_dia && h.por_dia[d] && h.por_dia[d].abre && h.por_dia[d].cierra ? h.por_dia[d] : h;
+  if (!x.abre || !x.cierra) return null;
+  const a = String(x.abre).split(":"), c = String(x.cierra).split(":"); return [a[0] * 60 + +a[1], c[0] * 60 + +c[1]];
+}
+function ahoraTienda(){
+  try {
+    const pz = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: N.zonaH, weekday: "short", hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(new Date()).map(x => [x.type, x.value]));
+    return { dia: ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(pz.weekday), m: (+pz.hour % 24) * 60 + +pz.minute };
+  } catch (e) { const d = new Date(); return { dia: d.getDay(), m: d.getHours()*60 + d.getMinutes() }; }
+}
+// { abierto, cierra } según el horario (cierra = minuto del día en que cierra, si está abierto). null si no hay horario.
+function segunHorario(){
+  const h = N.horario; if (!h || !Array.isArray(h.dias) || ![0,1,2,3,4,5,6].some(d => rangoDia(h, d))) return null;
+  const { dia, m } = ahoraTienda(), ay = (dia + 6) % 7;
+  const hoy = h.dias.includes(dia) && rangoDia(h, dia), ayer = h.dias.includes(ay) && rangoDia(h, ay);
+  if (ayer && ayer[1] <= ayer[0] && m < ayer[1]) return { abierto: true, cierra: ayer[1] };     // abrió ayer y cierra después de medianoche
+  if (hoy && (hoy[1] <= hoy[0] ? m >= hoy[0] : m >= hoy[0] && m < hoy[1])) return { abierto: true, cierra: hoy[1] };
+  return { abierto: false };
+}
 function abierto(){
   if (N.apertura === "abierta") return true;
   if (N.apertura === "cerrada") return false;
-  const h = N.horario; if (!h || !h.abre || !h.cierra || !h.dias) return null;
-  let dia, m;
-  try {
-    const pz = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: N.zonaH, weekday: "short", hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(new Date()).map(x => [x.type, x.value]));
-    dia = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(pz.weekday); m = (+pz.hour % 24) * 60 + +pz.minute;
-  } catch (e) { const d = new Date(); dia = d.getDay(); m = d.getHours()*60 + d.getMinutes(); }
-  const a = h.abre.split(":"), c = h.cierra.split(":"), ab = a[0]*60 + +a[1], ci = c[0]*60 + +c[1];
-  if (ci <= ab) return (h.dias.includes(dia) && m >= ab) || (h.dias.includes((dia + 6) % 7) && m < ci); // cierra después de medianoche
-  return h.dias.includes(dia) && m >= ab && m < ci;
+  const r = segunHorario(); return r ? r.abierto : null;
 }
 // Minutos que faltan para cerrar (solo con horario automático y si está abierto)
 function minutosCierre(){
-  const h = N.horario; if (N.apertura === "abierta" || N.apertura === "cerrada" || !h || !h.cierra || abierto() !== true) return null;
-  let m; try { const pz = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: N.zonaH, hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(new Date()).map(x => [x.type, x.value])); m = (+pz.hour % 24) * 60 + +pz.minute; }
-  catch (e) { const d = new Date(); m = d.getHours() * 60 + d.getMinutes(); }
-  const c = h.cierra.split(":"); return ((c[0] * 60 + +c[1]) - m + 1440) % 1440;
+  if (N.apertura === "abierta" || N.apertura === "cerrada") return null;
+  const r = segunHorario(); if (!r || !r.abierto) return null;
+  return (r.cierra - ahoraTienda().m + 1440) % 1440;
+}
+// Lo que cambia durante el día (migración 27): tiempo de espera y envíos a domicilio pausados
+const vigenteHasta = iso => { const t = iso ? Date.parse(iso) : NaN; return isFinite(t) && t > Date.now() ? t : 0; };
+const esperaMin = () => Number(TURNO.espera) > 0 && vigenteHasta(TURNO.espera_hasta) ? Math.round(Number(TURNO.espera)) : 0;
+const domicilioPausa = () => vigenteHasta(TURNO.domicilio_hasta);
+const horaDe = t => new Date(t).toLocaleTimeString(lang === "en" ? "en-US" : "es-MX", { hour: "numeric", minute: "2-digit", timeZone: N.zonaH });
+function avisoTurno(){
+  const en = lang === "en", e = esperaMin(), d = HAY_DOMICILIO && domicilioPausa(), L = [];
+  if (e) L.push(`⏱️ ${en ? `Right now orders take about ${e} min` : `Ahorita tardamos unos ${e} min`}`);
+  if (d) L.push(`🛵 ${en ? `No delivery until ${horaDe(d)}` : `Sin envíos a domicilio hasta las ${horaDe(d)}`}${ENTREGAS.some(m => m !== "domicilio") ? (en ? " · pickup is open" : " · puedes pasar a recoger") : ""}`);
+  return L.join(" · ");
 }
 const ICONOS = {
   instagram: '<svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 8.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zM17.3 5.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM12 2c-2.7 0-3 0-4.1.1-4 .2-5.6 1.8-5.8 5.8C2 9 2 9.3 2 12s0 3 .1 4.1c.2 4 1.8 5.6 5.8 5.8 1.1.1 1.4.1 4.1.1s3 0 4.1-.1c4-.2 5.6-1.8 5.8-5.8.1-1.1.1-1.4.1-4.1s0-3-.1-4.1c-.2-4-1.8-5.6-5.8-5.8C15 2 14.7 2 12 2zm0 1.8c2.7 0 3 0 4 .1 3 .1 3.9 1.1 4.1 4.1.1 1 .1 1.3.1 4s0 3-.1 4c-.1 3-1.1 3.9-4.1 4.1-1 .1-1.3.1-4 .1s-3 0-4-.1c-3-.1-3.9-1.1-4.1-4.1-.1-1-.1-1.3-.1-4s0-3 .1-4C4.1 5 5 4.1 8 3.9c1-.1 1.3-.1 4-.1z"/></svg>',
@@ -971,6 +1024,7 @@ function portada(){
     eg.hidden = !(HAY_DOMICILIO && CON_GRATIS); eg.textContent = HAY_DOMICILIO && CON_GRATIS ? "🚚 " + (ENVIO.regla === "monto" ? t.f.gratisDesdeMonto(dinero(ENVIO.monto)) : t.f.gratisDesdePiezas(ENVIO.piezas)) : ""; }
   const ab = abierto(), e = $("estado"); e.hidden = ab === null; e.classList.toggle("cerrado", !ab); e.lastElementChild.textContent = ab ? t.abierto : t.cerrado;
   $("avisoT").hidden = !N.aviso.trim(); $("avisoT").textContent = N.aviso;
+  { const tt = PEDIDOS ? avisoTurno() : ""; $("turnoT").hidden = !tt; $("turnoT").textContent = tt; }
   const rd = redesHTML(); ["redesTop","redesPie"].forEach(id => { $(id).innerHTML = rd; $(id).hidden = !rd; });
   $("buscar").placeholder = t.buscar; $("buscar").setAttribute("aria-label", t.buscar);
   $("verTxt").textContent = t.ver; $("hojaTit").textContent = t.tu; $("totalTxt").textContent = t.total;
@@ -1015,6 +1069,7 @@ function menu(){
     <article class="item">
       <button class="foto" type="button" data-lupa="${esc(p.id)}" aria-label="${t.verFoto}: ${esc(tx(p.nombre))}">${imagen(p)}${p.foto ? '<span class="lupa" aria-hidden="true">⤢</span>' : ""}</button>
       <div class="item-cuerpo"><h3>${esc(tx(p.nombre))}</h3>${estrellasP(p.id)}${tx(p.desc) ? `<p>${esc(tx(p.desc))}</p>` : ""}
+        ${(p.lleva || []).length && !tx(p.desc) ? `<p class="lleva">${lang === "en" ? "Comes with" : "Lleva"}: ${esc(p.lleva.join(", ").toLowerCase())}</p>` : ""}${(p.sinHoy || []).length ? `<p class="sin-hoy">⚠️ ${lang === "en" ? "Today without" : "Hoy va sin"} ${esc(p.sinHoy.join(", ").toLowerCase())}</p>` : ""}
         ${p.paquete ? `<ul class="incluye">${p.items.map(i => `<li>${i.cantidad} × ${esc(tx(i.nombre))}</li>`).join("")}</ul>` : ""}
         ${(() => { const tg = [...(p.paquete ? [`<span class="tag paquete">${t.paquete}</span>`] : []), ...(p.oferta != null ? [`<span class="tag oferta">${t.oferta} −${Math.round(100 - 100 * p.oferta / p.precio)}%</span>`] : []), ...(p.etiquetas || []).map(g => `<span class="tag ${esc(g)}">${esc(g.charAt(0).toUpperCase() + g.slice(1))}</span>`)]; return tg.length ? `<div class="tags">${tg.join("")}</div>` : ""; })()}
         <div class="item-pie"><span>${precioHTML(p)}${(p.oferta != null && p.oferta_hasta) || (p.paquete && p.hasta) ? `<span class="hasta">${t.hasta(fechaCorta(p.oferta_hasta || p.hasta))}</span>` : ""}</span><span data-ctl="${esc(p.id)}">${control(p)}</span></div></div>
@@ -1029,6 +1084,7 @@ let P = null; // { p, sel: {gid: {oid: n}}, resp: {gid: true}, abierto: gid, can
 const totalGrupo = gid => Object.values(P.sel[gid] || {}).reduce((s, n) => s + n, 0);
 function abrirProducto(pid){
   const p = todos[pid]; P = { p, sel: {}, resp: {}, abierto: (p.grupos[0] || {}).id, cant: 1, wiz: p.paquete && p.grupos.some(g => g.pieza) ? nuevoWiz(p) : null };
+  p.grupos.forEach(g => { if (g.sin) P.resp[g.id] = true; });
   const t = T[lang];
   $("prodMini").innerHTML = imagen(p, false); $("prodMini").setAttribute("aria-label", t.verFoto);
   $("prodTit").textContent = tx(p.nombre); $("prodBase").textContent = dinero(precioDe(p)); $("prodDesc").textContent = tx(p.desc);
@@ -1135,7 +1191,7 @@ function resumenPaqHTML(){
 const unitarioP = () => precioDe(P.p) + P.p.grupos.reduce((s, g) => s + g.opciones.reduce((a, o) => a + (P.sel[g.id]?.[o.id] || 0) * Number(o.precio), 0), 0);
 function resumenGrupo(g){
   const t = T[lang], s = P.sel[g.id] || {};
-  if (P.resp[g.id] && !totalGrupo(g.id)) return t.noGracias;
+  if (P.resp[g.id] && !totalGrupo(g.id)) return g.sin ? (lang === "en" ? "As it comes" : "Así, con todo") : t.noGracias;
   const txt = g.opciones.filter(o => s[o.id]).map(o => tx(o.nombre) + (s[o.id] > 1 ? " ×" + s[o.id] : "")).join(", ");
   return txt || (g.min > 0 ? (g.min === g.max ? t.eligeMin(g.min) : t.elige(g.max)) : P.wiz ? t.noGracias : "");
 }
@@ -1149,7 +1205,7 @@ function pintarGrupos(){
     const s = P.sel[g.id] || {}, tot = totalGrupo(g.id), multi = g.max > 1, ab = P.abierto === g.id, listo = grupoListo(g);
     const insignia = g.min > 0 ? (listo ? "✓" : t.obligatorio) : (listo && (tot || !P.wiz) ? "✓" : t.opcional + (multi ? " · " + t.hasta(g.max) : ""));
     const filas = [];
-    if (g.min === 0) filas.push(`<div class="opc nogracias"><span>${t.noGracias}</span><span></span><button class="radio" type="button" role="radio" aria-checked="${(P.resp[g.id] || !!P.wiz) && !tot}" data-nog="${g.id}" aria-label="${t.noGracias}"></button></div>`);
+    if (g.min === 0) filas.push(`<div class="opc nogracias"><span>${g.sin ? (lang === "en" ? "As it comes" : "Así, con todo") : t.noGracias}</span><span></span><button class="radio" type="button" role="radio" aria-checked="${(P.resp[g.id] || !!P.wiz) && !tot}" data-nog="${g.id}" aria-label="${t.noGracias}"></button></div>`);
     g.opciones.forEach(o => {
       const n = s[o.id] || 0, extra = Number(o.precio) ? `+${dinero(o.precio)}` : "";
       const nombre = `<span>${esc(tx(o.nombre))}${o.exclusiva && multi ? `<small>${t.noCombina}</small>` : ""}</span>`;
@@ -1447,7 +1503,10 @@ function formEntrega(){
   $("modos").innerHTML = ENTREGAS.length > 1
     ? `<div class="modo" role="group">${ENTREGAS.map(m => `<button type="button" data-m="${m}" aria-pressed="${m === modo}">${t.modos[m]}</button>`).join("")}</div>`
     : `<div class="modo-unico">${t.modos[modo]}</div>`;
-  let h = "";
+  let h = "", pre = "";
+  { const e = esperaMin(), d = modo === "domicilio" && domicilioPausa();
+    if (d) pre = `<p class="turno-f pausa">🛵 ${lang === "en" ? `Delivery is paused until ${horaDe(d)}.` : `Por ahora no tenemos envíos a domicilio. Regresan a las ${horaDe(d)}.`}${ENTREGAS.some(m => m !== "domicilio") ? (lang === "en" ? " You can choose pickup above." : " Puedes elegir otra forma de entrega arriba.") : ""}</p>`;
+    else if (e) pre = `<p class="turno-f">⏱️ ${lang === "en" ? `Right now orders take about ${e} min.` : `Ahorita tardamos unos ${e} min en tener tu pedido.`}</p>`; }
   if (modo === "domicilio") {
     const dirs = dirsGuardadas();
     if (dirs.length && !dirElegida) h = cajaElegirDir(dirs);
@@ -1473,7 +1532,7 @@ function formEntrega(){
   }
   h += `<label class="campo"><span>${f.notas} <small style="font-weight:400;color:var(--mute)">(${f.opc})</small></span><textarea id="f_notas" data-f="notas" rows="2" maxlength="200" placeholder="${f.notasPh}">${esc(datos.notas || "")}</textarea></label>`;
   if (modo !== "mesa" || datos.nombre) h += cajaRecordar();
-  $("entrega").innerHTML = h;
+  $("entrega").innerHTML = pre + h;
 }
 /* ---------- Ubicación de entrega en el mapa ---------- */
 const ubiValida = u => !!u && isFinite(u.lat) && isFinite(u.lng) && Math.abs(u.lat) <= 90 && Math.abs(u.lng) <= 180;
@@ -1923,7 +1982,8 @@ function miPedido(){
 function validar(marcar){
   let ok = true, msg = "";
   $("entrega").querySelectorAll("[data-req]").forEach(i => { const malo = !i.value.trim(); if (marcar) i.setAttribute("aria-invalid", malo); if (malo) ok = false; });
-  if (modo === "domicilio" && PEDIDOS && dirsGuardadas().length && !dirElegida) {
+  if (modo === "domicilio" && PEDIDOS && domicilioPausa()) { ok = false; msg = lang === "en" ? `Delivery is paused until ${horaDe(domicilioPausa())}.` : `Los envíos a domicilio están en pausa hasta las ${horaDe(domicilioPausa())}.`; }
+  else if (modo === "domicilio" && PEDIDOS && dirsGuardadas().length && !dirElegida) {
     ok = false; msg = CT[lang].dirElige; if (marcar) $("dirElegir")?.scrollIntoView({ block: "center", behavior: "smooth" });
   }
   else if (modo === "domicilio" && ENVIO.dist && PEDIDOS) {

@@ -1,4 +1,5 @@
-/* Service worker del panel: solo muestra los avisos de pedidos (notificaciones push).
+/* Service worker del panel: solo muestra los avisos de pedidos (notificaciones push)
+   y el aviso "tu pedido está listo" de la página de seguimiento del cliente.
    No guarda páginas en caché ni intercepta nada del sitio, así que no cambia cómo carga el menú. */
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
@@ -23,6 +24,11 @@ self.addEventListener("notificationclick", e => {
   e.notification.close();
   const url = new URL((e.notification.data && e.notification.data.url) || "/panel.html", self.location.origin).href;
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(ventanas => {
+    const destino = new URL(url);
+    if (destino.pathname !== "/panel.html") {   // aviso al cliente ("tu pedido está listo"): vuelve a su página de seguimiento
+      const igual = ventanas.find(w => { const u = new URL(w.url); return u.pathname === destino.pathname && u.search === destino.search; });
+      return igual ? igual.focus() : self.clients.openWindow(url);
+    }
     const panel = ventanas.find(w => new URL(w.url).pathname === "/panel.html");
     if (panel) { panel.postMessage({ tipo: "abrir-aviso", url }); return panel.focus(); }
     return self.clients.openWindow(url);

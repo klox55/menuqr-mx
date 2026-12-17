@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="/img/icono.svg" type="image/svg+xml">
+<link rel="icon" href="/img/favicon-32.png" sizes="32x32" type="image/png">
+<meta name="robots" content="noindex">
+<title>Pedidos listos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--top:#1f5a57;--bg:#f7f1e6;--papel:#fffaf2;--ink:#2b2118;--mute:#7a6a5c;--line:#eadfcd;--mango:#e0a21b}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 var(--f-txt,Figtree),system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column}
+header{background:var(--top);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:16px}
+header img{max-height:52px;max-width:160px;object-fit:contain;background:#fff;border-radius:10px;padding:4px}
+header h1{font:700 clamp(22px,3.4vw,40px)/1.1 var(--f-tit,Lora),Georgia,serif;margin:0;flex:1}
+header button{border:1px solid rgba(255,255,255,.6);background:transparent;color:#fff;border-radius:99px;padding:8px 14px;font:inherit;font-size:15px;cursor:pointer}
+main{flex:1;display:grid;grid-template-columns:1fr 1.3fr;gap:18px;padding:18px}
+@media (max-width:700px){main{grid-template-columns:1fr}}
+.col{background:var(--papel);border:1px solid var(--line);border-radius:22px;padding:16px 18px;display:flex;flex-direction:column}
+.col h2{margin:0 0 12px;font:800 clamp(20px,2.8vw,34px)/1.1 var(--f-txt,Figtree),sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.listos h2{color:#157347}
+.nums{display:flex;flex-wrap:wrap;gap:12px;align-content:flex-start}
+.n{border-radius:16px;padding:10px 16px;background:#fff;border:2px solid var(--line);text-align:center;min-width:120px}
+.n b{display:block;font:800 clamp(32px,5vw,64px)/1 var(--f-txt,Figtree),sans-serif}
+.n span{display:block;font-size:clamp(15px,1.8vw,22px);color:var(--mute);margin-top:4px}
+.listos .n{border-color:#157347;background:#e8f6ee}
+.listos .n b{color:#157347}
+.n.nuevo{animation:brilla 1s ease-in-out 6}
+@keyframes brilla{50%{transform:scale(1.08);box-shadow:0 0 0 8px rgba(21,115,71,.25)}}
+.vacio{color:var(--mute)}
+.aviso{max-width:520px;margin:12vh auto;text-align:center;padding:0 20px}
+footer{text-align:center;color:var(--mute);font-size:14px;padding:0 0 10px}
+</style>
+</head>
+<body>
+<header id="cab" hidden><img id="logo" alt="" hidden><h1 id="nom"></h1><button type="button" id="sonido">🔔 Activar sonido</button><button type="button" id="grande">⛶</button></header>
+<main id="app" hidden>
+  <section class="col"><h2>👩‍🍳 Preparando</h2><div class="nums" id="prep"></div></section>
+  <section class="col listos"><h2>✅ ¡Listos! Pasa por tu pedido</h2><div class="nums" id="listos"></div></section>
+</main>
+<div class="aviso" id="aviso" hidden></div>
+<footer id="pie" hidden>Se actualiza solo · Deja esta pantalla abierta</footer>
+<script src="config.js"></script><script src="api.js"></script>
+<script>
+(() => {
+const $ = id => document.getElementById(id), esc = API.esc, SLUG = API.slug();
+let audio = null, sonar = false, vistos = null;
+function campana(){
+  if (!sonar) return;
+  try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === "suspended") audio.resume();
+    [0, .3, .6].forEach((d, i) => { const o = audio.createOscillator(), g = audio.createGain(), t0 = audio.currentTime + d;
+      o.frequency.value = [784, 988, 1319][i]; o.connect(g); g.connect(audio.destination);
+      g.gain.setValueAtTime(.001, t0); g.gain.exponentialRampToValueAtTime(.4, t0 + .02); g.gain.exponentialRampToValueAtTime(.001, t0 + .7); o.start(t0); o.stop(t0 + .75); });
+  } catch (e) {}
+}
+$("sonido").onclick = () => { sonar = !sonar; $("sonido").textContent = sonar ? "🔔 Sonido activo" : "🔕 Activar sonido"; campana(); };
+$("grande").onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {}); };
+const ficha = (p, nuevo) => `<div class="n${nuevo ? " nuevo" : ""}"><b>#${esc(p.id)}</b>${p.nombre ? `<span>${esc(p.nombre)}</span>` : ""}</div>`;
+function aviso(html){ $("aviso").innerHTML = html; $("aviso").hidden = false; $("app").hidden = $("pie").hidden = true; }
+async function cargar(){
+  let d;
+  try { d = await API.rpc("pedidos_tablero", { p_slug: SLUG }); } catch (e) { if (vistos === null) aviso(`<h2>No pudimos cargar la pantalla</h2><p>Revisa tu conexión. Lo intentamos de nuevo solos.</p>`); return; }
+  if (!d) return aviso(`<h2>Tienda no encontrada</h2><p>Revisa que el link esté completo.</p>`);
+  API.tema({ tema: d.tema || {} }); document.title = "Pedidos listos · " + d.nombre;
+  $("cab").hidden = false; $("nom").textContent = d.nombre;
+  const logo = (d.tema || {}).logo; if (logo) { $("logo").src = logo; $("logo").hidden = false; }
+  if (!d.activo) return aviso(`<h2>Esta pantalla está apagada</h2><p>El dueño la activa en su panel: <b>Pedidos → Configuración → Pantalla de "Pedidos listos"</b>.</p>`);
+  $("aviso").hidden = true; $("app").hidden = $("pie").hidden = false;
+  const L = d.pedidos || [], listos = L.filter(p => p.estado === "listo").reverse(), prep = L.filter(p => p.estado !== "listo");
+  const ids = listos.map(p => p.id), nuevos = vistos ? ids.filter(id => !vistos.includes(id)) : [];
+  $("prep").innerHTML = prep.length ? prep.map(p => ficha(p)).join("") : `<p class="vacio">Sin pedidos en preparación</p>`;
+  $("listos").innerHTML = listos.length ? listos.map(p => ficha(p, nuevos.includes(p.id))).join("") : `<p class="vacio">Aquí aparece tu número cuando esté listo</p>`;
+  if (nuevos.length) campana();
+  vistos = ids;
+}
+if (!SLUG || !API.listo) { aviso(`<h2>Falta la tienda</h2><p>Abre esta pantalla desde tu panel: Pedidos → Configuración.</p>`); return; }
+cargar(); setInterval(cargar, 8000);
+})();
+</script>
+</body>
+</html>

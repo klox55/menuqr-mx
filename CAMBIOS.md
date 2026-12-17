@@ -5,6 +5,20 @@ Para una entrega nueva: sube `VERSION` en `api.js`, actualiza `NOVEDADES` y agre
 
 Formato: **mayor.menor.parche** — mayor = cambio grande de la plataforma, menor = funciones nuevas, parche = correcciones.
 
+## 1.9.0 — diciembre 2026
+Pensado para puestos de hotdogs, hamburguesas y comida rápida de noche, pero sirve a cualquier tienda.
+- Tomar pedido en el panel (Pedidos → ➕ Tomar pedido): el mesero o la caja arma el pedido de quien no usa celular o no tiene internet (para llevar, mesa o domicilio, con opciones y "Sin…"). Entra ya aceptado a Cocina, comanda y corte de ventas, sin mandar aviso push.
+- Vista de Cocina (Pedidos → 🔥 Cocina): pendientes con letra grande, el más viejo primero, minutos de espera en color, "Sin cebolla" en rojo y un botón grande para pasar al siguiente paso. Pantalla completa y se actualiza sola.
+- Comanda para imprimir (58 mm o impresora normal) desde Cocina, desde cada pedido y al tomar un pedido.
+- ¿Qué lleva? En Menú y precios → Más detalles se escribe qué lleva cada producto: lo que se puede quitar y lo que lleva siempre. El cliente toca "Sin cebolla" y sale en el pedido. El menú muestra "Lleva: …" si el producto no tiene descripción.
+- Ingrediente agotado (Cocina → Cómo vamos hoy): "se acabó el tocino" esconde los productos que lo llevan siempre, los extras con ese nombre y avisa "Hoy va sin tocino" en los demás. Al día siguiente regresa solo.
+- "Hoy vamos lentos": tiempo de espera que ve el cliente antes de pedir (se quita solo en 3 horas) y pausa de envíos a domicilio por 30 min, 1 o 2 horas sin cerrar el menú.
+- "Tu orden está lista": en su link de seguimiento el cliente toca "Avísame cuando esté listo" y le suena, vibra y le sale un aviso cuando el pedido pasa a Listo o En camino (con la página abierta, aunque esté en otra pestaña).
+- Pantalla de "Pedidos listos" para una tablet o tele del local (`/listos?t=tu-tienda`): número y primer nombre de quien pasa a recoger o está en mesa. Se prende en Pedidos → Configuración.
+- Horario distinto por día en Mi tienda (ej. viernes y sábado hasta las 2 am). El horario que pasa de medianoche ya funcionaba y ahora también por día.
+- Direcciones reservadas: `pedido`, `listos` y `nosotros` ya no se pueden usar como dirección de una tienda.
+- Requiere la migración 27 en Supabase (después de publicar).
+
 ## 1.8.0 — diciembre 2026
 - Paquetes personalizables paso a paso: una pieza por pantalla con barra de avance, botones Atrás/Siguiente y resumen "Revisa tu paquete" con "Cambiar" en cada pieza.
 - Si el paquete trae piezas repetidas (ej. 2 lattes) se pregunta "¿Todos iguales o cada uno diferente?". Con "Todos iguales" se elige una sola vez.
