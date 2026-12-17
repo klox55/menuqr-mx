@@ -7,6 +7,7 @@ Formato: **mayor.menor.parche** — mayor = cambio grande de la plataforma, meno
 
 ## 1.9.0 — diciembre 2026
 Pensado para puestos de hotdogs, hamburguesas y comida rápida de noche, pero sirve a cualquier tienda.
+- Panel reacomodado, pedidos primero: al entrar siempre se abre la lista de Pedidos. El menú del panel ahora tiene 3 grupos: **Pedidos** (Pedidos, Tomar pedido, Cocina, Caja · regalos), **Ventas** (Corte de ventas, Buscar pedidos, Clientes, Opiniones, Estadísticas) y **Configuración** (todo lo que se ajusta de vez en cuando, con una página "Ver todo" en tarjetas). La lista de pedidos queda hasta arriba y el aviso de notificaciones pasa abajo.
 - Tomar pedido en el panel (Pedidos → ➕ Tomar pedido): el mesero o la caja arma el pedido de quien no usa celular o no tiene internet (para llevar, mesa o domicilio, con opciones y "Sin…"). Entra ya aceptado a Cocina, comanda y corte de ventas, sin mandar aviso push.
 - Vista de Cocina (Pedidos → 🔥 Cocina): pendientes con letra grande, el más viejo primero, minutos de espera en color, "Sin cebolla" en rojo y un botón grande para pasar al siguiente paso. Pantalla completa y se actualiza sola.
 - Comanda para imprimir (58 mm o impresora normal) desde Cocina, desde cada pedido y al tomar un pedido.
