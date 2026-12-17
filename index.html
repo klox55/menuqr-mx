@@ -1348,7 +1348,7 @@ function menuHistorias(cats){
     const img = cls => `<img class="${cls}" src="${esc(foto)}" alt="" loading="lazy">`;
     const cuerpo = modo === "foto" ? `${tit}${lista}${est && est.foto && est.foto !== foto ? tarjeta(est, i + 1) : ""}<div class="hs-foto-fila">${img("hs-foto")}${leyenda}</div>`
       : `${tit}${lista}${leyenda}${est && (est.foto || est.collage) && est.foto !== foto ? tarjeta(est, i + 1) : ""}`;
-    return `<article class="hs-pag ${modo}" data-hp="${i + 1}" id="cat-${esc(c.id)}" data-cat="${esc(c.id)}" aria-label="${esc(tx(c.nombre))}">
+    return `<article class="hs-pag ${modo === "foto" ? "hfoto" : modo}" data-hp="${i + 1}" id="cat-${esc(c.id)}" data-cat="${esc(c.id)}" aria-label="${esc(tx(c.nombre))}">
       ${modo === "fondo" ? img("hs-bg") : modo === "arriba" ? img("hs-foto-top") : ""}<div class="hs-scroll">${cuerpo}</div><div class="hs-marca">${marca}</div></article>`; }).join("");
   const total = cats.length + 1;
   return `<div class="hs"><div class="hs-pasos" aria-hidden="true">${Array.from({ length: total }, (_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</div>
