@@ -91,7 +91,20 @@ th{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.04e
 .entregas label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--soft);color:var(--ink);font-size:15px}
 .entregas input{width:22px;height:22px;min-height:0;accent-color:var(--vio);flex:none;margin-top:2px}
 .entregas small{display:block;color:var(--mute);font-weight:400;font-size:13px}
-.grupo .opc{display:grid;grid-template-columns:minmax(0,1fr) 100px 80px auto auto auto;gap:8px;align-items:center;padding:8px 0;border-top:1px dashed var(--line)}
+.grupo .opc{display:grid;grid-template-columns:minmax(0,1fr) 96px auto auto;gap:8px;align-items:center;padding:6px 0;border-top:1px dashed var(--line)}
+.grupo .opc.agotada>input{opacity:.55;text-decoration:line-through}
+.grupo .opc-mas{grid-column:1/-1;display:flex;gap:14px;flex-wrap:wrap;align-items:center;background:var(--soft);border-radius:12px;padding:8px 10px}
+.grupo .op-mas{min-width:40px;font-weight:800;letter-spacing:1px}
+details.grupo{padding:0}details.grupo>summary{list-style:none;cursor:pointer;display:flex;gap:10px;align-items:center;padding:14px 16px}details.grupo>summary::-webkit-details-marker{display:none}
+.g-sum{flex:1;min-width:0;display:grid;gap:2px}.g-sum b{font-size:17px}.g-sum small{color:var(--mute);font-size:13px}.g-sum .g-ops{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-flecha{flex:none;width:34px;height:34px;border-radius:99px;background:var(--soft);display:grid;place-items:center;font-size:18px;color:var(--vio);transition:transform .15s}
+details.grupo[open]>summary{border-bottom:1px solid var(--line)}details.grupo[open] .g-flecha{transform:rotate(180deg)}details.grupo[open] .g-ops{display:none}
+.g-cuerpo{padding:12px 16px 16px}.lbl-g input{font-weight:700}
+.g-reglas{display:flex;gap:6px 18px;flex-wrap:wrap;margin:10px 0 4px}
+.g-cab-ops{display:grid;grid-template-columns:minmax(0,1fr) 96px 104px;gap:8px;font-size:12px;margin:8px 0 2px}
+.g-prods{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.g-prods-tit{margin:0 0 4px}.g-prods-lista{margin:0 0 8px;font-size:14px}
+.g-filtro{margin:10px 0 4px}.liga-tit{margin:12px 0 0;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:space-between}.liga-tit .btn{font-size:13px}
+.g-pie{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}.g-pie .peligro{margin-left:auto}
 .grupo .opc .precio{position:relative}.grupo .opc .precio input{padding-left:22px}
 .grupo .opc .precio::before{content:"+$";position:absolute;left:6px;top:50%;transform:translateY(-50%);color:var(--mute);font-size:12px;font-weight:700}
 .grupo .liga{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -409,7 +422,7 @@ details.fino{border-top:1px solid var(--line);margin-top:16px;padding-top:6px}de
 .metodos small{display:block;color:var(--mute);font-weight:400;font-size:13px}
 .clabe-ok{color:var(--ok);font-weight:700}.clabe-mal{color:var(--mal);font-weight:700}
 @media(max-width:700px){.acciones-d{padding-bottom:66px}}
-@media(max-width:700px){.grupo .opc{grid-template-columns:76px auto auto auto;row-gap:6px;justify-content:space-between}.grupo .opc>input:first-child{grid-column:1/4;grid-row:1}.grupo .opc .peligro{grid-column:4;grid-row:1;justify-self:end}.grupo .cat-cab{grid-template-columns:auto auto minmax(0,1fr)}.grupo .cat-cab input{grid-column:1/-1}.grupo .cat-cab .peligro{justify-self:end}}
+@media(max-width:700px){.grupo .opc{grid-template-columns:minmax(0,1fr) 78px auto auto;gap:6px}.grupo .opc .switch.hay{font-size:12px}.g-cab-ops{grid-template-columns:minmax(0,1fr) 78px 92px;gap:6px}.g-cuerpo{padding:12px 12px 14px}details.grupo>summary{padding:12px 14px}}
 @media(max-width:600px){.plat{grid-template-columns:minmax(0,1fr) 96px}.plat .switch,.plat .borrar{grid-row:2}.cat-cab{grid-template-columns:minmax(0,1fr) auto}.qr{grid-template-columns:1fr}}
 /* Pulido: transiciones suaves, foco visible en campos y sombras ligeras */
 .btn,.tabs button,header.top .acciones-top a,header.top .acciones-top button{transition:transform .12s ease,filter .15s ease,background-color .15s ease,color .15s ease,box-shadow .15s ease}
@@ -1092,9 +1105,9 @@ const GUIAS = {
   opciones: [
     { titulo: "Opciones de tus productos", texto: "Aquí creas grupos como <b>Tamaño</b>, <b>Tipo de leche</b> o <b>Extras</b>, y eliges a qué productos aplican." },
     { sel: "#nuevoG", titulo: "Nuevo grupo", texto: "Crea un grupo de opciones. Puedes usarlo en varios productos a la vez." },
-    { sel: ".grupo .cat-cab", titulo: "Nombre y reglas", texto: "Escribe la pregunta que verá el cliente y si es obligatoria o cuántas puede elegir." },
-    { sel: ".grupo .opc", titulo: "Cada opción", texto: "Nombre de la opción y cuánto cuesta de más (0 si no cambia el precio)." },
-    { sel: ".grupo .liga", titulo: "¿A qué productos aplica?", texto: "Toca los productos que llevan este grupo. Se marcan en color." }
+    { sel: "details.grupo > summary", titulo: "Toca un grupo para abrirlo", texto: "Cerrado ves el resumen: cuántas opciones tiene y en cuántos productos se usa. Abierto puedes cambiar todo." },
+    { sel: ".grupo .opc", titulo: "Cada opción", texto: "Nombre, cuánto cuesta de más (0 si no cambia el precio) y si <b>Hay</b>. En <b>⋯</b> están los ajustes que casi no se usan." },
+    { sel: "[data-elegir]", titulo: "¿A qué productos aplica?", texto: "Toca <b>Elegir productos</b>, busca y marca los que llevan este grupo." }
   ],
   promos: [
     { titulo: "Promociones", texto: "Pon descuentos y arma paquetes o 2x1. El menú los destaca solos." },
@@ -1447,37 +1460,74 @@ function vistaMenu(){
 }
 
 /* ---------- Opciones (grupos reutilizables, tipo DiDi) ---------- */
+/* Opciones: cada grupo es una tarjeta que se abre y se cierra. Cerrada muestra un resumen; abierta, sus opciones en un renglón
+   (lo que casi no se usa —veces, "Sola", borrar— queda en ⋯) y los productos solo cuando tocas "Elegir productos". */
+const OP = { abiertos: new Set(), elegir: new Set(), mas: new Set(), busca: "" };
 function filaOpcion(o){
-  return `<div class="opc" data-o="${o.id}">
+  const mas = OP.mas.has(o.id);
+  return `<div class="opc${o.disponible ? "" : " agotada"}" data-o="${o.id}">
     <input data-of="nombre" value="${esc(o.nombre.es)}" aria-label="Nombre de la opción">
     <div class="precio"><input data-of="precio" type="number" min="0" step="0.5" inputmode="decimal" value="${Number(o.precio)}" aria-label="Precio extra de ${esc(o.nombre.es)}"></div>
-    <label class="switch" title="Cuántas veces se puede pedir esta misma opción">×<input data-of="maximo" type="number" min="1" max="10" value="${o.maximo}" style="width:58px;min-height:36px;padding:4px 6px" aria-label="Máximo de veces"></label>
-    <label class="switch" title="Al elegirla se quitan las demás (por ejemplo Regular)"><input type="checkbox" data-of="exclusiva"${o.exclusiva ? " checked" : ""}>Sola</label>
-    <label class="switch"><input type="checkbox" data-of="disponible"${o.disponible ? " checked" : ""}>Hay</label>
-    <button class="btn peligro chico" data-borrar-o="${o.id}" type="button" aria-label="Borrar ${esc(o.nombre.es)}">✕</button></div>`;
+    <label class="switch hay" title="Desmárcalo si hoy no hay"><input type="checkbox" data-of="disponible"${o.disponible ? " checked" : ""}>Hay</label>
+    <button class="btn sec chico op-mas" type="button" data-mas-o="${o.id}" aria-expanded="${mas}" aria-label="Más ajustes de ${esc(o.nombre.es)}">⋯</button>
+    <div class="opc-mas"${mas ? "" : " hidden"}>
+      <label class="switch" title="Cuántas veces se puede pedir esta misma opción">Se puede pedir hasta<input data-of="maximo" type="number" min="1" max="10" value="${o.maximo}" style="width:58px;min-height:36px;padding:4px 6px" aria-label="Máximo de veces">vez/veces</label>
+      <label class="switch" title="Al elegirla se quitan las demás (por ejemplo Regular)"><input type="checkbox" data-of="exclusiva"${o.exclusiva ? " checked" : ""}>Sola (no se combina)</label>
+      <button class="btn peligro chico" data-borrar-o="${o.id}" type="button">Borrar opción</button></div></div>`;
+}
+const resumenGrupo = g => `${g.opciones.length} ${g.opciones.length === 1 ? "opción" : "opciones"} · en ${g.platillo_grupos.length} producto${g.platillo_grupos.length === 1 ? "" : "s"} · ${g.minimo > 0 ? "obligatorio" : "opcional"}${g.maximo > 1 ? `, hasta ${g.maximo}` : ""}`;
+function productosGrupo(g){
+  const usados = new Set(g.platillo_grupos.map(x => x.platillo_id)), elegir = OP.elegir.has(g.id);
+  const nombres = plats.filter(p => usados.has(p.id)).map(p => esc(p.nombre.es));
+  return `<div class="g-prods"><p class="g-prods-tit"><b>Productos que lo usan</b> <span data-cuenta>(${usados.size})</span></p>
+    ${elegir ? "" : `<p class="g-prods-lista mute">${nombres.length ? nombres.slice(0, 6).join(", ") + (nombres.length > 6 ? ` y ${nombres.length - 6} más` : "") : "Ninguno todavía."}</p>`}
+    <button class="btn sec chico" type="button" data-elegir="${g.id}">${elegir ? "✓ Listo" : "✏️ Elegir productos"}</button>
+    ${elegir ? `<input type="search" class="g-filtro" data-filtro-g placeholder="🔍 Buscar producto" aria-label="Buscar producto">
+      ${cats.map(c => { const ps = plats.filter(p => p.categoria_id === c.id); return ps.length ? `<div class="liga-cat" data-cat><p class="liga-tit">${esc(c.nombre.es)} <button type="button" class="btn texto" data-todos-cat="${c.id}">Marcar todos</button></p><div class="liga">${ps.map(p => `<label data-nom="${esc(sinAcentos(p.nombre.es))}"><input type="checkbox" data-liga="${p.id}"${usados.has(p.id) ? " checked" : ""}>${esc(p.nombre.es)}</label>`).join("")}</div></div>` : ""; }).join("")}` : ""}</div>`;
 }
 function cajaGrupo(g, i){
-  const usados = new Set(g.platillo_grupos.map(x => x.platillo_id));
-  return `<div class="caja grupo" data-g="${g.id}">
-    <div class="cat-cab"><input data-gf="nombre" value="${esc(g.nombre.es)}" aria-label="Nombre del grupo">
-      <button class="btn sec chico" data-mover-g="${g.id}" data-dir="-1" type="button" ${i ? "" : "disabled"} aria-label="Subir grupo">↑</button>
-      <button class="btn sec chico" data-mover-g="${g.id}" data-dir="1" type="button" ${i < grupos.length - 1 ? "" : "disabled"} aria-label="Bajar grupo">↓</button>
-      <button class="btn peligro chico" data-borrar-g="${g.id}" type="button">Borrar</button></div>
-    <div style="display:flex;gap:18px;flex-wrap:wrap;margin:10px 0 4px">
-      <label class="switch largo"><input type="checkbox" data-gf="obligatorio"${g.minimo > 0 ? " checked" : ""}>Obligatorio (sin opción "No, gracias")</label>
-      <label class="switch">Puede elegir hasta<input data-gf="maximo" type="number" min="1" max="20" value="${g.maximo}" style="width:64px;min-height:36px;padding:4px 6px">opciones</label></div>
+  const ab = OP.abiertos.has(g.id);
+  return `<details class="caja grupo" data-g="${g.id}"${ab ? " open" : ""}>
+    <summary><span class="g-sum"><b>${esc(g.nombre.es)}</b><small>${resumenGrupo(g)}</small><small class="g-ops">${g.opciones.map(o => esc(o.nombre.es)).join(" · ") || "Sin opciones"}</small></span><span class="g-flecha" aria-hidden="true">▾</span></summary>
+    ${ab ? `<div class="g-cuerpo">
+    <label class="lbl-g">Nombre del grupo<input data-gf="nombre" value="${esc(g.nombre.es)}"></label>
+    <div class="g-reglas">
+      <label class="switch largo"><input type="checkbox" data-gf="obligatorio"${g.minimo > 0 ? " checked" : ""}>Obligatorio (sin "No, gracias")</label>
+      <label class="switch">Puede elegir hasta<input data-gf="maximo" type="number" min="1" max="20" value="${g.maximo}" style="width:64px;min-height:36px;padding:4px 6px"></label></div>
+    <p class="g-cab-ops mute"><span>Opción</span><span>Precio extra</span></p>
     ${g.opciones.map(filaOpcion).join("")}
     <div style="padding-top:8px"><button class="btn sec chico" data-nueva-o="${g.id}" type="button">+ Agregar opción</button></div>
-    <p class="mute" style="margin:14px 0 0"><b>Productos que usan este grupo</b> (${usados.size})</p>
-    <div class="liga">${cats.map(c => plats.filter(p => p.categoria_id === c.id).map(p => `<label><input type="checkbox" data-liga="${p.id}"${usados.has(p.id) ? " checked" : ""}>${esc(p.nombre.es)}</label>`).join("")).join("")}</div>
-  </div>`;
+    ${productosGrupo(g)}
+    <div class="g-pie"><span class="mute">Orden en el menú</span>
+      <button class="btn sec chico" data-mover-g="${g.id}" data-dir="-1" type="button" ${i ? "" : "disabled"} aria-label="Subir grupo">↑</button>
+      <button class="btn sec chico" data-mover-g="${g.id}" data-dir="1" type="button" ${i < grupos.length - 1 ? "" : "disabled"} aria-label="Bajar grupo">↓</button>
+      <button class="btn peligro chico" data-borrar-g="${g.id}" type="button">Borrar grupo</button></div></div>` : ""}
+  </details>`;
 }
 function vistaOpciones(){
   const cuerpo = document.getElementById("cuerpo");
-  cuerpo.innerHTML = `<div class="caja"><h2>Grupos de opciones <button class="btn chico" id="nuevoG" type="button">+ Nuevo grupo</button></h2>
-      <p class="mute" style="margin:0">Crea un grupo una vez (por ejemplo "Sabor" o "Tipo de leche") y márcalo en los productos que lo usan. Si el grupo no es obligatorio, el cliente verá "No, gracias". Marca <b>Sola</b> en opciones que no se combinan con otras, como Regular.</p></div>
-    ${grupos.map(cajaGrupo).join("") || `<p class="mute">Aún no tienes grupos.</p>`}`;
+  const y = scrollY;
+  const q = sinAcentos(OP.busca.trim()), pasa = g => !q || sinAcentos(g.nombre.es).includes(q) || g.opciones.some(o => sinAcentos(o.nombre.es).includes(q));
+  cuerpo.innerHTML = `<div class="caja"><h2>Opciones <button class="btn chico" id="nuevoG" type="button">+ Nuevo grupo</button></h2>
+      <p class="mute" style="margin:0">Sabores, tamaños, leches, extras… Toca un grupo para abrirlo.</p>
+      <details class="fino" style="margin-top:6px"><summary>¿Cómo funciona?</summary><p class="mute" style="margin:0">Crea un grupo una vez (por ejemplo "Sabor" o "Tipo de leche") y márcalo en los productos que lo usan. Si el grupo no es obligatorio, el cliente verá "No, gracias". En ⋯ de cada opción puedes marcar <b>Sola</b> para las que no se combinan con otras, como Regular.</p></details>
+      ${grupos.length > 4 ? `<input type="search" id="buscaG" value="${esc(OP.busca)}" placeholder="🔍 Buscar grupo u opción" aria-label="Buscar grupo u opción" style="margin-top:10px">` : ""}</div>
+    <div id="listaG">${grupos.map((g, i) => pasa(g) ? cajaGrupo(g, i) : "").join("") || `<p class="mute">${grupos.length ? "Ningún grupo coincide." : "Aún no tienes grupos."}</p>`}</div>`;
+  scrollTo(0, y);
   const G = id => grupos.find(g => g.id === id);
+  const bg = document.getElementById("buscaG");
+  if (bg) bg.oninput = () => { OP.busca = bg.value; clearTimeout(bg.t); bg.t = setTimeout(() => { vistaOpciones(); const n = document.getElementById("buscaG"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); };
+  // Abrir/cerrar un grupo: se pinta su contenido solo cuando está abierto
+  if (!cuerpo._togG) cuerpo._togG = true, cuerpo.addEventListener("toggle", e => { if (tab !== "opciones") return; const d = e.target; if (!d.matches || !d.matches("details.grupo")) return;
+    const id = d.dataset.g, ya = OP.abiertos.has(id); if (d.open === ya) return;
+    // Solo uno abierto a la vez: al abrir uno se cierran los demás
+    const repinta = gid => { const el = cuerpo.querySelector(`details.grupo[data-g="${gid}"]`), i = grupos.findIndex(x => x.id === gid); if (el && i >= 0) el.outerHTML = cajaGrupo(grupos[i], i); };
+    if (d.open) { const otros = [...OP.abiertos]; OP.abiertos.clear(); OP.elegir.clear(); OP.abiertos.add(id); otros.forEach(repinta); }
+    else { OP.abiertos.delete(id); OP.elegir.delete(id); }
+    repinta(id);
+    if (OP.abiertos.has(id)) { const el = cuerpo.querySelector(`details.grupo[data-g="${id}"]`), top = document.querySelector("header.top"); const alto = top && getComputedStyle(top).position !== "fixed" && getComputedStyle(top).position !== "static" ? top.offsetHeight : 0; scrollTo({ top: el.getBoundingClientRect().top + scrollY - alto - 8, behavior: "smooth" }); } }, true);
+  cuerpo.oninput = e => { const f = e.target.closest("[data-filtro-g]"); if (!f) return; const q = sinAcentos(f.value.trim()), cg = f.closest("[data-g]");
+    cg.querySelectorAll(".liga label").forEach(l => l.hidden = !!q && !l.dataset.nom.includes(q)); cg.querySelectorAll("[data-cat]").forEach(c => c.hidden = ![...c.querySelectorAll(".liga label")].some(l => !l.hidden)); };
 
   cuerpo.onchange = async e => {
     const el = e.target, cg = el.closest("[data-g]"); if (!cg) return;
@@ -1489,14 +1539,14 @@ function vistaOpciones(){
       else if (f === "maximo") { const v = parseInt(el.value, 10); if (!(v >= 1)) { el.value = o.maximo; return; } cambio.maximo = v; }
       else cambio[f] = el.checked;
       const r = await sb.from("opciones").update(cambio).eq("id", o.id).select().single();
-      if (ok(r)) Object.assign(o, r.data);
+      if (ok(r)) { Object.assign(o, r.data); el.closest(".opc").classList.toggle("agotada", !o.disponible); cg.querySelector(".g-ops").textContent = g.opciones.map(x => x.nombre.es).join(" · "); }
     } else if (el.dataset.gf) {
       const f = el.dataset.gf; let cambio = {};
       if (f === "nombre") { if (!el.value.trim()) { toast("El nombre no puede ir vacío", true); el.value = g.nombre.es; return; } cambio.nombre = { ...g.nombre, es: el.value.trim() }; }
       else if (f === "obligatorio") cambio.minimo = el.checked ? 1 : 0;
       else if (f === "maximo") { const v = parseInt(el.value, 10); if (!(v >= 1)) { el.value = g.maximo; return; } cambio.maximo = v; if (g.minimo > v) cambio.minimo = v; }
       const r = await sb.from("grupos_opciones").update(cambio).eq("id", g.id).select().single();
-      if (ok(r)) Object.assign(g, { ...r.data, opciones: g.opciones, platillo_grupos: g.platillo_grupos });
+      if (ok(r)) { Object.assign(g, { ...r.data, opciones: g.opciones, platillo_grupos: g.platillo_grupos }); cg.querySelector(".g-sum b").textContent = g.nombre.es; cg.querySelector(".g-sum small").textContent = resumenGrupo(g); }
     } else if (el.dataset.liga) {
       const pid = el.dataset.liga;
       if (el.checked) {
@@ -1506,15 +1556,19 @@ function vistaOpciones(){
       } else {
         if (ok(await sb.from("platillo_grupos").delete().eq("platillo_id", pid).eq("grupo_id", g.id))) g.platillo_grupos = g.platillo_grupos.filter(x => x.platillo_id !== pid); else el.checked = true;
       }
-      cg.querySelector(".mute b").parentElement.innerHTML = `<b>Productos que usan este grupo</b> (${g.platillo_grupos.length})`;
+      cg.querySelector("[data-cuenta]").textContent = `(${g.platillo_grupos.length})`; cg.querySelector(".g-sum small").textContent = resumenGrupo(g);
     }
   };
 
   cuerpo.onclick = async e => {
     const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.masO) { const id = b.dataset.masO, v = !OP.mas.has(id); v ? OP.mas.add(id) : OP.mas.delete(id); b.setAttribute("aria-expanded", v); b.parentElement.querySelector(".opc-mas").hidden = !v; return; }
+    if (b.dataset.elegir) { const id = b.dataset.elegir; OP.elegir.has(id) ? OP.elegir.delete(id) : OP.elegir.add(id); const cg = b.closest("[data-g]"); cg.querySelector(".g-prods").outerHTML = productosGrupo(G(id)); if (OP.elegir.has(id)) cg.querySelector(".g-prods").scrollIntoView({ block: "nearest" }); return; }
+    if (b.dataset.todosCat) { const cats2 = b.closest("[data-cat]"); const cajas = [...cats2.querySelectorAll("[data-liga]")].filter(x => !x.checked && !x.closest("label").hidden);
+      for (const x of cajas) { x.checked = true; x.dispatchEvent(new Event("change", { bubbles: true })); await new Promise(r => setTimeout(r, 60)); } return; }
     if (b.id === "nuevoG") {
       const r = await sb.from("grupos_opciones").insert({ tienda_id: tienda.id, nombre: { es: "Nuevo grupo" }, minimo: 0, maximo: 1, orden: grupos.length }).select().single();
-      if (ok(r)) { grupos.push({ ...r.data, opciones: [], platillo_grupos: [] }); vistaOpciones(); const i = document.querySelector(`[data-g="${r.data.id}"] input`); i.focus(); i.select(); }
+      if (ok(r)) { grupos.push({ ...r.data, opciones: [], platillo_grupos: [] }); OP.abiertos.add(r.data.id); OP.busca = ""; vistaOpciones(); const i = document.querySelector(`[data-g="${r.data.id}"] [data-gf=nombre]`); i.scrollIntoView({ block: "center" }); i.focus(); i.select(); }
     } else if (b.dataset.nuevaO) {
       const g = G(b.dataset.nuevaO);
       const r = await sb.from("opciones").insert({ grupo_id: g.id, nombre: { es: "Nueva opción" }, precio: 0, orden: g.opciones.length }).select().single();
