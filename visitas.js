@@ -49,7 +49,8 @@ window.VISITAS_UNETE = (() => {
              p_dispositivo: matchMedia("(pointer:coarse)").matches ? "cel" : "compu", p_tienda: tienda || null };
   }
 
-  // paso: "visita", "registro" o "cuenta" (el paso "tienda" lo manda registro.html con la sesión del dueño)
+  // paso: "visita", "registro", "cuenta" o un paso del asistente (negocio, estilo, productos…, migración 29).
+  // El paso "tienda" lo manda registro.html con la sesión del dueño.
   function paso(nombre){
     if (robot || !C.supabaseUrl || !C.supabaseKey) return;
     try {

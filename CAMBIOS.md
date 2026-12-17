@@ -23,8 +23,10 @@ Pensado para puestos de hotdogs, hamburguesas y comida rápida de noche, pero si
 - Propina opcional (Mi tienda → Formas de pago): el cliente elige 10 %, 15 %, 20 % o sin propina. Se suma al total y se ve aparte en el pedido, la comanda, el mensaje de WhatsApp y el seguimiento.
 - Link para el repartidor: en un pedido a domicilio, "🛵 Mandar al repartidor" abre WhatsApp con la dirección, cuánto cobrar y un link. En ese link el repartidor ve el mapa, llama al cliente y marca "Ya voy en camino" y "Entregado" sin cuenta; el cliente lo ve en su seguimiento.
 - Menú más ligero: la mascota y los datos curiosos solo se descargan si la tienda los tiene prendidos.
+- Periodo gratis por pedidos (súper panel → Cobranza): "todo incluido hasta 50 pedidos o 90 días, lo que pase primero" para las tiendas nuevas. Está APAGADO hasta que el súper admin lo prenda, y los 50 y 90 se pueden cambiar. Las tiendas que ya existían siguen con su fecha. En el panel, cerca del límite sale "Llevas 42 de tus 50 pedidos gratis · ~$X en ventas" (se puede ocultar por el día) y una barra de avance en Tu plan. Solo se nota con la campaña de venta prendida.
+- ¿En qué paso del registro se van? (súper panel → Visitas a Únete): cuántas personas llegan a cada paso, desde abrir "Crear mi tienda" hasta "¡Tu menú ya está en línea!", y en qué paso se pierden más.
 - Direcciones reservadas: `pedido`, `listos`, `nosotros` y `entrega` ya no se pueden usar como dirección de una tienda.
-- Requiere las migraciones 27 y 28 en Supabase (después de publicar), en ese orden.
+- Requiere las migraciones 27, 28 y 29 en Supabase (después de publicar), en ese orden.
 
 ## 1.8.0 — diciembre 2026
 - Paquetes personalizables paso a paso: una pieza por pantalla con barra de avance, botones Atrás/Siguiente y resumen "Revisa tu paquete" con "Cambiar" en cada pieza.

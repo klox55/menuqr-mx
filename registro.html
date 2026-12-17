@@ -338,7 +338,12 @@ function yaTieneTienda(lista){
   $("salir").onclick = async () => { await sb.auth.signOut({ scope: "local" }); pasoCuenta("entrar"); };
 }
 
-function ir(n){ paso = n; guardarAvance(); [pasoCuenta, pasoNegocio, pasoEstilo, pasoProductos, pasoOpciones, pasoPedidos, pasoFunciones, pasoHistoria, pasoListo][n](); }
+// Para ver en el súper panel en qué paso se va la gente (migración 29). Pasos que se brincan no se cuentan.
+const NOMBRE_V = [null, "negocio", "estilo", "productos", "opciones", "pedidos", "funciones", "historia", "listo"];
+const sinHistoria = () => !window.MASCOTA || !("mascota" in tienda) || !API.fOn(tienda, "mascota");
+function ir(n){ paso = n; guardarAvance();
+  if (V && !EQUIPO && NOMBRE_V[n] && !(n === 1 && tienda) && !(n === 7 && sinHistoria())) V.paso(NOMBRE_V[n]);
+  [pasoCuenta, pasoNegocio, pasoEstilo, pasoProductos, pasoOpciones, pasoPedidos, pasoFunciones, pasoHistoria, pasoListo][n](); }
 
 /* ---------- Paso 1: negocio ---------- */
 function pasoNegocio(){
@@ -683,7 +688,7 @@ function pasoFunciones(){
 /* ---------- Paso 7: mascota y "Nuestra historia" (opcional) ---------- */
 function pasoHistoria(){
   // Sin la migración 19, o si apagó la mascota en el paso anterior, se brinca
-  if (!window.MASCOTA || !("mascota" in tienda) || !API.fOn(tienda, "mascota")) return ir(8);
+  if (sinHistoria()) return ir(8);
   const m = tienda.mascota || {}, h = tienda.historia || {};
   let tipo = m.tipo || MASCOTA.adivinar([tienda.nombre, ...cats.map(c => (c.nombre && c.nombre.es) || "")]);
   MASCOTA.estilos();

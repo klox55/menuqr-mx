@@ -96,7 +96,7 @@ window.API = (() => {
     const p = (t && t.plan) || {}, g = planGratis(t), dias = f => f ? Math.ceil((new Date(f) - Date.now()) / 864e5) : null;
     if (g) return { tipo: "gratis", nombre: "Gratis", texto: "Menú con QR, hasta " + LIMITE_GRATIS + " productos y pedidos por WhatsApp." };
     if (p.tipo === "pago") return { tipo: "pago", nombre: "Plan de Pago", dias: dias(p.hasta), hasta: p.hasta, texto: p.hasta ? "Activo hasta el " + new Date(p.hasta).toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" }) + "." : "Activo." };
-    return { tipo: "prueba", nombre: "Prueba gratis", dias: dias(p.prueba_hasta), hasta: p.prueba_hasta, texto: p.prueba_hasta ? "Tienes todo incluido hasta el " + new Date(p.prueba_hasta).toLocaleDateString("es-MX", { day: "numeric", month: "long" }) + ". Después sigues en el plan Gratis." : "Tienes todo incluido." };
+    return { tipo: "prueba", nombre: "Prueba gratis", dias: dias(p.prueba_hasta), hasta: p.prueba_hasta, pedidos: p.prueba_pedidos || null, texto: p.prueba_hasta ? "Tienes todo incluido hasta el " + new Date(p.prueba_hasta).toLocaleDateString("es-MX", { day: "numeric", month: "long" }) + (p.prueba_pedidos ? " o tus primeros " + p.prueba_pedidos + " pedidos, lo que pase primero" : "") + ". Después sigues en el plan Gratis." : "Tienes todo incluido." };
   };
   // Por qué una función está apagada: "super" (la apagó el súper admin), "plan" (no la incluye su plan), "pref" (la apagó el dueño)
   const funEstado = (t, k) => {

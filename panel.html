@@ -529,6 +529,7 @@ body.coc-grande .coc ul{font-size:21px}body.coc-grande .coc header b{font-size:3
 .tp-barra{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;border:0;border-radius:99px;background:var(--vio);color:#fff;font:inherit;font-weight:700;padding:14px 18px;box-shadow:0 8px 24px rgba(0,0,0,.2);cursor:pointer}
 @media (min-width:901px){.tp-barra{display:none}}.tp-barra.oculta{display:none}
 .coc-prog,.ped-prog{margin:0;background:#eef6ff;color:#1d4e89;border-radius:10px;padding:6px 10px;font-weight:600}
+.aviso-prueba{display:flex;gap:10px;align-items:flex-start;background:#fff7e6;border:1px solid #f5c26b;color:#5c3b00;border-radius:12px;padding:10px 12px;margin:0 0 14px;font-size:14px}.aviso-prueba span{flex:1}.aviso-prueba button{background:none;border:0;font-size:16px;cursor:pointer;color:inherit;min-width:32px;min-height:32px}.prueba-avance{margin:8px 0 4px}.prueba-avance>span{display:block;height:10px;background:var(--line);border-radius:5px;overflow:hidden}.prueba-avance i{display:block;height:100%;background:var(--ok,#1a7f37)}
 .coc-luego summary{cursor:pointer}
 .tp-hecho{background:#e8f6ee;border-radius:12px;padding:10px 12px;margin-bottom:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 </style>
@@ -771,7 +772,7 @@ function pintar(){
       <div class="tabs-caja"><button type="button" class="tabs-flecha izq" aria-label="Ver secciones anteriores">‹</button>
       <nav class="tabs" role="tablist" data-gm="${grupoDeTab(tab)}">${GRUPOS_TAB.map(([g, n, ts]) => { const vis = ts.filter(([k]) => tabVisible(k)); return vis.length ? `<span class="tg" data-g="${g}" aria-hidden="true">${n}</span>` + vis.map(([k, v]) => `<button role="tab" data-tab="${k}" data-g="${g}" aria-selected="${tab === k}">${v}${k === "pedidos" ? `<i class="cuenta-tab" id="cuentaPed"${avisoPedidos ? "" : " hidden"}>${avisoPedidos || ""}</i>` : ""}</button>`).join("") : ""; }).join("")}</nav>
       <button type="button" class="tabs-flecha der" aria-label="Ver más secciones">›</button></div></div></header>
-    <main class="wrap" id="cuerpo"></main><small class="version-pie">Menú QR · versión ${API.VERSION}</small>`;
+    <div class="wrap" id="avisoPrueba"></div><main class="wrap" id="cuerpo"></main><small class="version-pie">Menú QR · versión ${API.VERSION}</small>`;
   document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { tab = b.dataset.tab; pintar(); });
   document.querySelectorAll("[data-grupo]").forEach(b => b.onclick = () => { const g = GRUPOS_TAB.find(x => x[0] === b.dataset.grupo); const k = g && g[2].find(([k]) => tabVisible(k)); if (k) { tab = k[0]; pintar(); } });
   { const nav = app.querySelector(".tabs"), sb2 = nav && nav.querySelector("[aria-selected=true]"), [fi, fd] = app.querySelectorAll(".tabs-flecha");
@@ -790,6 +791,38 @@ function pintar(){
   const cu = document.getElementById("cuerpo"); cu.oninput = null;
   ({ menu: vistaMenu, opciones: vistaOpciones, promos: vistaPromos, cupones: vistaCupones, diseno: vistaDiseno, tienda: vistaTienda, caja: vistaCaja, clientes: vistaClientes, publicar: vistaPublicar, stats: vistaEstadisticas, historial: vistaHistorial, pedidos: vistaPedidos, opiniones: vistaOpiniones, costos: vistaCostos, mascota: vistaMascota, sitio: vistaSitio })[tab]();
   guiaDe(tab, false);
+  avisoPrueba();
+}
+
+/* ---------- Periodo gratis por pedidos (migración 29) ----------
+   Si la plataforma lo prendió, la tienda nueva tiene todo incluido hasta N pedidos o D días.
+   Cerca del límite se avisa arriba: "Llevas 42 de tus 50 pedidos gratis · ~$X en ventas". */
+let PRUEBA = null;
+async function datosPrueba(){
+  const pi = API.planInfo(tienda);
+  if (!API.cobro() || pi.tipo !== "prueba" || !pi.pedidos) return null;
+  if (PRUEBA && PRUEBA.tid === tienda.id && Date.now() - PRUEBA.t < 120000) return PRUEBA.d;
+  const r = await sb.rpc("tienda_prueba", { p_tienda: tienda.id });
+  PRUEBA = { tid: tienda.id, t: Date.now(), d: r.error ? null : r.data };
+  return PRUEBA.d;
+}
+function textoPrueba(d, pi){
+  const faltan = Math.max(0, d.limite - d.pedidos), dias = pi.dias != null ? Math.max(0, pi.dias) : null;
+  return `Llevas <b>${d.pedidos} de tus ${d.limite} pedidos gratis</b>${Number(d.ventas) ? ` · ~${$$p(Math.round(d.ventas))} en ventas por tu menú` : ""}. `
+    + `${faltan ? `Te quedan ${faltan} pedido${faltan === 1 ? "" : "s"}${dias != null ? ` o ${dias} día${dias === 1 ? "" : "s"}` : ""}, lo que pase primero.` : ""}`;
+}
+async function avisoPrueba(){
+  if (!esDueno()) return;
+  const d = await datosPrueba(); if (!d || !d.aplica) return;
+  const cp = document.getElementById("cajaPlan"); if (cp && !cp.querySelector(".prueba-avance")) cp.outerHTML = cajaPlan();
+  const pi = API.planInfo(tienda), cu = document.getElementById("avisoPrueba"); if (!cu || cu.querySelector(".aviso-prueba")) return;
+  const cerca = d.pedidos >= Math.ceil(d.limite * 0.7) || (pi.dias != null && pi.dias <= 14);
+  const clave = "prueba-oculta-" + tienda.id, hoy = new Date().toDateString();
+  if (!cerca || localStorage.getItem(clave) === hoy) return;
+  const div = document.createElement("div"); div.className = "aviso-prueba";
+  div.innerHTML = `<span>🎁 ${textoPrueba(d, pi)} Después sigues en el plan Gratis. Para seguir con todo, escríbenos desde 💬 Contacto.</span><button type="button" aria-label="Ocultar por hoy">✕</button>`;
+  div.querySelector("button").onclick = () => { localStorage.setItem(clave, hoy); div.remove(); };
+  cu.prepend(div);
 }
 
 /* ---------- Buscador de opciones del panel (como el de Ajustes del celular) ---------- */
@@ -2480,6 +2513,7 @@ function cajaPlan(){
   // Sin campaña de venta (súper panel) no se habla de planes: solo las funciones
   const cab = API.cobro() ? `<h2>Tu plan: ${esc(pi.nombre)}${pi.tipo === "prueba" && pi.dias != null ? ` <span class="pill">${Math.max(0, pi.dias)} día${pi.dias === 1 ? "" : "s"} de prueba</span>` : ""}</h2>
     <p class="mute" style="margin-top:0">${esc(pi.texto)}${pi.tipo !== "pago" ? " Para tener todo, escríbenos desde 💬 Contacto." : ""}</p>
+    ${pi.tipo === "prueba" && pi.pedidos && PRUEBA && PRUEBA.tid === tienda.id && PRUEBA.d && PRUEBA.d.aplica ? `<div class="prueba-avance"><span><i style="width:${Math.min(100, Math.round(PRUEBA.d.pedidos * 100 / PRUEBA.d.limite))}%"></i></span><p class="mute" style="margin:4px 0 0">${textoPrueba(PRUEBA.d, pi)}</p></div>` : ""}
     <h3 class="sub" style="margin:14px 0 6px">Funciones de tu tienda</h3>` : `<h2>⚙️ Funciones de tu tienda</h2>`;
   return `<div class="caja plan-caja${API.cobro() ? " plan-" + pi.tipo : ""}" id="cajaPlan">${cab}
     <p class="mute" style="margin:0 0 8px;font-size:13px">Prende solo lo que vas a usar. Lo que apagues desaparece de tu panel y de tu menú, y lo puedes volver a prender cuando quieras.</p>
