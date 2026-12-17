@@ -1851,7 +1851,9 @@ function vistaDiseno(){
   const pintarGalerias = () => { document.getElementById("galEstilos").innerHTML = CATALOGO.galeriaEstilos(borrador.estilo, borrador); document.getElementById("galTemas").innerHTML = CATALOGO.galeriaTemas(CATALOGO.temaActual(borrador)); };
   const enviar = () => ifr.contentWindow && ifr.contentWindow.postMessage({ tipo: "tema", tema: borrador }, location.origin);
   const sucio = () => { document.getElementById("sinGuardar").hidden = JSON.stringify(borrador) === JSON.stringify(tienda.tema || {}); };
-  const escalar = () => { const a = +marco.dataset.ancho || 390, w = marco.clientWidth; const k = Math.min(1, w / a); ifr.style.width = a + "px"; ifr.style.height = (a > 500 ? 760 : 760) / k + "px"; ifr.style.transform = `scale(${k})`; marco.style.height = 760 + "px"; };
+  const escalar = () => { marco.style.maxWidth = ""; const a = +marco.dataset.ancho || 390, w = marco.clientWidth; const k = Math.min(1, w / a); ifr.style.width = a + "px"; ifr.style.height = (a > 500 ? 760 : 760) / k + "px"; ifr.style.transform = `scale(${k})`; marco.style.height = 760 + "px";
+    // Celular más angosto que el recuadro: el recuadro se ajusta al celular y queda centrado (sin franja blanca a la derecha)
+    marco.style.maxWidth = k === 1 ? a + 2 + "px" : ""; marco.style.marginInline = k === 1 ? "auto" : ""; };
   ifr.onload = () => { enviar(); escalar(); };
   addEventListener("resize", escalar); escalar();
   const pintarControles = () => { cuerpo.querySelectorAll("[data-c]").forEach(i => i.value = borrador[i.dataset.c] || COLORES.find(c => c[0] === i.dataset.c)[2]);
