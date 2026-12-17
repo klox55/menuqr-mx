@@ -827,6 +827,9 @@ if (GRATIS) {
   let n = 0; DATA.categorias.forEach(c => { c.platillos = (c.platillos || []).filter(() => ++n <= API.LIMITE_GRATIS); }); DATA.categorias = DATA.categorias.filter(c => c.platillos.length);
   API.tema({ tema: { principal: TM.principal } });
 } else API.tema(TI);
+// Probar un estilo sin cambiar el diseño guardado: ?estilo=historias (solo cambia lo que ve este teléfono)
+{ const pe = new URLSearchParams(location.search).get("estilo");
+  if (pe && /^[a-z]+$/.test(pe) && !GRATIS) { TI.tema = { ...(TI.tema || {}), estilo: pe }; API.tema(TI); } }
 // Ingredientes (migración 27): el cliente quita lo que no quiere; lo que se acabó hoy se respeta solo.
 const TURNO = TI.turno && typeof TI.turno === "object" ? TI.turno : {};
 const ING = TI.ingredientes && typeof TI.ingredientes === "object" ? TI.ingredientes : {};
