@@ -485,7 +485,7 @@ function pintar(){
     e.preventDefault(); $("nErr").textContent = "";
     const slug = slugDe($("nSlug").value), wa = $("nWa").value.replace(/\D/g, "");
     if (slug.length < 3) { $("nErr").textContent = "La dirección debe tener al menos 3 letras."; return; }
-    if (["panel","admin","tarjeta","aviso","index","img","vendor","unete","registro","api","www","app","login","super","menu","ayuda","soporte","precios","video-promo","pedido","listos","nosotros"].includes(slug)) { $("nErr").textContent = "Esa dirección está reservada."; return; }
+    if (["panel","admin","tarjeta","aviso","index","img","vendor","unete","registro","api","www","app","login","super","menu","ayuda","soporte","precios","video-promo","pedido","listos","nosotros","entrega"].includes(slug)) { $("nErr").textContent = "Esa dirección está reservada."; return; }
     if (wa && !/^52\d{10}$/.test(wa)) { $("nErr").textContent = "WhatsApp: escribe 52 y los 10 dígitos."; return; }
     const r = await sb.from("tiendas").insert({ slug, nombre: $("nNombre").value.trim(), whatsapp: wa || null, lema: { es: "" }, horario: { dias: [1,2,3,4,5,6], abre: "08:00", cierra: "21:00", texto: { es: "Lun a Sáb · 8:00 a 21:00" } }, tema: { principal: "#1f5a57", acento: "#b98a5e" } }).select().single();
     if (r.error) { $("nErr").textContent = /duplicate|unique/i.test(r.error.message) ? "Ya existe una tienda con esa dirección." : r.error.message; return; }
@@ -526,7 +526,7 @@ function pintar(){
     caja.querySelector("[data-slug]").onsubmit = async e => {
       e.preventDefault(); const nuevo = slugDe(e.target.slug.value);
       if (nuevo === t.slug) return;
-      if (nuevo.length < 3 || ["panel","admin","tarjeta","aviso","index","img","vendor","unete","registro","api","www","app","login","super","menu","ayuda","soporte","precios","video-promo","pedido","listos","nosotros"].includes(nuevo)) { toast("Esa dirección no se puede usar", true); return; }
+      if (nuevo.length < 3 || ["panel","admin","tarjeta","aviso","index","img","vendor","unete","registro","api","www","app","login","super","menu","ayuda","soporte","precios","video-promo","pedido","listos","nosotros","entrega"].includes(nuevo)) { toast("Esa dirección no se puede usar", true); return; }
       if (!confirm(`¿Cambiar la dirección a ${menuUrl(nuevo)}?\n\nLa dirección anterior y los QR impresos dejarán de funcionar; tendrás que imprimir el QR nuevo desde el panel.`)) return;
       const r = await sb.from("tiendas").update({ slug: nuevo }).eq("id", tid);
       if (r.error) toast(/duplicate|unique/i.test(r.error.message) ? "Ya existe una tienda con esa dirección" : r.error.message, true); else { toast("Dirección cambiada ✓"); await cargar(); pintar(); }

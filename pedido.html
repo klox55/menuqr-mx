@@ -94,6 +94,7 @@ p.avisame.on{border:0;background:none;font-weight:500;color:var(--mute);font-siz
 .listo-banner b{display:block;font-size:56px;line-height:1}
 .listo-banner h2{margin:10px 0 6px;font-size:26px}
 .listo-banner button{margin-top:16px;border:0;border-radius:99px;background:var(--top,#222);color:#fff;font:inherit;font-weight:700;padding:12px 22px;min-height:46px;cursor:pointer}
+.programado{margin:12px auto 0!important;background:#eef6ff;color:#1d4e89!important;border-radius:12px;padding:8px 12px;display:inline-block}
 </style>
 </head>
 <body>
@@ -178,6 +179,7 @@ function pintar(){
   const wa = t.whatsapp ? "https://wa.me/" + t.whatsapp + "?text=" + encodeURIComponent("Hola " + t.nombre + ", te escribo sobre mi pedido #" + P.id + ".") : "";
   app.innerHTML = `<header class="cab">${tm.logo ? `<img src="${esc(tm.logo)}" alt="${esc(t.nombre)}">` : ""}<h1>${esc(t.nombre)}</h1><p class="mute" style="margin:2px 0 0">Pedido #${P.id} · ${hora(P.creado)}</p></header>
     <section class="caja estado" aria-live="polite"><span class="ico">${e[0]}</span><h2>${e[1]}</h2><p>${e[2]}</p>
+      ${P.programado ? `<p class="programado">📅 Pedido programado para <b>${new Date(P.programado).toLocaleString("es-MX", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" })}</b></p>` : ""}
       ${P.estado === "cancelado" ? "" : `<div class="pasos" style="grid-template-columns:repeat(${pasos.length},1fr)">${pasos.map(([k, n], i) => `<span class="${i <= idx ? "hecho" : ""}${i === idx ? " ahora" : ""}"><i>${i < idx || (i === idx && k === "entregado") ? "✓" : i + 1}</i>${n}</span>`).join("")}</div>`}
       ${enCamino() ? (avisarOn() ? `<p class="avisame on">🔔 Te avisamos con sonido cuando esté listo. Deja esta página abierta.</p>` : `<button type="button" class="avisame" id="avisame">🔔 Avísame cuando esté listo</button>`) : ""}</section>
     ${P.pago_estado ? seccionPago(t) : ""}
@@ -191,7 +193,7 @@ function pintar(){
       : wa ? `<section class="caja" style="text-align:center"><a class="btn ancho" href="${esc(wa)}">💬 Escribir por WhatsApp</a></section>` : ""}
     <section class="caja"><details${(P.items || []).length <= 3 ? " open" : ""}><summary>🧾 Tu pedido (${(P.items || []).reduce((s, x) => s + (x.cant || 1), 0)} artículos)</summary>
       <ul class="items" style="margin-top:10px">${(P.items || []).map(x => `<li><span><b>${x.cant || 1} ×</b> ${esc(x.nombre)}${x.opciones ? `<small>${esc(x.opciones)}</small>` : ""}</span><span>${x.precio != null ? dinero(x.precio * (x.cant || 1)) : ""}</span></li>`).join("")}</ul>
-      ${P.envio ? `<p class="mute" style="text-align:right;margin:8px 0 0">Envío ${dinero(P.envio)}</p>` : ""}${P.cupon ? `<p class="mute" style="text-align:right;margin:4px 0 0">${String(P.cupon).startsWith("🎁") ? esc(P.cupon) + " · regalo incluido" : "🏷️ Cupón " + esc(P.cupon) + (Number(P.descuento) ? " · −" + dinero(P.descuento) : "")}</p>` : ""}<div class="total"><span>Total</span><span>${dinero(P.total)}</span></div>${P.pago ? `<p class="mute" style="margin:6px 0 0">💳 ${esc(P.pago)}</p>` : ""}</details></section>
+      ${P.envio ? `<p class="mute" style="text-align:right;margin:8px 0 0">Envío ${dinero(P.envio)}</p>` : ""}${Number(P.propina) ? `<p class="mute" style="text-align:right;margin:4px 0 0">Propina ${dinero(P.propina)} · ¡gracias!</p>` : ""}${P.cupon ? `<p class="mute" style="text-align:right;margin:4px 0 0">${String(P.cupon).startsWith("🎁") ? esc(P.cupon) + " · regalo incluido" : "🏷️ Cupón " + esc(P.cupon) + (Number(P.descuento) ? " · −" + dinero(P.descuento) : "")}</p>` : ""}<div class="total"><span>Total</span><span>${dinero(P.total)}</span></div>${P.pago ? `<p class="mute" style="margin:6px 0 0">💳 ${esc(P.pago)}</p>` : ""}</details></section>
     <p class="pie"><a href="/${esc(t.slug)}">← Volver al menú de ${esc(t.nombre)}</a></p>`;
   const ch = $("chat"); if (ch) ch.scrollTop = ch.scrollHeight;
   const f = $("fChat"); if (f) f.onsubmit = enviarMsj;

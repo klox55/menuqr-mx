@@ -530,6 +530,10 @@ body.estilo-carta .paso button{width:34px;height:34px}
 .turno-t{background:#fff7e6;color:#7a4a00;border-color:#f5c76b}
 .turno-f{background:#fff7e6;color:#7a4a00;border:1px solid #f5c76b;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:14px}
 .turno-f.pausa{background:#fdecea;color:#8a1c1c;border-color:#f3b4ae}
+.propinas{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.propinas button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer;min-height:40px}
+.propinas button[aria-checked="true"]{background:var(--top);border-color:var(--top);color:#fff}
+.prog-chk{margin:4px 0 10px}
 </style>
 </head>
 <body>
@@ -653,7 +657,7 @@ body.estilo-carta .paso button{width:34px;height:34px}
 </div>
 
 
-<script src="config.js"></script><script src="api.js"></script><script src="mis-pedidos.js"></script><script src="mascota.js"></script>
+<script src="config.js"></script><script src="api.js"></script><script src="mis-pedidos.js"></script>
 <script>
 (async () => {
 // Tienda: la de la dirección (/mi-tienda o ?t=), o la "tienda de inicio" elegida en el súper panel.
@@ -673,6 +677,9 @@ if (!DATA || DATA.error) {
   return;
 }
 const TI = DATA.tienda, TM = TI.tema || {};
+// La mascota y "¿De qué está hecho?" (100 KB) solo se descargan si la tienda los tiene prendidos
+if (("mascota" in TI && API.fOn(TI, "mascota")) || ("historia" in TI && API.fOn(TI, "hechos")) || new URLSearchParams(location.search).has("vista"))
+  await new Promise(r => { const sc = document.createElement("script"); sc.src = "mascota.js"; sc.onload = sc.onerror = r; document.head.appendChild(sc); });
 // Funciones que el súper admin apagó para esta tienda (tiendas.funciones)
 const FON = k => API.fOn(TI, k), CON16 = "funciones" in TI;
 if (!FON("promos")) { DATA.paquetes = []; DATA.categorias.forEach(c => (c.platillos || []).forEach(p => { p.oferta = null; p.oferta_hasta = null; })); }
@@ -738,6 +745,9 @@ function ev(tipo, ref, valor, meta){ if (tipo === "pedido") document.dispatchEve
 const ENTREGAS = (TI.entregas && TI.entregas.length ? TI.entregas : ["domicilio"]);
 /* Formas de pago que acepta la tienda (las configura el dueño en Mi tienda → Formas de pago) */
 const PAGO = TI.pago || {};
+// Pedido programado (para fiesta u otra hora) y propina (migración 28). No se guardan para la siguiente visita.
+const PROG = { on: false, v: "" }, PROPINAS = [0, 10, 15, 20]; let PROPINA = 0;
+const PROPINA_ON = PAGO.propina === true;
 const METODOS = (Array.isArray(PAGO.metodos) && PAGO.metodos.length ? PAGO.metodos : ["efectivo", "transferencia", "tarjeta"])
   .filter(m => ["efectivo", "transferencia", "tarjeta", "link"].includes(m) && (m !== "link" || /^https:\/\//i.test(PAGO.link || "")));
 if (!METODOS.length) METODOS.push("efectivo");
@@ -1469,7 +1479,10 @@ function costoEnvio(){
   if (envioGratisCupon()) return 0;
   const { n, s } = cuentas(); return faltaGratis(n, s) === 0 ? 0 : (precioEnvio() || 0);
 }
-const totalFinal = () => { const s = cuentas().s; return s - descPremio(s) + costoEnvio(); };
+const propinaMonto = () => { if (!PROPINA_ON || !PROPINA) return 0; const s = cuentas().s; return Math.round((s - descPremio(s)) * PROPINA / 100); };
+const progISO = () => { if (!PROG.on || !PROG.v || modo === "mesa") return null; const t = new Date(PROG.v); return isFinite(t) && t > Date.now() - 6e5 ? t.toISOString() : null; };
+const progTxt = (iso, en) => new Date(iso).toLocaleString(en ? "en-US" : "es-MX", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+const totalFinal = () => { const s = cuentas().s; return s - descPremio(s) + costoEnvio() + propinaMonto(); };
 const pagoElegido = () => METODOS.includes(datos.pago) ? datos.pago : METODOS[0];
 const agrupa = (v, n = 4) => String(v || "").replace(/\s+/g, "").replace(new RegExp(`(.{${n}})(?=.)`, "g"), "$1 ");
 function selectorPago(){
@@ -1527,9 +1540,16 @@ function formEntrega(){
     if (DIR_OCULTA) h += `<p class="nota-envio">📍 ${lang === "en" ? "We'll send you our location on WhatsApp when we confirm your order." : "Te mandamos nuestra ubicación por WhatsApp al confirmar tu pedido."}</p>`;
     else if (dir || um) h += `<div class="recoger-mapa">${qMapa ? `<iframe loading="lazy" title="Mapa" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${encodeURIComponent(qMapa)}&z=16&output=embed"></iframe>` : ""}<div><span>📍 ${esc(dir || N.nombre)}</span>${um ? `<a href="${esc(um)}" target="_blank" rel="noopener">${f.llegar} ↗</a>` : ""}</div></div>`;
     h += campo("quien", f.quien, true, 'autocomplete="name" maxlength="50"') + campo("tel", f.tel, DIRECTO, 'type="tel" inputmode="numeric" maxlength="14"')
-      + `<label class="campo"><span>${f.hora}</span><input id="f_hora" data-f="hora" type="time" value="${esc(datos.hora || "")}"><small style="color:var(--mute)">${f.pronto} si lo dejas vacío</small></label>`
+      + (PROG.on ? "" : `<label class="campo"><span>${f.hora}</span><input id="f_hora" data-f="hora" type="time" value="${esc(datos.hora || "")}"><small style="color:var(--mute)">${f.pronto} si lo dejas vacío</small></label>`)
       + (METODOS.length > 1 || METODOS[0] !== "efectivo" ? selectorPago() : "");
   }
+  if (modo !== "mesa") {
+    const loc = d => new Date(d - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16), en = lang === "en";
+    h += `<label class="sin-num prog-chk"><input type="checkbox" id="fProg"${PROG.on ? " checked" : ""}> 📅 ${en ? "It's for another day or time (party order)" : "Es para otro día u otra hora (pedido para fiesta)"}</label>`
+      + (PROG.on ? `<label class="campo"><span>${en ? "When do you want it?" : "¿Para cuándo lo quieres?"}</span><input id="f_prog" type="datetime-local" min="${loc(Date.now() + 30 * 6e4)}" max="${loc(Date.now() + 14 * 864e5)}" value="${esc(PROG.v)}"></label>` : "");
+  }
+  if (PROPINA_ON) { const en = lang === "en";
+    h += `<div class="campo"><span>${en ? "Tip for the team" : "Propina para el equipo"} <small style="font-weight:400;color:var(--mute)">(${f.opc})</small></span><div class="propinas" role="radiogroup">${PROPINAS.map(p => `<button type="button" role="radio" data-propina="${p}" aria-checked="${PROPINA === p}">${p ? p + "%" : (en ? "No tip" : "Sin propina")}</button>`).join("")}</div></div>`; }
   h += `<label class="campo"><span>${f.notas} <small style="font-weight:400;color:var(--mute)">(${f.opc})</small></span><textarea id="f_notas" data-f="notas" rows="2" maxlength="200" placeholder="${f.notasPh}">${esc(datos.notas || "")}</textarea></label>`;
   if (modo !== "mesa" || datos.nombre) h += cajaRecordar();
   $("entrega").innerHTML = pre + h;
@@ -1911,7 +1931,10 @@ document.addEventListener("click", async e => {
     catch (x) { b.disabled = false; pintarCuenta(errCuenta((x.message || "").match(/[a-z_]+/)?.[0] || "red")); }
   }
 });
+$("entrega").addEventListener("click", e => { const b = e.target.closest("[data-propina]"); if (!b) return; PROPINA = +b.dataset.propina; formEntrega(); pedidoUI(); });
 $("entrega").addEventListener("change", e => {
+  if (e.target.id === "fProg") { PROG.on = e.target.checked; formEntrega(); if (PROG.on) $("f_prog")?.focus(); return; }
+  if (e.target.id === "f_prog") { PROG.v = e.target.value; return; }
   if (e.target.id === "fSinNum") {   // Lugares sin número (hospital, IMSS…): se manda "S/N" y se pide una referencia
     datos.num = e.target.checked ? "S/N" : ""; guardarDatos(); formEntrega(); pedidoUI();
     $(e.target.checked ? "f_ref" : "f_num")?.focus(); return;
@@ -1933,12 +1956,13 @@ function registrarPedido(){
     p_lat: modo === "domicilio" && ubiValida(u) ? u.lat : null, p_lng: modo === "domicilio" && ubiValida(u) ? u.lng : null }).then(listo).catch(() => {});
   if (!CON16) return DIRECTO ? Promise.resolve(null) : viejo();
   const f = T.es.f, cod = CODIGO;
-  const datosP = { modo, total: s + ce, envio: modo === "domicilio" && ENVIO.activo ? ce : null, piezas: n,
+  const pm = propinaMonto(), prog = progISO();
+  const datosP = { modo, total: s + ce + pm, propina: pm || null, programado: prog, envio: modo === "domicilio" && ENVIO.activo ? ce : null, piezas: n,
     mesa: modo === "mesa" && /^\d{1,4}$/.test(mesa) ? +mesa : null, colonia: modo === "domicilio" ? (datos.colonia || null) : null,
     lat: modo === "domicilio" && ubiValida(u) ? u.lat : null, lng: modo === "domicilio" && ubiValida(u) ? u.lng : null,
     nombre: (modo === "recoger" ? datos.quien : datos.nombre) || datos.nombre || datos.quien || "", tel: datos.tel || "",
     direccion: modo === "domicilio" ? [unirDir(datos.calle, datos.num), datos.colonia && "col. " + datos.colonia].filter(Boolean).join(", ") : "",
-    referencia: modo === "domicilio" ? (datos.ref || "") : modo === "recoger" ? "Hora: " + (datos.hora || f.pronto) : "",
+    referencia: modo === "domicilio" ? (datos.ref || "") : modo === "recoger" ? (prog ? "Programado: " + progTxt(prog, false) : "Hora: " + (datos.hora || f.pronto)) : "",
     pago: modo === "mesa" ? "" : lineaPago(f, datos).replace(/^Pago: /, ""), pago_metodo: modo === "mesa" ? null : pagoElegido(),
     notas: [datos.notas || "", lc].filter(Boolean).join(" · "),
     subtotal: s0, envio_base: modo === "domicilio" && ENVIO.activo ? (faltaGratis(n, s0) === 0 ? 0 : (precioEnvio() || 0)) : 0, cupon: cup,
@@ -1947,7 +1971,7 @@ function registrarPedido(){
   const pr = manda(datosP)
     // Por WhatsApp el pedido ya salió: si el cupón ya no sirve, igual se guarda (sin cupón) para que la tienda lo vea en su panel
     .then(r => r && r.error && !DIRECTO ? manda({ ...datosP, cupon: null }) : r)
-    .then(r => { if (r && r.codigo) { listo(); recordarPedido(r.codigo, s + ce, r.id); if (prem) usarPremioEn(prem, r.codigo); if (cup) cuponUsado(); } return r || null; })
+    .then(r => { if (r && r.codigo) { listo(); recordarPedido(r.codigo, s + ce + pm, r.id); PROG.on = false; PROG.v = ""; PROPINA = 0; if (prem) usarPremioEn(prem, r.codigo); if (cup) cuponUsado(); } return r || null; })
     .catch(e => { if (!DIRECTO && /registrar_pedido2|Could not find|404/.test(e.message)) viejo(); return null; });
   setTimeout(() => { CODIGO = nuevoCodigo(); pedidoUI(); }, DIRECTO ? 0 : 1500);   // el siguiente pedido lleva otro código
   return pr;
@@ -1990,6 +2014,7 @@ function validar(marcar){
     if (!ubiValida(datos.ubi)) { if (ok) msg = T[lang].f.ubiObl; ok = false; if (marcar) $("ubiCaja")?.scrollIntoView({ block: "center", behavior: "smooth" }); }
     else if (fueraDeZona()) { ok = false; msg = T[lang].f.fuera(kmTxt(kmCliente()), ENVIO.maxKm); }
   }
+  if (PROG.on && modo !== "mesa" && !progISO()) { ok = false; msg = lang === "en" ? "Choose the day and time for your order." : "Elige el día y la hora de tu pedido."; if (marcar) $("f_prog")?.setAttribute("aria-invalid", true); }
   const tel = $("f_tel");
   if (tel && tel.value.trim() && tel.value.replace(/\D/g, "").replace(/^52/, "").length !== 10) { ok = false; msg = T[lang].tel10; if (marcar) tel.setAttribute("aria-invalid", true); }
   return { ok, msg: msg || T[lang].eFalta };
@@ -2045,10 +2070,11 @@ function mensaje(){
     if (p.paquete) r.push("   • Incluye: " + p.items.map(i => i.cantidad + " × " + i.nombre.es).join(", "));
     (p.grupos || []).forEach(g => { const xs = l.sel.filter(x => x.g === g.id); if (xs.length) r.push(`   • ${etiquetaGrupo(g.nombre.es)}: ${xs.map(x => opcion(l.pid, x.g, x.o).nombre.es + (x.n > 1 ? " ×" + x.n : "")).join(", ")}`); });
   });
-  const ce = costoEnvio(), dp = descPremio(s), lp = lineaCupon(dp);
-  if (modo === "domicilio" && ENVIO.activo) r.push("", "Subtotal: " + dinero(s), ...(lp ? [lp] : []), "Envío: " + (ce ? dinero(ce) : "gratis") + (ENVIO.dist && kmCliente() !== null ? " (" + kmTxt(kmCliente()) + ")" : ""), "Total: " + dinero(s - dp + ce), "");
-  else if (lp) r.push("", "Subtotal: " + dinero(s), lp, "Total: " + dinero(s - dp), "");
+  const ce = costoEnvio(), dp = descPremio(s), lp = lineaCupon(dp), pm = propinaMonto(), lpr = pm ? [`Propina (${PROPINA}%): ${dinero(pm)}`] : [];
+  if (modo === "domicilio" && ENVIO.activo) r.push("", "Subtotal: " + dinero(s), ...(lp ? [lp] : []), "Envío: " + (ce ? dinero(ce) : "gratis") + (ENVIO.dist && kmCliente() !== null ? " (" + kmTxt(kmCliente()) + ")" : ""), ...lpr, "Total: " + dinero(s - dp + ce + pm), "");
+  else if (lp || pm) r.push("", "Subtotal: " + dinero(s), ...(lp ? [lp] : []), ...lpr, "Total: " + dinero(s - dp + pm), "");
   else r.push("", "Total: " + dinero(s), "");
+  if (progISO()) r.push("📅 PEDIDO PROGRAMADO para: " + progTxt(progISO(), false), "");
   r.push("Entrega: " + T.es.modos[modo]);
   if (modo === "domicilio") {
     r.push("Nombre: " + (d.nombre || ""), "Teléfono: " + (d.tel || ""), "Dirección: " + unirDir(d.calle, d.num) + ", col. " + (d.colonia || ""));
@@ -2059,7 +2085,7 @@ function mensaje(){
     r.push("Mesa: " + (d.mesa || "")); if (d.nombre) r.push("Nombre: " + d.nombre);
   } else {
     r.push("Pasa a recoger: " + (d.quien || "")); if (d.tel) r.push("Teléfono: " + d.tel);
-    r.push("Hora: " + (d.hora || f.pronto));
+    if (!progISO()) r.push("Hora: " + (d.hora || f.pronto));
     if (urlMapa()) r.push("📍 Ubicación de la tienda: " + urlMapa());
     if (METODOS.length > 1 || METODOS[0] !== "efectivo") r.push(lineaPago(f, d));
   }
@@ -2071,7 +2097,8 @@ function pedidoUI(){
   const {n, s} = cuentas(), t = T[lang];
   const ce = costoEnvio(), f = t.f, falta = faltaGratis(n, s);
   const dp = descPremio(s), en = lang === "en";
-  $("cuenta").textContent = n; $("flotaTotal").textContent = dinero(s - dp); $("total").textContent = dinero(s - dp + ce);
+  const pm = propinaMonto();
+  $("cuenta").textContent = n; $("flotaTotal").textContent = dinero(s - dp); $("total").textContent = dinero(s - dp + ce + pm);
   const conEnvio = modo === "domicilio" && PEDIDOS && ENVIO.activo;
   const ct = CUP_T[lang], cOk = CUPON && (CUPON.k === "regalo" || !motivoCupon(CUPON, s));
   $("desglose").hidden = !conEnvio && !dp && !cOk;
@@ -2082,6 +2109,8 @@ function pedidoUI(){
   $("premioCarrito").innerHTML = cajaCupones(n)
     + (faltan ? `<p class="premio-falta">${en ? (tipoPremio() === "2x1" ? `Take 2 ${nomPr} to use it (${faltan} to go).` : `Add ${nomPr} to your order to use it.`) : (tipoPremio() === "2x1" ? `Lleva 2 de ${nomPr} para usarlo (te falta${faltan > 1 ? "n" : ""} ${faltan}).` : `Agrega ${nomPr} a tu pedido para usarlo.`)} <button type="button" class="btn-premio-add" data-premio-add="${esc(PREMIO.pid)}">+ ${en ? "Add" : "Agregar"}</button></p>` : "");
   $("desglose").innerHTML = !conEnvio ? (dp || cOk ? `<div><span>${f.subtotal}</span><span>${dinero(s)}</span></div>${filaDesc}` : "") : `<div><span>${f.subtotal}</span><span>${dinero(s)}</span></div>${filaDesc}<div><span>${f.envio}${ENVIO.dist && kmCliente() !== null ? ` · ${kmTxt(kmCliente())}` : ""}</span>${ENVIO.dist && precioEnvio() === null && faltaGratis(n, s) !== 0 ? `<span class="gratis" style="color:var(--mute)">${f.envioMarca}</span>` : ce ? `<span>${dinero(ce)}</span>` : `<span class="gratis">${f.envioGratis}</span>`}</div>`;
+  if (pm) { $("desglose").hidden = false; if (!$("desglose").innerHTML) $("desglose").innerHTML = `<div><span>${f.subtotal}</span><span>${dinero(s)}</span></div>`;
+    $("desglose").insertAdjacentHTML("beforeend", `<div><span>${en ? "Tip" : "Propina"} (${PROPINA}%)</span><span>${dinero(pm)}</span></div>`); }
   const textoFalta = falta === null ? "" : falta === 0 ? f.logrado : ENVIO.regla === "monto" ? f.faltaMonto(dinero(falta)) : f.faltaPiezas(falta);
   const avance = falta === null ? 0 : ENVIO.regla === "monto" ? Math.min(1, s / ENVIO.monto) : Math.min(1, n / ENVIO.piezas);
   $("envioMeta").innerHTML = HAY_DOMICILIO && modo === "domicilio" && falta !== null && n ? `<div class="envio-meta${falta === 0 ? " lograda" : ""}">🚚 ${textoFalta}${falta ? `<i><b style="width:${Math.round(avance * 100)}%"></b></i>` : ""}</div>` : "";
@@ -2134,7 +2163,7 @@ $("wa").addEventListener("click", e => {
       if (r && r.codigo) {
         ev("pedido", null, tot, meta); ventaMascota(tot); recordarDireccion();
         const pg = modo === "mesa" ? "" : pagoElegido();
-        pedido = []; refrescarControles(); pedidoUI(); mostrar("hoja", false); botonPedido(); confirmarPedido({ ...r, pago: pg === "transferencia" || pg === "link" });
+        $("eError").textContent = ""; pedido = []; refrescarControles(); pedidoUI(); mostrar("hoja", false); botonPedido(); confirmarPedido({ ...r, pago: pg === "transferencia" || pg === "link" });
       } else {
         // Si no se pudo guardar, que no se pierda el pedido: se manda por WhatsApp
         DIRECTO = false; botonPedido(); pedidoUI();

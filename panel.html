@@ -528,6 +528,8 @@ body.coc-grande .coc ul{font-size:21px}body.coc-grande .coc header b{font-size:3
 .tp-op input{width:18px;height:18px;min-height:0}
 .tp-barra{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;border:0;border-radius:99px;background:var(--vio);color:#fff;font:inherit;font-weight:700;padding:14px 18px;box-shadow:0 8px 24px rgba(0,0,0,.2);cursor:pointer}
 @media (min-width:901px){.tp-barra{display:none}}.tp-barra.oculta{display:none}
+.coc-prog,.ped-prog{margin:0;background:#eef6ff;color:#1d4e89;border-radius:10px;padding:6px 10px;font-weight:600}
+.coc-luego summary{cursor:pointer}
 .tp-hecho{background:#e8f6ee;border-radius:12px;padding:10px 12px;margin-bottom:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 </style>
 </head>
@@ -2410,6 +2412,8 @@ function cajaPagos(){
     <p class="mute" style="margin-top:0">Elige cómo te pueden pagar. Cuando el cliente elija <b>Transferencia</b>, verá tus datos con un botón para copiarlos y el monto exacto.</p>
     <div class="metodos">${[["efectivo","💵 Efectivo","Pregunta con cuánto paga para llevar cambio"],["transferencia","🏦 Transferencia","Muestra tu CLABE, cuenta o tarjeta"],["tarjeta","💳 Tarjeta con terminal","Cobras con tu terminal al entregar"],["link","🔗 Link de pago","Mercado Pago, Clip u otro link para pagar con tarjeta"]]
       .map(([k, n, d]) => `<label><input type="checkbox" data-pmet="${k}"${met.includes(k) ? " checked" : ""}><span>${n}<small>${d}</small></span></label>`).join("")}</div>
+    <label class="switch largo" style="font-size:15px;color:var(--ink);margin:12px 0 4px"><input type="checkbox" data-propina-on${pg.propina === true ? " checked" : ""}>💛 Preguntar si quieren dejar propina (10%, 15% o 20%)</label>
+    <p class="mute" style="margin:0 0 12px;font-size:13px">Se suma al total del pedido y la ves aparte en cada pedido y en la comanda.</p>
     <h3 class="sub" style="margin-bottom:8px">Datos para transferencia</h3>
     <div class="grid">
       ${c("banco", "Banco", 'maxlength="40" placeholder="BBVA, Banorte, Nu…"')}
@@ -2643,6 +2647,8 @@ function vistaTienda(){
     } else if (el.hasAttribute("data-ocultar-dir")) {
       cambio.preferencias = { ...(tienda.preferencias || {}), ocultar_direccion: el.checked };
       toast(el.checked ? "Listo: tu dirección ya no se muestra a los clientes" : "Tu dirección se vuelve a mostrar");
+    } else if (el.dataset.propinaOn !== undefined) {
+      cambio.pago = { ...(tienda.pago || {}), propina: el.checked || undefined };
     } else if (el.dataset.pmet) {
       const metodos = [...document.querySelectorAll("[data-pmet]")].filter(x => x.checked).map(x => x.dataset.pmet);
       if (!metodos.length) { el.checked = true; toast("Deja al menos una forma de pago", true); return; }
@@ -3459,16 +3465,17 @@ async function limpiarComprobantes(){
   const r = await sb.storage.from("comprobantes").remove(data); if (r.error) return;
   await sb.rpc("tienda_comprobantes_olvidar", { p_tienda: tienda.id, p_rutas: data });
 }
+const progTxtP = iso => new Date(iso).toLocaleString("es-MX", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 /* ---------- Comanda para la cocina (impresora térmica de 58 mm o cualquier impresora) ---------- */
 function comandaHTML(p){
   const resalta = t => esc(t).replace(/(Sin [^,·|]+)/g, "<b class=\"sin\">$1</b>");
   const hora = new Date(p.creado || Date.now()).toLocaleString("es-MX", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
   return `<section class="cmd"><h1>${esc(tienda.nombre)}</h1><div class="num">#${p.id}</div><p class="c">${hora}</p>
-    <p class="modo">${(MODO_PED[p.modo] || "").replace(/^\S+\s/, "")}${p.mesa ? " " + p.mesa : ""}</p>${p.nombre && p.nombre !== "Mostrador" && p.nombre !== "Mesa " + p.mesa ? `<p class="c"><b>${esc(p.nombre)}</b>${p.tel ? " · " + esc(p.tel) : ""}</p>` : ""}
+    <p class="modo">${(MODO_PED[p.modo] || "").replace(/^\S+\s/, "")}${p.mesa ? " " + p.mesa : ""}</p>${p.programado ? `<p class="modo">PARA: ${esc(progTxtP(p.programado))}</p>` : ""}${p.nombre && p.nombre !== "Mostrador" && p.nombre !== "Mesa " + p.mesa ? `<p class="c"><b>${esc(p.nombre)}</b>${p.tel ? " · " + esc(p.tel) : ""}</p>` : ""}
     ${p.modo === "domicilio" && p.direccion ? `<p>Dirección: ${esc(p.direccion)}${p.referencia ? " · " + esc(p.referencia) : ""}</p>` : ""}<hr>
     ${(p.items || []).map(x => `<div class="it"><b>${x.cant || 1} x ${esc(x.nombre)}</b>${x.opciones ? `<div class="op">${resalta(x.opciones)}</div>` : ""}</div>`).join("")}
     ${p.notas ? `<hr><p class="nota">NOTA: ${esc(p.notas)}</p>` : ""}<hr>
-    <p>Total ${$$p(p.total)}${Number(p.envio) ? ` (envío ${$$p(p.envio)})` : ""}</p>${p.pago ? `<p>${esc(p.pago)}</p>` : ""}</section>`;
+    <p>Total ${$$p(p.total)}${Number(p.envio) ? ` (envío ${$$p(p.envio)})` : ""}${Number(p.propina) ? ` (propina ${$$p(p.propina)})` : ""}</p>${p.pago ? `<p>${esc(p.pago)}</p>` : ""}</section>`;
 }
 function imprimirComanda(L){
   const w = window.open("", "_blank", "width=420,height=700"); if (!w) return toast("Tu navegador bloqueó la ventana. Permite ventanas emergentes para este sitio.", true);
@@ -3521,11 +3528,12 @@ function activarTurno(caja){
 let tCoc = null, cocDatos = [];
 function siguientePaso(p){ const pasos = API.pasosPedido(cfgPed(), p.modo); if (p.estado === "nuevo") return pasos[0]; const i = pasos.indexOf(p.estado); return i >= 0 ? pasos[i + 1] : null; }
 function tarjetaCocina(p){
-  const min = Math.max(0, Math.round((Date.now() - new Date(p.creado)) / 60000)), sig = siguientePaso(p);
+  const ref = p.programado ? new Date(p.programado) : new Date(p.creado), falta = Math.round((ref - Date.now()) / 60000);   // programado: cuenta desde la hora pedida
+  const min = Math.max(0, -falta), sig = siguientePaso(p);
   const resalta = t => esc(t).replace(/(Sin [^,·|]+)/g, "<b class=\"sin\">$1</b>");
   return `<article class="coc${min >= 25 ? " tarde" : min >= 15 ? " ojo" : ""} est-${p.estado}">
-    <header><b>#${p.id}</b><span>${MODO_PED[p.modo] || ""}${p.mesa ? " " + p.mesa : ""}</span><span class="coc-min">⏱ ${min < 1 ? "ahorita" : min + " min"}</span></header>
-    ${p.nombre ? `<p class="coc-nom">${esc(p.nombre)}</p>` : ""}
+    <header><b>#${p.id}</b><span>${MODO_PED[p.modo] || ""}${p.mesa ? " " + p.mesa : ""}</span><span class="coc-min">⏱ ${falta > 0 ? "en " + (falta >= 120 ? Math.round(falta / 60) + " h" : falta + " min") : min < 1 ? "ahorita" : min + " min"}</span></header>
+    ${p.nombre ? `<p class="coc-nom">${esc(p.nombre)}</p>` : ""}${p.programado ? `<p class="coc-prog">📅 Para ${esc(progTxtP(p.programado))}</p>` : ""}
     <ul>${(p.items || []).map(x => `<li><b>${x.cant || 1} ×</b> ${esc(x.nombre)}${x.opciones ? `<small>${resalta(x.opciones)}</small>` : ""}</li>`).join("")}</ul>
     ${p.notas ? `<p class="coc-nota">📝 ${esc(p.notas)}</p>` : ""}
     <footer>${sig ? `<button type="button" class="btn coc-sig" data-coc-sig="${p.id}|${sig}">${emoEst(sig)} ${esc(nomEst(sig, p.modo))}</button>` : ""}
@@ -3539,7 +3547,9 @@ async function vistaCocina(){
   if (error) { cuerpo.innerHTML = `<div class="caja">${segPed()}<p class="err">${/tienda_cocina|Could not find/.test(error.message) ? "Falta correr la migración 27 en Supabase." : esc(error.message)}</p></div>`; return; }
   cocDatos = data || [];
   const enTurno = document.activeElement && document.activeElement.closest && document.activeElement.closest("#cajaTurno");
-  const lista = `<div class="coc-lista" id="cocLista">${cocDatos.length ? cocDatos.map(tarjetaCocina).join("") : `<p class="caja mute" style="margin:0">No hay pedidos pendientes. 🎉</p>`}</div>`;
+  const luego = p => p.programado && new Date(p.programado) - Date.now() > 60 * 6e4, ahora = cocDatos.filter(p => !luego(p)), despues = cocDatos.filter(luego);
+  const lista = `<div id="cocLista"><div class="coc-lista">${ahora.length ? ahora.map(tarjetaCocina).join("") : `<p class="caja mute" style="margin:0">No hay pedidos pendientes. 🎉</p>`}</div>
+    ${despues.length ? `<details class="caja coc-luego"><summary><b>📅 Programados para más tarde (${despues.length})</b> <span class="mute">· pasan arriba una hora antes</span></summary><div class="coc-lista" style="margin-top:10px">${despues.map(tarjetaCocina).join("")}</div></details>` : ""}</div>`;
   if (cuerpo.querySelector("#cocLista") && enTurno) { cuerpo.querySelector("#cocLista").outerHTML = lista; }
   else {
     cuerpo.innerHTML = `<div class="caja">${segPed()}<h2 style="margin-top:12px">🔥 Cocina <span class="ped-tools"><button type="button" class="btn sec chico" id="cocGrande">⛶ Pantalla completa</button><button type="button" class="btn sec chico" id="cocRecargar" title="Actualizar">🔄</button></span></h2>
@@ -3605,6 +3615,7 @@ function pintarTP(){
       <label>Nombre (opcional)<input data-tp="nombre" maxlength="50" value="${esc(TP.nombre)}" placeholder="Para llamarle cuando esté listo"></label>
       ${TP.modo === "domicilio" ? `<label>Teléfono<input data-tp="tel" inputmode="numeric" maxlength="14" value="${esc(TP.tel)}"></label><label style="grid-column:1/-1">Dirección<input data-tp="direccion" maxlength="200" value="${esc(TP.direccion)}"></label>` : ""}
       <label>Pago<select data-tp="pago">${Object.entries(PAGOS_TP).map(([k, n]) => `<option value="${k}"${TP.pago === k ? " selected" : ""}>${n}</option>`).join("")}</select></label>
+      ${TP.modo !== "mesa" ? `<label>📅 Para otro día u hora (opcional)<input data-tp="programado" type="datetime-local" value="${esc(TP.programado || "")}"></label>` : ""}
       <label style="grid-column:1/-1">Notas (opcional)<input data-tp="notas" maxlength="200" value="${esc(TP.notas)}" placeholder="Bien dorado, salsa aparte…"></label></div>
     <div class="est-acc"><button type="button" class="btn" id="tpEnviar"${TP.lineas.length ? "" : " disabled"}>🔥 Mandar a cocina</button>${TP.lineas.length ? `<button type="button" class="btn texto" id="tpVaciar">Vaciar</button>` : ""}</div>`;
   // En celular el pedido queda abajo: una barra fija dice cuánto lleva y lleva hasta él
@@ -3636,12 +3647,14 @@ async function vistaTomar(){
       if (TP.modo === "mesa" && !/^\d{1,4}$/.test(TP.mesa)) return toast("Escribe el número de mesa", true);
       if (TP.modo === "domicilio" && !TP.direccion.trim()) return toast("Escribe la dirección", true);
       b.disabled = true;
-      const datos = { modo: TP.modo, mesa: TP.mesa, nombre: TP.nombre, tel: TP.tel, direccion: TP.direccion, notas: TP.notas, pago_metodo: TP.pago, pago: PAGOS_TP[TP.pago],
+      const prog = TP.modo !== "mesa" && TP.programado ? new Date(TP.programado) : null;
+      if (prog && !(prog > Date.now() - 6e5)) { b.disabled = false; return toast("La fecha programada ya pasó", true); }
+      const datos = { programado: prog ? prog.toISOString() : null, modo: TP.modo, mesa: TP.mesa, nombre: TP.nombre, tel: TP.tel, direccion: TP.direccion, notas: TP.notas, pago_metodo: TP.pago, pago: PAGOS_TP[TP.pago],
         total: Math.round(totalTP() * 100) / 100, items: TP.lineas.map(l => ({ pid: l.pid, nombre: l.nombre, opciones: l.opciones, cant: l.cant, precio: l.precio })) };
       const r = await sb.rpc("tienda_pedido_manual", { p_tienda: tienda.id, p_datos: datos });
       if (r.error) { b.disabled = false; return toast(/tienda_pedido_manual|Could not find/.test(r.error.message) ? "Falta correr la migración 27 en Supabase." : "No se guardó: " + r.error.message, true); }
-      const hecho = { id: r.data.id, creado: new Date().toISOString(), modo: TP.modo, mesa: TP.modo === "mesa" ? TP.mesa : null, nombre: TP.nombre || (TP.modo === "mesa" ? "Mesa " + TP.mesa : "Mostrador"), tel: TP.tel, direccion: TP.direccion, notas: TP.notas, pago: PAGOS_TP[TP.pago], total: datos.total, items: datos.items };
-      Object.assign(TP, { lineas: [], mesa: "", nombre: "", notas: "", tel: "", direccion: "" }); pintarTP();
+      const hecho = { id: r.data.id, creado: new Date().toISOString(), programado: datos.programado, modo: TP.modo, mesa: TP.modo === "mesa" ? TP.mesa : null, nombre: TP.nombre || (TP.modo === "mesa" ? "Mesa " + TP.mesa : "Mostrador"), tel: TP.tel, direccion: TP.direccion, notas: TP.notas, pago: PAGOS_TP[TP.pago], total: datos.total, items: datos.items };
+      Object.assign(TP, { lineas: [], mesa: "", nombre: "", notas: "", tel: "", direccion: "", programado: "" }); pintarTP();
       document.getElementById("tpPedido").insertAdjacentHTML("afterbegin", `<div class="tp-hecho">✅ Pedido <b>#${hecho.id}</b> enviado a cocina. <button type="button" class="btn sec chico" id="tpImp">🖨️ Imprimir comanda</button></div>`);
       document.getElementById("tpImp").onclick = () => imprimirComanda([hecho]);
     }
@@ -3674,13 +3687,14 @@ async function abrirPedido(id){
       <div class="pasos-ped">${pasos.map((k, n) => `<span class="${n <= i ? "hecho" : ""}${k === p.estado ? " ahora" : ""}">${emoEst(k)}<small>${esc(nomEst(k, p.modo))}</small></span>`).join("")}</div>
       ${p.estado === "cancelado" ? `<p class="ped-cancel">✖️ Este pedido está cancelado</p>` : ""}
       <section class="ped-sec"><h3>Cliente</h3><p><b>${esc(p.nombre || "Sin nombre")}</b>${p.tel ? ` · <a href="tel:${esc(p.tel)}">${esc(p.tel)}</a> · <a href="${esc(waCliente(p.tel, "Hola " + (p.nombre || "").split(" ")[0] + ", te escribo de " + tienda.nombre + " sobre tu pedido #" + p.id + "."))}" target="_blank" rel="noopener">WhatsApp ↗</a>` : ""}</p>
-        ${dir ? `<p>📍 ${esc(dir)}${mapa ? ` · <a href="${esc(mapa)}" target="_blank" rel="noopener">Abrir mapa ↗</a>` : ""}</p>` : ""}${p.pago ? `<p>💳 ${esc(p.pago)}</p>` : ""}${p.notas ? `<p>📝 ${esc(p.notas)}</p>` : ""}${p.cupon ? `<p>🏷️ Cupón <b>${esc(p.cupon)}</b>${Number(p.descuento) ? ` · −$${Number(p.descuento).toLocaleString("es-MX")}` : ""}</p>` : ""}</section>
+        ${dir ? `<p>📍 ${esc(dir)}${mapa ? ` · <a href="${esc(mapa)}" target="_blank" rel="noopener">Abrir mapa ↗</a>` : ""}</p>` : ""}${p.programado ? `<p class="ped-prog">📅 <b>Programado para ${esc(progTxtP(p.programado))}</b></p>` : ""}${p.pago ? `<p>💳 ${esc(p.pago)}</p>` : ""}${p.notas ? `<p>📝 ${esc(p.notas)}</p>` : ""}${p.cupon ? `<p>🏷️ Cupón <b>${esc(p.cupon)}</b>${Number(p.descuento) ? ` · −$${Number(p.descuento).toLocaleString("es-MX")}` : ""}</p>` : ""}</section>
       ${p.pago_estado ? `<section class="ped-sec pago-sec est-pago-${p.pago_estado}"><h3>💳 Pago ${p.pago_metodo === "link" ? "con link" : "por transferencia"}</h3>
         <p class="pago-estado">${{ por_confirmar: "⏳ El cliente todavía no manda su comprobante.", en_revision: "👀 El cliente mandó su comprobante. Revísalo y confírmalo.", confirmado: "✅ Pago confirmado.", rechazado: "❌ Rechazaste el comprobante. Esperando uno nuevo." }[p.pago_estado]}</p>
         ${p.comprobante ? `<a class="comp-img" id="compLink" target="_blank" rel="noopener"><img id="compImg" alt="Comprobante de pago del pedido #${p.id}"></a>` : `<p class="mute" style="font-size:13px">También te lo puede mandar por WhatsApp. Si ya lo recibiste por ahí, confírmalo aquí.</p>`}
         ${p.pago_estado !== "confirmado" ? `<div class="est-btns"><button type="button" class="btn chico" data-pago="si">✅ Confirmar pago</button>${p.comprobante && p.pago_estado !== "rechazado" ? `<button type="button" class="btn sec chico" data-pago="no">❌ Rechazar</button>` : ""}</div>` : ""}</section>` : ""}
       <section class="ped-sec"><h3>Productos</h3><ul class="ped-items">${(p.items || []).map(x => `<li><span><b>${x.cant || 1} ×</b> ${esc(x.nombre)}${x.opciones ? `<small>${esc(x.opciones)}</small>` : ""}</span><span>${x.precio != null ? $$p(x.precio * (x.cant || 1)) : ""}</span></li>`).join("")}</ul>
-        <p class="ped-total">${p.envio ? `<span>Envío ${$$p(p.envio)}</span>` : ""}<b>Total ${$$p(p.total)}</b></p></section>
+        <p class="ped-total">${p.envio ? `<span>Envío ${$$p(p.envio)}</span>` : ""}${Number(p.propina) ? `<span>Propina ${$$p(p.propina)}</span>` : ""}<b>Total ${$$p(p.total)}</b></p>
+        ${p.modo === "domicilio" && puedo("pedidos") ? `<button type="button" class="btn sec chico" data-repartidor>🛵 Mandar al repartidor</button> <small class="mute">Le llega la dirección, el mapa y cuánto cobrar, y marca "Entregado" desde su celular, sin cuenta.</small>` : ""}</section>
       <section class="ped-sec"><h3>Cambiar estado y avisar</h3><div class="est-btns">${[...pasos, "cancelado"].map(k => `<button type="button" class="btn ${k === p.estado ? "" : "sec "}chico" data-est="${k}">${emoEst(k)} ${esc(nomEst(k, p.modo))}</button>`).join("")}
         ${p.estado === "entregado" && fOn("opiniones") && !p.encuesta ? `<button type="button" class="btn sec chico" data-est="opinion">⭐ Pedir opinión</button>` : ""}</div>
         <div class="est-aviso" id="estAviso" hidden></div>
@@ -3704,6 +3718,17 @@ async function abrirPedido(id){
     });
     hoja.querySelector("[data-x]").onclick = cerrar;
     hoja.querySelector("[data-comanda]").onclick = () => imprimirComanda([p]);
+    const br = hoja.querySelector("[data-repartidor]");
+    if (br) br.onclick = async () => {
+      const w = window.open("", "_blank");   // se abre con el toque para que el navegador no la bloquee
+      const r = await sb.rpc("tienda_repartidor", { p_id: p.id });
+      if (r.error) { if (w) w.close(); return toast(/tienda_repartidor|Could not find/.test(r.error.message) ? "Falta correr la migración 28 en Supabase." : r.error.message, true); }
+      const link = new URL("./entrega?c=" + encodeURIComponent(r.data.codigo) + "&k=" + encodeURIComponent(r.data.clave), location.href).href;
+      const cobrar = /efectivo/i.test(p.pago || "") || !p.pago ? `Cobrar: ${$$p(p.total)}${p.pago ? " (" + p.pago + ")" : ""}` : `Pago: ${p.pago}`;
+      const txt = [`🛵 Pedido #${p.id} · ${tienda.nombre}`, `${p.nombre || ""}${p.tel ? " · " + p.tel : ""}`, `📍 ${p.direccion || ""}${p.referencia ? " · " + p.referencia : ""}`, cobrar, "", `Abre aquí el mapa y marca "Entregado": ${link}`].join("\n");
+      const url = "https://wa.me/?text=" + encodeURIComponent(txt);
+      if (w) w.location = url; else location.href = url;
+    };
     hoja.querySelectorAll("[data-est]").forEach(b => b.onclick = () => prepararAviso(b.dataset.est));
     hoja.querySelectorAll("[data-rapida]").forEach(b => b.onclick = () => { const t = hoja.querySelector("#pedChatTxt"); t.value = llenarMsj((rapidosPed().find(r => r.id === b.dataset.rapida) || {}).texto || "", p); t.focus(); });
     hoja.querySelector("#pedChatF").onsubmit = async e => {

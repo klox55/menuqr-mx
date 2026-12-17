@@ -19,8 +19,12 @@ Pensado para puestos de hotdogs, hamburguesas y comida rápida de noche, pero si
 - Elegir el giro al crear la tienda (hotdogs y hamburguesas, tacos, pizza, cafetería, postres u otro): pone colores, mascota, horario, formas de entrega, las opciones más usadas primero y un menú de ejemplo con lo que lleva cada producto.
 - Únete por giro: `/unete/hotdogs`, `/unete/tacos`, `/unete/pizza` y `/unete/cafe` cambian textos, ejemplo del celular y ventajas; el registro llega con el giro ya elegido y las visitas se cuentan como `giro-hotdogs` en el súper panel.
 - Primeros pasos del panel: a las tiendas de hotdogs, tacos o pizza les sugiere escribir qué lleva cada producto.
-- Direcciones reservadas: `pedido`, `listos` y `nosotros` ya no se pueden usar como dirección de una tienda.
-- Requiere la migración 27 en Supabase (después de publicar).
+- Pedidos programados: el cliente marca "Es para otro día u otra hora" y elige fecha y hora (hasta 14 días). En el panel sale "📅 Para vie 18 de dic, 6:30 p.m." en el pedido, la comanda y Cocina; los que son para más de una hora quedan en "Programados para más tarde" y suben solos. Al tomar un pedido en el panel también se puede programar.
+- Propina opcional (Mi tienda → Formas de pago): el cliente elige 10 %, 15 %, 20 % o sin propina. Se suma al total y se ve aparte en el pedido, la comanda, el mensaje de WhatsApp y el seguimiento.
+- Link para el repartidor: en un pedido a domicilio, "🛵 Mandar al repartidor" abre WhatsApp con la dirección, cuánto cobrar y un link. En ese link el repartidor ve el mapa, llama al cliente y marca "Ya voy en camino" y "Entregado" sin cuenta; el cliente lo ve en su seguimiento.
+- Menú más ligero: la mascota y los datos curiosos solo se descargan si la tienda los tiene prendidos.
+- Direcciones reservadas: `pedido`, `listos`, `nosotros` y `entrega` ya no se pueden usar como dirección de una tienda.
+- Requiere las migraciones 27 y 28 en Supabase (después de publicar), en ese orden.
 
 ## 1.8.0 — diciembre 2026
 - Paquetes personalizables paso a paso: una pieza por pantalla con barra de avance, botones Atrás/Siguiente y resumen "Revisa tu paquete" con "Cambiar" en cada pieza.
