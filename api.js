@@ -121,6 +121,8 @@ window.API = (() => {
     return "on";
   };
   const fOn = (t, k) => funEstado(t, k) === "on";
+  // "Mostrar el menú también en inglés" apagado → tiendas.preferencias.solo_es = true: solo español, sin botón ES/EN ni campos en inglés.
+  const soloEspanol = t => !!(t && t.preferencias && t.preferencias.solo_es === true);
   // El dueño puede ocultar su dirección y ubicación a los clientes (tiendas.preferencias.ocultar_direccion)
   const dirOculta = t => !!(t && t.preferencias && t.preferencias.ocultar_direccion);
 
@@ -147,5 +149,5 @@ window.API = (() => {
   // Versión de la plataforma: súbela en cada entrega y anota los cambios en CAMBIOS.md (y aquí lo más visible).
   const VERSION = "1.9.0";
   const NOVEDADES = ["Tomar pedido en el panel: el mesero o la caja captura lo que pide quien no usa el celular", "Vista de Cocina y comanda para imprimir, con \"Sin cebolla\" bien visible", "Tus clientes quitan ingredientes con un toque y tú marcas lo que se acabó hoy", "Tiempo de espera, pausa de envíos, horario distinto por día y pantalla de \"Pedidos listos\"", "Pedidos programados para otro día, propina opcional y link para tu repartidor"];
-  return { VERSION, NOVEDADES, listo, slug, rpc, tema, esc, FUENTES: Object.keys(FUENTES), FUNCIONES, PARTES_MASCOTA, cobro, listoCobro, fOn, funEstado, dirOculta, planGratis, planInfo, LIMITE_GRATIS, PASOS_BASE, NOMBRE_PASO, pasoOn, nombrePaso, emojiPaso, extrasPedido, ordenPasos, pasosPedido };
+  return { VERSION, NOVEDADES, listo, slug, rpc, tema, esc, FUENTES: Object.keys(FUENTES), FUNCIONES, PARTES_MASCOTA, cobro, listoCobro, fOn, soloEspanol, funEstado, dirOculta, planGratis, planInfo, LIMITE_GRATIS, PASOS_BASE, NOMBRE_PASO, pasoOn, nombrePaso, emojiPaso, extrasPedido, ordenPasos, pasosPedido };
 })();

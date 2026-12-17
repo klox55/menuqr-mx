@@ -23,6 +23,17 @@ Pensado para puestos de hotdogs, hamburguesas y comida rápida de noche, pero si
 - La primera vez que un cliente abre su seguimiento, la mascota de la tienda lo guía con globitos: los pasos, activar avisos, el pago y el chat. Se puede saltar.
 - Cocina: los pedidos van primero; "Cómo vamos hoy" queda abajo, cerrado, con un resumen.
 - Requiere la migración 32 en Supabase y volver a publicar la función avisar-pedido.
+- Chat del pedido: la liga de seguimiento (y cualquier liga) se puede tocar.
+- El botón "Cancelado" queda alineado con los demás estados.
+- Tomar pedido: los paquetes con sabores piden los de cada pieza (Latte 1, Latte 2…), con colores en la comanda; el botón "Agregar" es grande, va fijo abajo y muestra el precio.
+- Tomar pedido pide celular (opcional) en cualquier tipo de pedido.
+- Visitas por número de celular: al entregar un pedido con celular se suma la visita aunque el cliente no tenga cuenta (también los de Tomar pedido). Si después se registra con ese número, se queda con sus visitas y recibe su regalo de bienvenida.
+- Caja → Regalos: buscar clientes por nombre (si hay varios, sale la lista para elegir).
+- Opciones: ordenar las preguntas de cada producto (Sabor, luego Leche, luego Extras) y las opciones dentro de cada grupo, con flechas.
+- Cocina: el botón grande siempre le avisa al cliente. En Pedidos y avisos se elige cómo: mensaje en su link, por WhatsApp o solo el aviso automático.
+- Registro: "Mismo horario todos los días" u "Horario distinto por día".
+- Casilla "Mostrar el menú también en inglés" en el registro y en Mi tienda. Apagada: todo en español, sin botón ES/EN y sin campos en inglés.
+- Requiere la migración 34 en Supabase (visitas por celular y búsqueda por nombre).
 - Mi tienda más corta: cada sección (Datos del negocio, Formas de pago, Ubicación…) se abre tocando su título, una a la vez.
 - Opciones más cortas: cada grupo (Sabor, Tipo de leche…) es una tarjeta que se abre y cierra con su resumen; solo uno abierto a la vez; cada opción en un renglón (nombre, precio, Hay y ⋯ para lo demás); los productos se eligen con "Elegir productos", con buscador, por categoría y "Marcar todos"; buscador de grupos cuando hay más de 4.
 - Tomar pedido en el panel (Pedidos → ➕ Tomar pedido): el mesero o la caja arma el pedido de quien no usa celular o no tiene internet (para llevar, mesa o domicilio, con opciones y "Sin…"). Entra ya aceptado a Cocina, comanda y corte de ventas, sin mandar aviso push.
