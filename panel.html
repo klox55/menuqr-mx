@@ -3700,12 +3700,25 @@ async function vistaCocina(){
 }
 
 /* ---------- Tomar pedido: el mesero o la caja captura el pedido de quien no usa el celular ---------- */
-const TP = { lineas: [], modo: "recoger", mesa: "", nombre: "", notas: "", pago: "efectivo", tel: "", direccion: "" };
+const TP = { lineas: [], modo: "recoger", mesa: "", nombre: "", notas: "", pago: "efectivo", tel: "", direccion: "", cupon: "" };
+let cuponesTP = null;   // cupones que se pueden usar hoy (null = aún no carga o falta la migración 33)
 const PAGOS_TP = { efectivo: "Efectivo", tarjeta: "Tarjeta (terminal)", transferencia: "Transferencia" };
 const gruposDe = pid => grupos.filter(g => g.platillo_grupos.some(x => x.platillo_id === pid)).sort((a, b) => (a.platillo_grupos.find(x => x.platillo_id === pid).orden || 0) - (b.platillo_grupos.find(x => x.platillo_id === pid).orden || 0));
 const acabado = nom => { const n = " " + String(nom || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase() + " ", ag = agotadosHoy().map(a => a.normalize("NFD").replace(/[\u0300-\u036f]/g, "")); return ag.some(a => n.includes(" " + a + " ")); };
 const platDisponible = p => p.disponible !== false && !ingDe(p.id).some(i => i.fijo && acabado(i.n));
 const totalTP = () => TP.lineas.reduce((s, l) => s + l.precio * l.cant, 0);
+// Descuento del cupón elegido (solo para mostrar; la base lo vuelve a calcular al guardar)
+function cuponTP(){
+  const cod = String(TP.cupon || "").trim().toUpperCase(); if (!cod) return null;
+  const c = (cuponesTP || []).find(x => x.codigo === cod), sub = totalTP();
+  if (!c) return { cod, des: 0, aviso: cuponesTP ? "Ese cupón no existe o no se puede usar hoy" : "" };
+  if (c.minimo && sub < Number(c.minimo)) return { cod, des: 0, aviso: `Necesita una compra mínima de ${$$p(c.minimo)}` };
+  const des = c.tipo === "pct" ? Math.round(sub * Math.min(Number(c.valor), 100)) / 100 : Math.min(Number(c.valor), sub);
+  return { cod, des, c };
+}
+const pagarTP = () => Math.max(totalTP() - (cuponTP()?.des || 0), 0);
+const ERR_CUPON = { cupon_no_existe: "Ese cupón no existe", cupon_solo_domicilio: "Ese cupón es de envío gratis, no aplica aquí", cupon_pausado: "Ese cupón está pausado",
+  cupon_aun_no: "Ese cupón todavía no empieza", cupon_vencido: "Ese cupón ya venció", cupon_agotado: "Ese cupón ya se acabó", cupon_minimo: "No llega a la compra mínima del cupón" };
 function agregarTP(l){ const igual = TP.lineas.find(x => x.pid === l.pid && x.opciones === l.opciones && x.precio === l.precio); if (igual) igual.cant += l.cant; else TP.lineas.push(l); pintarTP(); }
 function elegirTP(p){
   const gs = gruposDe(p.id).map(g => ({ ...g, opciones: g.opciones.filter(o => o.disponible !== false && !acabado(o.nombre.es)) })).filter(g => g.opciones.length);
@@ -3737,18 +3750,21 @@ function pintarTP(){
   if (!modos.some(m => m[0] === TP.modo)) TP.modo = "recoger";
   c.innerHTML = `<h2>🧾 Pedido</h2>
     ${TP.lineas.length ? `<ul class="ped-items">${TP.lineas.map((l, i) => `<li><span><b>${l.cant} ×</b> ${esc(l.nombre)}${l.opciones ? `<small>${esc(l.opciones)}</small>` : ""}</span><span class="tp-cant"><button type="button" class="btn sec chico" data-tp-menos="${i}" aria-label="Quitar uno">−</button><button type="button" class="btn sec chico" data-tp-mas="${i}" aria-label="Agregar otro">+</button><b>${$$p(l.precio * l.cant)}</b></span></li>`).join("")}</ul>
-      <p class="ped-total"><b>Total ${$$p(totalTP())}</b></p>` : `<p class="mute">Toca los productos para agregarlos.</p>`}
+      ${(() => { const k = cuponTP(); return k && k.des ? `<p class="ped-total"><span>Subtotal ${$$p(totalTP())}</span><span>🏷️ ${esc(k.cod)} −${$$p(k.des)}</span><b>Total ${$$p(pagarTP())}</b></p>` : `<p class="ped-total"><b>Total ${$$p(totalTP())}</b></p>`; })()}` : `<p class="mute">Toca los productos para agregarlos.</p>`}
     <div class="apertura">${modos.map(([k, n]) => `<label><input type="radio" name="tpModo" data-tp-modo="${k}"${TP.modo === k ? " checked" : ""}>${n}</label>`).join("")}</div>
     <div class="grid">${TP.modo === "mesa" ? (mesas ? `<label>Mesa<select data-tp="mesa"><option value="">Elige…</option>${Array.from({ length: mesas }, (_, i) => `<option${String(i + 1) === TP.mesa ? " selected" : ""}>${i + 1}</option>`).join("")}</select></label>` : `<label>Mesa<input data-tp="mesa" inputmode="numeric" maxlength="4" value="${esc(TP.mesa)}"></label>`) : ""}
       <label>Nombre (opcional)<input data-tp="nombre" maxlength="50" value="${esc(TP.nombre)}" placeholder="Para llamarle cuando esté listo"></label>
       ${TP.modo === "domicilio" ? `<label>Teléfono<input data-tp="tel" inputmode="numeric" maxlength="14" value="${esc(TP.tel)}"></label><label style="grid-column:1/-1">Dirección<input data-tp="direccion" maxlength="200" value="${esc(TP.direccion)}"></label>` : ""}
+      ${cuponesTP && cuponesTP.length ? `<label>🏷️ Cupón (opcional)<select data-tp-cupon><option value="">Sin cupón</option>${cuponesTP.map(c => `<option value="${esc(c.codigo)}"${TP.cupon === c.codigo ? " selected" : ""}>${esc(c.codigo)} · ${c.tipo === "pct" ? Number(c.valor) + "%" : $$p(c.valor)}${c.minimo ? ` (mín. ${$$p(c.minimo)})` : ""}</option>`).join("")}</select></label>`
+        : `<label>🏷️ Cupón (opcional)<input data-tp-cupon maxlength="20" autocapitalize="characters" value="${esc(TP.cupon)}" placeholder="${cuponesTP ? "No hay cupones activos" : "Escribe el código"}"></label>`}
+      ${(() => { const k = cuponTP(); return k && k.aviso ? `<p class="err" style="grid-column:1/-1;margin:0">${esc(k.aviso)}</p>` : ""; })()}
       <label>Pago<select data-tp="pago">${Object.entries(PAGOS_TP).map(([k, n]) => `<option value="${k}"${TP.pago === k ? " selected" : ""}>${n}</option>`).join("")}</select></label>
       ${TP.modo !== "mesa" ? `<label>📅 Para otro día u hora (opcional)<input data-tp="programado" type="datetime-local" value="${esc(TP.programado || "")}"></label>` : ""}
       <label style="grid-column:1/-1">Notas (opcional)<input data-tp="notas" maxlength="200" value="${esc(TP.notas)}" placeholder="Bien dorado, salsa aparte…"></label></div>
     <div class="est-acc"><button type="button" class="btn" id="tpEnviar"${TP.lineas.length ? "" : " disabled"}>🔥 Mandar a cocina</button>${TP.lineas.length ? `<button type="button" class="btn texto" id="tpVaciar">Vaciar</button>` : ""}</div>`;
   // En celular el pedido queda abajo: una barra fija dice cuánto lleva y lleva hasta él
   let barra = document.getElementById("tpBarra"); if (!barra) { barra = document.createElement("button"); barra.type = "button"; barra.id = "tpBarra"; barra.className = "tp-barra"; barra.onclick = () => document.getElementById("tpPedido")?.scrollIntoView({ behavior: "smooth", block: "start" }); document.body.appendChild(barra); }
-  const n = TP.lineas.reduce((a, l) => a + l.cant, 0); barra.hidden = !n; barra.textContent = `🧾 ${n} producto${n === 1 ? "" : "s"} · ${$$p(totalTP())} · Ver pedido ↓`;
+  const n = TP.lineas.reduce((a, l) => a + l.cant, 0); barra.hidden = !n; barra.textContent = `🧾 ${n} producto${n === 1 ? "" : "s"} · ${$$p(pagarTP())} · Ver pedido ↓`;
 }
 async function vistaTomar(){
   const cuerpo = document.getElementById("cuerpo"); cuerpo.onchange = cuerpo.onclick = cuerpo.oninput = cuerpo.onsubmit = null; clearInterval(tPed); clearInterval(tCoc);
@@ -3761,6 +3777,7 @@ async function vistaTomar(){
       ${cats.map(c => { const ps = plats.filter(p => p.categoria_id === c.id && platDisponible(p)); return ps.length ? `<div class="caja"><h3>${esc(c.nombre.es)}</h3><div class="tp-grid">${ps.map(p => tile(p.id, p.nombre.es, ofertaVigente(p) ?? p.precio, gruposDe(p.id).length || ingDe(p.id).some(i => !i.fijo) ? " · ✎" : "")).join("")}</div></div>` : ""; }).join("") || `<p class="caja mute">Agrega productos en Menú y precios.</p>`}</div>
     <div class="caja tp-pedido" id="tpPedido"></div></div>`;
   pintarTP();
+  if (fOn("promos")) sb.rpc("tienda_cupones_caja", { p_tienda: tienda.id }).then(r => { cuponesTP = r.error ? null : (r.data || []); if (tab === "pedidos" && modoPed === "tomar") pintarTP(); });
   if ("IntersectionObserver" in window) new IntersectionObserver(([en]) => document.getElementById("tpBarra")?.classList.toggle("oculta", en.isIntersecting)).observe(document.getElementById("tpPedido"));
   cuerpo.onclick = async e => {
     const b = e.target.closest("button"); if (!b) return;
@@ -3777,17 +3794,21 @@ async function vistaTomar(){
       b.disabled = true;
       const prog = TP.modo !== "mesa" && TP.programado ? new Date(TP.programado) : null;
       if (prog && !(prog > Date.now() - 6e5)) { b.disabled = false; return toast("La fecha programada ya pasó", true); }
+      const k = cuponTP(); if (k && k.aviso && cuponesTP) { b.disabled = false; return toast(k.aviso, true); }
       const datos = { programado: prog ? prog.toISOString() : null, modo: TP.modo, mesa: TP.mesa, nombre: TP.nombre, tel: TP.tel, direccion: TP.direccion, notas: TP.notas, pago_metodo: TP.pago, pago: PAGOS_TP[TP.pago],
         total: Math.round(totalTP() * 100) / 100, items: TP.lineas.map(l => ({ pid: l.pid, nombre: l.nombre, opciones: l.opciones, cant: l.cant, precio: l.precio })) };
-      const r = await sb.rpc("tienda_pedido_manual", { p_tienda: tienda.id, p_datos: datos });
-      if (r.error) { b.disabled = false; return toast(/tienda_pedido_manual|Could not find/.test(r.error.message) ? "Falta correr la migración 27 en Supabase." : "No se guardó: " + r.error.message, true); }
-      const hecho = { id: r.data.id, creado: new Date().toISOString(), programado: datos.programado, modo: TP.modo, mesa: TP.modo === "mesa" ? TP.mesa : null, nombre: TP.nombre || (TP.modo === "mesa" ? "Mesa " + TP.mesa : "Mostrador"), tel: TP.tel, direccion: TP.direccion, notas: TP.notas, pago: PAGOS_TP[TP.pago], total: datos.total, items: datos.items };
-      Object.assign(TP, { lineas: [], mesa: "", nombre: "", notas: "", tel: "", direccion: "", programado: "" }); pintarTP();
+      if (k) datos.cupon = k.cod;
+      const r = await sb.rpc(k ? "tienda_pedido_manual_cupon" : "tienda_pedido_manual", { p_tienda: tienda.id, p_datos: datos });
+      if (r.error) { b.disabled = false; const m = r.error.message, e = Object.keys(ERR_CUPON).find(x => m.includes(x));
+        return toast(e ? ERR_CUPON[e] : /tienda_pedido_manual_cupon/.test(m) ? "Falta correr la migración 33 en Supabase para usar cupones." : /tienda_pedido_manual|Could not find/.test(m) ? "Falta correr la migración 27 en Supabase." : "No se guardó: " + m, true); }
+      if (k) { const des = Number(r.data.descuento) || 0; datos.cupon = k.cod; datos.descuento = des; datos.total = Math.max(Math.round((datos.total - des) * 100) / 100, 0); }
+      const hecho = { id: r.data.id, creado: new Date().toISOString(), programado: datos.programado, modo: TP.modo, mesa: TP.modo === "mesa" ? TP.mesa : null, nombre: TP.nombre || (TP.modo === "mesa" ? "Mesa " + TP.mesa : "Mostrador"), tel: TP.tel, direccion: TP.direccion, notas: TP.notas, pago: PAGOS_TP[TP.pago], total: datos.total, cupon: datos.cupon || null, descuento: datos.descuento || null, items: datos.items };
+      Object.assign(TP, { lineas: [], mesa: "", nombre: "", notas: "", tel: "", direccion: "", programado: "", cupon: "" }); pintarTP();
       document.getElementById("tpPedido").insertAdjacentHTML("afterbegin", `<div class="tp-hecho">✅ Pedido <b>#${hecho.id}</b> enviado a cocina. <button type="button" class="btn sec chico" id="tpImp">🖨️ Imprimir comanda</button></div>`);
       document.getElementById("tpImp").onclick = () => imprimirComanda([hecho]);
     }
   };
-  cuerpo.onchange = e => { const el = e.target; if (el.dataset.tpModo) { TP.modo = el.dataset.tpModo; pintarTP(); } else if (el.dataset.tp) TP[el.dataset.tp] = el.value; };
+  cuerpo.onchange = e => { const el = e.target; if (el.dataset.tpModo) { TP.modo = el.dataset.tpModo; pintarTP(); } else if ("tpCupon" in el.dataset) { TP.cupon = el.value.trim().toUpperCase(); pintarTP(); } else if (el.dataset.tp) TP[el.dataset.tp] = el.value; };
   cuerpo.oninput = e => { const el = e.target; if (el.dataset.tp) TP[el.dataset.tp] = el.value; };
 }
 
