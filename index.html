@@ -562,8 +562,10 @@ section.cat .g-cab h2{margin:0;font-weight:800;text-transform:uppercase;letter-s
 body.estilo-grupos section.cat{margin-bottom:34px}
 
 /* Historias: una página por grupo que se desliza a la derecha, con foto de fondo o foto en la página */
-body.estilo-historias #menu{max-width:none;padding:0}
-body.estilo-historias .pie{margin-top:0}
+body.estilo-historias #menu,body.estilo-abajo #menu{max-width:none;padding:0}
+body.estilo-historias .pie,body.estilo-abajo .pie{margin-top:0}
+/* En celular el cambio de página lo hace el dedo (ver armarHistorias): así no pelea con bajar la lista */
+@media(pointer:coarse){body.estilo-historias .hs-tira{touch-action:pan-y}}
 .hs{position:relative;--hs-h:max(560px,calc(100svh - 128px))}
 .hs-pasos{position:absolute;top:10px;left:12px;right:12px;z-index:3;display:flex;gap:4px;pointer-events:none}
 .hs-pasos i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.45);box-shadow:0 0 2px rgba(0,0,0,.25);overflow:hidden}
@@ -639,6 +641,22 @@ body.con-pedido .hs-scroll{padding-bottom:120px}
   .hs-tira{gap:24px;padding:0 calc(50% - 260px);scroll-padding:0 calc(50% - 260px)}
   .hs-pasos{top:32px;left:calc(50% - 244px);right:calc(50% - 244px)}
   .hs-flecha.izq{left:calc(50% - 330px)}.hs-flecha.der{right:calc(50% - 330px)}}
+
+/* Historias hacia abajo: las mismas páginas, una debajo de otra */
+body.estilo-abajo .hs{background:none;padding:0}
+body.estilo-abajo .hs-pasos,body.estilo-abajo .hs-flecha{display:none!important}
+body.estilo-abajo .hs-tira{display:block;overflow:visible;padding:0;scroll-snap-type:none}
+body.estilo-abajo .hs-pag{height:auto;min-height:0;opacity:1;transform:none;border-radius:0;box-shadow:none}
+body.estilo-abajo .hs-pag.fondo,body.estilo-abajo .hs-pag.portada{min-height:min(var(--hs-h),760px)}
+body.estilo-abajo .hs-pag.fondo .hs-bg{position:absolute}
+body.estilo-abajo .hs-scroll{overflow:visible;flex:1 0 auto;width:100%;max-width:760px;margin:0 auto;padding:44px max(6cqw,22px) 52px}
+body.estilo-abajo .hs-pag.portada .hs-scroll{padding-bottom:56px}
+body.estilo-abajo .hs-pag.arriba .hs-foto-top{height:auto;aspect-ratio:16/10;max-height:44vh}
+body.estilo-abajo .hs-pag:not(.portada) .hs-marca{display:none}
+body.estilo-abajo .hs-pag+.hs-pag:not(.fondo):not(.arriba){border-top:1px solid var(--line)}
+body.estilo-abajo .hs-desliza{animation-name:hsBaja}
+@keyframes hsBaja{50%{transform:translateY(6px)}}
+body.estilo-abajo.con-pedido .hs-pag:last-child .hs-scroll{padding-bottom:120px}
 
 /* Ficha del producto (al tocar el nombre en el estilo Por grupos) */
 .hoja.ficha{padding:0;overflow-x:hidden}
@@ -989,7 +1007,9 @@ const esc = API.esc;
 const dinero = n => "$" + Number(n).toLocaleString("es-MX", { maximumFractionDigits: 2 });
 const store = {get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const clave = "menu-" + SLUG;
-let lang = store.get(clave+"-lang","es"), q = "";
+// "Menú también en inglés" apagado (tiendas.preferencias.solo_es): todo en español y sin el botón ES/EN
+const SOLO_ES = API.soloEspanol ? !!API.soloEspanol(TI) : !!(TI.preferencias && TI.preferencias.solo_es);
+let lang = SOLO_ES ? "es" : store.get(clave+"-lang","es"), q = "";
 const tx = o => (o && (o[lang] || o.es)) || "";
 const todos = {}; M.categorias.forEach(c => c.platillos.forEach(p => todos[p.id] = p));
 
@@ -1216,6 +1236,7 @@ function portada(){
   botonPedido();
   $("pieTit").textContent = TI.pie_titulo || t.pieTit; $("pieTxt").textContent = TI.pie_texto || (N.whatsapp ? t.pieWa(N.whatsapp.replace(/^52/, "").replace(/(\d{3})(\d{3})(\d{4})/, "$1 $2 $3")) : t.pieTxt);
   document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === lang));
+  document.querySelectorAll(".lang").forEach(el => el.hidden = SOLO_ES);
   // Vitrina: hasta 3 productos con foto, como en el cartel
   const elegidos = (TI.vitrina || []).map(id => PRODS[id] || todos["paq:" + id]).filter(p => p && p.foto);
   const conFoto = (elegidos.length ? elegidos : [...new Set([...DATA.categorias.map(c => (c.platillos || []).find(p => p.foto)).filter(Boolean), ...Object.values(todos).filter(p => p.foto && !p.paquete)])]).slice(0, 3);
@@ -1249,7 +1270,7 @@ function menu(){
   const t = T[lang], b = q.trim().toLowerCase();
   const cats = M.categorias.map(c => ({...c, ps: c.platillos.filter(p => !b || (tx(p.nombre)+" "+tx(p.desc)).toLowerCase().includes(b))})).filter(c => c.ps.length);
   $("chips").innerHTML = cats.map((c,i) => `<button class="chip${i?"":" on"}" type="button" data-ir="${esc(c.id)}">${esc(tx(c.nombre))}</button>`).join("");
-  if (document.body.classList.contains("estilo-historias") && cats.length) { $("menu").innerHTML = menuHistorias(cats); armarHistorias(); return; }
+  if (document.body.matches(".estilo-historias,.estilo-abajo") && cats.length) { $("menu").innerHTML = menuHistorias(cats); armarHistorias(); return; }
   if (document.body.classList.contains("estilo-grupos")) { $("menu").innerHTML = cats.length ? menuGrupos(cats) : `<p class="vacio">${b ? t.nada : (lang === "en" ? "The menu is coming soon." : "Muy pronto verás aquí nuestro menú.")}</p>`; espia(); return; }
   $("menu").innerHTML = cats.length ? cats.map(c => `<section class="cat" id="cat-${esc(c.id)}" data-cat="${esc(c.id)}"><h2>${esc(tx(c.nombre))}</h2><div class="lista">${c.ps.map(p => `
     <article class="item">
@@ -1311,7 +1332,7 @@ function menuHistorias(cats){
   const portada = `<article class="hs-pag portada${fondoPortada ? " fondo" : ""}" data-hp="0" aria-label="${en ? "Cover" : "Portada"}">${fondoPortada ? `<img class="hs-bg" src="${esc(fondoPortada)}" alt="">` : ""}
     <div class="hs-scroll"><h2 class="hs-portada-tit"><span>${en ? "Our " : "Nuestro "}</span><b>${en ? "Menu" : "Menú"}</b></h2>
       ${estrella ? tarjeta(estrella, 0).replace('data-hpag="0"', `data-hpag="${1 + cats.findIndex(c => c.ps.includes(estrella))}"`) : ""}
-      <span class="hs-desliza">${en ? "Swipe to see more" : "Desliza para ver más"} →</span></div>
+      <span class="hs-desliza">${hsAbajo() ? (en ? "Scroll down to see more ↓" : "Baja para ver más ↓") : (en ? "Swipe to see more →" : "Desliza para ver más →")}</span></div>
     <div class="hs-marca">${marca}</div></article>`;
   const pags = cats.map((c, i) => {
     const fp = c.ps.find(p => p.foto && !p.collage), foto = c.foto || (fp && fp.foto) || "";
@@ -1335,9 +1356,21 @@ function menuHistorias(cats){
     <div class="hs-tira" id="hsTira">${portada}${pags}</div></div>`;
 }
 let HS_PAG = 0;
+const hsAbajo = () => document.body.classList.contains("estilo-abajo");
 function armarHistorias(){
   const tira = $("hsTira"); if (!tira) return; if (obs) obs.disconnect();
   const pags = [...tira.querySelectorAll(".hs-pag")];
+  if (hsAbajo()) {   // hacia abajo: el grupo que se ve marca su botón arriba
+    if (!("IntersectionObserver" in window)) return;
+    obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && Date.now() >= saltando) { HS_PAG = +e.target.dataset.hp; if (e.target.dataset.cat) marcarChip(e.target.dataset.cat); } }), { rootMargin: "-140px 0px -70% 0px" });
+    pags.forEach(p => obs.observe(p)); return;
+  }
+  // Deslizar con el dedo: un movimiento corto de lado cambia de página (aunque empiece sobre la lista)
+  if (!tira.dataset.dedo) { tira.dataset.dedo = 1; let x0 = 0, y0 = 0, t0 = 0, ok = false;
+    tira.addEventListener("touchstart", e => { if (e.touches.length !== 1) { ok = false; return; } const p = e.touches[0]; x0 = p.clientX; y0 = p.clientY; t0 = Date.now(); ok = true; }, { passive: true });
+    tira.addEventListener("touchend", e => { if (!ok) return; ok = false; const p = e.changedTouches[0], dx = p.clientX - x0, dy = p.clientY - y0;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2 && Date.now() - t0 < 900) irPagina(Math.max(0, Math.min(tira.querySelectorAll(".hs-pag").length - 1, HS_PAG + (dx < 0 ? 1 : -1)))); }, { passive: true });
+    tira.addEventListener("touchcancel", () => { ok = false; }, { passive: true }); }
   const actual = () => { const x = tira.scrollLeft + tira.clientWidth / 2; let k = 0; pags.forEach((p, i) => { if (p.offsetLeft <= x) k = i; }); return k; };
   const pintar = () => { const k = actual(); if (k === HS_PAG && tira.dataset.listo) return; tira.dataset.listo = 1; HS_PAG = k;
     document.querySelectorAll(".hs-pasos i").forEach((el, i) => el.className = i < k ? "ya" : i === k ? "on" : "");
@@ -1350,6 +1383,8 @@ function armarHistorias(){
 }
 function irPagina(k, suave = true){
   const tira = $("hsTira"), pags = tira ? tira.querySelectorAll(".hs-pag") : []; if (!pags[k]) return;
+  if (hsAbajo()) { const y = pags[k].getBoundingClientRect().top + window.scrollY - document.querySelector(".bar").getBoundingClientRect().height;
+    saltando = Date.now() + 900; HS_PAG = k; return window.scrollTo({ top: y, behavior: suave && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto" }); }
   tira.scrollTo({ left: pags[k].offsetLeft - (tira.clientWidth - pags[k].clientWidth) / 2, behavior: suave && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto" });
 }
 function verDetalleHist(pid, forzar){
@@ -1363,6 +1398,8 @@ function verDetalleHist(pid, forzar){
       <div class="hs-det-bot" data-hbot="${esc(p.id)}">${botonesProd(p)}</div></div></div>`;
   det.classList.add("ver"); bt.setAttribute("aria-expanded", "true");
   const sc = li.closest(".hs-scroll");
+  if (hsAbajo()) return setTimeout(() => { const r = li.getBoundingClientRect(), barra = document.querySelector(".bar").getBoundingClientRect().height;
+    if (r.top < barra + 10 || r.bottom > innerHeight - 20) window.scrollTo({ top: window.scrollY + r.top - barra - 12, behavior: "smooth" }); }, 340);
   setTimeout(() => { const r = li.getBoundingClientRect(), rs = sc.getBoundingClientRect(); if (r.top < rs.top + 10 || r.bottom > rs.bottom - 20) sc.scrollTo({ top: sc.scrollTop + r.top - rs.top - 12, behavior: "smooth" }); }, 340);
 }
 const t0 = k => { const v = T[lang][k]; return typeof v === "string" ? v : k; };
@@ -2532,7 +2569,7 @@ function marcarChip(id){
 }
 function irA(id){
   const sec = document.getElementById("cat-" + id); if (!sec) return;
-  if (sec.classList.contains("hs-pag")) { marcarChip(id); irPagina(+sec.dataset.hp);
+  if (sec.classList.contains("hs-pag") && !hsAbajo()) { marcarChip(id); irPagina(+sec.dataset.hp);
     const y = $("hsTira").getBoundingClientRect().top + window.scrollY - document.querySelector(".bar").getBoundingClientRect().height;
     if (Math.abs(window.scrollY - y) > 40) window.scrollTo({ top: y, behavior: "smooth" }); return; }
   const barra = document.querySelector(".bar").getBoundingClientRect().height;
@@ -2867,7 +2904,7 @@ const PG = (() => {
       el.innerHTML = `<div><b>${t.hola}</b><p>${t.holaTxt}</p><div class="pg-bot"><button type="button" class="btn pri" data-pg="si">${t.si}</button><button type="button" class="btn sec" data-pg="no">${t.no}</button></div></div>`;
     } else {
       el.className = "pg";
-      el.innerHTML = `<div><small>${t.paso(paso, 3)}</small><p>${paso === 1 ? (document.body.matches(".estilo-grupos,.estilo-historias") ? t.p1g : t.p1)(esc(T0.agregar)) : t.p2(esc(T0.ver))}</p></div><button type="button" class="pg-x" data-pg="x" aria-label="${t.salir}">×</button>`;
+      el.innerHTML = `<div><small>${t.paso(paso, 3)}</small><p>${paso === 1 ? (document.body.matches(".estilo-grupos,.estilo-historias,.estilo-abajo") ? t.p1g : t.p1)(esc(T0.agregar)) : t.p2(esc(T0.ver))}</p></div><button type="button" class="pg-x" data-pg="x" aria-label="${t.salir}">×</button>`;
       marcar(paso === 1 ? primerAgregar() : "#flota");
       if (paso === 1 && pulso) { const r = pulso.getBoundingClientRect(); if (r.bottom > innerHeight - 190 || r.top < 70) pulso.scrollIntoView({ block: "center", behavior: "smooth" }); }
     }
