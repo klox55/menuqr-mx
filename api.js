@@ -12,20 +12,34 @@ window.API = (() => {
     return "";   // sin tienda en la dirección: el menú pregunta cuál es la tienda de inicio (súper panel)
   }
 
-  async function rpc(nombre, args) {
+  // Sesión del panel (dueño, caja o súper admin) abierta en este mismo navegador. Solo se usa para los cupones sin límite del equipo.
+  function tokenEquipo() {
+    try {
+      const k = "sb-" + new URL(C.supabaseUrl).hostname.split(".")[0] + "-auth-token";
+      let s = JSON.parse(localStorage.getItem(k) || "null"); s = s && (s.currentSession || s);
+      if (s && s.access_token && (!s.expires_at || s.expires_at * 1000 > Date.now() + 60000)) return s.access_token;
+    } catch (e) {}
+    return null;
+  }
+
+  // opc.equipo: si hay sesión del panel, la manda para que la base sepa que es del equipo (si falla, se repite como cliente normal).
+  async function rpc(nombre, args, opc) {
     if (!listo) throw new Error("sin_config");
+    const tk = opc && opc.equipo ? tokenEquipo() : null;
     const r = await fetch(C.supabaseUrl.replace(/\/$/, "") + "/rest/v1/rpc/" + nombre, {
       method: "POST",
       // Las claves nuevas (sb_publishable_...) van solo en "apikey"; las clásicas (JWT "eyJ...") también en Authorization.
       headers: Object.assign({ "Content-Type": "application/json", apikey: C.supabaseKey },
-        /^eyJ/.test(C.supabaseKey) ? { Authorization: "Bearer " + C.supabaseKey } : {}),
+        tk ? { Authorization: "Bearer " + tk } : /^eyJ/.test(C.supabaseKey) ? { Authorization: "Bearer " + C.supabaseKey } : {}),
       body: JSON.stringify(args)
     });
+    if (tk && (r.status === 401 || r.status === 403)) return rpc(nombre, args);
     const txt = await r.text();
     const datos = txt ? JSON.parse(txt) : null;
     if (!r.ok) { const e = new Error((datos && datos.message) || "error_" + r.status); e.status = r.status; throw e; }
     return datos;
   }
+  rpc.hayEquipo = () => !!tokenEquipo();   // ¿hay sesión del panel en este navegador?
 
   // Aplica el diseño de la tienda: colores, tipografías y tamaños (tema configurable en el panel).
   const VARS = { principal: "--top", acento: "--mango", fondo: "--bg", papel: "--papel", texto: "--ink", suave: "--mute", pie: "--cafe", linea: "--line",
