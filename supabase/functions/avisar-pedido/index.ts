@@ -1,6 +1,7 @@
 // Avisos de pedidos (notificaciones push) aunque el panel esté cerrado.
 // La llama:
 //  * la base de datos (migración 22) cuando llega un pedido, un mensaje del cliente o un comprobante de pago
+//    y (migración 32) cuando la tienda cambia el estado de un pedido → aviso al CLIENTE que lo activó en su seguimiento;
 //    → trae el encabezado x-aviso-secreto, que solo conocen la base y esta función;
 //  * el panel, con la sesión del usuario: { tipo: "clave" } para la llave pública y { tipo: "prueba", tienda_id } para un aviso de prueba.
 // Las llaves de los avisos (VAPID) se crean solas la primera vez y se guardan en public.push_config (nadie las ve desde el sitio).
@@ -90,6 +91,48 @@ async function armarAviso(tipo: string, tiendaId: string, pedidoId: number | nul
   return null;
 }
 
+// ---------- Aviso al cliente: su pedido cambió de estado ----------
+const ESTADOS: Record<string, [string, string, string]> = {
+  aceptado: ["👍", "Pedido aceptado", "¡Ya lo tienen! En breve empiezan a prepararlo."],
+  preparando: ["👩‍🍳", "En preparación", "Están preparando tu pedido."],
+  listo: ["✅", "¡Tu pedido está listo!", "Ya puedes pasar por él."],
+  en_camino: ["🛵", "Tu pedido va en camino", "Prepárate para recibirlo."],
+  en_puerta: ["🚪", "Estamos en tu puerta", "Sal a recibir tu pedido."],
+  entregado: ["🎉", "Pedido entregado", "¡Que lo disfrutes!"],
+  cancelado: ["✖️", "Pedido cancelado", "Si tienes dudas, escríbele a la tienda."],
+};
+async function avisoCliente(tiendaId: string, pedidoId: number): Promise<Aviso | null> {
+  const [{ data: p }, { data: t }] = await Promise.all([
+    admin.from("pedidos").select("id, tienda_id, estado, modo, codigo").eq("id", pedidoId).maybeSingle(),
+    admin.from("tiendas").select("nombre, pedido_config").eq("id", tiendaId).maybeSingle(),
+  ]);
+  if (!p || !t || p.tienda_id !== tiendaId || !p.codigo) return null;
+  const cfg = (t.pedido_config || {}) as Record<string, any>;
+  const propio = cfg.estados?.[p.estado] || {};
+  const extra = String(p.estado).startsWith("x_") ? (Array.isArray(cfg.extras) ? cfg.extras.find((x: any) => x.id === p.estado) : null) : null;
+  const base = ESTADOS[p.estado] || (extra ? [extra.emoji || "📌", extra.nombre || "Tu pedido avanzó", "Tu pedido va avanzando."] : ["📌", "Tu pedido avanzó", "Toca para ver cómo va."]);
+  const nombre = String(propio.nombre || "").trim() || (p.estado === "listo" && p.modo === "domicilio" ? "Tu pedido está listo" : p.estado === "entregado" && p.modo === "mesa" ? "Servido" : base[1]);
+  const texto = String(propio.texto || "").trim() || (p.estado === "listo" && p.modo === "mesa" ? "En un momento te lo llevan." : base[2]);
+  return { tipo: "estado", titulo: `${base[0]} ${nombre} · pedido #${p.id}`, texto: `${t.nombre}: ${texto}`.slice(0, 180), url: `/pedido?c=${p.codigo}`, tag: `cliente-${p.id}` };
+}
+async function enviarCliente(pedidoId: number, aviso: Aviso) {
+  const { data: subs } = await admin.from("push_clientes").select("id, endpoint, p256dh, auth").eq("pedido_id", pedidoId);
+  const cuerpo = JSON.stringify(aviso), borrar: number[] = [];
+  let enviados = 0;
+  await Promise.all((subs || []).map(async (s) => {
+    try {
+      await servidor!.subscribe({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } })
+        .pushTextMessage(cuerpo, { urgency: webpush.Urgency.High, ttl: 60 * 60 * 3 });
+      enviados++;
+    } catch (e) {
+      const st = e instanceof webpush.PushMessageError ? e.response.status : 0;
+      if (st === 404 || st === 410) borrar.push(s.id); else console.error("aviso cliente fallido", st, String(e));
+    }
+  }));
+  if (borrar.length) await admin.from("push_clientes").delete().in("id", borrar);
+  return { enviados, quitados: borrar.length };
+}
+
 type Sus = { id: number; user_id: string; endpoint: string; p256dh: string; auth: string };
 
 // ¿Esta persona todavía puede ver los pedidos de la tienda?
@@ -145,6 +188,10 @@ Deno.serve(async (req) => {
   const secreto = req.headers.get("x-aviso-secreto");
   if (secreto) {
     if (!iguales(secreto, c.secreto)) return responder({ error: "No autorizado" }, 401);
+    if (tipo === "estado") {
+      const aviso = await avisoCliente(tiendaId, Number(b.pedido_id) || 0);
+      return responder(aviso ? await enviarCliente(Number(b.pedido_id), aviso) : { enviados: 0 });
+    }
     if (!["pedido", "mensaje", "pago"].includes(tipo)) return responder({ error: "Tipo no válido" }, 400);
     const aviso = await armarAviso(tipo, tiendaId, Number(b.pedido_id) || null);
     if (!aviso) return responder({ enviados: 0 });

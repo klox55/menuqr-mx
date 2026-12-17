@@ -497,6 +497,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--vio);box
 .ms-escena .msc-globo{max-width:220px;padding-right:13px}
 .ms-acc{display:flex;flex-wrap:wrap;gap:6px}
 /* Pedidos: buscar y corte */
+.caja.pleg>h2{cursor:pointer;user-select:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.caja.pleg>h2 .pleg-f{margin-left:auto;flex:none;width:32px;height:32px;border-radius:99px;background:var(--soft);display:grid;place-items:center;font-size:16px;color:var(--vio);transition:transform .15s}
+.caja.pleg:not(.cerrada)>h2 .pleg-f{transform:rotate(180deg)}.caja.pleg.cerrada>:not(h2){display:none!important}.caja.pleg.cerrada{padding-top:12px;padding-bottom:12px;margin-bottom:10px}.caja.pleg.cerrada>h2{margin:0}
 .aj-grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
 .aj-t{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--soft);color:var(--ink);font:inherit;min-height:64px;cursor:pointer}
 .aj-t b{display:block;font-size:15px}.aj-t small{display:block;color:var(--mute);font-size:13px;margin-top:2px}.aj-e{font-size:24px;flex:none;width:32px;text-align:center}
@@ -531,7 +533,16 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--vio);box
 .coc header{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.coc header b{font-size:26px}.coc-min{margin-left:auto;font-weight:700}
 .coc.tarde .coc-min{color:#b42318}.coc-nom{margin:0;font-weight:600}
 .coc ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:17px}.coc li small{display:block;color:var(--mute);font-size:15px}
-.coc .sin,.cmd .sin{color:#b42318;font-weight:800}.coc-nota{margin:0;background:#fff7e6;border-radius:10px;padding:6px 10px}
+.coc .sin,.cmd .sin,.ped-items .sin{color:#b42318;font-weight:800}
+.ped-sec h3 .pill{font-size:12px;margin-left:6px;vertical-align:middle;font-family:inherit}.cta-si{background:#e6f4ea;color:#1e6b3a}.cta-no{background:#f1ece4;color:#6b5a48}.cta-n{background:#fff4d6;color:#8a5a00}
+.est-btns .est-cancel{background:#c62828;border-color:#c62828;color:#fff;margin-left:auto}.est-btns .est-cancel.sec{background:#fdecea;color:#b3261e;border:2px solid #c62828}
+#estAviso.aviso-cancel{border:2px solid #c62828;border-radius:14px;padding:10px;background:#fff5f4}#estAviso.aviso-cancel [data-avisar]:not([data-avisar=no]){background:#c62828;border-color:#c62828;color:#fff}
+.piezas{display:grid;gap:6px;margin-top:6px}.ped-items li>span:first-child{min-width:0;flex:1}
+.pz{border-left:5px solid var(--pz);background:var(--pzf);border-radius:10px;padding:6px 10px;display:grid;gap:1px;font-size:14px;color:var(--ink)}
+.pz-nom{display:flex;align-items:center;gap:6px;font-size:14.5px}.pz-nom i{font-style:normal;background:var(--pz);color:#fff;border-radius:99px;min-width:20px;height:20px;display:inline-grid;place-items:center;font-size:12px}
+.pz-l{display:block;padding-left:26px}.pz-gral{font-size:13px;color:var(--mute)}
+.pz-0{--pz:#1f6feb;--pzf:#eaf2ff}.pz-1{--pz:#c2410c;--pzf:#fff1e6}.pz-2{--pz:#15803d;--pzf:#e9f8ee}.pz-3{--pz:#9333ea;--pzf:#f5ecff}.pz-4{--pz:#be123c;--pzf:#ffecf0}.pz-5{--pz:#0e7490;--pzf:#e6f7fa}
+body.coc-grande .pz{font-size:19px}body.coc-grande .pz-nom{font-size:20px}.coc-nota{margin:0;background:#fff7e6;border-radius:10px;padding:6px 10px}
 .coc footer{display:flex;gap:8px;flex-wrap:wrap}.coc-sig{flex:1;min-height:48px;font-size:16px}
 body.coc-grande .coc ul{font-size:21px}body.coc-grande .coc header b{font-size:32px}
 .tp-cols{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;align-items:start}
@@ -548,6 +559,8 @@ body.coc-grande .coc ul{font-size:21px}body.coc-grande .coc header b{font-size:3
 .coc-prog,.ped-prog{margin:0;background:#eef6ff;color:#1d4e89;border-radius:10px;padding:6px 10px;font-weight:600}
 .aviso-prueba{display:flex;gap:10px;align-items:flex-start;background:#fff7e6;border:1px solid #f5c26b;color:#5c3b00;border-radius:12px;padding:10px 12px;margin:0 0 14px;font-size:14px}.aviso-prueba span{flex:1}.aviso-prueba button{background:none;border:0;font-size:16px;cursor:pointer;color:inherit;min-width:32px;min-height:32px}.prueba-avance{margin:8px 0 4px}.prueba-avance>span{display:block;height:10px;background:var(--line);border-radius:5px;overflow:hidden}.prueba-avance i{display:block;height:100%;background:var(--ok,#1a7f37)}
 .coc-luego summary{cursor:pointer}
+.turno-pleg{margin-top:12px}.turno-pleg>summary{cursor:pointer;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;font-size:16px}.turno-pleg>summary .mute{font-size:14px}
+.turno-pleg .turno{border:0;box-shadow:none;padding:8px 0 0;margin:0;background:none}.turno-pleg .turno>h2{display:none}
 .tp-hecho{background:#e8f6ee;border-radius:12px;padding:10px 12px;margin-bottom:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 </style>
 </head>
@@ -953,7 +966,7 @@ function irAOpcion(o){
   (function buscar(){
     const el = document.querySelector(sel);
     if (!el) { if (Date.now() - ini < 5000) return setTimeout(buscar, 120); return; }
-    const d = el.closest("details"); if (d) d.open = true;
+    const d = el.closest("details"); if (d) d.open = true; abrirPleg(el);
     el.scrollIntoView({ behavior: "smooth", block: "center" });
     const marco = el.matches("input,select,textarea") ? el.closest("label") || el : el;
     marco.classList.remove("resalta"); void marco.offsetWidth; marco.classList.add("resalta"); setTimeout(() => marco.classList.remove("resalta"), 2600);
@@ -1178,6 +1191,7 @@ async function guiaDe(t, forzar){
   for (let k = 0; k < 25; k++) { if (yo !== guiaEspera || tab !== t) return; const ps = GUIAS[t].filter(p => p.sel); if (!ps.length || ps.some(p => document.querySelector(p.sel))) break; await new Promise(r => setTimeout(r, 200)); }
   await new Promise(r => setTimeout(r, forzar ? 50 : 500));
   if (yo !== guiaEspera || tab !== t || document.querySelector(".msj-fondo")) return;
+  document.querySelectorAll(".caja.pleg.cerrada").forEach(c => c.classList.remove("cerrada"));   // la guía señala cosas de todas las secciones
   GUIA.iniciar(GUIAS[t], { alTerminar: () => localStorage.setItem(visto, "1"), alSaltarTodo: () => localStorage.setItem("guias-apagadas", "1") });
 }
 
@@ -2620,6 +2634,30 @@ async function guardarPref(k, on){
   const y = scrollY; pintar(); scrollTo(0, y);
 }
 document.addEventListener("change", e => { const c = e.target.closest("[data-pref]"); if (c && !c.disabled) guardarPref(c.dataset.pref, c.checked); });
+/* Pantallas largas (Mi tienda): cada sección se abre y se cierra tocando su título. Solo una abierta a la vez.
+   Se aplica sola cada vez que la sección se vuelve a pintar; recuerda cuál dejaste abierta. */
+const PLEG_TABS = ["tienda"], plegAbierta = {};
+function plegar(){
+  if (!PLEG_TABS.includes(tab)) return;
+  const cu = document.getElementById("cuerpo"); if (!cu) return;
+  cu.querySelectorAll(":scope > .caja, :scope > div > .caja").forEach(c => {
+    if (c.classList.contains("pleg")) return;
+    const h = c.querySelector(":scope > h2"); if (!h) return;
+    const clave = h.textContent.replace(/\s+/g, " ").trim().slice(0, 40);
+    c.classList.add("pleg"); c.dataset.pleg = clave; c.classList.toggle("cerrada", plegAbierta[tab] !== clave);
+    h.setAttribute("role", "button"); h.tabIndex = 0; h.setAttribute("aria-expanded", plegAbierta[tab] === clave);
+    const abre = ev => { if (ev.target.closest("a,button:not(.pleg-f),input,select,label")) return; const cerrar = !c.classList.contains("cerrada");
+      cu.querySelectorAll(".caja.pleg").forEach(x => { x.classList.add("cerrada"); x.querySelector(":scope > h2").setAttribute("aria-expanded", "false"); });
+      if (!cerrar) { c.classList.remove("cerrada"); h.setAttribute("aria-expanded", "true"); plegAbierta[tab] = clave; setTimeout(() => dispatchEvent(new Event("resize")), 30); const top = document.querySelector("header.top"), alto = top && getComputedStyle(top).position === "sticky" ? top.offsetHeight : 0; scrollTo({ top: c.getBoundingClientRect().top + scrollY - alto - 8 }); }
+      else plegAbierta[tab] = null; };
+    h.addEventListener("click", abre); h.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); abre(ev); } });
+    if (!h.querySelector(".pleg-f")) h.insertAdjacentHTML("beforeend", '<span class="pleg-f" aria-hidden="true">▾</span>');
+  });
+}
+new MutationObserver(() => plegar()).observe(document.getElementById("app"), { childList: true, subtree: true });
+// Buscar una opción o seguir la guía abre la sección donde está
+const abrirPleg = el => { const c = el && el.closest && el.closest(".caja.pleg.cerrada"); if (c) { c.classList.remove("cerrada"); plegAbierta[tab] = c.dataset.pleg; } };
+
 function vistaTienda(){
   if (!paquetesListos && fOn("promos")) { cargarPaquetes().then(() => { if (tab === "tienda") vistaTienda(); }); }
   const t = tienda, h = t.horario || {}, tm = t.tema || {};
@@ -2655,7 +2693,7 @@ function vistaTienda(){
       ${campo("horario.cierra", "Cierra", h.cierra, 'type="time"')}
       ${campoFoto("Logo", 'data-t="tema.logo"', tm.logo)}
       ${campo("direccion", "Dirección completa (para el mapa y Cómo llegar)", t.direccion, 'placeholder="Av. México 123 Nte, Centro, Tepic, Nay."')}
-      <label class="switch" style="grid-column:1/-1;align-items:flex-start"><input type="checkbox" data-ocultar-dir${API.dirOculta(t) ? " checked" : ""}><span><b>🙈 Ocultar mi dirección a los clientes</b><br><small class="mute">No se muestran tu zona, tu dirección, el mapa ni "Cómo llegar" en el menú ni en Mi sitio. El envío por distancia se sigue calculando. A quien pase a recoger le dirá que le mandas la ubicación por WhatsApp.</small></span></label>
+      <label class="switch largo" style="grid-column:1/-1;align-items:flex-start"><input type="checkbox" data-ocultar-dir${API.dirOculta(t) ? " checked" : ""}><span><b>🙈 Ocultar mi dirección a los clientes</b><br><small class="mute">No se muestran tu zona, tu dirección, el mapa ni "Cómo llegar" en el menú ni en Mi sitio. El envío por distancia se sigue calculando. A quien pase a recoger le dirá que le mandas la ubicación por WhatsApp.</small></span></label>
       ${campo("pie_titulo", "Título del pie de página", t.pie_titulo, 'placeholder="Hecho con pasión" maxlength="60"')}
       ${campo("pie_texto", "Texto del pie de página", t.pie_texto, 'placeholder="Vacío = muestra tu WhatsApp" maxlength="140"')}
     </div><p class="mute">Días que abre: ${["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"].map((d, i) => `<label class="switch" style="display:inline-flex;margin-right:10px"><input type="checkbox" data-dia="${i}"${(h.dias || []).includes(i) ? " checked" : ""}>${d}</label>`).join("")}</p>
@@ -3594,14 +3632,36 @@ async function limpiarComprobantes(){
   await sb.rpc("tienda_comprobantes_olvidar", { p_tienda: tienda.id, p_rutas: data });
 }
 const progTxtP = iso => new Date(iso).toLocaleString("es-MX", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+/* ---------- Opciones de cada producto: en un paquete, cada pieza en su propio bloque y color ----------
+   El menú guarda "Latte Frío 1 · Sabor: Avellana · Latte Frío 1 · Tipo de leche: Deslactosada · Latte Frío 2 · Sabor: …".
+   Aquí se separa por pieza para que se sepa exacto qué sabor y leche van con cada una. */
+function piezasDe(txt){
+  const segs = String(txt || "").split(" · ").map(x => x.trim()).filter(Boolean), out = []; let hay = false;
+  for (let i = 0; i < segs.length; i++) {
+    const s = segs[i];
+    if (!s.includes(":") && i + 1 < segs.length && segs[i + 1].includes(":")) { hay = true; const nom = s, ult = out[out.length - 1];
+      if (ult && ult.pieza === nom) ult.lineas.push(segs[++i]); else out.push({ pieza: nom, lineas: [segs[++i]] }); }
+    else { const ult = out[out.length - 1]; if (ult && ult.pieza === null) ult.lineas.push(s); else out.push({ pieza: null, lineas: [s] }); }
+  }
+  return hay ? out : null;
+}
+const resaltaSin = t => esc(t).replace(/(Sin [^,·|]+)/g, "<b class=\"sin\">$1</b>");
+function opcHTML(txt, imp){
+  if (!txt) return "";
+  const ps = piezasDe(txt);
+  if (!ps) return imp ? `<div class="op">${resaltaSin(txt)}</div>` : `<small>${resaltaSin(txt)}</small>`;
+  let n = 0;
+  return `<div class="${imp ? "op " : ""}piezas">${ps.map(b => b.pieza === null ? `<div class="pz-gral">${b.lineas.map(resaltaSin).join(" · ")}</div>`
+    : `<div class="pz pz-${n++ % 6}"><b class="pz-nom">${imp ? "▸ " : `<i aria-hidden="true">${n}</i>`}${esc(b.pieza)}</b>${b.lineas.map(l => `<span class="pz-l">${resaltaSin(l)}</span>`).join("")}</div>`).join("")}</div>`;
+}
+
 /* ---------- Comanda para la cocina (impresora térmica de 58 mm o cualquier impresora) ---------- */
 function comandaHTML(p){
-  const resalta = t => esc(t).replace(/(Sin [^,·|]+)/g, "<b class=\"sin\">$1</b>");
   const hora = new Date(p.creado || Date.now()).toLocaleString("es-MX", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
   return `<section class="cmd"><h1>${esc(tienda.nombre)}</h1><div class="num">#${p.id}</div><p class="c">${hora}</p>
     <p class="modo">${(MODO_PED[p.modo] || "").replace(/^\S+\s/, "")}${p.mesa ? " " + p.mesa : ""}</p>${p.programado ? `<p class="modo">PARA: ${esc(progTxtP(p.programado))}</p>` : ""}${p.nombre && p.nombre !== "Mostrador" && p.nombre !== "Mesa " + p.mesa ? `<p class="c"><b>${esc(p.nombre)}</b>${p.tel ? " · " + esc(p.tel) : ""}</p>` : ""}
     ${p.modo === "domicilio" && p.direccion ? `<p>Dirección: ${esc(p.direccion)}${p.referencia ? " · " + esc(p.referencia) : ""}</p>` : ""}<hr>
-    ${(p.items || []).map(x => `<div class="it"><b>${x.cant || 1} x ${esc(x.nombre)}</b>${x.opciones ? `<div class="op">${resalta(x.opciones)}</div>` : ""}</div>`).join("")}
+    ${(p.items || []).map(x => `<div class="it"><b>${x.cant || 1} x ${esc(x.nombre)}</b>${opcHTML(x.opciones, true)}</div>`).join("")}
     ${p.notas ? `<hr><p class="nota">NOTA: ${esc(p.notas)}</p>` : ""}<hr>
     <p>Total ${$$p(p.total)}${Number(p.envio) ? ` (envío ${$$p(p.envio)})` : ""}${Number(p.propina) ? ` (propina ${$$p(p.propina)})` : ""}</p>${p.pago ? `<p>${esc(p.pago)}</p>` : ""}</section>`;
 }
@@ -3611,7 +3671,7 @@ function imprimirComanda(L){
     <style>@page{size:58mm auto;margin:2mm}body{font:13px/1.3 ui-monospace,Menlo,Consolas,monospace;color:#000;margin:0 auto;width:54mm}
     h1{font-size:14px;text-align:center;margin:4px 0 0}.num{font-size:36px;font-weight:800;text-align:center;line-height:1.1}.c{text-align:center;margin:2px 0}
     .modo{font-size:16px;font-weight:800;text-align:center;margin:2px 0;text-transform:uppercase}p{margin:3px 0}.it{margin:6px 0;font-size:14px}.op{padding-left:8px}
-    .sin{font-size:15px;text-decoration:underline}.nota{font-weight:700}hr{border:0;border-top:1px dashed #000;margin:6px 0}.cmd{page-break-after:always;padding-bottom:8mm}
+    .sin{font-size:15px;text-decoration:underline}.nota{font-weight:700}.pz{border-left:3px solid #000;padding:2px 0 2px 6px;margin:4px 0}.pz-nom{display:block;font-size:14px}.pz-l{display:block;padding-left:8px}.pz-gral{margin-top:2px}hr{border:0;border-top:1px dashed #000;margin:6px 0}.cmd{page-break-after:always;padding-bottom:8mm}
     .no-imp{margin:10px 0;text-align:center}.no-imp button{font:700 15px system-ui;padding:10px 18px;border-radius:99px;border:0;background:#1f5a57;color:#fff;cursor:pointer}
     .no-imp small{display:block;color:#555;margin-top:6px;font:12px system-ui}@media print{.no-imp{display:none}}</style></head>
     <body><div class="no-imp"><button onclick="print()">🖨️ Imprimir</button><small>En una impresora de tickets elige el papel de 58 mm. Sirve también una impresora normal.</small></div>${L.map(comandaHTML).join("")}</body></html>`);
@@ -3658,14 +3718,19 @@ function siguientePaso(p){ const pasos = API.pasosPedido(cfgPed(), p.modo); if (
 function tarjetaCocina(p){
   const ref = p.programado ? new Date(p.programado) : new Date(p.creado), falta = Math.round((ref - Date.now()) / 60000);   // programado: cuenta desde la hora pedida
   const min = Math.max(0, -falta), sig = siguientePaso(p);
-  const resalta = t => esc(t).replace(/(Sin [^,·|]+)/g, "<b class=\"sin\">$1</b>");
   return `<article class="coc${min >= 25 ? " tarde" : min >= 15 ? " ojo" : ""} est-${p.estado}">
     <header><b>#${p.id}</b><span>${MODO_PED[p.modo] || ""}${p.mesa ? " " + p.mesa : ""}</span><span class="coc-min">⏱ ${falta > 0 ? "en " + (falta >= 120 ? Math.round(falta / 60) + " h" : falta + " min") : min < 1 ? "ahorita" : min + " min"}</span></header>
     ${p.nombre ? `<p class="coc-nom">${esc(p.nombre)}</p>` : ""}${p.programado ? `<p class="coc-prog">📅 Para ${esc(progTxtP(p.programado))}</p>` : ""}
-    <ul>${(p.items || []).map(x => `<li><b>${x.cant || 1} ×</b> ${esc(x.nombre)}${x.opciones ? `<small>${resalta(x.opciones)}</small>` : ""}</li>`).join("")}</ul>
+    <ul>${(p.items || []).map(x => `<li><b>${x.cant || 1} ×</b> ${esc(x.nombre)}${opcHTML(x.opciones)}</li>`).join("")}</ul>
     ${p.notas ? `<p class="coc-nota">📝 ${esc(p.notas)}</p>` : ""}
     <footer>${sig ? `<button type="button" class="btn coc-sig" data-coc-sig="${p.id}|${sig}">${emoEst(sig)} ${esc(nomEst(sig, p.modo))}</button>` : ""}
       <button type="button" class="btn sec chico" data-coc-imp="${p.id}" title="Imprimir comanda">🖨️</button><button type="button" class="btn sec chico" data-coc-ver="${p.id}">Abrir</button></footer></article>`;
+}
+// "Cómo vamos hoy" queda abajo de los pedidos y cerrado; arriba se ve un resumen de cómo está
+let cocTurnoAbierto = false;
+function resumenTurno(){
+  const tu = tienda.turno || {}, esp = Number(tu.espera) > 0 && vigT(tu.espera_hasta) ? Number(tu.espera) : 0, ag = agotadosHoy();
+  return [esp ? `espera ${esp} min` : "espera normal", vigT(tu.domicilio_hasta) ? "envíos en pausa" : "", ag.length ? `${ag.length} agotado${ag.length === 1 ? "" : "s"}` : ""].filter(Boolean).join(" · ");
 }
 async function vistaCocina(){
   const cuerpo = document.getElementById("cuerpo"); cuerpo.onchange = cuerpo.onclick = cuerpo.oninput = cuerpo.onsubmit = null; clearInterval(tPed); clearInterval(tCoc);
@@ -3681,8 +3746,9 @@ async function vistaCocina(){
   if (cuerpo.querySelector("#cocLista") && enTurno) { cuerpo.querySelector("#cocLista").outerHTML = lista; }
   else {
     cuerpo.innerHTML = `<div class="caja"><h2>🔥 Cocina <span class="ped-tools"><button type="button" class="btn sec chico" id="cocGrande">⛶ Pantalla completa</button><button type="button" class="btn sec chico" id="cocRecargar" title="Actualizar">🔄</button></span></h2>
-      <p class="mute" style="margin-top:0">Pedidos pendientes, el más viejo primero. Toca el botón grande para pasarlo al siguiente paso: tu cliente lo ve en su link al momento. Se actualiza solo.</p></div>
-      ${puedo("pedidos") ? `<div id="cajaTurno">${cajaTurnoHTML()}</div>` : ""}${lista}`;
+      <p class="mute" style="margin:0;font-size:14px">El más viejo primero. El botón grande lo pasa al siguiente paso. Se actualiza solo.</p></div>
+      ${lista}${puedo("pedidos") ? `<details class="caja turno-pleg"${cocTurnoAbierto ? " open" : ""}><summary><b>⏱️ Cómo vamos hoy</b> <span class="mute">${esc(resumenTurno())}</span></summary><div id="cajaTurno">${cajaTurnoHTML()}</div></details>` : ""}`;
+    const tp = cuerpo.querySelector(".turno-pleg"); if (tp) tp.ontoggle = () => { cocTurnoAbierto = tp.open; };
     const ct = document.getElementById("cajaTurno"); if (ct) activarTurno(ct);
     document.getElementById("cocRecargar").onclick = () => vistaCocina();
     document.getElementById("cocGrande").onclick = () => { const el = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen().catch(() => {}); document.body.classList.toggle("coc-grande"); };
@@ -3835,16 +3901,16 @@ async function abrirPedido(id){
     hoja.innerHTML = `<header class="ped-cab"><div><h2>Pedido #${p.id}</h2><p class="mute" style="margin:2px 0 0">${horaCorta(p.creado)} · ${MODO_PED[p.modo] || ""}${p.mesa ? " " + p.mesa : ""}</p></div><button type="button" class="btn sec chico" data-comanda title="Imprimir comanda para la cocina">🖨️ Comanda</button><button type="button" class="cerrar-x" data-x aria-label="Cerrar">×</button></header>
       <div class="pasos-ped">${pasos.map((k, n) => `<span class="${n <= i ? "hecho" : ""}${k === p.estado ? " ahora" : ""}">${emoEst(k)}<small>${esc(nomEst(k, p.modo))}</small></span>`).join("")}</div>
       ${p.estado === "cancelado" ? `<p class="ped-cancel">✖️ Este pedido está cancelado</p>` : ""}
-      <section class="ped-sec"><h3>Cliente</h3><p><b>${esc(p.nombre || "Sin nombre")}</b>${p.tel ? ` · <a href="tel:${esc(p.tel)}">${esc(p.tel)}</a> · <a href="${esc(waCliente(p.tel, "Hola " + (p.nombre || "").split(" ")[0] + ", te escribo de " + tienda.nombre + " sobre tu pedido #" + p.id + "."))}" target="_blank" rel="noopener">WhatsApp ↗</a>` : ""}</p>
+      <section class="ped-sec"><h3>Cliente ${"con_cuenta" in p ? `<span class="pill ${p.con_cuenta ? "cta-si" : "cta-no"}">${p.con_cuenta ? "👤 Con cuenta" : "👻 Sin cuenta"}</span>` : ""}${p.num_pedido ? `<span class="pill cta-n" title="Pedidos de este cliente en tu tienda (por cuenta o celular)">${p.num_pedido === 1 ? "⭐ Primer pedido" : `${p.num_pedido}º pedido`}${p.pedidos_cliente > p.num_pedido ? ` de ${p.pedidos_cliente}` : ""}</span>` : ""}${p.avisos_cliente ? `<span class="pill cta-si" title="El cliente recibe una notificación cada vez que cambias el estado">🔔 Recibe avisos</span>` : ""}</h3><p><b>${esc(p.nombre || "Sin nombre")}</b>${p.tel ? ` · <a href="tel:${esc(p.tel)}">${esc(p.tel)}</a> · <a href="${esc(waCliente(p.tel, "Hola " + (p.nombre || "").split(" ")[0] + ", te escribo de " + tienda.nombre + " sobre tu pedido #" + p.id + "."))}" target="_blank" rel="noopener">WhatsApp ↗</a>` : ""}</p>
         ${dir ? `<p>📍 ${esc(dir)}${mapa ? ` · <a href="${esc(mapa)}" target="_blank" rel="noopener">Abrir mapa ↗</a>` : ""}</p>` : ""}${p.programado ? `<p class="ped-prog">📅 <b>Programado para ${esc(progTxtP(p.programado))}</b></p>` : ""}${p.pago ? `<p>💳 ${esc(p.pago)}</p>` : ""}${p.notas ? `<p>📝 ${esc(p.notas)}</p>` : ""}${p.cupon ? `<p>🏷️ Cupón <b>${esc(p.cupon)}</b>${Number(p.descuento) ? ` · −$${Number(p.descuento).toLocaleString("es-MX")}` : ""}</p>` : ""}</section>
       ${p.pago_estado ? `<section class="ped-sec pago-sec est-pago-${p.pago_estado}"><h3>💳 Pago ${p.pago_metodo === "link" ? "con link" : "por transferencia"}</h3>
         <p class="pago-estado">${{ por_confirmar: "⏳ El cliente todavía no manda su comprobante.", en_revision: "👀 El cliente mandó su comprobante. Revísalo y confírmalo.", confirmado: "✅ Pago confirmado.", rechazado: "❌ Rechazaste el comprobante. Esperando uno nuevo." }[p.pago_estado]}</p>
         ${p.comprobante ? `<a class="comp-img" id="compLink" target="_blank" rel="noopener"><img id="compImg" alt="Comprobante de pago del pedido #${p.id}"></a>` : `<p class="mute" style="font-size:13px">También te lo puede mandar por WhatsApp. Si ya lo recibiste por ahí, confírmalo aquí.</p>`}
         ${p.pago_estado !== "confirmado" ? `<div class="est-btns"><button type="button" class="btn chico" data-pago="si">✅ Confirmar pago</button>${p.comprobante && p.pago_estado !== "rechazado" ? `<button type="button" class="btn sec chico" data-pago="no">❌ Rechazar</button>` : ""}</div>` : ""}</section>` : ""}
-      <section class="ped-sec"><h3>Productos</h3><ul class="ped-items">${(p.items || []).map(x => `<li><span><b>${x.cant || 1} ×</b> ${esc(x.nombre)}${x.opciones ? `<small>${esc(x.opciones)}</small>` : ""}</span><span>${x.precio != null ? $$p(x.precio * (x.cant || 1)) : ""}</span></li>`).join("")}</ul>
+      <section class="ped-sec"><h3>Productos</h3><ul class="ped-items">${(p.items || []).map(x => `<li><span><b>${x.cant || 1} ×</b> ${esc(x.nombre)}${opcHTML(x.opciones)}</span><span>${x.precio != null ? $$p(x.precio * (x.cant || 1)) : ""}</span></li>`).join("")}</ul>
         <p class="ped-total">${p.envio ? `<span>Envío ${$$p(p.envio)}</span>` : ""}${Number(p.propina) ? `<span>Propina ${$$p(p.propina)}</span>` : ""}<b>Total ${$$p(p.total)}</b></p>
         ${p.modo === "domicilio" && puedo("pedidos") ? `<button type="button" class="btn sec chico" data-repartidor>🛵 Mandar al repartidor</button> <small class="mute">Le llega la dirección, el mapa y cuánto cobrar, y marca "Entregado" desde su celular, sin cuenta.</small>` : ""}</section>
-      <section class="ped-sec"><h3>Cambiar estado y avisar</h3><div class="est-btns">${[...pasos, "cancelado"].map(k => `<button type="button" class="btn ${k === p.estado ? "" : "sec "}chico" data-est="${k}">${emoEst(k)} ${esc(nomEst(k, p.modo))}</button>`).join("")}
+      <section class="ped-sec"><h3>Cambiar estado y avisar</h3><div class="est-btns">${[...pasos, "cancelado"].map(k => `<button type="button" class="btn ${k === "cancelado" ? "est-cancel " : ""}${k === p.estado ? "" : "sec "}chico" data-est="${k}">${emoEst(k)} ${esc(nomEst(k, p.modo))}</button>`).join("")}
         ${p.estado === "entregado" && fOn("opiniones") && !p.encuesta ? `<button type="button" class="btn sec chico" data-est="opinion">⭐ Pedir opinión</button>` : ""}</div>
         <div class="est-aviso" id="estAviso" hidden></div>
         ${p.encuesta ? `<p class="mute">Calificó su pedido: ${"⭐".repeat(p.encuesta.estrellas)}${p.encuesta.comentario ? ` · "${esc(p.encuesta.comentario)}"` : ""}</p>` : ""}
@@ -3893,9 +3959,11 @@ async function abrirPedido(id){
     caja.hidden = false;
     caja.innerHTML = `<label><span>${est === "opinion" ? "Mensaje para pedir su opinión" : "Cambiar a <b>" + esc(nomEst(est, p.modo)) + "</b> y avisarle:"}</span><textarea id="estTxt" rows="3" maxlength="1000">${esc(txt)}</textarea></label>
       <div class="est-acc">${wa ? `<button type="button" class="btn" data-avisar="wa">📲 Guardar y mandar por WhatsApp</button>` : ""}<button type="button" class="btn ${wa ? "sec" : ""}" data-avisar="chat">${est === "opinion" ? "Mandar al chat" : "Guardar y avisar en su link"}</button><button type="button" class="btn texto" data-avisar="no">Cancelar</button></div>`;
+    caja.classList.toggle("aviso-cancel", est === "cancelado");
     caja.scrollIntoView({ block: "nearest", behavior: "smooth" });
     caja.querySelectorAll("[data-avisar]").forEach(b => b.onclick = async () => {
       if (b.dataset.avisar === "no") { caja.hidden = true; return; }
+      if (est === "cancelado" && !confirm(`¿Seguro que quieres CANCELAR el pedido #${p.id}?\n\nEl cliente verá que su pedido fue cancelado.`)) return;
       const v = caja.querySelector("#estTxt").value.trim();
       if (b.dataset.avisar === "wa") window.open(waCliente(p.tel, v), "_blank", "noopener");
       b.disabled = true;
