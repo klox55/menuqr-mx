@@ -232,21 +232,36 @@ section.cat h2{font-size:calc(28px*var(--esc-tit,1));margin-bottom:12px;color:va
 .listo-btn{display:block;margin:6px 0 4px auto;border:0;background:none;color:var(--top);font-weight:700;padding:8px 4px;min-height:40px}
 .prod-pie{position:sticky;bottom:calc(-1*max(18px,env(safe-area-inset-bottom)));margin:12px calc(-1*max(4vw,16px)) calc(-1*max(18px,env(safe-area-inset-bottom)));padding:12px max(4vw,16px) max(14px,env(safe-area-inset-bottom));background:var(--papel);border-top:1px solid var(--line);display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
 /* Ayuda para el primer pedido */
-.pg{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:27;width:min(560px,calc(100% - 24px));background:var(--papel);color:var(--ink);border:2px solid var(--top);border-radius:18px;box-shadow:0 14px 36px rgba(0,0,0,.22);padding:12px 40px 12px 12px;display:flex;gap:12px;align-items:flex-start;animation:pgSube .35s ease both}
+/* La mascota guía: flota junto a lo que hay que tocar y habla con un globito (no es un cuadro fijo) */
+.pg-guia{position:fixed;z-index:28;width:58px;height:58px;left:0;top:0;pointer-events:none;transition:transform .7s cubic-bezier(.34,1.35,.5,1),opacity .25s;will-change:transform}
+.pg-guia[hidden]{display:block!important;opacity:0}
+.pg-guia .pg-cuerpo{width:100%;height:100%;display:grid;place-items:center;filter:drop-shadow(0 6px 10px rgba(0,0,0,.22));animation:pgFlota 2.6s ease-in-out infinite}
+.pg-guia .pg-cuerpo svg,.pg-guia .pg-cuerpo img{width:100%;height:100%;object-fit:contain}
+.pg-guia .pg-cuerpo.pg-emoji{font-size:40px;background:var(--papel);border-radius:50%;border:2px solid var(--top)}
+.pg-guia.habla .pg-cuerpo{animation:pgHabla .5s ease 2,pgFlota 2.6s ease-in-out 1s infinite}
+@keyframes pgFlota{50%{transform:translateY(-6px)}}
+@keyframes pgHabla{30%{transform:scale(1.12,.9)}60%{transform:scale(.94,1.08)}}
+.pg{position:fixed;left:0;top:0;z-index:28;width:min(290px,calc(100vw - 24px));background:#fff;color:#2b2118;border-radius:18px;box-shadow:0 12px 30px rgba(0,0,0,.22);padding:11px 36px 12px 14px;transition:transform .7s cubic-bezier(.34,1.35,.5,1),opacity .25s;will-change:transform;animation:pgGlobo .4s cubic-bezier(.3,1.5,.5,1) both}
 .pg.oferta{padding-right:14px}
-body.con-pedido .pg{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 74px)}
-.pg p{margin:2px 0 0;font-size:14.5px;line-height:1.4}.pg b{font-size:16px}.pg small,.pg-hoja small{color:var(--top);font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.pg::after{content:"";position:absolute;left:var(--cola,40px);border:9px solid transparent;transform:translateX(-50%)}
+.pg.arriba::after{top:100%;border-top-color:#fff}
+.pg.abajo::after{bottom:100%;border-bottom-color:#fff}
+.pg p{margin:2px 0 0;font-size:14.5px;line-height:1.4}.pg b{font-size:15.5px}.pg small,.pg-hoja small{color:var(--top);font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
 .pg-cara{flex:none;width:48px;height:48px;display:grid;place-items:center}.pg-cara svg,.pg-cara img{width:48px;height:48px;object-fit:contain}.pg-emoji{font-size:32px}
-.pg-bot{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.pg-bot .btn{min-height:44px;padding:8px 16px;flex:1}
-.pg-x{position:absolute;top:6px;right:6px;width:32px;height:32px;border-radius:50%;border:0;background:var(--soft);font-size:18px;line-height:1;cursor:pointer;color:var(--mute)}
-.pg-hoja{position:relative;display:flex;gap:12px;align-items:flex-start;background:color-mix(in srgb,var(--top) 7%,#fff);border:2px solid var(--top);border-radius:16px;padding:12px 40px 12px 12px;margin:14px 0 4px}
+.pg-bot{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.pg-bot .btn{min-height:40px;padding:6px 14px;flex:1;font-size:15px;border-radius:99px}
+.pg-x{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:50%;border:0;background:none;font-size:18px;line-height:1;cursor:pointer;color:#8a7b6c}
+@keyframes pgGlobo{from{opacity:0;scale:.6}to{opacity:1;scale:1}}
+body.pg-on .msc,body.pg-guia-on .msc{opacity:0!important;pointer-events:none!important}
+.pg-hoja{position:relative;display:flex;gap:10px;align-items:flex-end;margin:14px 0 4px}
+.pg-hoja>div{position:relative;flex:1;background:color-mix(in srgb,var(--top) 8%,#fff);border-radius:18px 18px 18px 4px;padding:11px 36px 12px 14px;box-shadow:0 4px 14px rgba(0,0,0,.08);animation:pgGlobo .4s cubic-bezier(.3,1.5,.5,1) both}
+.pg-hoja .pg-x{top:4px;right:4px}
+.pg-hoja .pg-cara{animation:pgFlota 2.6s ease-in-out infinite}
 .pg-hoja p{margin:2px 0 0;font-size:14.5px;line-height:1.4}.pg-hoja .pg-luego{color:var(--mute);font-size:13.5px;margin-top:6px}
 body.pg-on .envio-tip,body.pg-on .msc-globo{display:none!important}
 .pg-pulso{animation:pgPulso 1.5s ease-in-out infinite!important;position:relative;z-index:2}
 @keyframes pgPulso{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--mango) 70%,transparent)}50%{box-shadow:0 0 0 9px color-mix(in srgb,var(--mango) 0%,transparent),0 0 0 4px var(--mango)}}
 #flota.pg-pulso{position:fixed;z-index:8}
-@keyframes pgSube{from{opacity:0;transform:translateX(-50%) translateY(20px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
-@media(prefers-reduced-motion:reduce){.pg{animation:none}.pg-pulso{animation:none!important;outline:3px solid var(--mango);outline-offset:3px}}
+@media(prefers-reduced-motion:reduce){.pg,.pg-guia,.pg-hoja>div{animation:none;transition:none}.pg-guia .pg-cuerpo,.pg-hoja .pg-cara{animation:none!important}.pg-pulso{animation:none!important;outline:3px solid var(--mango);outline-offset:3px}}
 /* Paquete paso a paso */
 .wiz{margin:4px 0 6px}
 .wiz-barra{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
@@ -2799,7 +2814,7 @@ const PG = (() => {
       como: "❓ How do I order?" }
   };
   const K = "menuqr-primera-ok", Lx = () => L[lang] || L.es;
-  let paso = 0, el = null, enHoja = null, pulso = null;
+  let paso = 0, el = null, enHoja = null, pulso = null, guia = null;
   const cara = () => MASCOTA_ON ? `<span class="pg-cara">${MASCOTA.svgMascota(TI.mascota || {})}</span>` : `<span class="pg-cara pg-emoji">👋</span>`;
   // Ya pidió antes si: tiene cuenta, datos guardados, algún pedido en este teléfono (de cualquier tienda) o ya terminó la guía
   const yaPidio = () => !!CTA || !!datos.nombre || !!datos.tel || store.get(K, false) || !!(window.MisPedidos && MisPedidos.locales().length) || !!pedidoVivo();
@@ -2807,7 +2822,11 @@ const PG = (() => {
   function caja(){
     if (el) return el;
     el = document.createElement("div"); el.className = "pg"; el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite"); el.hidden = true;
-    document.body.appendChild(el);
+    guia = document.createElement("div"); guia.className = "pg-guia"; guia.hidden = true; guia.setAttribute("aria-hidden", "true");
+    guia.innerHTML = MASCOTA_ON ? `<div class="pg-cuerpo">${MASCOTA.svgMascota(TI.mascota || {})}</div>` : `<div class="pg-cuerpo pg-emoji">👋</div>`;
+    document.body.appendChild(guia); document.body.appendChild(el);
+    let rf = 0; const re = () => { cancelAnimationFrame(rf); rf = requestAnimationFrame(colocar); };
+    addEventListener("scroll", re, { passive: true, capture: true }); addEventListener("resize", re);
     enHoja = document.createElement("div"); enHoja.className = "pg-hoja"; enHoja.hidden = true;
     $("hoja").insertBefore(enHoja, $("cuentaBar"));
     el.addEventListener("click", e => { const b = e.target.closest("[data-pg]"); if (!b) return;
@@ -2827,41 +2846,68 @@ const PG = (() => {
     if (paso === 3) {
       el.hidden = true;
       const directo = DIRECTO, boton = ($("waTxt").textContent || T0.wa).trim();
-      enHoja.innerHTML = `${cara()}<div><small>${t.paso(3, 3)}</small><p>${t.p3(esc(boton))}</p><p class="pg-luego">${directo ? t.p3dir : t.p3wa}</p></div><button type="button" class="pg-x" data-pg="x" aria-label="${t.salir}">×</button>`;
-      enHoja.hidden = false; marcar("#wa"); return;
+      enHoja.innerHTML = `${cara()}<div><small>${t.paso(3, 3)}</small><p>${t.p3(esc(boton))}</p><p class="pg-luego">${directo ? t.p3dir : t.p3wa}</p><button type="button" class="pg-x" data-pg="x" aria-label="${t.salir}">×</button></div>`;
+      enHoja.hidden = false; marcar("#wa"); colocar(); return;
     }
     enHoja.hidden = true;
     if (paso === 0) {
       el.className = "pg oferta";
-      el.innerHTML = `${cara()}<div><b>${t.hola}</b><p>${t.holaTxt}</p><div class="pg-bot"><button type="button" class="btn pri" data-pg="si">${t.si}</button><button type="button" class="btn sec" data-pg="no">${t.no}</button></div></div>`;
+      el.innerHTML = `<div><b>${t.hola}</b><p>${t.holaTxt}</p><div class="pg-bot"><button type="button" class="btn pri" data-pg="si">${t.si}</button><button type="button" class="btn sec" data-pg="no">${t.no}</button></div></div>`;
     } else {
       el.className = "pg";
-      el.innerHTML = `${cara()}<div><small>${t.paso(paso, 3)}</small><p>${paso === 1 ? (document.body.matches(".estilo-grupos,.estilo-historias") ? t.p1g : t.p1)(esc(T0.agregar)) : t.p2(esc(T0.ver))}</p></div><button type="button" class="pg-x" data-pg="x" aria-label="${t.salir}">×</button>`;
+      el.innerHTML = `<div><small>${t.paso(paso, 3)}</small><p>${paso === 1 ? (document.body.matches(".estilo-grupos,.estilo-historias") ? t.p1g : t.p1)(esc(T0.agregar)) : t.p2(esc(T0.ver))}</p></div><button type="button" class="pg-x" data-pg="x" aria-label="${t.salir}">×</button>`;
       marcar(paso === 1 ? primerAgregar() : "#flota");
       if (paso === 1 && pulso) { const r = pulso.getBoundingClientRect(); if (r.bottom > innerHeight - 190 || r.top < 70) pulso.scrollIntoView({ block: "center", behavior: "smooth" }); }
     }
-    el.hidden = false;
+    el.hidden = false; colocar(true);
+  }
+  // La mascota vuela junto a lo que hay que tocar; el globito sale de ella sin tapar ese botón
+  function colocar(hablar){
+    if (!guia) return;
+    const ver = !!el && !el.hidden;
+    document.body.classList.toggle("pg-guia-on", ver);
+    if (!ver) { guia.hidden = true; return; }
+    const W = innerWidth, H = innerHeight, g = 58, m = 12, nuevo = guia.hidden;
+    const r = pulso && document.body.contains(pulso) ? pulso.getBoundingClientRect() : null;
+    let gx = W - g - 14, gy = H - g - 14 - (document.body.classList.contains("con-pedido") ? 74 : 0);
+    if (r && r.width && r.bottom > 60 && r.top < H) {
+      if (pulso.id === "flota") { gx = Math.min(W - g - m, r.right - g - 6); gy = r.top - g - 4; }
+      else { gx = r.left + r.width / 2 > W / 2 ? r.left - g - 6 : r.right + 6; gy = r.top + r.height / 2 - g / 2; }
+    }
+    gx = Math.max(m, Math.min(W - g - m, gx)); gy = Math.max(64, Math.min(H - g - 8, gy));
+    if (nuevo) { guia.style.transition = el.style.transition = "none"; }
+    guia.hidden = false; guia.style.transform = `translate(${gx}px,${gy}px)`;
+    const bw = el.offsetWidth, bh = el.offsetHeight, bx = Math.max(m, Math.min(W - bw - m, gx + g / 2 - bw * .7));
+    const choca = by => r && pulso.id !== "flota" && by < r.bottom && by + bh > r.top && bx < r.right && bx + bw > r.left;
+    let arriba = gy - bh - 12 >= 60, by = arriba ? gy - bh - 12 : gy + g + 12;
+    if (choca(by) || (!arriba && by + bh > H - 8)) { arriba = !arriba; by = arriba ? gy - bh - 12 : gy + g + 12; }
+    by = Math.max(60, Math.min(H - bh - 8, by));
+    el.classList.toggle("arriba", arriba); el.classList.toggle("abajo", !arriba);
+    el.style.setProperty("--cola", Math.max(22, Math.min(bw - 22, gx + g / 2 - bx)) + "px");
+    el.style.transform = `translate(${bx}px,${by}px)`;
+    if (nuevo) requestAnimationFrame(() => requestAnimationFrame(() => { guia.style.transition = el.style.transition = ""; }));
+    if (hablar) { guia.classList.remove("habla"); void guia.offsetWidth; guia.classList.add("habla"); }
   }
   function estado(){
-    if (!paso && el && !el.hidden && el.classList.contains("oferta") && yaPidio()) { el.hidden = true; return; }
+    if (!paso && el && !el.hidden && el.classList.contains("oferta") && yaPidio()) { el.hidden = true; colocar(); return; }
     if (!paso) return;
     const hojaAbierta = $("hoja").classList.contains("ver"), n = cuentas().n;
     const nuevoPaso = hojaAbierta && n ? 3 : n ? 2 : 1;
     // Mientras eligen opciones (o ven una foto) la ayuda se hace a un lado
     const tapado = $("prod").classList.contains("ver") || $("ficha").classList.contains("ver") || $("lupa").classList.contains("ver") || !!document.querySelector(".ubi-velo.ver,.cerrado-modal.ver,.ok-fondo,.msc-velo");
     if (nuevoPaso !== paso) { paso = nuevoPaso; pintar(); }
-    if (el && paso !== 3) el.hidden = tapado;
+    if (el && paso !== 3 && el.hidden !== tapado) { el.hidden = tapado; colocar(); }
   }
   function iniciar(){ paso = 1; estado(); pintar(); if (cuentas().n) estado(); }
-  function cerrar(){ paso = 0; marcar(null); if (el) el.hidden = true; if (enHoja) enHoja.hidden = true; document.body.classList.remove("pg-on"); }
+  function cerrar(){ paso = 0; marcar(null); if (el) el.hidden = true; if (enHoja) enHoja.hidden = true; document.body.classList.remove("pg-on"); colocar(); }
   function fin(e){
     if (!store.get(K, false)) store.set(K, true);
     if (!paso) return;
     ev("mascota", null, (e && e.detail) || null, { k: "guia", a: "venta" });
     const t = Lx(); cerrar(); caja();
     if (document.querySelector(".ok-fondo")) return;   // la confirmación del pedido ya lo dice
-    el.className = "pg"; el.innerHTML = `${cara()}<div><p><b>${t.fin}</b></p></div>`; el.hidden = false;
-    setTimeout(() => { if (!paso && el) el.hidden = true; }, 6000);
+    el.className = "pg"; el.innerHTML = `<div><p><b>${t.fin}</b></p></div>`; el.hidden = false; colocar(true);
+    setTimeout(() => { if (!paso && el) { el.hidden = true; colocar(); } }, 6000);
   }
   function ofrecer(){
     if (!nuevo()) return;
