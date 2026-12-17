@@ -6,6 +6,7 @@
 --  * Siguen contando la pausa, las fechas, la compra mínima y "solo a domicilio".
 --  * Los usos del equipo quedan marcados como "personal" y no le quitan usos a los clientes.
 --  * El cupón sorpresa de la mascota tampoco se gasta cuando lo usa el equipo.
+--  * El equipo ve una lista desplegable con los cupones activos de la tienda para aplicarlos sin escribir el código.
 --  * Los clientes siguen con sus límites de siempre.
 
 -- ---------- 1) ¿Quien está usando el menú es del equipo de esta tienda? ----------
@@ -80,12 +81,29 @@ begin
   return public.mascota_premio_usar_base(p_slug, p_dispositivo, p_token, p_codigo, p_pedido);
 end $$;
 
--- ---------- 4) Permisos ----------
+-- ---------- 4) Lista de los cupones de la tienda para el equipo ----------
+-- Para elegirlos de una lista desplegable sin tener que saberse el código. Solo los que se pueden usar hoy.
+create or replace function public.cupon_lista_equipo(p_slug text) returns json
+language plpgsql stable security definer set search_path = public as $$
+declare t public.tiendas;
+begin
+  select * into t from public.tiendas where slug = p_slug;
+  if t.id is null or not public.cupon_sin_limite(t.id) then return '[]'::json; end if;
+  return coalesce((select json_agg(json_build_object('codigo', c.codigo, 'tipo', c.tipo, 'valor', c.valor, 'minimo', c.minimo,
+      'descripcion', c.descripcion, 'hasta', c.hasta) order by c.codigo)
+    from public.codigos_descuento c
+   where c.tienda_id = t.id and c.activo
+     and (c.desde is null or c.desde <= public.hoy_mx()) and (c.hasta is null or c.hasta >= public.hoy_mx())), '[]'::json);
+end $$;
+
+-- ---------- 5) Permisos ----------
 revoke execute on function public.cupon_sin_limite(uuid) from public, anon, authenticated;
 revoke execute on function public.codigo_uso_personal() from public, anon, authenticated;
 revoke execute on function public.codigo_motivo(public.codigos_descuento, uuid, text) from public, anon, authenticated;
 revoke execute on function public.cupon_soy_equipo(text) from public, anon;
 grant execute on function public.cupon_soy_equipo(text) to authenticated;
+revoke execute on function public.cupon_lista_equipo(text) from public, anon;
+grant execute on function public.cupon_lista_equipo(text) to authenticated;
 revoke execute on function public.mascota_premio(text, text, text, boolean) from public;
 grant execute on function public.mascota_premio(text, text, text, boolean) to anon, authenticated;
 revoke execute on function public.mascota_premio_usar(text, text, text, text, text) from public;
