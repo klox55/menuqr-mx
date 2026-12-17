@@ -5,6 +5,60 @@ Para una entrega nueva: sube `VERSION` en `api.js`, actualiza `NOVEDADES` y agre
 
 Formato: **mayor.menor.parche** — mayor = cambio grande de la plataforma, menor = funciones nuevas, parche = correcciones.
 
+## 1.9.0 — diciembre 2026
+Pensado para puestos de hotdogs, hamburguesas y comida rápida de noche, pero sirve a cualquier tienda.
+- Ayuda del primer pedido con la mascota: ya no es un cuadro abajo. La mascota vuela junto al botón que hay que tocar (Agregar, Ver mi pedido) y explica con un globito; en el pedido habla desde dentro de la hoja. Sin mascota, sale una manita 👋 que hace lo mismo.
+- Nuevo estilo de menú **Historias** (Diseño → Estilo): una página por grupo que se desliza a la derecha, con barritas de avance arriba. Portada "Nuestro menú" con el producto estrella; en cada grupo título grande y solo nombres con precios chiquitos (si el producto tiene Caliente/Frío sale "c.50 f.53" con su leyenda). La foto del grupo se acomoda sola: abajo de la lista, arriba o de fondo. Al tocar un nombre baja su detalle con foto, qué lleva, cómo se prepara y el botón para pedir. Producto estrella = etiqueta "estrella" (o "favorito").
+- Nuevo estilo de menú **Historias hacia abajo** (Diseño → Estilo): las mismas páginas de Historias, pero una debajo de otra; se baja con el dedo y cada grupo trae su foto de fondo o arriba. El botón del grupo se marca solo al bajar.
+- Historias en celular: cambiar de página es más fácil. Un deslizón corto de lado pasa a la siguiente o a la anterior, aunque empiece sobre la lista, y ya no pelea con bajar la página.
+- "Menú también en inglés" apagado (tiendas.preferencias.solo_es): el menú sale solo en español y se esconde el botón ES/EN.
+- Nuevo estilo de menú **Por grupos** (Diseño → Estilo): títulos grandes por grupo, solo nombres con su precio y una foto por grupo. Al tocar un nombre se abre su ficha con foto, descripción, "¿Qué lleva?", "¿Cómo se prepara?" (nuevo campo opcional en Más detalles, un paso por renglón) y lo que se puede elegir. La foto del grupo es opcional (si no hay, usa la del primer producto con foto). Necesita la migración 31 para "Cómo se prepara" y la foto del grupo; sin ella el estilo funciona igual.
+- Cupón en Tomar pedido: al capturar un pedido en el panel se puede elegir un cupón activo de la tienda (o escribir el código). Se ve Subtotal, Cupón −$ y Total; la base revisa fechas, compra mínima y límite, y guarda el descuento en el pedido. Requiere la migración 33.
+- Historias y Por grupos más ordenados: precios legibles con su $ en Historias, en computadora las páginas se ven como tarjetas centradas (la de al lado atenuada), y en Por grupos un grupo sin foto usa todo el ancho en dos columnas. La vista previa del celular en Diseño ya no deja una franja blanca.
+- Panel reacomodado, pedidos primero: al entrar siempre se abre la lista de Pedidos. El menú del panel ahora tiene 3 grupos: **Pedidos** (Pedidos, Tomar pedido, Cocina, Caja · regalos), **Ventas** (Corte de ventas, Buscar pedidos, Clientes, Opiniones, Estadísticas) y **Configuración** (todo lo que se ajusta de vez en cuando, con una página "Ver todo" en tarjetas). La lista de pedidos queda hasta arriba y el aviso de notificaciones pasa abajo.
+- Paquetes claros en el pedido, Cocina y la comanda: cada pieza (Latte Frío 1, Latte Frío 2…) va en su propio bloque con número y color, con su sabor y leche debajo. En la comanda impresa va con ▸ y una raya a la izquierda.
+- Botón "Cancelado" en rojo dentro del pedido; antes de guardar pregunta "¿Seguro que quieres CANCELAR el pedido?".
+- En el pedido: etiqueta "Con cuenta" o "Sin cuenta", "Primer pedido" o "3º pedido" (por cuenta o por celular) y "Recibe avisos" si el cliente prendió notificaciones.
+- Avisos al cliente: en su link de seguimiento se le invita a "Activar avisos" y le llega una notificación cada vez que cambias el estado de su pedido, aunque cierre la página (en iPhone, si agrega la página a inicio).
+- La primera vez que un cliente abre su seguimiento, la mascota de la tienda lo guía con globitos: los pasos, activar avisos, el pago y el chat. Se puede saltar.
+- Cocina: los pedidos van primero; "Cómo vamos hoy" queda abajo, cerrado, con un resumen.
+- Requiere la migración 32 en Supabase y volver a publicar la función avisar-pedido.
+- Chat del pedido: la liga de seguimiento (y cualquier liga) se puede tocar.
+- El botón "Cancelado" queda alineado con los demás estados.
+- Tomar pedido: los paquetes con sabores piden los de cada pieza (Latte 1, Latte 2…), con colores en la comanda; el botón "Agregar" es grande, va fijo abajo y muestra el precio.
+- Tomar pedido pide celular (opcional) en cualquier tipo de pedido.
+- Visitas por número de celular: al entregar un pedido con celular se suma la visita aunque el cliente no tenga cuenta (también los de Tomar pedido). Si después se registra con ese número, se queda con sus visitas y recibe su regalo de bienvenida.
+- Caja → Regalos: buscar clientes por nombre (si hay varios, sale la lista para elegir).
+- Opciones: ordenar las preguntas de cada producto (Sabor, luego Leche, luego Extras) y las opciones dentro de cada grupo, con flechas.
+- Cocina: el botón grande siempre le avisa al cliente. En Pedidos y avisos se elige cómo: mensaje en su link, por WhatsApp o solo el aviso automático.
+- Registro: "Mismo horario todos los días" u "Horario distinto por día".
+- Casilla "Mostrar el menú también en inglés" en el registro y en Mi tienda. Apagada: todo en español, sin botón ES/EN y sin campos en inglés.
+- Requiere la migración 34 en Supabase (visitas por celular y búsqueda por nombre).
+- Cada tienda tiene su propio número de pedido (#1, #2, #3…). Los pedidos de antes se numeraron por fecha. Se ve en el panel, Cocina, la comanda, el seguimiento del cliente, el repartidor, la pantalla de pedidos listos, Mis pedidos, los mensajes y las notificaciones. Buscar "#12" encuentra el pedido 12 de tu tienda. Los links de seguimiento no cambian.
+- Requiere la migración 35 en Supabase y volver a publicar la función avisar-pedido.
+- Mi tienda más corta: cada sección (Datos del negocio, Formas de pago, Ubicación…) se abre tocando su título, una a la vez.
+- Opciones más cortas: cada grupo (Sabor, Tipo de leche…) es una tarjeta que se abre y cierra con su resumen; solo uno abierto a la vez; cada opción en un renglón (nombre, precio, Hay y ⋯ para lo demás); los productos se eligen con "Elegir productos", con buscador, por categoría y "Marcar todos"; buscador de grupos cuando hay más de 4.
+- Tomar pedido en el panel (Pedidos → ➕ Tomar pedido): el mesero o la caja arma el pedido de quien no usa celular o no tiene internet (para llevar, mesa o domicilio, con opciones y "Sin…"). Entra ya aceptado a Cocina, comanda y corte de ventas, sin mandar aviso push.
+- Vista de Cocina (Pedidos → 🔥 Cocina): pendientes con letra grande, el más viejo primero, minutos de espera en color, "Sin cebolla" en rojo y un botón grande para pasar al siguiente paso. Pantalla completa y se actualiza sola.
+- Comanda para imprimir (58 mm o impresora normal) desde Cocina, desde cada pedido y al tomar un pedido.
+- ¿Qué lleva? En Menú y precios → Más detalles se escribe qué lleva cada producto: lo que se puede quitar y lo que lleva siempre. El cliente toca "Sin cebolla" y sale en el pedido. El menú muestra "Lleva: …" si el producto no tiene descripción.
+- Ingrediente agotado (Cocina → Cómo vamos hoy): "se acabó el tocino" esconde los productos que lo llevan siempre, los extras con ese nombre y avisa "Hoy va sin tocino" en los demás. Al día siguiente regresa solo.
+- "Hoy vamos lentos": tiempo de espera que ve el cliente antes de pedir (se quita solo en 3 horas) y pausa de envíos a domicilio por 30 min, 1 o 2 horas sin cerrar el menú.
+- "Tu orden está lista": en su link de seguimiento el cliente toca "Avísame cuando esté listo" y le suena, vibra y le sale un aviso cuando el pedido pasa a Listo o En camino (con la página abierta, aunque esté en otra pestaña).
+- Pantalla de "Pedidos listos" para una tablet o tele del local (`/listos?t=tu-tienda`): número y primer nombre de quien pasa a recoger o está en mesa. Se prende en Pedidos → Configuración.
+- Horario distinto por día en Mi tienda (ej. viernes y sábado hasta las 2 am). El horario que pasa de medianoche ya funcionaba y ahora también por día.
+- Elegir el giro al crear la tienda (hotdogs y hamburguesas, tacos, pizza, cafetería, postres u otro): pone colores, mascota, horario, formas de entrega, las opciones más usadas primero y un menú de ejemplo con lo que lleva cada producto.
+- Únete por giro: `/unete/hotdogs`, `/unete/tacos`, `/unete/pizza` y `/unete/cafe` cambian textos, ejemplo del celular y ventajas; el registro llega con el giro ya elegido y las visitas se cuentan como `giro-hotdogs` en el súper panel.
+- Primeros pasos del panel: a las tiendas de hotdogs, tacos o pizza les sugiere escribir qué lleva cada producto.
+- Pedidos programados: el cliente marca "Es para otro día u otra hora" y elige fecha y hora (hasta 14 días). En el panel sale "📅 Para vie 18 de dic, 6:30 p.m." en el pedido, la comanda y Cocina; los que son para más de una hora quedan en "Programados para más tarde" y suben solos. Al tomar un pedido en el panel también se puede programar.
+- Propina opcional (Mi tienda → Formas de pago): el cliente elige 10 %, 15 %, 20 % o sin propina. Se suma al total y se ve aparte en el pedido, la comanda, el mensaje de WhatsApp y el seguimiento.
+- Link para el repartidor: en un pedido a domicilio, "🛵 Mandar al repartidor" abre WhatsApp con la dirección, cuánto cobrar y un link. En ese link el repartidor ve el mapa, llama al cliente y marca "Ya voy en camino" y "Entregado" sin cuenta; el cliente lo ve en su seguimiento.
+- Menú más ligero: la mascota y los datos curiosos solo se descargan si la tienda los tiene prendidos.
+- Periodo gratis por pedidos (súper panel → Cobranza): "todo incluido hasta 50 pedidos o 90 días, lo que pase primero" para las tiendas nuevas. Está APAGADO hasta que el súper admin lo prenda, y los 50 y 90 se pueden cambiar. Las tiendas que ya existían siguen con su fecha. En el panel, cerca del límite sale "Llevas 42 de tus 50 pedidos gratis · ~$X en ventas" (se puede ocultar por el día) y una barra de avance en Tu plan. Solo se nota con la campaña de venta prendida.
+- ¿En qué paso del registro se van? (súper panel → Visitas a Únete): cuántas personas llegan a cada paso, desde abrir "Crear mi tienda" hasta "¡Tu menú ya está en línea!", y en qué paso se pierden más.
+- Direcciones reservadas: `pedido`, `listos`, `nosotros` y `entrega` ya no se pueden usar como dirección de una tienda.
+- Requiere las migraciones 27, 28 y 29 en Supabase (después de publicar), en ese orden.
+
 ## 1.8.0 — diciembre 2026
 - Paquetes personalizables paso a paso: una pieza por pantalla con barra de avance, botones Atrás/Siguiente y resumen "Revisa tu paquete" con "Cambiar" en cada pieza.
 - Si el paquete trae piezas repetidas (ej. 2 lattes) se pregunta "¿Todos iguales o cada uno diferente?". Con "Todos iguales" se elige una sola vez.

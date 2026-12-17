@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="/img/icono.svg" type="image/svg+xml">
+<link rel="icon" href="/img/favicon-32.png" sizes="32x32" type="image/png">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Entrega</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--top:#1f5a57;--bg:#f7f1e6;--papel:#fffaf2;--ink:#2b2118;--mute:#7a6a5c;--line:#eadfcd;--soft:#f1e8d9}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 var(--f-txt,Figtree),system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:40px}
+.wrap{max-width:520px;margin:0 auto;padding:0 14px}
+header{padding:18px 0 4px;text-align:center}
+header h1{margin:0;font-size:22px}
+header p{margin:2px 0 0;color:var(--mute)}
+.caja{background:var(--papel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.caja h2{margin:0 0 8px;font-size:18px}
+.dir{font-size:19px;font-weight:700}
+.mute{color:var(--mute);font-size:15px}
+.btns{display:grid;gap:10px;margin-top:12px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:99px;padding:14px 18px;min-height:52px;font:inherit;font-weight:800;text-decoration:none;cursor:pointer;background:var(--top);color:#fff}
+.btn.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.ok{background:#157347}
+.btn:disabled{opacity:.5}
+.cobrar{font-size:28px;font-weight:800;margin:4px 0 0}
+ul{margin:0;padding-left:20px}
+li small{display:block;color:var(--mute)}
+.estado{text-align:center;font-weight:700;font-size:18px}
+.prog{background:#eef6ff;color:#1d4e89;border-radius:12px;padding:8px 12px;font-weight:700;margin:0 0 8px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><p class="mute" style="text-align:center;margin-top:40px">Cargando entrega…</p></div>
+<script src="config.js"></script><script src="api.js"></script>
+<script>
+(async () => {
+const $ = id => document.getElementById(id), esc = API.esc, app = $("app"), q = new URLSearchParams(location.search);
+const C = (q.get("c") || "").trim(), K = (q.get("k") || "").trim();
+const dinero = n => n == null ? "" : "$" + Number(n).toLocaleString("es-MX", { minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: 2 });
+const nada = (t, d) => { app.innerHTML = `<div class="caja" style="margin-top:40px;text-align:center"><h2>${t}</h2><p class="mute">${d}</p></div>`; };
+if (!/^[A-Za-z0-9]{16,32}$/.test(C) || !K || !API.listo) return nada("Link incompleto", "Pídele a la tienda que te lo mande de nuevo.");
+let P = null;
+async function cargar(){ try { P = await API.rpc("entrega_ver", { p_codigo: C, p_clave: K }); } catch (e) { P = { error: e.message }; } }
+function pintar(){
+  if (!P) return nada("Este link ya no sirve", "Pídele a la tienda que te lo mande de nuevo.");
+  if (P.error) return nada("Sin conexión", "Revisa tu internet y vuelve a abrir el link.");
+  const t = P.tienda || {}; API.tema({ tema: t.tema || {} }); document.title = "Entrega #" + (P.numero ?? P.id) + " · " + t.nombre;
+  const mapa = P.lat && P.lng ? `https://www.google.com/maps/dir/?api=1&destination=${P.lat},${P.lng}` : P.direccion ? "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(P.direccion) : "";
+  const tel = String(P.tel || "").replace(/\D/g, ""), wa = tel ? "https://wa.me/" + (tel.length === 10 ? "52" + tel : tel) + "?text=" + encodeURIComponent(`Hola ${(P.nombre || "").split(" ")[0]}, soy el repartidor de ${t.nombre}. Voy en camino con tu pedido #${P.id} 🛵`) : "";
+  const pagado = P.pago_estado === "confirmado" || (P.pago && !/efectivo/i.test(P.pago) && !/tarjeta/i.test(P.pago));
+  const fin = P.estado === "entregado" || P.estado === "cancelado";
+  app.innerHTML = `<header><h1>🛵 Entrega #${P.numero ?? P.id}</h1><p>${esc(t.nombre)}</p></header>
+    ${fin ? `<div class="caja estado">${P.estado === "entregado" ? "✅ Entregado. ¡Gracias!" : "✖️ Este pedido se canceló"}</div>` : ""}
+    <section class="caja">${P.programado ? `<p class="prog">📅 Para ${new Date(P.programado).toLocaleString("es-MX", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</p>` : ""}
+      <h2>${esc(P.nombre || "Cliente")}</h2><p class="dir">📍 ${esc(P.direccion || "Sin dirección")}</p>${P.referencia ? `<p class="mute">${esc(P.referencia)}</p>` : ""}${P.notas ? `<p class="mute">📝 ${esc(P.notas)}</p>` : ""}
+      <div class="btns">${mapa ? `<a class="btn" href="${esc(mapa)}" target="_blank" rel="noopener">🗺️ Abrir en el mapa</a>` : ""}
+        ${tel ? `<a class="btn sec" href="tel:${esc(tel)}">📞 Llamar</a>` : ""}${wa ? `<a class="btn sec" href="${esc(wa)}" target="_blank" rel="noopener">💬 WhatsApp al cliente</a>` : ""}</div></section>
+    <section class="caja"><h2>${pagado ? "✅ Ya está pagado" : "💵 Cobrar"}</h2>${pagado ? `<p class="mute">${esc(P.pago || "")}</p>` : `<p class="cobrar">${dinero(P.total)}</p><p class="mute">${esc(P.pago || "Efectivo")}</p>`}</section>
+    <section class="caja"><h2>Productos</h2><ul>${(P.items || []).map(x => `<li><b>${x.cant || 1} ×</b> ${esc(x.nombre)}${x.opciones ? `<small>${esc(x.opciones)}</small>` : ""}</li>`).join("")}</ul></section>
+    ${fin ? "" : `<div class="btns">${P.estado !== "en_camino" ? `<button type="button" class="btn" data-e="en_camino">🛵 Ya voy en camino</button>` : ""}<button type="button" class="btn ok" data-e="entregado">✅ Entregado</button></div>
+    <p class="mute" style="text-align:center">El cliente lo ve al momento en su link de seguimiento.</p>`}`;
+  app.querySelectorAll("[data-e]").forEach(b => b.onclick = async () => {
+    if (b.dataset.e === "entregado" && !confirm("¿Ya lo entregaste" + (pagado ? "" : " y cobraste " + dinero(P.total)) + "?")) return;
+    b.disabled = true;
+    try { await API.rpc("entrega_marcar", { p_codigo: C, p_clave: K, p_estado: b.dataset.e }); await cargar(); pintar(); }
+    catch (e) { b.disabled = false; alert("No se pudo guardar. Revisa tu internet e intenta de nuevo."); }
+  });
+}
+await cargar(); pintar();
+})();
+</script>
+</body>
+</html>

@@ -12,20 +12,34 @@ window.API = (() => {
     return "";   // sin tienda en la dirección: el menú pregunta cuál es la tienda de inicio (súper panel)
   }
 
-  async function rpc(nombre, args) {
+  // Sesión del panel (dueño, caja o súper admin) abierta en este mismo navegador. Solo se usa para los cupones sin límite del equipo.
+  function tokenEquipo() {
+    try {
+      const k = "sb-" + new URL(C.supabaseUrl).hostname.split(".")[0] + "-auth-token";
+      let s = JSON.parse(localStorage.getItem(k) || "null"); s = s && (s.currentSession || s);
+      if (s && s.access_token && (!s.expires_at || s.expires_at * 1000 > Date.now() + 60000)) return s.access_token;
+    } catch (e) {}
+    return null;
+  }
+
+  // opc.equipo: si hay sesión del panel, la manda para que la base sepa que es del equipo (si falla, se repite como cliente normal).
+  async function rpc(nombre, args, opc) {
     if (!listo) throw new Error("sin_config");
+    const tk = opc && opc.equipo ? tokenEquipo() : null;
     const r = await fetch(C.supabaseUrl.replace(/\/$/, "") + "/rest/v1/rpc/" + nombre, {
       method: "POST",
       // Las claves nuevas (sb_publishable_...) van solo en "apikey"; las clásicas (JWT "eyJ...") también en Authorization.
       headers: Object.assign({ "Content-Type": "application/json", apikey: C.supabaseKey },
-        /^eyJ/.test(C.supabaseKey) ? { Authorization: "Bearer " + C.supabaseKey } : {}),
+        tk ? { Authorization: "Bearer " + tk } : /^eyJ/.test(C.supabaseKey) ? { Authorization: "Bearer " + C.supabaseKey } : {}),
       body: JSON.stringify(args)
     });
+    if (tk && (r.status === 401 || r.status === 403)) return rpc(nombre, args);
     const txt = await r.text();
     const datos = txt ? JSON.parse(txt) : null;
     if (!r.ok) { const e = new Error((datos && datos.message) || "error_" + r.status); e.status = r.status; throw e; }
     return datos;
   }
+  rpc.hayEquipo = () => !!tokenEquipo();   // ¿hay sesión del panel en este navegador?
 
   // Aplica el diseño de la tienda: colores, tipografías y tamaños (tema configurable en el panel).
   const VARS = { principal: "--top", acento: "--mango", fondo: "--bg", papel: "--papel", texto: "--ink", suave: "--mute", pie: "--cafe", linea: "--line",
@@ -53,7 +67,7 @@ window.API = (() => {
     const b = document.body;
     if (b) { ESTILOS.forEach(e => b.classList.remove("estilo-" + e)); if (ESTILOS.includes(tm.estilo) && tm.estilo !== "clasico") b.classList.add("estilo-" + tm.estilo); }
   }
-  const ESTILOS = ["clasico", "cuadricula", "fotos", "lista", "carta"];
+  const ESTILOS = ["clasico", "cuadricula", "fotos", "lista", "carta", "grupos", "historias", "abajo"];
 
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -96,7 +110,7 @@ window.API = (() => {
     const p = (t && t.plan) || {}, g = planGratis(t), dias = f => f ? Math.ceil((new Date(f) - Date.now()) / 864e5) : null;
     if (g) return { tipo: "gratis", nombre: "Gratis", texto: "Menú con QR, hasta " + LIMITE_GRATIS + " productos y pedidos por WhatsApp." };
     if (p.tipo === "pago") return { tipo: "pago", nombre: "Plan de Pago", dias: dias(p.hasta), hasta: p.hasta, texto: p.hasta ? "Activo hasta el " + new Date(p.hasta).toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" }) + "." : "Activo." };
-    return { tipo: "prueba", nombre: "Prueba gratis", dias: dias(p.prueba_hasta), hasta: p.prueba_hasta, texto: p.prueba_hasta ? "Tienes todo incluido hasta el " + new Date(p.prueba_hasta).toLocaleDateString("es-MX", { day: "numeric", month: "long" }) + ". Después sigues en el plan Gratis." : "Tienes todo incluido." };
+    return { tipo: "prueba", nombre: "Prueba gratis", dias: dias(p.prueba_hasta), hasta: p.prueba_hasta, pedidos: p.prueba_pedidos || null, texto: p.prueba_hasta ? "Tienes todo incluido hasta el " + new Date(p.prueba_hasta).toLocaleDateString("es-MX", { day: "numeric", month: "long" }) + (p.prueba_pedidos ? " o tus primeros " + p.prueba_pedidos + " pedidos, lo que pase primero" : "") + ". Después sigues en el plan Gratis." : "Tienes todo incluido." };
   };
   // Por qué una función está apagada: "super" (la apagó el súper admin), "plan" (no la incluye su plan), "pref" (la apagó el dueño)
   const funEstado = (t, k) => {
@@ -107,6 +121,8 @@ window.API = (() => {
     return "on";
   };
   const fOn = (t, k) => funEstado(t, k) === "on";
+  // "Mostrar el menú también en inglés" apagado → tiendas.preferencias.solo_es = true: solo español, sin botón ES/EN ni campos en inglés.
+  const soloEspanol = t => !!(t && t.preferencias && t.preferencias.solo_es === true);
   // El dueño puede ocultar su dirección y ubicación a los clientes (tiendas.preferencias.ocultar_direccion)
   const dirOculta = t => !!(t && t.preferencias && t.preferencias.ocultar_direccion);
 
@@ -131,7 +147,7 @@ window.API = (() => {
   };
   const pasosPedido = (cfg, modo) => ordenPasos(cfg, modo).filter(k => pasoOn(cfg, k));
   // Versión de la plataforma: súbela en cada entrega y anota los cambios en CAMBIOS.md (y aquí lo más visible).
-  const VERSION = "1.8.0";
-  const NOVEDADES = ["Paquetes paso a paso: tus clientes eligen una pieza a la vez, con \"Todos iguales\" y resumen final", "Ayuda para el primer pedido: la mascota acompaña a quien pide por primera vez", "Nuevo \"¿Cómo hago mi pedido?\" en el menú y en la mascota"];
-  return { VERSION, NOVEDADES, listo, slug, rpc, tema, esc, FUENTES: Object.keys(FUENTES), FUNCIONES, PARTES_MASCOTA, cobro, listoCobro, fOn, funEstado, dirOculta, planGratis, planInfo, LIMITE_GRATIS, PASOS_BASE, NOMBRE_PASO, pasoOn, nombrePaso, emojiPaso, extrasPedido, ordenPasos, pasosPedido };
+  const VERSION = "1.9.0";
+  const NOVEDADES = ["Tomar pedido en el panel: el mesero o la caja captura lo que pide quien no usa el celular", "Vista de Cocina y comanda para imprimir, con \"Sin cebolla\" bien visible", "Tus clientes quitan ingredientes con un toque y tú marcas lo que se acabó hoy", "Tiempo de espera, pausa de envíos, horario distinto por día y pantalla de \"Pedidos listos\"", "Pedidos programados para otro día, propina opcional y link para tu repartidor"];
+  return { VERSION, NOVEDADES, listo, slug, rpc, tema, esc, FUENTES: Object.keys(FUENTES), FUNCIONES, PARTES_MASCOTA, cobro, listoCobro, fOn, soloEspanol, funEstado, dirOculta, planGratis, planInfo, LIMITE_GRATIS, PASOS_BASE, NOMBRE_PASO, pasoOn, nombrePaso, emojiPaso, extrasPedido, ordenPasos, pasosPedido };
 })();

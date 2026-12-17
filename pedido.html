@@ -87,6 +87,30 @@ details summary::after{content:" ▾";color:var(--mute)}details[open] summary::a
 .otros .est{display:inline-block;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:800;background:var(--soft)}
 .otros .vivo .est{background:var(--top);color:#fff}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.avisame{display:block;margin:14px auto 0;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+.invita-avisos{margin:16px 0 0;border:2px solid var(--top);border-radius:16px;padding:12px 14px;background:color-mix(in srgb,var(--top) 7%,#fff);text-align:left;display:grid;gap:6px}
+.invita-avisos b{font-size:16px}.invita-avisos span{color:var(--mute);font-size:14px}
+.invita-avisos button{justify-self:start;border:0;border-radius:99px;background:var(--top,#222);color:#fff;font:inherit;font-weight:700;padding:10px 18px;min-height:44px;cursor:pointer}
+.invita-avisos .x{justify-self:end;margin-top:-34px;background:none;color:var(--mute);padding:4px 8px;min-height:0;font-size:18px}
+p.avisame.on{border:0;background:none;font-weight:500;color:var(--mute);font-size:14px;cursor:default}
+/* Recorrido de la primera vez: la mascota vuela a cada parte y explica con un globito */
+.tg-m{position:fixed;z-index:60;left:0;top:0;width:62px;height:62px;pointer-events:none;transition:transform .7s cubic-bezier(.34,1.35,.5,1);will-change:transform}
+.tg-m>div{width:100%;height:100%;display:grid;place-items:center;filter:drop-shadow(0 6px 10px rgba(0,0,0,.22));animation:tgFlota 2.6s ease-in-out infinite}
+.tg-m svg,.tg-m img{width:100%;height:100%;object-fit:contain}.tg-m .emo{font-size:40px;background:var(--papel);border-radius:50%;border:2px solid var(--top)}
+.tg-g{position:fixed;z-index:61;left:0;top:0;width:min(290px,calc(100vw - 24px));background:#fff;color:var(--ink);border-radius:18px;box-shadow:0 12px 30px rgba(0,0,0,.25);padding:12px 14px;transition:transform .7s cubic-bezier(.34,1.35,.5,1)}
+.tg-g p{margin:0 0 10px;font-size:15px;line-height:1.4}.tg-g .tg-b{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.tg-g button{border:0;border-radius:99px;font:inherit;font-weight:700;padding:8px 16px;min-height:40px;cursor:pointer}.tg-g .sig{background:var(--top);color:#fff}.tg-g .salta{background:none;color:var(--mute);padding:8px 4px}
+.tg-g small{color:var(--mute);font-size:12px}.tg-g.nuevo{animation:tgGlobo .45s cubic-bezier(.3,1.5,.5,1) both}
+.tg-luz{position:relative;z-index:59;outline:3px solid var(--top);outline-offset:4px;border-radius:14px;transition:outline-color .3s}
+.tg-fondo{position:fixed;inset:0;z-index:58;background:rgba(0,0,0,.28)}
+@keyframes tgFlota{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes tgGlobo{from{opacity:0;scale:.6}to{opacity:1;scale:1}}
+.listo-banner{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:20px}
+.listo-banner div{background:#fff;border-radius:22px;padding:28px 22px;text-align:center;max-width:360px;width:100%;animation:pop .5s cubic-bezier(.2,.9,.3,1.3) both}
+.listo-banner b{display:block;font-size:56px;line-height:1}
+.listo-banner h2{margin:10px 0 6px;font-size:26px}
+.listo-banner button{margin-top:16px;border:0;border-radius:99px;background:var(--top,#222);color:#fff;font:inherit;font-weight:700;padding:12px 22px;min-height:46px;cursor:pointer}
+.programado{margin:12px auto 0!important;background:#eef6ff;color:#1d4e89!important;border-radius:12px;padding:8px 12px;display:inline-block}
 </style>
 </head>
 <body>
@@ -115,9 +139,78 @@ async function cargar(){
   try { P = await API.rpc("pedido_ver", { p_codigo: COD }); } catch (e) { P = P || { error: e.message }; }
   if (P && !P.error && P.id) {   // este pedido queda en "Mis pedidos" de este teléfono (aunque se abra desde el link de WhatsApp)
     const t = P.tienda || {};
-    MisPedidos.guardar({ c: COD, id: P.id, slug: t.slug, tienda: t.nombre, total: P.total, fecha: new Date(P.creado).getTime(), estado: P.estado });
+    MisPedidos.guardar({ c: COD, id: (P.numero ?? P.id), slug: t.slug, tienda: t.nombre, total: P.total, fecha: new Date(P.creado).getTime(), estado: P.estado });
   }
   return P;
+}
+// "Avísame cuando esté listo": sonido, vibración y aviso del teléfono cuando el pedido pasa a Listo o En camino
+const AV_K = "avisar-" + COD;
+const LISTOS = ["listo", "en_camino", "entregado"];
+const enCamino = () => P && !LISTOS.includes(P.estado) && P.estado !== "cancelado";
+const avisarOn = () => { try { return localStorage.getItem(AV_K) === "1"; } catch (e) { return false; } };
+let audio = null;
+function campana(){
+  try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === "suspended") audio.resume();
+    [0, .35, .7].forEach((d, i) => { const o = audio.createOscillator(), g = audio.createGain(), t0 = audio.currentTime + d;
+      o.type = "sine"; o.frequency.value = [880, 1175, 1568][i]; o.connect(g); g.connect(audio.destination);
+      g.gain.setValueAtTime(.001, t0); g.gain.exponentialRampToValueAtTime(.35, t0 + .02); g.gain.exponentialRampToValueAtTime(.001, t0 + .6); o.start(t0); o.stop(t0 + .65); });
+  } catch (e) {}
+}
+// Avisos al celular del cliente (migración 32): le llega una notificación cada vez que su pedido avanza, aunque cierre la página
+const PUSH_K = "avisos-ped-" + COD, PUSH_NO = "avisos-ped-no-" + COD;
+const ES_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const ES_APP = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const pushPosible = () => !!(P && P.avisos) && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+const pushOn = () => { try { return localStorage.getItem(PUSH_K) === "1"; } catch (e) { return false; } };
+const pedidoVivo = () => P && !["entregado", "cancelado"].includes(P.estado);
+let pushMsg = "";
+const bytes = s => { const b = atob((s + "=".repeat((4 - s.length % 4) % 4)).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+async function activarPushCliente(){
+  const reg = await navigator.serviceWorker.register("/sw.js", { scope: "/" }); await navigator.serviceWorker.ready;
+  const C = window.PLATAFORMA, r = await fetch(C.supabaseUrl.replace(/\/$/, "") + "/functions/v1/avisar-pedido", { method: "POST", headers: { "Content-Type": "application/json", apikey: C.supabaseKey, Authorization: "Bearer " + C.supabaseKey }, body: JSON.stringify({ tipo: "clave" }) });
+  const { clave } = await r.json(); if (!clave) throw new Error("sin_clave");
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(clave) });
+  const j = sub.toJSON();
+  await API.rpc("pedido_push_guardar", { p_codigo: COD, p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth });
+  try { localStorage.setItem(PUSH_K, "1"); } catch (e) {}
+}
+async function activarAviso(){
+  try { localStorage.setItem(AV_K, "1"); } catch (e) {}
+  campana();   // el primer sonido con el toque desbloquea el audio del navegador
+  pushMsg = "";
+  try { if ("Notification" in window && Notification.permission === "default") await Notification.requestPermission(); } catch (e) {}
+  try { if ("serviceWorker" in navigator) await navigator.serviceWorker.register("/sw.js", { scope: "/" }); } catch (e) {}
+  if (pushPosible()) {
+    if (Notification.permission === "granted") { try { await activarPushCliente(); } catch (e) { pushMsg = "No pudimos activar las notificaciones. Deja esta página abierta y te avisamos con sonido."; } }
+    else if (Notification.permission === "denied") pushMsg = "Las notificaciones están bloqueadas para esta página. Actívalas en los ajustes del navegador (candado 🔒 junto a la dirección).";
+  }
+  pintar();
+}
+function cajaAvisos(){
+  if (!pedidoVivo()) return "";
+  if (pushOn()) return `<p class="avisame on">🔔 Avisos activados: te llega una notificación cada vez que tu pedido avance.</p>`;
+  if (ES_IOS && !ES_APP && P.avisos) return avisarOn() ? `<p class="avisame on">🔔 Te avisamos con sonido mientras esta página esté abierta.</p>`
+    : `<div class="invita-avisos"><b>🔔 ¿Te avisamos cómo va tu pedido?</b><span>Deja esta página abierta y te avisamos con sonido. Para recibir notificaciones con la página cerrada, en iPhone agrega esta página a tu pantalla de inicio (botón Compartir ⬆️ → "Agregar a inicio").</span><button type="button" id="avisame">Avisarme con sonido</button></div>`;
+  if (pushPosible()) return `<div class="invita-avisos"><b>🔔 ¿Te avisamos cómo va tu pedido?</b><span>Te llega una notificación cuando lo acepten, lo estén preparando y cuando esté listo o en camino, aunque cierres esta página.</span>${pushMsg ? `<span style="color:#b3261e">${esc(pushMsg)}</span>` : ""}<button type="button" id="avisame">Activar avisos</button></div>`;
+  return enCamino() ? (avisarOn() ? `<p class="avisame on">🔔 Te avisamos con sonido cuando esté listo. Deja esta página abierta.</p>` : `<button type="button" class="avisame" id="avisame">🔔 Avísame cuando esté listo</button>`) : "";
+}
+async function avisarListo(){
+  const t = (P.tienda || {}).nombre || "", nom = P.modo === "domicilio" && P.estado === "en_camino" ? "¡Tu pedido va en camino! 🛵" : "¡Tu pedido #" + (P.numero ?? P.id) + " está listo! 🎉";
+  const txt = P.modo === "domicilio" ? "Prepárate para recibirlo." : P.modo === "mesa" ? "En un momento te lo llevan." : "Ya puedes pasar por él.";
+  campana(); setTimeout(campana, 1600);
+  try { navigator.vibrate && navigator.vibrate([400, 150, 400, 150, 600]); } catch (e) {}
+  if (document.visibilityState !== "visible") {
+    try { if ("Notification" in window && Notification.permission === "granted" && "serviceWorker" in navigator) {
+      const reg = await navigator.serviceWorker.getRegistration("/");
+      if (reg) reg.showNotification(nom, { body: t + " · " + txt, icon: "/img/icono-192.png", tag: "pedido-" + COD, renotify: true, vibrate: [400, 150, 400], data: { url: "/pedido?c=" + COD } });
+    } } catch (e) {}
+    let n = 0; const tit = document.title; clearInterval(avisarListo.t);
+    avisarListo.t = setInterval(() => { document.title = n++ % 2 ? tit : "🔔 " + nom; if (document.visibilityState === "visible") { clearInterval(avisarListo.t); document.title = tit; } }, 1000);
+  }
+  const b = document.createElement("div"); b.className = "listo-banner"; b.setAttribute("role", "alertdialog");
+  b.innerHTML = `<div><b>${P.estado === "en_camino" ? "🛵" : "✅"}</b><h2>${esc(nom)}</h2><p class="mute" style="margin:0">${esc(txt)}</p><button type="button">¡Va!</button></div>`;
+  b.querySelector("button").onclick = () => b.remove(); document.body.appendChild(b);
 }
 function pintar(){
   if (!P || P.error) { app.innerHTML = `<div class="caja" style="margin-top:40px;text-align:center"><h2>${P && P.error ? "No pudimos cargar tu pedido" : "No encontramos tu pedido"}</h2><p class="mute">${P && P.error ? "Revisa tu conexión e inténtalo de nuevo." : "Puede que el link esté incompleto o que el pedido todavía se esté guardando. Inténtalo en unos segundos."}</p><button class="btn" type="button" onclick="location.reload()">Reintentar</button></div>`; return; }
@@ -127,14 +220,16 @@ function pintar(){
   const e = [e0[0], propio || (P.estado === "entregado" && P.modo === "mesa" ? "Servido" : e0[1]), (cfg.estados && cfg.estados[P.estado] && String(cfg.estados[P.estado].texto || "").trim()) || e0[2]];
   let idx = pasos.findIndex(([k]) => k === P.estado); const tm = t.tema || {};
   if (idx < 0 && P.estado !== "nuevo") { const orden = API.ordenPasos(cfg, P.modo), j = orden.indexOf(P.estado); idx = pasos.filter(([k]) => orden.indexOf(k) <= j).length - 1; }
-  API.tema({ tema: tm }); document.title = "Pedido #" + P.id + " · " + t.nombre;
+  API.tema({ tema: tm }); document.title = "Pedido #" + (P.numero ?? P.id) + " · " + t.nombre;
   const chatEl = $("txt"); if (chatEl) borrador = chatEl.value;
   const opinion = P.opiniones && !P.encuesta && !enviada && P.estado !== "cancelado" && (P.estado === "entregado" || Date.now() - new Date(P.creado) > 2 * 36e5);
   const conPid = (P.items || []).map((x, i) => ({ ...x, i })).filter(x => x.pid);
-  const wa = t.whatsapp ? "https://wa.me/" + t.whatsapp + "?text=" + encodeURIComponent("Hola " + t.nombre + ", te escribo sobre mi pedido #" + P.id + ".") : "";
-  app.innerHTML = `<header class="cab">${tm.logo ? `<img src="${esc(tm.logo)}" alt="${esc(t.nombre)}">` : ""}<h1>${esc(t.nombre)}</h1><p class="mute" style="margin:2px 0 0">Pedido #${P.id} · ${hora(P.creado)}</p></header>
+  const wa = t.whatsapp ? "https://wa.me/" + t.whatsapp + "?text=" + encodeURIComponent("Hola " + t.nombre + ", te escribo sobre mi pedido #" + (P.numero ?? P.id) + ".") : "";
+  app.innerHTML = `<header class="cab">${tm.logo ? `<img src="${esc(tm.logo)}" alt="${esc(t.nombre)}">` : ""}<h1>${esc(t.nombre)}</h1><p class="mute" style="margin:2px 0 0">Pedido #${(P.numero ?? P.id)} · ${hora(P.creado)}</p></header>
     <section class="caja estado" aria-live="polite"><span class="ico">${e[0]}</span><h2>${e[1]}</h2><p>${e[2]}</p>
-      ${P.estado === "cancelado" ? "" : `<div class="pasos" style="grid-template-columns:repeat(${pasos.length},1fr)">${pasos.map(([k, n], i) => `<span class="${i <= idx ? "hecho" : ""}${i === idx ? " ahora" : ""}"><i>${i < idx || (i === idx && k === "entregado") ? "✓" : i + 1}</i>${n}</span>`).join("")}</div>`}</section>
+      ${P.programado ? `<p class="programado">📅 Pedido programado para <b>${new Date(P.programado).toLocaleString("es-MX", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" })}</b></p>` : ""}
+      ${P.estado === "cancelado" ? "" : `<div class="pasos" style="grid-template-columns:repeat(${pasos.length},1fr)">${pasos.map(([k, n], i) => `<span class="${i <= idx ? "hecho" : ""}${i === idx ? " ahora" : ""}"><i>${i < idx || (i === idx && k === "entregado") ? "✓" : i + 1}</i>${n}</span>`).join("")}</div>`}
+      ${cajaAvisos()}</section>
     ${P.pago_estado ? seccionPago(t) : ""}
     ${opinion ? seccionOpinion(conPid) : ""}
     ${P.encuesta || enviada ? `<section class="caja gracias" id="opinion"><b>${"★".repeat((P.encuesta && P.encuesta.estrellas) || resp.estrellas)}</b><p>¡Gracias por tu opinión! Nos ayuda mucho a mejorar. 💛</p></section>` : ""}
@@ -146,12 +241,13 @@ function pintar(){
       : wa ? `<section class="caja" style="text-align:center"><a class="btn ancho" href="${esc(wa)}">💬 Escribir por WhatsApp</a></section>` : ""}
     <section class="caja"><details${(P.items || []).length <= 3 ? " open" : ""}><summary>🧾 Tu pedido (${(P.items || []).reduce((s, x) => s + (x.cant || 1), 0)} artículos)</summary>
       <ul class="items" style="margin-top:10px">${(P.items || []).map(x => `<li><span><b>${x.cant || 1} ×</b> ${esc(x.nombre)}${x.opciones ? `<small>${esc(x.opciones)}</small>` : ""}</span><span>${x.precio != null ? dinero(x.precio * (x.cant || 1)) : ""}</span></li>`).join("")}</ul>
-      ${P.envio ? `<p class="mute" style="text-align:right;margin:8px 0 0">Envío ${dinero(P.envio)}</p>` : ""}${P.cupon ? `<p class="mute" style="text-align:right;margin:4px 0 0">${String(P.cupon).startsWith("🎁") ? esc(P.cupon) + " · regalo incluido" : "🏷️ Cupón " + esc(P.cupon) + (Number(P.descuento) ? " · −" + dinero(P.descuento) : "")}</p>` : ""}<div class="total"><span>Total</span><span>${dinero(P.total)}</span></div>${P.pago ? `<p class="mute" style="margin:6px 0 0">💳 ${esc(P.pago)}</p>` : ""}</details></section>
+      ${P.envio ? `<p class="mute" style="text-align:right;margin:8px 0 0">Envío ${dinero(P.envio)}</p>` : ""}${Number(P.propina) ? `<p class="mute" style="text-align:right;margin:4px 0 0">Propina ${dinero(P.propina)} · ¡gracias!</p>` : ""}${P.cupon ? `<p class="mute" style="text-align:right;margin:4px 0 0">${String(P.cupon).startsWith("🎁") ? esc(P.cupon) + " · regalo incluido" : "🏷️ Cupón " + esc(P.cupon) + (Number(P.descuento) ? " · −" + dinero(P.descuento) : "")}</p>` : ""}<div class="total"><span>Total</span><span>${dinero(P.total)}</span></div>${P.pago ? `<p class="mute" style="margin:6px 0 0">💳 ${esc(P.pago)}</p>` : ""}</details></section>
     <p class="pie"><a href="/${esc(t.slug)}">← Volver al menú de ${esc(t.nombre)}</a></p>`;
   const ch = $("chat"); if (ch) ch.scrollTop = ch.scrollHeight;
   const f = $("fChat"); if (f) f.onsubmit = enviarMsj;
   if (opinion) activarOpinion(conPid);
   const fa = $("compArchivo"); if (fa) fa.onchange = () => subirComprobante(fa.files[0]);
+  { const av = $("avisame"); if (av) av.onclick = activarAviso; }
   app.querySelectorAll("[data-copiar]").forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copiar); b.textContent = "Copiado ✓"; setTimeout(() => b.textContent = "Copiar", 1600); } catch (e) {} });
 }
 function estrellas(clave, chica){ const v = clave.startsWith("p") ? (resp.productos[clave.slice(1)] || {}).estrellas || 0 : resp[clave];
@@ -162,7 +258,7 @@ let subiendo = false;
 function seccionPago(t){
   const pi = P.pago_info || {}, est = P.pago_estado, link = P.pago_metodo === "link";
   const fila = (n, v) => v ? `<div class="pg-fila"><small>${n}</small><b>${esc(v)}</b><button type="button" class="pg-copiar" data-copiar="${esc(v)}">Copiar</button></div>` : "";
-  const waComp = t.whatsapp ? "https://wa.me/" + t.whatsapp + "?text=" + encodeURIComponent("Hola " + t.nombre + ", te mando el comprobante de pago de mi pedido #" + P.id + ".") : "";
+  const waComp = t.whatsapp ? "https://wa.me/" + t.whatsapp + "?text=" + encodeURIComponent("Hola " + t.nombre + ", te mando el comprobante de pago de mi pedido #" + (P.numero ?? P.id) + ".") : "";
   if (est === "confirmado") return `<section class="caja pago ok"><h2>✅ Pago confirmado</h2><p class="mute">${esc(t.nombre)} ya confirmó tu pago. ¡Gracias!</p></section>`;
   return `<section class="caja pago" id="pago"><h2>💳 ${est === "en_revision" ? "Comprobante enviado" : est === "rechazado" ? "Manda otro comprobante" : "Falta tu comprobante de pago"}</h2>
     <p class="mute">${est === "en_revision" ? "La tienda lo está revisando. Te avisamos aquí en cuanto lo confirme." : est === "rechazado" ? "La tienda no pudo confirmar tu pago. Revisa el chat y sube una nueva captura." : "Para que la tienda acepte tu pedido, " + (link ? "paga con el link y" : "haz la transferencia y") + " sube la captura del comprobante."}</p>
@@ -225,7 +321,57 @@ async function enviarMsj(e){
   catch (x) { b.disabled = false; $("eChat").textContent = /demasiados/.test(x.message) ? "Mandaste muchos mensajes seguidos. Espera un momento." : /pedido_viejo/.test(x.message) ? "Este pedido ya es de hace varios días. Escríbele a la tienda por WhatsApp." : "No se envió. Revisa tu conexión e inténtalo de nuevo."; }
 }
 await cargar(); pintar();
+recorrido();
 if (location.hash === "#opinion") setTimeout(() => { const o = $("opinion"); if (o) o.scrollIntoView({ block: "center", behavior: "smooth" }); }, 300);   // viene de la mascota: "Califícalo"
+// ---------- Recorrido de la primera vez: la mascota de la tienda guía al cliente con globitos ----------
+async function recorrido(){
+  try { if (!P || P.error || localStorage.getItem("recorrido-seguimiento")) return; } catch (e) { return; }
+  if (location.hash === "#opinion" || P.estado === "entregado" || P.estado === "cancelado") return;
+  const t = P.tienda || {}, chat = !!$("fChat");
+  const pasos = [
+    [".estado h2", "¡Hola! 👋 Aquí ves cómo va tu pedido en " + t.nombre + ". Esta página se actualiza sola."],
+    [".pasos", "Estos son los pasos de tu pedido. El que brilla es donde va ahorita."],
+    ["#avisame", "Toca aquí y te aviso en tu celular cada vez que tu pedido avance. 🔔"],
+    ["#pago", "Si pagas por transferencia, aquí subes la captura de tu comprobante."],
+    [chat ? "#fChat" : null, "¿Alguna duda? Escríbele a la tienda aquí. Te contestan en esta misma página. 💬"],
+    ["#otros details", "Si tienes más pedidos, aquí cambias de uno a otro."]
+  ].filter(([sel]) => sel && document.querySelector(sel));
+  if (pasos.length < 2) return;
+  const m = P.mascota;
+  if (m && m.tipo && !window.MASCOTA) await new Promise(ok => { const sc = document.createElement("script"); sc.src = "/mascota.js"; sc.onload = sc.onerror = ok; document.head.appendChild(sc); });
+  let cara = `<div class="emo">👋</div>`;
+  try { if (m && m.tipo && window.MASCOTA) cara = `<div>${MASCOTA.svgMascota(m)}</div>`; } catch (e) {}
+  const fondo = document.createElement("div"); fondo.className = "tg-fondo";
+  const fig = document.createElement("div"); fig.className = "tg-m"; fig.setAttribute("aria-hidden", "true"); fig.innerHTML = cara;
+  const g = document.createElement("div"); g.className = "tg-g"; g.setAttribute("role", "dialog"); g.setAttribute("aria-live", "polite");
+  document.body.append(fondo, fig, g);
+  let i = 0, luz = null;
+  const fin = () => { try { localStorage.setItem("recorrido-seguimiento", "1"); } catch (e) {} fondo.remove(); fig.remove(); g.remove(); if (luz) luz.classList.remove("tg-luz"); removeEventListener("resize", mover); };
+  function mover(){
+    const el = document.querySelector(pasos[i][0]); if (!el) return;
+    const r = el.getBoundingClientRect(), W = innerWidth, H = innerHeight, gw = g.offsetWidth, gh = g.offsetHeight;
+    const abajo = r.bottom + 70 + gh < H || r.top < gh + 80;   // ¿cabe el globito abajo del elemento?
+    const fy = abajo ? Math.min(H - gh - 74, r.bottom + 6) : Math.max(8, r.top - 66), fx = Math.max(6, Math.min(W - 68, r.left + 4));
+    fig.style.transform = `translate(${fx}px,${fy}px)`;
+    const gy = abajo ? fy + 64 : Math.max(8, fy - gh - 4), gx = Math.max(12, Math.min(W - gw - 12, fx - 10));
+    g.style.transform = `translate(${gx}px,${gy}px)`;
+  }
+  function paso(){
+    if (luz) luz.classList.remove("tg-luz");
+    const el = document.querySelector(pasos[i][0]); if (!el) { if (++i < pasos.length) return paso(); return fin(); }
+    luz = el.closest("section, .invita-avisos, details") || el; luz.classList.add("tg-luz");
+    el.scrollIntoView({ block: "center", behavior: "smooth" });
+    g.innerHTML = `<p>${esc(pasos[i][1])}</p><div class="tg-b"><button type="button" class="salta">Saltar</button><small>${i + 1} de ${pasos.length}</small><button type="button" class="sig">${i === pasos.length - 1 ? "¡Listo!" : "Siguiente"}</button></div>`;
+    g.classList.remove("nuevo"); void g.offsetWidth; g.classList.add("nuevo");
+    g.querySelector(".salta").onclick = fin;
+    g.querySelector(".sig").onclick = () => { if (++i < pasos.length) paso(); else fin(); };
+    g.querySelector(".sig").focus({ preventScroll: true });
+    setTimeout(mover, 380); mover();
+  }
+  addEventListener("resize", mover); addEventListener("scroll", () => { if (document.body.contains(g)) mover(); }, { passive: true });
+  fondo.onclick = fin;
+  setTimeout(paso, 600);
+}
 // "Mis pedidos": si tienes más de un pedido, aquí arriba cambias de uno a otro
 const EST = { nuevo: "Recibido", aceptado: "Aceptado", preparando: "En preparación", listo: "Listo", en_camino: "En camino", entregado: "Entregado", cancelado: "Cancelado" };
 async function pintarOtros(){
@@ -240,10 +386,12 @@ pintarOtros();
 if (location.hash === "#opinion") setTimeout(() => $("opinion")?.scrollIntoView({ block: "start", behavior: "smooth" }), 300);
 // Se actualiza solo: estado y mensajes nuevos de la tienda
 setInterval(async () => {
-  if (document.visibilityState !== "visible" || !P || P.error) return;
+  if (!P || P.error) return;
+  if (document.visibilityState !== "visible" && !(avisarOn() && enCamino())) return;
   if (document.activeElement && document.activeElement.closest && document.activeElement.closest("#opinion")) return;
-  const antes = JSON.stringify([P.estado, P.mensajes]); await cargar();
+  const antes = JSON.stringify([P.estado, P.mensajes]), estAntes = P.estado; await cargar();
   if (JSON.stringify([P.estado, P.mensajes]) !== antes) pintar();
+  if (P && !P.error && estAntes !== P.estado && !LISTOS.includes(estAntes) && ["listo", "en_camino"].includes(P.estado)) avisarListo();
 }, 10000);
 })();
 </script>

@@ -52,6 +52,11 @@ textarea{min-height:64px;resize:vertical}
 .plat details{grid-column:1/-1;font-size:14px}
 .plat details summary{color:var(--vio);font-weight:600;cursor:pointer;padding:4px 0}
 .plat details .grid{margin-top:8px}
+.ing-cfg{grid-column:1/-1;display:grid;gap:8px;border:1px dashed var(--line);border-radius:12px;padding:10px 12px;background:var(--soft)}
+.ing-cfg .mute{font-size:13px}
+.por-dia{margin-top:8px}.por-dia summary{color:var(--vio);font-weight:600;cursor:pointer;padding:4px 0}
+.hd-fila{display:grid;grid-template-columns:92px 1fr 1fr;gap:8px;align-items:end;padding:6px 0;border-top:1px solid var(--line)}
+.hd-fila.apagado{opacity:.45}.hd-fila label{font-size:13px}
 .plat.agotado .nom input:first-child{text-decoration:line-through;color:var(--mute)}
 .switch{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap}
 .switch.largo,.caja>.switch,.caja>label.switch{white-space:normal;align-items:flex-start;overflow-wrap:anywhere;font-size:15px;color:var(--ink);margin-bottom:8px}
@@ -86,7 +91,24 @@ th{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.04e
 .entregas label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--soft);color:var(--ink);font-size:15px}
 .entregas input{width:22px;height:22px;min-height:0;accent-color:var(--vio);flex:none;margin-top:2px}
 .entregas small{display:block;color:var(--mute);font-weight:400;font-size:13px}
-.grupo .opc{display:grid;grid-template-columns:minmax(0,1fr) 100px 80px auto auto auto;gap:8px;align-items:center;padding:8px 0;border-top:1px dashed var(--line)}
+.grupo .opc{display:grid;grid-template-columns:minmax(0,1fr) 96px auto auto;gap:8px;align-items:center;padding:6px 0;border-top:1px dashed var(--line)}
+.grupo .opc.agotada>input{opacity:.55;text-decoration:line-through}
+.aviso-coc{display:grid;gap:6px}.aviso-coc .fun{margin:0}
+.opc-ord{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 0;border-top:1px dashed var(--line)}.opc-ord span{font-weight:600;overflow-wrap:anywhere}.opc-ord .btn{min-width:44px;min-height:40px;font-size:18px}
+.g-acc-ops{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-top:8px}
+details.orden-prod>summary{cursor:pointer;display:flex;flex-direction:column;gap:2px;list-style:none}details.orden-prod>summary::-webkit-details-marker{display:none}details.orden-prod[open]>summary{margin-bottom:10px}.ord-lista{margin-top:8px}
+.grupo .opc-mas{grid-column:1/-1;display:flex;gap:14px;flex-wrap:wrap;align-items:center;background:var(--soft);border-radius:12px;padding:8px 10px}
+.grupo .op-mas{min-width:40px;font-weight:800;letter-spacing:1px}
+details.grupo{padding:0}details.grupo>summary{list-style:none;cursor:pointer;display:flex;gap:10px;align-items:center;padding:14px 16px}details.grupo>summary::-webkit-details-marker{display:none}
+.g-sum{flex:1;min-width:0;display:grid;gap:2px}.g-sum b{font-size:17px}.g-sum small{color:var(--mute);font-size:13px}.g-sum .g-ops{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-flecha{flex:none;width:34px;height:34px;border-radius:99px;background:var(--soft);display:grid;place-items:center;font-size:18px;color:var(--vio);transition:transform .15s}
+details.grupo[open]>summary{border-bottom:1px solid var(--line)}details.grupo[open] .g-flecha{transform:rotate(180deg)}details.grupo[open] .g-ops{display:none}
+.g-cuerpo{padding:12px 16px 16px}.lbl-g input{font-weight:700}
+.g-reglas{display:flex;gap:6px 18px;flex-wrap:wrap;margin:10px 0 4px}
+.g-cab-ops{display:grid;grid-template-columns:minmax(0,1fr) 96px 104px;gap:8px;font-size:12px;margin:8px 0 2px}
+.g-prods{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.g-prods-tit{margin:0 0 4px}.g-prods-lista{margin:0 0 8px;font-size:14px}
+.g-filtro{margin:10px 0 4px}.liga-tit{margin:12px 0 0;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:space-between}.liga-tit .btn{font-size:13px}
+.g-pie{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}.g-pie .peligro{margin-left:auto}
 .grupo .opc .precio{position:relative}.grupo .opc .precio input{padding-left:22px}
 .grupo .opc .precio::before{content:"+$";position:absolute;left:6px;top:50%;transform:translateY(-50%);color:var(--mute);font-size:12px;font-weight:700}
 .grupo .liga{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -183,7 +205,8 @@ header.top .tabs-caja{order:5}
 .guia-lista li.hecho{opacity:.6}.guia-lista li.hecho b{text-decoration:line-through}
 .guia-ico{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;color:#fff}
 .guia-lista li.hecho .guia-ico{background:var(--vio);border-color:var(--vio)}
-.caja-busca{display:flex;gap:8px}.caja-busca input{flex:1;font:700 20px ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase}
+.caja-busca{display:flex;gap:8px}.caja-busca input{flex:1;min-width:0;font-size:19px;font-weight:700}
+.caja-varios{display:grid;gap:8px}.caja-varios .btn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;width:100%}.caja-varios small{font-weight:400;opacity:.8}
 .caja-res{display:grid;gap:12px}
 .caja-alerta{border-radius:14px;padding:12px 14px;font-weight:700}
 .caja-alerta.ok{background:#dff5e7;color:#14653a}.caja-alerta.mal{background:#fde3e0;color:var(--mal)}.caja-alerta.info{background:var(--soft);color:var(--cafe)}
@@ -256,7 +279,7 @@ header.top .tabs{flex-wrap:wrap;overflow:visible;width:100%;margin:0!important;p
 .est-acc{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .chat{display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto;background:var(--soft);border-radius:14px;padding:10px;margin-bottom:8px}
 .burbuja{max-width:82%;padding:8px 12px;border-radius:14px;display:grid;gap:2px;font-size:14.5px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
-.burbuja small{font-size:11px;color:var(--mute)}
+.burbuja a{color:var(--vio);font-weight:600;text-decoration:underline;overflow-wrap:anywhere}.burbuja small{font-size:11px;color:var(--mute)}
 .burbuja.cliente{align-self:flex-start;background:#fff;border-bottom-left-radius:4px}
 .burbuja.tienda{align-self:flex-end;background:#dcefe8;border-bottom-right-radius:4px}
 /* Cuentas de caja: ocultar lo que solo hace el dueño */
@@ -326,7 +349,7 @@ body.solo-precios [data-borrar-p],body.solo-precios [data-borrar-c],body.solo-pr
 .pago-sec{border-radius:14px;background:#fff7e0;border:1px solid #efd9a6;padding:12px 14px}.pago-sec.est-pago-confirmado{background:#eef7f1;border-color:#cfe6d8}
 .pago-estado{margin:0 0 8px;font-weight:600}.comp-img{display:block;margin:6px 0 10px}.comp-img img{max-width:100%;max-height:420px;border-radius:12px;border:1px solid var(--line);background:#fff;display:block}
 .pasos-cfg{display:grid;gap:8px}.paso-cfg{display:flex;gap:10px;align-items:center}.paso-cfg .sw{display:flex;align-items:center;gap:6px;flex:none;min-width:64px;font-size:18px}.paso-cfg input[type=text]{flex:1;min-width:0}
-#cfgPedidos .fun{display:flex;gap:10px;align-items:flex-start;padding:0}#cfgPedidos input[type=checkbox]{width:22px;height:22px;accent-color:var(--vio);flex:none;margin:2px 0 0}#cfgPedidos .fun small{display:block;color:var(--mute);font-weight:400;margin-top:2px}
+#cfgPedidos .fun{display:flex;gap:10px;align-items:flex-start;padding:0}#cfgPedidos input[type=checkbox],#cfgPedidos input[type=radio]{width:22px;height:22px;accent-color:var(--vio);flex:none;margin:2px 0 0}#cfgPedidos .fun small{display:block;color:var(--mute);font-weight:400;margin-top:2px}
 header.top .tabs .tg{display:inline-flex;align-items:center;color:rgba(255,255,255,.62);font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;padding:0 6px 0 12px;margin-left:6px;border-left:1px solid rgba(255,255,255,.22);white-space:nowrap;min-height:44px}
 header.top .tabs .tg:first-child{border-left:0;margin-left:0;padding-left:4px}
 .cuenta-tab{font-style:normal;margin-left:6px;background:#f2b84b;color:#2b2118;border-radius:99px;font-size:11px;font-weight:800;padding:1px 7px;line-height:1.5}
@@ -337,7 +360,7 @@ header.top .tabs .tg:first-child{border-left:0;margin-left:0;padding-left:4px}
   .grupos-tab button[aria-pressed=true]{background:#fff;color:var(--vio);border-color:#fff}
   header.top .tabs-caja{order:6}
   header.top .tabs .tg{display:none}
-  header.top .tabs[data-gm="menu"] [data-g]:not([data-g="menu"]),header.top .tabs[data-gm="tienda"] [data-g]:not([data-g="tienda"]),header.top .tabs[data-gm="ventas"] [data-g]:not([data-g="ventas"]){display:none}
+  header.top .tabs[data-gm="hoy"] [data-g]:not([data-g="hoy"]),header.top .tabs[data-gm="ventas"] [data-g]:not([data-g="ventas"]),header.top .tabs[data-gm="config"] [data-g]:not([data-g="config"]){display:none}
   header.top .tabs button{padding:8px 12px;min-height:40px;font-size:14px}
 }
 /* Avisos y menú ☰ del encabezado */
@@ -404,7 +427,7 @@ details.fino{border-top:1px solid var(--line);margin-top:16px;padding-top:6px}de
 .metodos small{display:block;color:var(--mute);font-weight:400;font-size:13px}
 .clabe-ok{color:var(--ok);font-weight:700}.clabe-mal{color:var(--mal);font-weight:700}
 @media(max-width:700px){.acciones-d{padding-bottom:66px}}
-@media(max-width:700px){.grupo .opc{grid-template-columns:76px auto auto auto;row-gap:6px;justify-content:space-between}.grupo .opc>input:first-child{grid-column:1/4;grid-row:1}.grupo .opc .peligro{grid-column:4;grid-row:1;justify-self:end}.grupo .cat-cab{grid-template-columns:auto auto minmax(0,1fr)}.grupo .cat-cab input{grid-column:1/-1}.grupo .cat-cab .peligro{justify-self:end}}
+@media(max-width:700px){.grupo .opc{grid-template-columns:minmax(0,1fr) 78px auto auto;gap:6px}.grupo .opc .switch.hay{font-size:12px}.g-cab-ops{grid-template-columns:minmax(0,1fr) 78px 92px;gap:6px}.g-cuerpo{padding:12px 12px 14px}details.grupo>summary{padding:12px 14px}}
 @media(max-width:600px){.plat{grid-template-columns:minmax(0,1fr) 96px}.plat .switch,.plat .borrar{grid-row:2}.cat-cab{grid-template-columns:minmax(0,1fr) auto}.qr{grid-template-columns:1fr}}
 /* Pulido: transiciones suaves, foco visible en campos y sombras ligeras */
 .btn,.tabs button,header.top .acciones-top a,header.top .acciones-top button{transition:transform .12s ease,filter .15s ease,background-color .15s ease,color .15s ease,box-shadow .15s ease}
@@ -479,6 +502,15 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--vio);box
 .ms-escena .msc-globo{max-width:220px;padding-right:13px}
 .ms-acc{display:flex;flex-wrap:wrap;gap:6px}
 /* Pedidos: buscar y corte */
+.caja.pleg>h2{cursor:pointer;user-select:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.caja.pleg>h2 .pleg-f{margin-left:auto;flex:none;width:32px;height:32px;border-radius:99px;background:var(--soft);display:grid;place-items:center;font-size:16px;color:var(--vio);transition:transform .15s}
+.caja.pleg:not(.cerrada)>h2 .pleg-f{transform:rotate(180deg)}.caja.pleg.cerrada>:not(h2){display:none!important}.caja.pleg.cerrada{padding-top:12px;padding-bottom:12px;margin-bottom:10px}.caja.pleg.cerrada>h2{margin:0}
+.tp-hoja .tp-pie{position:sticky;bottom:-22px;margin:16px -18px -22px;padding:12px 18px 16px;background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -6px 16px rgba(0,0,0,.06)}
+.tp-hoja .tp-pie .btn{width:100%;min-height:54px;font-size:17px}
+.tp-pieza{margin:16px 0 0;padding:6px 12px;border-radius:10px;background:var(--pzf);border-left:5px solid var(--pz);font-size:15px}
+.aj-grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
+.aj-t{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--soft);color:var(--ink);font:inherit;min-height:64px;cursor:pointer}
+.aj-t b{display:block;font-size:15px}.aj-t small{display:block;color:var(--mute);font-size:13px;margin-top:2px}.aj-e{font-size:24px;flex:none;width:32px;text-align:center}
+@media(hover:hover){.aj-t:hover{border-color:var(--vio)}}
 .seg-ped{display:flex;width:100%;max-width:520px}.seg-ped button{flex:1;padding:9px 8px;font-size:14px;min-height:40px}
 .seg-ped button[aria-selected=true]{background:var(--vio);color:var(--bg)}
 .bp-form{display:grid;gap:10px}.bp-form input[type=search]{font-size:16px}
@@ -499,6 +531,50 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--vio);box
 .barra{flex:1 0 22px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}
 .barra i{display:block;width:100%;max-width:34px;background:var(--vio);border-radius:6px 6px 2px 2px;min-height:3px}
 .barra small{position:absolute;bottom:-20px;font-size:11px;color:var(--mute);white-space:nowrap}
+.turno .t-lab{font-weight:600;margin:12px 0 6px}.turno .t-lab:first-of-type{margin-top:4px}.t-pausa{color:#b42318}
+.t-ing{display:flex;flex-wrap:wrap;gap:8px}.chip-ing{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:99px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer;min-height:40px}
+.chip-ing.on{background:#fdecea;border-color:#f3b4ae;color:#8a1c1c;text-decoration:line-through}
+.t-ing-f{display:flex;gap:8px;margin-top:10px;max-width:420px}.t-ing-f input{flex:1}
+.coc-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;align-items:start}
+.coc{background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:8px}
+.coc.ojo{border-color:#f5c76b}.coc.tarde{border-color:#e5484d;box-shadow:0 0 0 3px #fdecea}
+.coc header{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.coc header b{font-size:26px}.coc-min{margin-left:auto;font-weight:700}
+.coc.tarde .coc-min{color:#b42318}.coc-nom{margin:0;font-weight:600}
+.coc ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:17px}.coc li small{display:block;color:var(--mute);font-size:15px}
+.coc .sin,.cmd .sin,.ped-items .sin{color:#b42318;font-weight:800}
+.ped-sec h3 .pill{font-size:12px;margin-left:6px;vertical-align:middle;font-family:inherit}.cta-si{background:#e6f4ea;color:#1e6b3a}.cta-no{background:#f1ece4;color:#6b5a48}.cta-n{background:#fff4d6;color:#8a5a00}
+.est-btns .est-cancel{background:#c62828;border-color:#c62828;color:#fff}.est-btns .est-cancel.sec{background:#fdecea;color:#b3261e;border:2px solid #c62828}
+#estAviso.aviso-cancel{border:2px solid #c62828;border-radius:14px;padding:10px;background:#fff5f4}#estAviso.aviso-cancel [data-avisar]:not([data-avisar=no]){background:#c62828;border-color:#c62828;color:#fff}
+.piezas{display:grid;gap:6px;margin-top:6px}.ped-items li>span:first-child{min-width:0;flex:1}
+.pz{border-left:5px solid var(--pz);background:var(--pzf);border-radius:10px;padding:6px 10px;display:grid;gap:1px;font-size:14px;color:var(--ink)}
+.pz-nom{display:flex;align-items:center;gap:6px;font-size:14.5px}.pz-nom i{font-style:normal;background:var(--pz);color:#fff;border-radius:99px;min-width:20px;height:20px;display:inline-grid;place-items:center;font-size:12px}
+.pz-l{display:block;padding-left:26px}.pz-gral{font-size:13px;color:var(--mute)}
+.pz-0{--pz:#1f6feb;--pzf:#eaf2ff}.pz-1{--pz:#c2410c;--pzf:#fff1e6}.pz-2{--pz:#15803d;--pzf:#e9f8ee}.pz-3{--pz:#9333ea;--pzf:#f5ecff}.pz-4{--pz:#be123c;--pzf:#ffecf0}.pz-5{--pz:#0e7490;--pzf:#e6f7fa}
+body.coc-grande header.top,body.coc-grande #avisoPrueba,body.coc-grande .version-pie,body.coc-grande .tp-barra,body.coc-grande .turno-pleg,body.coc-grande .coc-cab>p{display:none!important}
+body.coc-grande{padding-left:0!important}
+body.coc-grande main.wrap{max-width:none!important;padding:10px 12px!important;margin:0}
+body.coc-grande .coc-cab{padding:8px 12px;margin-bottom:10px}
+body.coc-grande .coc-cab h2{margin:0;font-size:18px}
+body.coc-grande .pz{font-size:19px}body.coc-grande .pz-nom{font-size:20px}.coc-nota{margin:0;background:#fff7e6;border-radius:10px;padding:6px 10px}
+.coc footer{display:flex;gap:8px;flex-wrap:wrap}.coc-sig{flex:1;min-height:48px;font-size:16px}
+body.coc-grande .coc ul{font-size:21px}body.coc-grande .coc header b{font-size:32px}
+.tp-cols{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;align-items:start}
+@media (max-width:900px){.tp-cols{grid-template-columns:1fr}}
+.tp-pedido{position:sticky;top:10px}.tp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.tp-prod{border:1px solid var(--line);background:var(--soft);border-radius:14px;padding:12px;text-align:left;font:inherit;cursor:pointer;display:grid;gap:4px;min-height:64px;color:var(--ink)}
+.tp-prod:active{transform:scale(.98)}.tp-prod span{color:var(--mute);font-size:14px}
+.tp-cant{display:flex;gap:6px;align-items:center}.tp-ops{display:flex;flex-wrap:wrap;gap:8px}
+.tp-op{display:flex;flex-direction:row;align-items:center;gap:8px;border:1px solid var(--line);border-radius:99px;padding:8px 14px;background:var(--soft);cursor:pointer}
+.tp-op:has(input:checked){background:var(--vio);border-color:var(--vio);color:#fff}.tp-op.sin:has(input:checked){background:#b42318;border-color:#b42318}
+.tp-op input{width:18px;height:18px;min-height:0}
+.tp-barra{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;border:0;border-radius:99px;background:var(--vio);color:#fff;font:inherit;font-weight:700;padding:14px 18px;box-shadow:0 8px 24px rgba(0,0,0,.2);cursor:pointer}
+@media (min-width:901px){.tp-barra{display:none}}.tp-barra.oculta{display:none}
+.coc-prog,.ped-prog{margin:0;background:#eef6ff;color:#1d4e89;border-radius:10px;padding:6px 10px;font-weight:600}
+.aviso-prueba{display:flex;gap:10px;align-items:flex-start;background:#fff7e6;border:1px solid #f5c26b;color:#5c3b00;border-radius:12px;padding:10px 12px;margin:0 0 14px;font-size:14px}.aviso-prueba span{flex:1}.aviso-prueba button{background:none;border:0;font-size:16px;cursor:pointer;color:inherit;min-width:32px;min-height:32px}.prueba-avance{margin:8px 0 4px}.prueba-avance>span{display:block;height:10px;background:var(--line);border-radius:5px;overflow:hidden}.prueba-avance i{display:block;height:100%;background:var(--ok,#1a7f37)}
+.coc-luego summary{cursor:pointer}
+.turno-pleg{margin-top:12px}.turno-pleg>summary{cursor:pointer;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;font-size:16px}.turno-pleg>summary .mute{font-size:14px}
+.turno-pleg .turno{border:0;box-shadow:none;padding:8px 0 0;margin:0;background:none}.turno-pleg .turno>h2{display:none}
+.tp-hecho{background:#e8f6ee;border-radius:12px;padding:10px 12px;margin-bottom:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -519,12 +595,14 @@ const sb = supabase.createClient(C.supabaseUrl, C.supabaseKey);
 let RECUPERAR_OK = true;
 sb.rpc("recuperar_clave_activa").then(r => { if (!r.error && r.data === false) { RECUPERAR_OK = false; const o = document.getElementById("olvide"); if (o) o.hidden = true; } }, () => {});
 sb.auth.onAuthStateChange(ev => { if (ev === "PASSWORD_RECOVERY") { RECUPERANDO = true; setTimeout(pantallaNuevaClave, 0); } });
-let tiendas = [], tienda = null, cats = [], plats = [], grupos = [], paquetes = [], paquetesListos = false, soySuper = false, tab = "menu";
-/* Pestañas agrupadas por categoría. En computadora se ven todas (con su categoría); en celular, primero eliges la categoría. */
+let tiendas = [], tienda = null, cats = [], plats = [], grupos = [], paquetes = [], paquetesListos = false, soySuper = false, tab = "pedidos";
+/* Pestañas agrupadas por categoría. En computadora se ven todas (con su categoría); en celular, primero eliges la categoría.
+   Lo del día a día va primero (Pedidos); lo que se ajusta de vez en cuando queda junto en Configuración.
+   Cada sección es [pestaña, nombre, modo]: el modo abre una parte de Pedidos (Cocina, Tomar pedido, Corte…). */
 const GRUPOS_TAB = [
-  ["menu", "🍽️ Mi menú", [["menu", "Menú y precios"], ["opciones", "Opciones"], ["promos", "Promociones"], ["cupones", "Cupones"], ["costos", "Costos"]]],
-  ["tienda", "🏪 Mi tienda", [["tienda", "Mi tienda"], ["diseno", "Diseño"], ["sitio", "Mi sitio"], ["mascota", "Mascota"], ["publicar", "Publicar"], ["historial", "Historial"]]],
-  ["ventas", "📈 Ventas y clientes", [["pedidos", "Pedidos"], ["caja", "Caja · regalos"], ["clientes", "Clientes"], ["opiniones", "Opiniones"], ["stats", "Estadísticas"]]]
+  ["hoy", "🛒 Pedidos", [["pedidos", "Pedidos", "lista"], ["pedidos", "Tomar pedido", "tomar"], ["pedidos", "Cocina", "cocina"], ["caja", "Caja · regalos"]]],
+  ["ventas", "📈 Ventas", [["pedidos", "Corte de ventas", "corte"], ["pedidos", "Buscar pedidos", "buscar"], ["clientes", "Clientes"], ["opiniones", "Opiniones"], ["stats", "Estadísticas"]]],
+  ["config", "⚙️ Configuración", [["ajustes", "Ver todo"], ["menu", "Menú y precios"], ["opciones", "Opciones"], ["promos", "Promociones"], ["cupones", "Cupones"], ["tienda", "Mi tienda"], ["pedidos", "Pedidos y avisos", "config"], ["diseno", "Diseño"], ["sitio", "Mi sitio"], ["mascota", "Mascota"], ["costos", "Costos"], ["publicar", "Publicar y QR"], ["historial", "Historial"]]]
 ];
 const TAB_FUNCION = { promos: "promos", cupones: "promos", caja: "regalos", pedidos: "seguimiento", opiniones: "opiniones", stats: "stats", costos: "costos" };
 const fOn = k => API.fOn(tienda, k);
@@ -541,8 +619,25 @@ const tabVisible = k => tabPermitido(k) && (!TAB_FUNCION[k] || fOn(TAB_FUNCION[k
 // "Mascota e historia": se ve si existe la migración 19 y la plataforma no apagó las dos funciones (si el dueño las apagó, ahí mismo las prende)
 const sitioVisible = () => !!tienda && "historia" in tienda && !!window.SITIO && !["super", "plan"].includes(API.funEstado(tienda, "mascota"));
 const mascotaVisible = () => !!tienda && "mascota" in tienda && ["mascota", "hechos"].some(k => !["super", "plan"].includes(API.funEstado(tienda, k)));
-const grupoDeTab = k => (GRUPOS_TAB.find(g => g[2].some(([x]) => x === k)) || GRUPOS_TAB[0])[0];
+// ¿Se ve esta sección? ¿Es la que está abierta? (las de Pedidos dependen también del modo y de los permisos)
+const entVisible = ([k, , m]) => k === "ajustes" ? GRUPOS_TAB[2][2].some(e => e[0] !== "ajustes" && entVisible(e)) : tabVisible(k) && (!m || modosPed().some(([x]) => x === m));
+const entActiva = ([k, , m]) => tab === k && (!m || modoPed === m);
+const grupoDeTab = () => (GRUPOS_TAB.find(g => g[2].some(e => entActiva(e) && entVisible(e))) || GRUPOS_TAB.find(g => g[2].some(([x]) => x === tab)) || GRUPOS_TAB[0])[0];
+function abrirEnt([k, , m]){ tab = k; if (m) { modoPed = m; localStorage.setItem("modo-pedidos", m); } }
 let avisoPedidos = 0;
+
+/* Configuración → Todo: tarjetas con todo lo que se ajusta, para encontrarlo sin deslizar la barra */
+const AJUSTES = [
+  ["Tu menú", [["menu", "🍽️", "Menú y precios", "Productos, precios, fotos y agotados"], ["opciones", "🎛️", "Opciones", "Sabores, tamaños, leches y extras"], ["promos", "🏷️", "Promociones", "Descuentos, combos, 2x1 y paquetes"], ["cupones", "🎟️", "Cupones", "Códigos de descuento"], ["costos", "🧮", "Costos", "Cuánto te cuesta y cuánto ganas"]]],
+  ["Tu tienda", [["tienda", "🏪", "Mi tienda", "Datos, horario, entregas, envío y pagos"], ["pedidos:config", "📦", "Pedidos y avisos", "Cómo recibes pedidos, pasos y mensajes"], ["diseno", "🎨", "Diseño", "Colores, letras y estilo del menú"], ["sitio", "🌐", "Mi sitio", "Tu página con historia y fotos"], ["mascota", "🐾", "Mascota", "Personaje, frases y premio"]]],
+  ["Compartir y revisar", [["publicar", "📲", "Publicar y QR", "Tu link, QR y cartel para imprimir"], ["historial", "🕘", "Historial", "Quién cambió qué y cuándo"]]]
+];
+function vistaAjustes(){
+  const ent = k => { const [t, m] = k.split(":"); return [t, "", m]; };
+  const cu = document.getElementById("cuerpo");
+  cu.innerHTML = AJUSTES.map(([tit, xs]) => { const vis = xs.filter(([k]) => entVisible(ent(k))); return vis.length ? `<div class="caja"><h2>${tit}</h2><div class="aj-grid">${vis.map(([k, e, n, d]) => `<button type="button" class="aj-t" data-aj="${k}"><span class="aj-e" aria-hidden="true">${e}</span><span><b>${n}</b><small>${d}</small></span></button>`).join("")}</div></div>` : ""; }).join("");
+  cu.onclick = ev => { const b = ev.target.closest("[data-aj]"); if (!b) return; abrirEnt(ent(b.dataset.aj)); pintar(); scrollTo(0, 0); };
+}
 
 /* ---------- Fotos: subir desde el equipo o tomar con la cámara ---------- */
 const esMovil = matchMedia("(pointer:coarse)").matches;
@@ -596,7 +691,7 @@ document.addEventListener("click", async e => {
   txt.dispatchEvent(new Event("change", { bubbles: true }));
   const ruta = rutaSubida(url); if (!ruta) return;
   // Espera a que el cambio quede guardado (los datos en memoria ya no traen la URL); si no se guardó, no borra nada
-  const enUso = () => JSON.stringify([plats, paquetes, tiendas]).includes(url);
+  const enUso = () => JSON.stringify([plats, paquetes, tiendas, cats]).includes(url);
   for (let i = 0; i < 30 && enUso(); i++) await new Promise(r => setTimeout(r, 250));
   if (enUso()) return;
   try { const { error } = await sb.storage.from("menu").remove([ruta]); if (error) throw error; } catch (x) { console.warn("No se borró el archivo", x); }
@@ -607,7 +702,7 @@ document.addEventListener("input", e => { const t = e.target; if (t.matches && t
 function arribaDelTeclado(t){ const vv = window.visualViewport; t.style.marginTop = vv && matchMedia("(max-width:700px)").matches ? Math.max(0, vv.offsetTop) + "px" : ""; }
 if (window.visualViewport) ["scroll", "resize"].forEach(ev => visualViewport.addEventListener(ev, () => arribaDelTeclado(document.getElementById("toast"))));
 function toast(msg, mal){ const t = document.getElementById("toast"); arribaDelTeclado(t); t.textContent = msg; t.classList.toggle("mal", !!mal); t.classList.add("ver"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("ver"), mal ? 4000 : 1600); }
-const ok = ({ error }) => { if (error) { toast("No se guardó: " + error.message, true); return false; } toast("Guardado ✓"); return true; };
+const ok = ({ error }) => { if (error) { toast(/preparacion|categorias.*foto|'foto' column/i.test(error.message) ? "Falta correr la migración 31 en Supabase." : "No se guardó: " + error.message, true); return false; } toast("Guardado ✓"); return true; };
 
 /* ---------- Sesión ---------- */
 function pantallaLogin(msg){
@@ -719,12 +814,14 @@ async function cargarMenu(){
 
 /* ---------- Estructura ---------- */
 function pintar(){
+  if (tab !== "pedidos") document.getElementById("tpBarra")?.remove();
+  if ((tab !== "pedidos" || modoPed !== "cocina") && document.body.classList.contains("coc-grande")) cocinaCompleta(false);
   // Salir de Mi sitio con cambios sin guardar: se pregunta antes
   if (pintar.antes === "sitio" && tab !== "sitio" && ST.sucio && MS && MS.id === tienda.id) {
     if (confirm("Tienes cambios sin guardar en Mi sitio. ¿Salir sin guardarlos?")) descartarSitio(); else tab = "sitio";
   }
   pintar.antes = tab;
-  if (!tabVisible(tab)) tab = GRUPOS_TAB.flatMap(g => g[2].map(([k]) => k)).find(tabVisible) || "menu";
+  if (!(tab === "ajustes" ? entVisible(["ajustes"]) : tabVisible(tab))) { const e = GRUPOS_TAB.flatMap(g => g[2]).find(entVisible); if (e) abrirEnt(e); else tab = "menu"; }
   document.body.classList.toggle("es-caja", !esDueno());
   document.body.classList.toggle("solo-precios", !esDueno() && !puedo("productos"));
   API.FUNCIONES.forEach(([k]) => document.body.classList.toggle("sin-f-" + k, !fOn(k)));
@@ -734,13 +831,13 @@ function pintar(){
       <div class="acciones-top"><button type="button" class="busca-btn" id="buscaBtn" aria-label="Buscar una opción" aria-expanded="false" aria-controls="buscaOp">🔍</button><button type="button" class="ayuda contacto-btn quita-movil" id="contactoBtn" title="Reportar un problema, pedir una mejora o contactarnos">💬 Contacto${avisoRespuesta ? PUNTO : ""}</button><button type="button" class="ayuda" id="ayudaBtn" title="Ver cómo funciona esta sección">❓ Ayuda</button><a class="quita-movil super-link ver-tienda" href="${esc(urlMenu())}" target="_blank" rel="noopener">👀 Ver mi tienda</a>${soySuper ? `<a class="quita-movil super-link" href="admin.html">Súper admin${avisoSuper ? `<i class="cuenta-n" aria-label="${avisoSuper} mensajes nuevos en el buzón">${avisoSuper}</i>` : ""}</a>` : ""}<button id="salir" type="button" class="quita-movil">Salir</button>
         <button type="button" class="mas-btn" id="masBtn" aria-haspopup="true" aria-expanded="false" aria-controls="masMenu" aria-label="Más opciones">☰${avisoRespuesta || avisoSuper ? PUNTO : ""}</button>
         <div class="mas-menu" id="masMenu" hidden><a href="${esc(urlMenu())}" target="_blank" rel="noopener">👀 Ver mi tienda ↗</a><button type="button" data-mas="contacto">💬 Contacto${avisoRespuesta ? ' <b class="nuevo">Te contestaron</b>' : ""}</button>${soySuper ? `<a href="admin.html">🛡️ Súper admin${avisoSuper ? ` <b class="nuevo">${avisoSuper} nuevo${avisoSuper === 1 ? "" : "s"}</b>` : ""}</a>` : ""}<button type="button" data-mas="salir">🚪 Salir</button></div></div>
-      <div class="grupos-tab" role="group" aria-label="Categorías del panel">${GRUPOS_TAB.filter(([, , ts]) => ts.some(([k]) => tabVisible(k))).map(([g, n]) => `<button type="button" data-grupo="${g}" aria-pressed="${grupoDeTab(tab) === g}">${n.replace(" y clientes", '<span class="g-largo"> y clientes</span>')}${g === "ventas" ? `<i class="cuenta-tab" id="cuentaVentas"${avisoPedidos ? "" : " hidden"}>${avisoPedidos || ""}</i>` : ""}</button>`).join("")}</div>
+      <div class="grupos-tab" role="group" aria-label="Categorías del panel">${GRUPOS_TAB.filter(([, , ts]) => ts.some(entVisible)).map(([g, n]) => `<button type="button" data-grupo="${g}" aria-pressed="${grupoDeTab() === g}">${n}${g === "hoy" ? `<i class="cuenta-tab" id="cuentaVentas"${avisoPedidos ? "" : " hidden"}>${avisoPedidos || ""}</i>` : ""}</button>`).join("")}</div>
       <div class="tabs-caja"><button type="button" class="tabs-flecha izq" aria-label="Ver secciones anteriores">‹</button>
-      <nav class="tabs" role="tablist" data-gm="${grupoDeTab(tab)}">${GRUPOS_TAB.map(([g, n, ts]) => { const vis = ts.filter(([k]) => tabVisible(k)); return vis.length ? `<span class="tg" data-g="${g}" aria-hidden="true">${n}</span>` + vis.map(([k, v]) => `<button role="tab" data-tab="${k}" data-g="${g}" aria-selected="${tab === k}">${v}${k === "pedidos" ? `<i class="cuenta-tab" id="cuentaPed"${avisoPedidos ? "" : " hidden"}>${avisoPedidos || ""}</i>` : ""}</button>`).join("") : ""; }).join("")}</nav>
+      <nav class="tabs" role="tablist" data-gm="${grupoDeTab()}">${GRUPOS_TAB.map(([g, n, ts]) => { const vis = ts.filter(entVisible); return vis.length ? `<span class="tg" data-g="${g}" aria-hidden="true">${n}</span>` + vis.map(e => { const [k, v, m] = e; return `<button role="tab" data-tab="${k}"${m ? ` data-modo="${m}"` : ""} data-g="${g}" aria-selected="${entActiva(e)}">${v}${m === "lista" ? `<i class="cuenta-tab" id="cuentaPed"${avisoPedidos ? "" : " hidden"}>${avisoPedidos || ""}</i>` : ""}</button>`; }).join("") : ""; }).join("")}</nav>
       <button type="button" class="tabs-flecha der" aria-label="Ver más secciones">›</button></div></div></header>
-    <main class="wrap" id="cuerpo"></main><small class="version-pie">Menú QR · versión ${API.VERSION}</small>`;
-  document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { tab = b.dataset.tab; pintar(); });
-  document.querySelectorAll("[data-grupo]").forEach(b => b.onclick = () => { const g = GRUPOS_TAB.find(x => x[0] === b.dataset.grupo); const k = g && g[2].find(([k]) => tabVisible(k)); if (k) { tab = k[0]; pintar(); } });
+    <div class="wrap" id="avisoPrueba"></div><main class="wrap" id="cuerpo"></main><small class="version-pie">Menú QR · versión ${API.VERSION}</small>`;
+  document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { abrirEnt([b.dataset.tab, "", b.dataset.modo]); pintar(); });
+  document.querySelectorAll("[data-grupo]").forEach(b => b.onclick = () => { const g = GRUPOS_TAB.find(x => x[0] === b.dataset.grupo); const e = g && g[2].find(entVisible); if (e) { abrirEnt(e); pintar(); } });
   { const nav = app.querySelector(".tabs"), sb2 = nav && nav.querySelector("[aria-selected=true]"), [fi, fd] = app.querySelectorAll(".tabs-flecha");
     const flechas = () => { const max = nav.scrollWidth - nav.clientWidth; fi.disabled = nav.scrollLeft <= 4; fd.disabled = nav.scrollLeft >= max - 4; };
     if (sb2 && nav.scrollWidth > nav.clientWidth) { nav.style.scrollBehavior = "auto"; nav.scrollLeft = sb2.offsetLeft - nav.offsetLeft - (nav.clientWidth - sb2.offsetWidth) / 2; nav.style.scrollBehavior = ""; }
@@ -755,8 +852,40 @@ function pintar(){
   const sel = document.getElementById("selTienda");
   if (sel) sel.onchange = async () => { sel.disabled = true; tienda = tiendas.find(t => t.id === sel.value); localStorage.setItem("panel-tienda", tienda.id); pedAntes = null; avisoPedidos = 0; costosDatos = null; await cargarMenu(); pintar(); revisarPedidos(); };
   const cu = document.getElementById("cuerpo"); cu.oninput = null;
-  ({ menu: vistaMenu, opciones: vistaOpciones, promos: vistaPromos, cupones: vistaCupones, diseno: vistaDiseno, tienda: vistaTienda, caja: vistaCaja, clientes: vistaClientes, publicar: vistaPublicar, stats: vistaEstadisticas, historial: vistaHistorial, pedidos: vistaPedidos, opiniones: vistaOpiniones, costos: vistaCostos, mascota: vistaMascota, sitio: vistaSitio })[tab]();
+  ({ menu: vistaMenu, opciones: vistaOpciones, promos: vistaPromos, cupones: vistaCupones, diseno: vistaDiseno, tienda: vistaTienda, caja: vistaCaja, clientes: vistaClientes, publicar: vistaPublicar, stats: vistaEstadisticas, historial: vistaHistorial, pedidos: vistaPedidos, ajustes: vistaAjustes, opiniones: vistaOpiniones, costos: vistaCostos, mascota: vistaMascota, sitio: vistaSitio })[tab]();
   guiaDe(tab, false);
+  avisoPrueba();
+}
+
+/* ---------- Periodo gratis por pedidos (migración 29) ----------
+   Si la plataforma lo prendió, la tienda nueva tiene todo incluido hasta N pedidos o D días.
+   Cerca del límite se avisa arriba: "Llevas 42 de tus 50 pedidos gratis · ~$X en ventas". */
+let PRUEBA = null;
+async function datosPrueba(){
+  const pi = API.planInfo(tienda);
+  if (!API.cobro() || pi.tipo !== "prueba" || !pi.pedidos) return null;
+  if (PRUEBA && PRUEBA.tid === tienda.id && Date.now() - PRUEBA.t < 120000) return PRUEBA.d;
+  const r = await sb.rpc("tienda_prueba", { p_tienda: tienda.id });
+  PRUEBA = { tid: tienda.id, t: Date.now(), d: r.error ? null : r.data };
+  return PRUEBA.d;
+}
+function textoPrueba(d, pi){
+  const faltan = Math.max(0, d.limite - d.pedidos), dias = pi.dias != null ? Math.max(0, pi.dias) : null;
+  return `Llevas <b>${d.pedidos} de tus ${d.limite} pedidos gratis</b>${Number(d.ventas) ? ` · ~${$$p(Math.round(d.ventas))} en ventas por tu menú` : ""}. `
+    + `${faltan ? `Te quedan ${faltan} pedido${faltan === 1 ? "" : "s"}${dias != null ? ` o ${dias} día${dias === 1 ? "" : "s"}` : ""}, lo que pase primero.` : ""}`;
+}
+async function avisoPrueba(){
+  if (!esDueno()) return;
+  const d = await datosPrueba(); if (!d || !d.aplica) return;
+  const cp = document.getElementById("cajaPlan"); if (cp && !cp.querySelector(".prueba-avance")) cp.outerHTML = cajaPlan();
+  const pi = API.planInfo(tienda), cu = document.getElementById("avisoPrueba"); if (!cu || cu.querySelector(".aviso-prueba")) return;
+  const cerca = d.pedidos >= Math.ceil(d.limite * 0.7) || (pi.dias != null && pi.dias <= 14);
+  const clave = "prueba-oculta-" + tienda.id, hoy = new Date().toDateString();
+  if (!cerca || localStorage.getItem(clave) === hoy) return;
+  const div = document.createElement("div"); div.className = "aviso-prueba";
+  div.innerHTML = `<span>🎁 ${textoPrueba(d, pi)} Después sigues en el plan Gratis. Para seguir con todo, escríbenos desde 💬 Contacto.</span><button type="button" aria-label="Ocultar por hoy">✕</button>`;
+  div.querySelector("button").onclick = () => { localStorage.setItem(clave, hoy); div.remove(); };
+  cu.prepend(div);
 }
 
 /* ---------- Buscador de opciones del panel (como el de Ajustes del celular) ---------- */
@@ -777,8 +906,8 @@ const OPCIONES = [
   ["Mascota de la tienda", "mascota personaje tacita hamburguesa pizza taco saludo globito jugueteo sonido", "mascota", "#msTipo"],
   ["Nuestra historia", "historia nosotros conocernos quienes somos sobre nosotros pagina", "mascota", "#msHistoria"],
   ["¿De qué está hecho?", "ingredientes capas animacion taza bebida hamburguesa pizza taco de que esta hecho", "mascota", "#msHechos"],
-  ["Buscar pedidos anteriores", "buscar pedido anterior historial cliente telefono numero", "pedidos", "[data-modo-ped=buscar]"],
-  ["Corte de ventas del día", "corte caja ventas hoy resumen cuanto vendi excel pdf exportar cierre", "pedidos", "[data-modo-ped=corte]"],
+  ["Buscar pedidos anteriores", "buscar pedido anterior historial cliente telefono numero", "pedidos", "[data-modo=buscar]", "buscar"],
+  ["Corte de ventas del día", "corte caja ventas hoy resumen cuanto vendi excel pdf exportar cierre", "pedidos", "[data-modo=corte]", "corte"],
   ["Código QR del menú", "qr codigo imprimir descargar cartel", "tienda", "#cajaQR"],
   ["Cartel del QR para imprimir", "cartel imprimir qr logo diseno mesa mostrador", "tienda", "#cartelQR"],
   ["QR por mesa", "mesa mesas qr numero restaurante", "tienda", "#fMesas"],
@@ -803,7 +932,7 @@ const OPCIONES = [
   ["Link de pago", "link pago mercado pago clip tarjeta en linea", "tienda", '[data-pago="link"]'],
   ["Regalos y lealtad", "regalo bienvenida cumpleanos cortesia visitas lealtad", "tienda", "#fLealtad"],
   ["Aviso de privacidad", "privacidad datos personales responsable", "tienda", "#fPriv"],
-  ["Pedidos de clientes", "pedidos ordenes nuevos aceptar listo entregado estado chat", "pedidos", "#pedFiltro"],
+  ["Pedidos de clientes", "pedidos ordenes nuevos aceptar listo entregado estado chat", "pedidos", "#pedFiltro", "lista"],
   ["Mensajes predefinidos de pedidos", "mensajes predefinidos plantillas aceptado listo camino entregado respuesta rapida configuracion", "pedidos", "#msjPedidos", "config"],
   ["Cómo recibes pedidos y pasos del seguimiento", "configuracion pedidos directo whatsapp pasos estados seguimiento notificaciones", "pedidos", "#cfgPedidos", "config"],
   ["Mensaje para pedir el comprobante de pago", "comprobante pago pagaste transferencia mensaje un toque chat rapido", "pedidos", "#rapidosCfg", "config"],
@@ -825,7 +954,7 @@ const OPCIONES = [
   ["Ver la guía de esta sección", "ayuda guia tutorial como funciona", "_ayuda", ""],
   ["Cerrar sesión", "salir cerrar sesion logout", "_salir", ""]
 ];
-const NOMBRE_TAB = { sitio: "Mi sitio", mascota: "Mascota", costos: "Costos", pedidos: "Pedidos", opiniones: "Opiniones", menu: "Menú y precios", opciones: "Opciones", promos: "Promociones", diseno: "Diseño", tienda: "Mi tienda", caja: "Caja · regalos", clientes: "Clientes", publicar: "Publicar", stats: "Estadísticas", historial: "Historial", _contacto: "Contacto", _ayuda: "Ayuda", _salir: "Cuenta" };
+const NOMBRE_TAB = { ajustes: "Configuración", sitio: "Mi sitio", mascota: "Mascota", costos: "Costos", pedidos: "Pedidos", opiniones: "Opiniones", menu: "Menú y precios", opciones: "Opciones", promos: "Promociones", diseno: "Diseño", tienda: "Mi tienda", caja: "Caja · regalos", clientes: "Clientes", publicar: "Publicar", stats: "Estadísticas", historial: "Historial", _contacto: "Contacto", _ayuda: "Ayuda", _salir: "Cuenta" };
 const sinAcentos = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 function buscarOpciones(q){
   const ps = sinAcentos(q).split(/[^a-z0-9ñ]+/).filter(w => w.length > 1 && !["de", "la", "el", "los", "las", "en", "mi", "mis", "por", "para", "con", "un", "una", "y", "del", "al", "como"].includes(w));
@@ -851,7 +980,7 @@ function irAOpcion(o){
   (function buscar(){
     const el = document.querySelector(sel);
     if (!el) { if (Date.now() - ini < 5000) return setTimeout(buscar, 120); return; }
-    const d = el.closest("details"); if (d) d.open = true;
+    const d = el.closest("details"); if (d) d.open = true; abrirPleg(el);
     el.scrollIntoView({ behavior: "smooth", block: "center" });
     const marco = el.matches("input,select,textarea") ? el.closest("label") || el : el;
     marco.classList.remove("resalta"); void marco.offsetWidth; marco.classList.add("resalta"); setTimeout(() => marco.classList.remove("resalta"), 2600);
@@ -977,31 +1106,35 @@ async function abrirContacto(tipo = "problema"){
 }
 
 /* ---------- Guía interactiva por sección (botón ❓ Ayuda; se abre sola la primera vez) ---------- */
-const GUIAS = {
-  menu: [
+// Pasos de bienvenida: se ven en Pedidos, que es lo primero que se abre al entrar
+const GUIA_GENERAL = [
     { titulo: "¡Bienvenido a tu panel! 👋", texto: "Te enseñamos en un minuto cómo funciona. Toca <b>Siguiente</b> o en cualquier parte de la pantalla." },
-    { sel: ".grupos-tab", titulo: "Las categorías", texto: "Tu panel está ordenado en 3 grupos: <b>Mi menú</b>, <b>Mi tienda</b> y <b>Ventas y clientes</b>. Toca uno para ver sus secciones." },
-    { sel: ".tabs-caja", titulo: "Las secciones", texto: "Aquí cambias entre tu menú, opciones, promociones, diseño, pedidos, opiniones y más. Cada sección tiene su propia guía." },
+    { sel: ".grupos-tab", titulo: "Las categorías", texto: "Tu panel está ordenado en 3 grupos: <b>Pedidos</b> (lo del día), <b>Ventas</b> (corte, clientes y opiniones) y <b>Configuración</b> (menú, precios, tienda, diseño y más). Toca uno para ver sus secciones." },
+    { sel: ".tabs-caja", titulo: "Las secciones", texto: "Aquí cambias entre pedidos, tomar pedido, cocina, caja y más. Cada sección tiene su propia guía." },
     { sel: "#ayudaBtn", titulo: "¿Dudas? Toca Ayuda", texto: "En cualquier sección, este botón vuelve a mostrar la guía." },
     { sel: "#buscaBtn", titulo: "Busca cualquier opción 🔍", texto: "Toca la lupa y escribe lo que quieres cambiar, por ejemplo <b>costo de envío</b>, y te llevamos directo ahí." },
     { sel: "#masBtn", titulo: "Más opciones ☰", texto: "Aquí están <b>Contacto</b> (para reportarnos algo o pedir una mejora) y <b>Salir</b>. Si ves un punto amarillo, tienes un aviso nuevo." },
-    { sel: "#buscaOp", titulo: "Busca cualquier opción 🔍", texto: "Escribe lo que quieres cambiar, por ejemplo <b>costo de envío</b>, y te llevamos directo ahí." },
+    { sel: "#buscaOp", titulo: "Busca cualquier opción 🔍", texto: "Escribe lo que quieres cambiar, por ejemplo <b>costo de envío</b>, y te llevamos directo ahí." }
+];
+const GUIAS = {
+  menu: [
+    { titulo: "Tu menú y precios 🍽️", texto: "Aquí agregas productos, cambias precios y los marcas como agotados. Lo que guardes lo ven tus clientes al instante." },
     { sel: "#contactoBtn", titulo: "¿Algo falla o tienes una idea?", texto: "Desde aquí nos reportas un problema o nos pides una mejora. Te respondemos en el mismo lugar." },
     { sel: ".guia", titulo: "Primeros pasos", texto: "Tu lista de pendientes para dejar listo el menú. Toca <b>Ir</b> para saltar a cada uno." },
     { sel: ".ia-box", titulo: "Agrega productos con una foto ✨", texto: "Toma foto de tu menú impreso o de un platillo y llenamos nombre, precio y categoría. Tú revisas antes de guardar." },
     { sel: "[data-c] .cat-cab", titulo: "Categorías", texto: "Cada caja es una categoría (Cafés, Postres…). Cambia el nombre escribiendo encima y ordénalas con las flechas ↑ ↓." },
     { sel: ".plat .precio", titulo: "Precios", texto: "Escribe el precio nuevo y listo: se guarda solo y tus clientes lo ven al instante." },
     { sel: ".plat .switch", titulo: "¿Se acabó?", texto: "Quita la palomita de <b>Disponible</b> para esconder un producto agotado sin borrarlo." },
-    { sel: ".plat details", titulo: "Más detalles", texto: "Aquí pones la foto, la descripción, el nombre en inglés y las etiquetas (favorito, nuevo, vegano)." },
+    { sel: ".plat details", titulo: "Más detalles", texto: "Aquí pones la foto, la descripción, el nombre en inglés (si tu menú también va en inglés) y las etiquetas (favorito, nuevo, vegano)." },
     { sel: "[data-nuevo-p]", titulo: "Agregar productos", texto: "Agrega un producto nuevo dentro de esa categoría." },
     { sel: "#nuevaCat", titulo: "Nueva categoría", texto: "Crea una categoría para agrupar tus productos." }
   ],
   opciones: [
     { titulo: "Opciones de tus productos", texto: "Aquí creas grupos como <b>Tamaño</b>, <b>Tipo de leche</b> o <b>Extras</b>, y eliges a qué productos aplican." },
     { sel: "#nuevoG", titulo: "Nuevo grupo", texto: "Crea un grupo de opciones. Puedes usarlo en varios productos a la vez." },
-    { sel: ".grupo .cat-cab", titulo: "Nombre y reglas", texto: "Escribe la pregunta que verá el cliente y si es obligatoria o cuántas puede elegir." },
-    { sel: ".grupo .opc", titulo: "Cada opción", texto: "Nombre de la opción y cuánto cuesta de más (0 si no cambia el precio)." },
-    { sel: ".grupo .liga", titulo: "¿A qué productos aplica?", texto: "Toca los productos que llevan este grupo. Se marcan en color." }
+    { sel: "details.grupo > summary", titulo: "Toca un grupo para abrirlo", texto: "Cerrado ves el resumen: cuántas opciones tiene y en cuántos productos se usa. Abierto puedes cambiar todo." },
+    { sel: ".grupo .opc", titulo: "Cada opción", texto: "Nombre, cuánto cuesta de más (0 si no cambia el precio) y si <b>Hay</b>. En <b>⋯</b> están los ajustes que casi no se usan." },
+    { sel: "[data-elegir]", titulo: "¿A qué productos aplica?", texto: "Toca <b>Elegir productos</b>, busca y marca los que llevan este grupo." }
   ],
   promos: [
     { titulo: "Promociones", texto: "Pon descuentos y arma paquetes o 2x1. El menú los destaca solos." },
@@ -1027,11 +1160,11 @@ const GUIAS = {
     { sel: "#fPago", titulo: "Formas de pago", texto: "Elige cómo te pagan. Si aceptas transferencia, pon tu CLABE y el cliente la podrá copiar." },
     { sel: "#fLealtad", titulo: "Regalos", texto: "Define el regalo por registrarse, el de cumpleaños y la cortesía por visitas." }
   ],
-  pedidos: [
-    { titulo: "Tus pedidos 📦", texto: "Aquí llega cada pedido que te mandan por WhatsApp, con productos, datos del cliente y dirección." },
+  pedidos: [...GUIA_GENERAL,
+    { titulo: "Tus pedidos 📦", texto: "Cada vez que entras a tu panel, aquí empiezas: llega cada pedido con productos, datos del cliente y dirección." },
     { sel: "#pedFiltro", titulo: "Filtros", texto: "Pendientes, los de hoy o los ya entregados." },
     { sel: ".ped-item", titulo: "Abre un pedido", texto: "Cámbiale el estado (Aceptado, Listo, En camino…). El cliente lo ve en su link y le puedes avisar por WhatsApp con un toque." },
-    { sel: '[data-modo-ped="config"]', titulo: "Configuración", texto: "Aquí eliges cómo recibes pedidos, los pasos del seguimiento y tus mensajes." }
+    { sel: '[data-grupo="config"], [data-modo="config"]', titulo: "Configuración", texto: "Cómo recibes pedidos, los pasos del seguimiento y tus mensajes están en <b>Configuración → Pedidos y avisos</b>." }
   ],
   opiniones: [
     { titulo: "Opiniones ⭐", texto: "Lo que tus clientes calificaron: el pedido en general y cada producto." },
@@ -1072,6 +1205,7 @@ async function guiaDe(t, forzar){
   for (let k = 0; k < 25; k++) { if (yo !== guiaEspera || tab !== t) return; const ps = GUIAS[t].filter(p => p.sel); if (!ps.length || ps.some(p => document.querySelector(p.sel))) break; await new Promise(r => setTimeout(r, 200)); }
   await new Promise(r => setTimeout(r, forzar ? 50 : 500));
   if (yo !== guiaEspera || tab !== t || document.querySelector(".msj-fondo")) return;
+  document.querySelectorAll(".caja.pleg.cerrada").forEach(c => c.classList.remove("cerrada"));   // la guía señala cosas de todas las secciones
   GUIA.iniciar(GUIAS[t], { alTerminar: () => localStorage.setItem(visto, "1"), alSaltarTodo: () => localStorage.setItem("guias-apagadas", "1") });
 }
 
@@ -1163,7 +1297,7 @@ async function vistaHistorial(){
     const hora = `<span class="hora">${d.toLocaleTimeString("es-MX", { hour: "numeric", minute: "2-digit" })}</span>`;
     if (p) {
       const quien = p.por ? nombreDe(null, p.por) : "El cliente", tu = quien === "Tú";
-      const ped = `<button type="button" class="btn texto" data-h-ped="${p.id}">pedido #${p.id}</button>${p.cliente ? ` de ${esc(p.cliente)}` : ""}`;
+      const ped = `<button type="button" class="btn texto" data-h-ped="${p.id}">pedido #${nPed(p)}</button>${p.cliente ? ` de ${esc(p.cliente)}` : ""}`;
       let txt;
       if (p.e === "nuevo") txt = `<b>${esc(p.cliente || "Un cliente")}</b> hizo el ${ped.replace(/ de .*$/, "")} <span class="mute">${esc($$p(p.total))}</span>`;
       else if (p.e) txt = `<b>${quien}</b> ${tu ? "pasaste" : "pasó"} el ${ped} a <b>${emoEst(p.e)} ${esc(nomEst(p.e, p.modo))}</b>`;
@@ -1187,6 +1321,18 @@ async function vistaHistorial(){
 const urlMenu = () => new URL("./" + tienda.slug, location.href).href;
 
 /* ---------- Menú y precios ---------- */
+// Lo que lleva cada producto (migración 27): tiendas.ingredientes = { pid: [{ n, fijo }] }
+const ingDe = pid => { const L = ((tienda && tienda.ingredientes) || {})[pid]; return Array.isArray(L) ? L.filter(i => i && i.n) : []; };
+const todosIngredientes = () => { const v = {}; Object.values((tienda && tienda.ingredientes) || {}).forEach(L => (Array.isArray(L) ? L : []).forEach(i => { if (i && i.n) { const k = i.n.trim().toLowerCase(); if (!v[k]) v[k] = i.n.trim(); } }));
+  (((tienda && tienda.turno) || {}).agotados || []).forEach(a => { if (!v[a]) v[a] = a; }); return Object.values(v).sort((a, b) => a.localeCompare(b, "es")); };
+async function guardarIngredientes(fp){
+  const pid = fp.dataset.p, partir = (v, fijo) => String(v || "").split(",").map(x => x.trim()).filter(Boolean).map(n => fijo ? { n, fijo: true } : { n });
+  const lista = [...partir(fp.querySelector('[data-ing="f"]').value, true), ...partir(fp.querySelector('[data-ing="q"]').value, false)];
+  const r = await sb.rpc("tienda_ingredientes", { p_tienda: tienda.id, p_platillo: pid, p_lista: lista });
+  if (r.error) return toast(/tienda_ingredientes|Could not find/.test(r.error.message) ? "Falta correr la migración 27 en Supabase." : "No se guardó: " + r.error.message, true);
+  tienda.ingredientes = { ...(tienda.ingredientes || {}) }; if ((r.data || []).length) tienda.ingredientes[pid] = r.data; else delete tienda.ingredientes[pid];
+  toast("Guardado ✓");
+}
 function filaPlatillo(p){
   return `<div class="plat${p.disponible ? "" : " agotado"}" data-p="${p.id}">
     <div class="nom"><input data-f="nombre.es" value="${esc(p.nombre.es)}" aria-label="Nombre del platillo">${(() => { const gs = grupos.filter(g => g.platillo_grupos.some(x => x.platillo_id === p.id)); return gs.length ? `<div class="chips-g">${gs.map(g => `<span>${esc(g.nombre.es)}</span>`).join("")}</div>` : ""; })()}</div>
@@ -1195,11 +1341,16 @@ function filaPlatillo(p){
     <button class="btn peligro chico borrar" data-borrar-p="${p.id}" type="button" aria-label="Borrar ${esc(p.nombre.es)}">Borrar</button>
     <details><summary>Más detalles</summary><div class="grid">
       <label>Descripción<textarea data-f="descripcion.es">${esc(p.descripcion.es || "")}</textarea></label>
-      <label>Nombre en inglés<input data-f="nombre.en" value="${esc(p.nombre.en || "")}"></label>
-      <label>Descripción en inglés<textarea data-f="descripcion.en">${esc(p.descripcion.en || "")}</textarea></label>
-      <label>Etiquetas (separadas por coma)<input data-f="etiquetas" value="${esc((p.etiquetas || []).join(", "))}" placeholder="favorito, nuevo, vegano"></label>
+      ${API.soloEspanol(tienda) ? "" : `<label>Nombre en inglés<input data-f="nombre.en" value="${esc(p.nombre.en || "")}"></label>
+      <label>Descripción en inglés<textarea data-f="descripcion.en">${esc(p.descripcion.en || "")}</textarea></label>`}
+      <label>¿Cómo se prepara? <span class="mute">(opcional, se ve en los estilos "Por grupos" e "Historias" al tocar el producto; un paso por renglón)</span><textarea data-f="preparacion.es" maxlength="1200" placeholder="Molemos el café al momento&#10;Extraemos un shot doble&#10;Texturizamos la leche y servimos">${esc((p.preparacion || {}).es || "")}</textarea></label>
+      ${API.soloEspanol(tienda) ? "" : `<label>¿Cómo se prepara? en inglés<textarea data-f="preparacion.en" maxlength="1200">${esc((p.preparacion || {}).en || "")}</textarea></label>`}
+      <label>Etiquetas (separadas por coma)<input data-f="etiquetas" value="${esc((p.etiquetas || []).join(", "))}" placeholder="favorito, nuevo, vegano, estrella"></label>
       ${campoFoto("Foto del producto", 'data-f="foto"', p.foto)}
       <label>Categoría<select data-f="categoria_id">${cats.map(c => `<option value="${c.id}"${c.id === p.categoria_id ? " selected" : ""}>${esc(c.nombre.es)}</option>`).join("")}</select></label>
+      ${(() => { const L = ingDe(p.id); return `<div class="ing-cfg"><b>🥬 ¿Qué lleva?</b><span class="mute">El cliente toca lo que no quiere y en el pedido sale "Sin cebolla". Si se te acaba algo, márcalo en Pedidos → Cocina. En los estilos "Por grupos" e "Historias" también se ve al tocar el producto.</span>
+        <label>Se puede quitar (separados por coma)<input data-ing="q" maxlength="300" value="${esc(L.filter(i => !i.fijo).map(i => i.n).join(", "))}" placeholder="cebolla, jitomate, mostaza, catsup, chiles"></label>
+        <label>Lleva siempre (si se acaba, el producto se agota)<input data-ing="f" maxlength="200" value="${esc(L.filter(i => i.fijo).map(i => i.n).join(", "))}" placeholder="pan, salchicha"></label></div>`; })()}
     </div></details></div>`;
 }
 
@@ -1211,6 +1362,7 @@ function guiaPrimerosPasos(){
     [plats.length >= 3, "Agrega al menos 3 productos", `Llevas ${plats.length}. Usa ✨ "Foto de tu menú impreso" o "+ Agregar platillo".`, "menu"],
     [plats.length > 0 && conFoto >= Math.ceil(plats.length / 2), "Pon foto a tus productos", `${conFoto} de ${plats.length} tienen foto. Abre "Más detalles" y toca 📷.`, "menu"],
     [grupos.length > 0, "Sabores, tamaños o extras", "En <b>Opciones</b> crea grupos como \"Tipo de leche\" y asígnalos.", "opciones"],
+    ...(["hotdogs", "tacos", "pizza"].includes((tienda.preferencias || {}).giro) ? [[Object.keys(tienda.ingredientes || {}).length > 0, "Escribe qué lleva cada producto", "En <b>Menú y precios → Más detalles</b>, \"¿Qué lleva?\". Así tu cliente quita la cebolla con un toque.", "menu"]] : []),
     [plats.some(p => p.precio_oferta != null) || (paquetes || []).length > 0, "Crea una promoción", "En <b>Promociones</b>: descuentos, combos o 2x1.", "promos"],
     [!!(tienda.whatsapp && (tienda.horario || {}).abre), "WhatsApp y horario", "En <b>Mi tienda</b> revisa tu número y tus horas.", "tienda"],
     [!!localStorage.getItem("qr-bajado-" + tienda.id), "Descarga e imprime tu QR", "En <b>Mi tienda</b>, \"Descargar QR\". Pégalo en mesas y mostrador.", "tienda"]
@@ -1282,6 +1434,9 @@ function vistaMenu(){
         <button class="btn sec chico" data-mover="${c.id}" data-dir="-1" type="button" ${i ? "" : "disabled"} aria-label="Subir categoría">↑</button>
         <button class="btn sec chico" data-mover="${c.id}" data-dir="1" type="button" ${i < cats.length - 1 ? "" : "disabled"} aria-label="Bajar categoría">↓</button>
         <button class="btn peligro chico" data-borrar-c="${c.id}" type="button">Borrar</button></div>
+      ${["grupos", "historias", "abajo"].includes((tienda.tema || {}).estilo) ? `<details class="cat-foto"><summary>Foto del grupo <span class="mute">(opcional)</span></summary>
+        <p class="mute" style="margin:6px 0">${["historias", "abajo"].includes((tienda.tema || {}).estilo) ? "En el estilo \"Historias\" es la foto de la página de este grupo (abajo de la lista, arriba o de fondo, se acomoda sola). Usa una foto vertical o cuadrada." : "En el estilo \"Por grupos\" se ve junto a la lista."} Si no pones una, usamos la foto del primer producto que tenga.</p>
+        ${campoFoto("Foto del grupo", 'data-cf="foto"', c.foto)}</details>` : ""}
       ${plats.filter(p => p.categoria_id === c.id).map(filaPlatillo).join("")}
       <div style="padding-top:12px"><button class="btn sec chico" data-nuevo-p="${c.id}" type="button">+ Agregar platillo</button></div>
     </div>`).join("")}
@@ -1289,15 +1444,20 @@ function vistaMenu(){
 
   cuerpo.onchange = async e => {
     const el = e.target, fp = el.closest("[data-p]"), f = el.dataset.f, cf = el.dataset.cf;
+    if (fp && el.dataset.ing) return guardarIngredientes(fp);
     if (fp && f) {
       const p = plats.find(x => x.id === fp.dataset.p); let cambio = {};
       if (f === "precio") { const v = Number(el.value); if (!(v >= 0) || el.value === "") { toast("Escribe un precio válido", true); el.value = p.precio; return; } cambio.precio = v; }
       else if (f === "disponible") { cambio.disponible = el.checked; fp.classList.toggle("agotado", !el.checked); }
       else if (f === "etiquetas") cambio.etiquetas = el.value.split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
-      else if (f.includes(".")) { const [k, l] = f.split("."); if (k === "nombre" && l === "es" && !el.value.trim()) { toast("El nombre no puede ir vacío", true); el.value = p.nombre.es; return; } cambio[k] = { ...p[k], [l]: el.value.trim() }; }
+      else if (f.includes(".")) { const [k, l] = f.split("."); if (k === "nombre" && l === "es" && !el.value.trim()) { toast("El nombre no puede ir vacío", true); el.value = p.nombre.es; return; } cambio[k] = { ...(p[k] || {}), [l]: el.value.trim() }; }
       else cambio[f] = el.value.trim() || null;
       const r = await sb.from("platillos").update(cambio).eq("id", p.id).select().single();
       if (ok(r)) { Object.assign(p, r.data); if (f === "categoria_id") vistaMenu(); }
+    } else if (cf === "foto") {
+      const c = cats.find(x => x.id === el.closest("[data-c]").dataset.c);
+      const r = await sb.from("categorias").update({ foto: el.value.trim() || null }).eq("id", c.id).select().single();
+      if (ok(r)) Object.assign(c, r.data);
     } else if (cf) {
       const c = cats.find(x => x.id === el.closest("[data-c]").dataset.c);
       if (!el.value.trim()) { toast("El nombre no puede ir vacío", true); el.value = c.nombre.es; return; }
@@ -1337,39 +1497,99 @@ function vistaMenu(){
 }
 
 /* ---------- Opciones (grupos reutilizables, tipo DiDi) ---------- */
+/* Opciones: cada grupo es una tarjeta que se abre y se cierra. Cerrada muestra un resumen; abierta, sus opciones en un renglón
+   (lo que casi no se usa —veces, "Sola", borrar— queda en ⋯) y los productos solo cuando tocas "Elegir productos". */
+const OP = { abiertos: new Set(), elegir: new Set(), mas: new Set(), busca: "", ordenar: new Set(), prod: "", prodAb: false };
+// Modo "Cambiar orden" de un grupo: cada opción con ↑ ↓
+function filaOrden(o, i, n){
+  return `<div class="opc-ord" data-o="${o.id}"><span>${esc(o.nombre.es)}</span>
+    <button class="btn sec chico" type="button" data-mover-o="${o.id}" data-dir="-1"${i ? "" : " disabled"} aria-label="Subir ${esc(o.nombre.es)}">↑</button>
+    <button class="btn sec chico" type="button" data-mover-o="${o.id}" data-dir="1"${i < n - 1 ? "" : " disabled"} aria-label="Bajar ${esc(o.nombre.es)}">↓</button></div>`;
+}
+// Orden de las preguntas (grupos) dentro de un producto: Sabor, luego Leche, luego Extras…
+const gruposProd = pid => grupos.filter(g => g.platillo_grupos.some(x => x.platillo_id === pid))
+  .sort((a, b) => (a.platillo_grupos.find(x => x.platillo_id === pid).orden || 0) - (b.platillo_grupos.find(x => x.platillo_id === pid).orden || 0) || grupos.indexOf(a) - grupos.indexOf(b));
+function cajaOrdenProd(){
+  const ps = plats.filter(p => gruposProd(p.id).length > 1);
+  if (!ps.length) return "";
+  if (!ps.some(p => p.id === OP.prod)) OP.prod = ps[0].id;
+  const gs = gruposProd(OP.prod);
+  return `<details class="caja orden-prod" id="ordenProd"${OP.prodAb ? " open" : ""}><summary><b>↕️ Orden de las preguntas en cada producto</b><small class="mute">Por ejemplo: primero Sabor, luego Leche y al final Extras</small></summary>
+    <label class="lbl-g">Producto<select id="ordProdSel">${cats.map(c => { const xs = ps.filter(p => p.categoria_id === c.id); return xs.length ? `<optgroup label="${esc(c.nombre.es)}">${xs.map(p => `<option value="${p.id}"${p.id === OP.prod ? " selected" : ""}>${esc(p.nombre.es)}</option>`).join("")}</optgroup>` : ""; }).join("")}</select></label>
+    <div class="ord-lista">${gs.map((g, i) => `<div class="opc-ord"><span><b>${i + 1}.</b> ${esc(g.nombre.es)}</span>
+      <button class="btn sec chico" type="button" data-mover-pg="${g.id}" data-dir="-1"${i ? "" : " disabled"} aria-label="Subir ${esc(g.nombre.es)}">↑</button>
+      <button class="btn sec chico" type="button" data-mover-pg="${g.id}" data-dir="1"${i < gs.length - 1 ? "" : " disabled"} aria-label="Bajar ${esc(g.nombre.es)}">↓</button></div>`).join("")}</div>
+    <p class="mute" style="margin:8px 0 0;font-size:13px">Así se lo preguntamos al cliente en el menú y en Tomar pedido.</p></details>`;
+}
 function filaOpcion(o){
-  return `<div class="opc" data-o="${o.id}">
+  const mas = OP.mas.has(o.id);
+  return `<div class="opc${o.disponible ? "" : " agotada"}" data-o="${o.id}">
     <input data-of="nombre" value="${esc(o.nombre.es)}" aria-label="Nombre de la opción">
     <div class="precio"><input data-of="precio" type="number" min="0" step="0.5" inputmode="decimal" value="${Number(o.precio)}" aria-label="Precio extra de ${esc(o.nombre.es)}"></div>
-    <label class="switch" title="Cuántas veces se puede pedir esta misma opción">×<input data-of="maximo" type="number" min="1" max="10" value="${o.maximo}" style="width:58px;min-height:36px;padding:4px 6px" aria-label="Máximo de veces"></label>
-    <label class="switch" title="Al elegirla se quitan las demás (por ejemplo Regular)"><input type="checkbox" data-of="exclusiva"${o.exclusiva ? " checked" : ""}>Sola</label>
-    <label class="switch"><input type="checkbox" data-of="disponible"${o.disponible ? " checked" : ""}>Hay</label>
-    <button class="btn peligro chico" data-borrar-o="${o.id}" type="button" aria-label="Borrar ${esc(o.nombre.es)}">✕</button></div>`;
+    <label class="switch hay" title="Desmárcalo si hoy no hay"><input type="checkbox" data-of="disponible"${o.disponible ? " checked" : ""}>Hay</label>
+    <button class="btn sec chico op-mas" type="button" data-mas-o="${o.id}" aria-expanded="${mas}" aria-label="Más ajustes de ${esc(o.nombre.es)}">⋯</button>
+    <div class="opc-mas"${mas ? "" : " hidden"}>
+      <label class="switch" title="Cuántas veces se puede pedir esta misma opción">Se puede pedir hasta<input data-of="maximo" type="number" min="1" max="10" value="${o.maximo}" style="width:58px;min-height:36px;padding:4px 6px" aria-label="Máximo de veces">vez/veces</label>
+      <label class="switch" title="Al elegirla se quitan las demás (por ejemplo Regular)"><input type="checkbox" data-of="exclusiva"${o.exclusiva ? " checked" : ""}>Sola (no se combina)</label>
+      <button class="btn peligro chico" data-borrar-o="${o.id}" type="button">Borrar opción</button></div></div>`;
+}
+const resumenGrupo = g => `${g.opciones.length} ${g.opciones.length === 1 ? "opción" : "opciones"} · en ${g.platillo_grupos.length} producto${g.platillo_grupos.length === 1 ? "" : "s"} · ${g.minimo > 0 ? "obligatorio" : "opcional"}${g.maximo > 1 ? `, hasta ${g.maximo}` : ""}`;
+function productosGrupo(g){
+  const usados = new Set(g.platillo_grupos.map(x => x.platillo_id)), elegir = OP.elegir.has(g.id);
+  const nombres = plats.filter(p => usados.has(p.id)).map(p => esc(p.nombre.es));
+  return `<div class="g-prods"><p class="g-prods-tit"><b>Productos que lo usan</b> <span data-cuenta>(${usados.size})</span></p>
+    ${elegir ? "" : `<p class="g-prods-lista mute">${nombres.length ? nombres.slice(0, 6).join(", ") + (nombres.length > 6 ? ` y ${nombres.length - 6} más` : "") : "Ninguno todavía."}</p>`}
+    <button class="btn sec chico" type="button" data-elegir="${g.id}">${elegir ? "✓ Listo" : "✏️ Elegir productos"}</button>
+    ${elegir ? `<input type="search" class="g-filtro" data-filtro-g placeholder="🔍 Buscar producto" aria-label="Buscar producto">
+      ${cats.map(c => { const ps = plats.filter(p => p.categoria_id === c.id); return ps.length ? `<div class="liga-cat" data-cat><p class="liga-tit">${esc(c.nombre.es)} <button type="button" class="btn texto" data-todos-cat="${c.id}">Marcar todos</button></p><div class="liga">${ps.map(p => `<label data-nom="${esc(sinAcentos(p.nombre.es))}"><input type="checkbox" data-liga="${p.id}"${usados.has(p.id) ? " checked" : ""}>${esc(p.nombre.es)}</label>`).join("")}</div></div>` : ""; }).join("")}` : ""}</div>`;
 }
 function cajaGrupo(g, i){
-  const usados = new Set(g.platillo_grupos.map(x => x.platillo_id));
-  return `<div class="caja grupo" data-g="${g.id}">
-    <div class="cat-cab"><input data-gf="nombre" value="${esc(g.nombre.es)}" aria-label="Nombre del grupo">
+  const ab = OP.abiertos.has(g.id);
+  return `<details class="caja grupo" data-g="${g.id}"${ab ? " open" : ""}>
+    <summary><span class="g-sum"><b>${esc(g.nombre.es)}</b><small>${resumenGrupo(g)}</small><small class="g-ops">${g.opciones.map(o => esc(o.nombre.es)).join(" · ") || "Sin opciones"}</small></span><span class="g-flecha" aria-hidden="true">▾</span></summary>
+    ${ab ? `<div class="g-cuerpo">
+    <label class="lbl-g">Nombre del grupo<input data-gf="nombre" value="${esc(g.nombre.es)}"></label>
+    <div class="g-reglas">
+      <label class="switch largo"><input type="checkbox" data-gf="obligatorio"${g.minimo > 0 ? " checked" : ""}>Obligatorio (sin "No, gracias")</label>
+      <label class="switch">Puede elegir hasta<input data-gf="maximo" type="number" min="1" max="20" value="${g.maximo}" style="width:64px;min-height:36px;padding:4px 6px"></label></div>
+    ${OP.ordenar.has(g.id) ? `<p class="mute" style="margin:6px 0">Mueve las opciones con las flechas. Así aparecen en el menú.</p>` : `<p class="g-cab-ops mute"><span>Opción</span><span>Precio extra</span></p>`}
+    ${OP.ordenar.has(g.id) ? g.opciones.map((o, k) => filaOrden(o, k, g.opciones.length)).join("") : g.opciones.map(filaOpcion).join("")}
+    <div class="g-acc-ops">${OP.ordenar.has(g.id) ? `<button class="btn chico" data-ordenar-o="${g.id}" type="button">✓ Listo</button>` : `<button class="btn sec chico" data-nueva-o="${g.id}" type="button">+ Agregar opción</button>${g.opciones.length > 1 ? `<button class="btn texto chico" data-ordenar-o="${g.id}" type="button">↕️ Cambiar orden</button>` : ""}`}</div>
+    ${productosGrupo(g)}
+    <div class="g-pie"><span class="mute">Orden en el menú</span>
       <button class="btn sec chico" data-mover-g="${g.id}" data-dir="-1" type="button" ${i ? "" : "disabled"} aria-label="Subir grupo">↑</button>
       <button class="btn sec chico" data-mover-g="${g.id}" data-dir="1" type="button" ${i < grupos.length - 1 ? "" : "disabled"} aria-label="Bajar grupo">↓</button>
-      <button class="btn peligro chico" data-borrar-g="${g.id}" type="button">Borrar</button></div>
-    <div style="display:flex;gap:18px;flex-wrap:wrap;margin:10px 0 4px">
-      <label class="switch largo"><input type="checkbox" data-gf="obligatorio"${g.minimo > 0 ? " checked" : ""}>Obligatorio (sin opción "No, gracias")</label>
-      <label class="switch">Puede elegir hasta<input data-gf="maximo" type="number" min="1" max="20" value="${g.maximo}" style="width:64px;min-height:36px;padding:4px 6px">opciones</label></div>
-    ${g.opciones.map(filaOpcion).join("")}
-    <div style="padding-top:8px"><button class="btn sec chico" data-nueva-o="${g.id}" type="button">+ Agregar opción</button></div>
-    <p class="mute" style="margin:14px 0 0"><b>Productos que usan este grupo</b> (${usados.size})</p>
-    <div class="liga">${cats.map(c => plats.filter(p => p.categoria_id === c.id).map(p => `<label><input type="checkbox" data-liga="${p.id}"${usados.has(p.id) ? " checked" : ""}>${esc(p.nombre.es)}</label>`).join("")).join("")}</div>
-  </div>`;
+      <button class="btn peligro chico" data-borrar-g="${g.id}" type="button">Borrar grupo</button></div></div>` : ""}
+  </details>`;
 }
 function vistaOpciones(){
   const cuerpo = document.getElementById("cuerpo");
-  cuerpo.innerHTML = `<div class="caja"><h2>Grupos de opciones <button class="btn chico" id="nuevoG" type="button">+ Nuevo grupo</button></h2>
-      <p class="mute" style="margin:0">Crea un grupo una vez (por ejemplo "Sabor" o "Tipo de leche") y márcalo en los productos que lo usan. Si el grupo no es obligatorio, el cliente verá "No, gracias". Marca <b>Sola</b> en opciones que no se combinan con otras, como Regular.</p></div>
-    ${grupos.map(cajaGrupo).join("") || `<p class="mute">Aún no tienes grupos.</p>`}`;
+  const y = scrollY;
+  const q = sinAcentos(OP.busca.trim()), pasa = g => !q || sinAcentos(g.nombre.es).includes(q) || g.opciones.some(o => sinAcentos(o.nombre.es).includes(q));
+  cuerpo.innerHTML = `<div class="caja"><h2>Opciones <button class="btn chico" id="nuevoG" type="button">+ Nuevo grupo</button></h2>
+      <p class="mute" style="margin:0">Sabores, tamaños, leches, extras… Toca un grupo para abrirlo.</p>
+      <details class="fino" style="margin-top:6px"><summary>¿Cómo funciona?</summary><p class="mute" style="margin:0">Crea un grupo una vez (por ejemplo "Sabor" o "Tipo de leche") y márcalo en los productos que lo usan. Si el grupo no es obligatorio, el cliente verá "No, gracias". En ⋯ de cada opción puedes marcar <b>Sola</b> para las que no se combinan con otras, como Regular.</p></details>
+      ${grupos.length > 4 ? `<input type="search" id="buscaG" value="${esc(OP.busca)}" placeholder="🔍 Buscar grupo u opción" aria-label="Buscar grupo u opción" style="margin-top:10px">` : ""}</div>
+    ${cajaOrdenProd()}
+    <div id="listaG">${grupos.map((g, i) => pasa(g) ? cajaGrupo(g, i) : "").join("") || `<p class="mute">${grupos.length ? "Ningún grupo coincide." : "Aún no tienes grupos."}</p>`}</div>`;
+  scrollTo(0, y);
   const G = id => grupos.find(g => g.id === id);
+  const bg = document.getElementById("buscaG");
+  if (bg) bg.oninput = () => { OP.busca = bg.value; clearTimeout(bg.t); bg.t = setTimeout(() => { vistaOpciones(); const n = document.getElementById("buscaG"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); };
+  // Abrir/cerrar un grupo: se pinta su contenido solo cuando está abierto
+  if (!cuerpo._togG) cuerpo._togG = true, cuerpo.addEventListener("toggle", e => { if (tab !== "opciones") return; const d = e.target; if (d.id === "ordenProd") { OP.prodAb = d.open; return; } if (!d.matches || !d.matches("details.grupo")) return;
+    const id = d.dataset.g, ya = OP.abiertos.has(id); if (d.open === ya) return;
+    // Solo uno abierto a la vez: al abrir uno se cierran los demás
+    const repinta = gid => { const el = cuerpo.querySelector(`details.grupo[data-g="${gid}"]`), i = grupos.findIndex(x => x.id === gid); if (el && i >= 0) el.outerHTML = cajaGrupo(grupos[i], i); };
+    if (d.open) { const otros = [...OP.abiertos]; OP.abiertos.clear(); OP.elegir.clear(); OP.abiertos.add(id); otros.forEach(repinta); }
+    else { OP.abiertos.delete(id); OP.elegir.delete(id); OP.ordenar.delete(id); }
+    repinta(id);
+    if (OP.abiertos.has(id)) { const el = cuerpo.querySelector(`details.grupo[data-g="${id}"]`), top = document.querySelector("header.top"); const alto = top && getComputedStyle(top).position !== "fixed" && getComputedStyle(top).position !== "static" ? top.offsetHeight : 0; scrollTo({ top: el.getBoundingClientRect().top + scrollY - alto - 8, behavior: "smooth" }); } }, true);
+  cuerpo.oninput = e => { const f = e.target.closest("[data-filtro-g]"); if (!f) return; const q = sinAcentos(f.value.trim()), cg = f.closest("[data-g]");
+    cg.querySelectorAll(".liga label").forEach(l => l.hidden = !!q && !l.dataset.nom.includes(q)); cg.querySelectorAll("[data-cat]").forEach(c => c.hidden = ![...c.querySelectorAll(".liga label")].some(l => !l.hidden)); };
 
   cuerpo.onchange = async e => {
+    if (e.target.id === "ordProdSel") { OP.prod = e.target.value; document.getElementById("ordenProd").outerHTML = cajaOrdenProd(); return; }
     const el = e.target, cg = el.closest("[data-g]"); if (!cg) return;
     const g = G(cg.dataset.g), fo = el.closest("[data-o]");
     if (fo && el.dataset.of) {
@@ -1379,14 +1599,14 @@ function vistaOpciones(){
       else if (f === "maximo") { const v = parseInt(el.value, 10); if (!(v >= 1)) { el.value = o.maximo; return; } cambio.maximo = v; }
       else cambio[f] = el.checked;
       const r = await sb.from("opciones").update(cambio).eq("id", o.id).select().single();
-      if (ok(r)) Object.assign(o, r.data);
+      if (ok(r)) { Object.assign(o, r.data); el.closest(".opc").classList.toggle("agotada", !o.disponible); cg.querySelector(".g-ops").textContent = g.opciones.map(x => x.nombre.es).join(" · "); }
     } else if (el.dataset.gf) {
       const f = el.dataset.gf; let cambio = {};
       if (f === "nombre") { if (!el.value.trim()) { toast("El nombre no puede ir vacío", true); el.value = g.nombre.es; return; } cambio.nombre = { ...g.nombre, es: el.value.trim() }; }
       else if (f === "obligatorio") cambio.minimo = el.checked ? 1 : 0;
       else if (f === "maximo") { const v = parseInt(el.value, 10); if (!(v >= 1)) { el.value = g.maximo; return; } cambio.maximo = v; if (g.minimo > v) cambio.minimo = v; }
       const r = await sb.from("grupos_opciones").update(cambio).eq("id", g.id).select().single();
-      if (ok(r)) Object.assign(g, { ...r.data, opciones: g.opciones, platillo_grupos: g.platillo_grupos });
+      if (ok(r)) { Object.assign(g, { ...r.data, opciones: g.opciones, platillo_grupos: g.platillo_grupos }); cg.querySelector(".g-sum b").textContent = g.nombre.es; cg.querySelector(".g-sum small").textContent = resumenGrupo(g); }
     } else if (el.dataset.liga) {
       const pid = el.dataset.liga;
       if (el.checked) {
@@ -1396,15 +1616,39 @@ function vistaOpciones(){
       } else {
         if (ok(await sb.from("platillo_grupos").delete().eq("platillo_id", pid).eq("grupo_id", g.id))) g.platillo_grupos = g.platillo_grupos.filter(x => x.platillo_id !== pid); else el.checked = true;
       }
-      cg.querySelector(".mute b").parentElement.innerHTML = `<b>Productos que usan este grupo</b> (${g.platillo_grupos.length})`;
+      cg.querySelector("[data-cuenta]").textContent = `(${g.platillo_grupos.length})`; cg.querySelector(".g-sum small").textContent = resumenGrupo(g);
     }
   };
 
   cuerpo.onclick = async e => {
     const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.ordenarO) { const id = b.dataset.ordenarO; OP.ordenar.has(id) ? OP.ordenar.delete(id) : OP.ordenar.add(id); const i = grupos.findIndex(x => x.id === id); b.closest("details.grupo").outerHTML = cajaGrupo(grupos[i], i); return; }
+    if (b.dataset.moverO) {
+      const cg = b.closest("[data-g]"), g = G(cg.dataset.g), i = g.opciones.findIndex(x => x.id === b.dataset.moverO), j = i + Number(b.dataset.dir);
+      if (j < 0 || j >= g.opciones.length) return;
+      [g.opciones[i], g.opciones[j]] = [g.opciones[j], g.opciones[i]]; g.opciones.forEach((o, k) => o.orden = k);
+      const gi = grupos.indexOf(g); cg.outerHTML = cajaGrupo(g, gi);
+      document.querySelector(`[data-g="${g.id}"] [data-mover-o="${b.dataset.moverO}"][data-dir="${b.dataset.dir}"]`)?.focus();
+      const rs = await Promise.all([g.opciones[i], g.opciones[j]].map(o => sb.from("opciones").update({ orden: o.orden }).eq("id", o.id)));
+      ok(rs.find(r => r.error) || {}); return;
+    }
+    if (b.dataset.moverPg) {
+      const pid = OP.prod, gs = gruposProd(pid), i = gs.findIndex(x => x.id === b.dataset.moverPg), j = i + Number(b.dataset.dir);
+      if (j < 0 || j >= gs.length) return;
+      [gs[i], gs[j]] = [gs[j], gs[i]];
+      gs.forEach((g, k) => { g.platillo_grupos.find(x => x.platillo_id === pid).orden = k; });
+      document.getElementById("ordenProd").outerHTML = cajaOrdenProd();
+      document.querySelector(`[data-mover-pg="${b.dataset.moverPg}"][data-dir="${b.dataset.dir}"]`)?.focus();
+      const rs = await Promise.all(gs.map((g, k) => sb.from("platillo_grupos").update({ orden: k }).eq("platillo_id", pid).eq("grupo_id", g.id)));
+      ok(rs.find(r => r.error) || {}); return;
+    }
+    if (b.dataset.masO) { const id = b.dataset.masO, v = !OP.mas.has(id); v ? OP.mas.add(id) : OP.mas.delete(id); b.setAttribute("aria-expanded", v); b.parentElement.querySelector(".opc-mas").hidden = !v; return; }
+    if (b.dataset.elegir) { const id = b.dataset.elegir; OP.elegir.has(id) ? OP.elegir.delete(id) : OP.elegir.add(id); const cg = b.closest("[data-g]"); cg.querySelector(".g-prods").outerHTML = productosGrupo(G(id)); if (OP.elegir.has(id)) cg.querySelector(".g-prods").scrollIntoView({ block: "nearest" }); return; }
+    if (b.dataset.todosCat) { const cats2 = b.closest("[data-cat]"); const cajas = [...cats2.querySelectorAll("[data-liga]")].filter(x => !x.checked && !x.closest("label").hidden);
+      for (const x of cajas) { x.checked = true; x.dispatchEvent(new Event("change", { bubbles: true })); await new Promise(r => setTimeout(r, 60)); } return; }
     if (b.id === "nuevoG") {
       const r = await sb.from("grupos_opciones").insert({ tienda_id: tienda.id, nombre: { es: "Nuevo grupo" }, minimo: 0, maximo: 1, orden: grupos.length }).select().single();
-      if (ok(r)) { grupos.push({ ...r.data, opciones: [], platillo_grupos: [] }); vistaOpciones(); const i = document.querySelector(`[data-g="${r.data.id}"] input`); i.focus(); i.select(); }
+      if (ok(r)) { grupos.push({ ...r.data, opciones: [], platillo_grupos: [] }); OP.abiertos.add(r.data.id); OP.busca = ""; vistaOpciones(); const i = document.querySelector(`[data-g="${r.data.id}"] [data-gf=nombre]`); i.scrollIntoView({ block: "center" }); i.focus(); i.select(); }
     } else if (b.dataset.nuevaO) {
       const g = G(b.dataset.nuevaO);
       const r = await sb.from("opciones").insert({ grupo_id: g.id, nombre: { es: "Nueva opción" }, precio: 0, orden: g.opciones.length }).select().single();
@@ -1678,7 +1922,9 @@ function vistaDiseno(){
   const pintarGalerias = () => { document.getElementById("galEstilos").innerHTML = CATALOGO.galeriaEstilos(borrador.estilo, borrador); document.getElementById("galTemas").innerHTML = CATALOGO.galeriaTemas(CATALOGO.temaActual(borrador)); };
   const enviar = () => ifr.contentWindow && ifr.contentWindow.postMessage({ tipo: "tema", tema: borrador }, location.origin);
   const sucio = () => { document.getElementById("sinGuardar").hidden = JSON.stringify(borrador) === JSON.stringify(tienda.tema || {}); };
-  const escalar = () => { const a = +marco.dataset.ancho || 390, w = marco.clientWidth; const k = Math.min(1, w / a); ifr.style.width = a + "px"; ifr.style.height = (a > 500 ? 760 : 760) / k + "px"; ifr.style.transform = `scale(${k})`; marco.style.height = 760 + "px"; };
+  const escalar = () => { marco.style.maxWidth = ""; const a = +marco.dataset.ancho || 390, w = marco.clientWidth; const k = Math.min(1, w / a); ifr.style.width = a + "px"; ifr.style.height = (a > 500 ? 760 : 760) / k + "px"; ifr.style.transform = `scale(${k})`; marco.style.height = 760 + "px";
+    // Celular más angosto que el recuadro: el recuadro se ajusta al celular y queda centrado (sin franja blanca a la derecha)
+    marco.style.maxWidth = k === 1 ? a + 2 + "px" : ""; marco.style.marginInline = k === 1 ? "auto" : ""; };
   ifr.onload = () => { enviar(); escalar(); };
   addEventListener("resize", escalar); escalar();
   const pintarControles = () => { cuerpo.querySelectorAll("[data-c]").forEach(i => i.value = borrador[i.dataset.c] || COLORES.find(c => c[0] === i.dataset.c)[2]);
@@ -2362,6 +2608,8 @@ function cajaPagos(){
     <p class="mute" style="margin-top:0">Elige cómo te pueden pagar. Cuando el cliente elija <b>Transferencia</b>, verá tus datos con un botón para copiarlos y el monto exacto.</p>
     <div class="metodos">${[["efectivo","💵 Efectivo","Pregunta con cuánto paga para llevar cambio"],["transferencia","🏦 Transferencia","Muestra tu CLABE, cuenta o tarjeta"],["tarjeta","💳 Tarjeta con terminal","Cobras con tu terminal al entregar"],["link","🔗 Link de pago","Mercado Pago, Clip u otro link para pagar con tarjeta"]]
       .map(([k, n, d]) => `<label><input type="checkbox" data-pmet="${k}"${met.includes(k) ? " checked" : ""}><span>${n}<small>${d}</small></span></label>`).join("")}</div>
+    <label class="switch largo" style="font-size:15px;color:var(--ink);margin:12px 0 4px"><input type="checkbox" data-propina-on${pg.propina === true ? " checked" : ""}>💛 Preguntar si quieren dejar propina (10%, 15% o 20%)</label>
+    <p class="mute" style="margin:0 0 12px;font-size:13px">Se suma al total del pedido y la ves aparte en cada pedido y en la comanda.</p>
     <h3 class="sub" style="margin-bottom:8px">Datos para transferencia</h3>
     <div class="grid">
       ${c("banco", "Banco", 'maxlength="40" placeholder="BBVA, Banorte, Nu…"')}
@@ -2428,6 +2676,7 @@ function cajaPlan(){
   // Sin campaña de venta (súper panel) no se habla de planes: solo las funciones
   const cab = API.cobro() ? `<h2>Tu plan: ${esc(pi.nombre)}${pi.tipo === "prueba" && pi.dias != null ? ` <span class="pill">${Math.max(0, pi.dias)} día${pi.dias === 1 ? "" : "s"} de prueba</span>` : ""}</h2>
     <p class="mute" style="margin-top:0">${esc(pi.texto)}${pi.tipo !== "pago" ? " Para tener todo, escríbenos desde 💬 Contacto." : ""}</p>
+    ${pi.tipo === "prueba" && pi.pedidos && PRUEBA && PRUEBA.tid === tienda.id && PRUEBA.d && PRUEBA.d.aplica ? `<div class="prueba-avance"><span><i style="width:${Math.min(100, Math.round(PRUEBA.d.pedidos * 100 / PRUEBA.d.limite))}%"></i></span><p class="mute" style="margin:4px 0 0">${textoPrueba(PRUEBA.d, pi)}</p></div>` : ""}
     <h3 class="sub" style="margin:14px 0 6px">Funciones de tu tienda</h3>` : `<h2>⚙️ Funciones de tu tienda</h2>`;
   return `<div class="caja plan-caja${API.cobro() ? " plan-" + pi.tipo : ""}" id="cajaPlan">${cab}
     <p class="mute" style="margin:0 0 8px;font-size:13px">Prende solo lo que vas a usar. Lo que apagues desaparece de tu panel y de tu menú, y lo puedes volver a prender cuando quieras.</p>
@@ -2442,6 +2691,30 @@ async function guardarPref(k, on){
   const y = scrollY; pintar(); scrollTo(0, y);
 }
 document.addEventListener("change", e => { const c = e.target.closest("[data-pref]"); if (c && !c.disabled) guardarPref(c.dataset.pref, c.checked); });
+/* Pantallas largas (Mi tienda): cada sección se abre y se cierra tocando su título. Solo una abierta a la vez.
+   Se aplica sola cada vez que la sección se vuelve a pintar; recuerda cuál dejaste abierta. */
+const PLEG_TABS = ["tienda"], plegAbierta = {};
+function plegar(){
+  if (!PLEG_TABS.includes(tab)) return;
+  const cu = document.getElementById("cuerpo"); if (!cu) return;
+  cu.querySelectorAll(":scope > .caja, :scope > div > .caja").forEach(c => {
+    if (c.classList.contains("pleg")) return;
+    const h = c.querySelector(":scope > h2"); if (!h) return;
+    const clave = h.textContent.replace(/\s+/g, " ").trim().slice(0, 40);
+    c.classList.add("pleg"); c.dataset.pleg = clave; c.classList.toggle("cerrada", plegAbierta[tab] !== clave);
+    h.setAttribute("role", "button"); h.tabIndex = 0; h.setAttribute("aria-expanded", plegAbierta[tab] === clave);
+    const abre = ev => { if (ev.target.closest("a,button:not(.pleg-f),input,select,label")) return; const cerrar = !c.classList.contains("cerrada");
+      cu.querySelectorAll(".caja.pleg").forEach(x => { x.classList.add("cerrada"); x.querySelector(":scope > h2").setAttribute("aria-expanded", "false"); });
+      if (!cerrar) { c.classList.remove("cerrada"); h.setAttribute("aria-expanded", "true"); plegAbierta[tab] = clave; setTimeout(() => dispatchEvent(new Event("resize")), 30); const top = document.querySelector("header.top"), alto = top && getComputedStyle(top).position === "sticky" ? top.offsetHeight : 0; scrollTo({ top: c.getBoundingClientRect().top + scrollY - alto - 8 }); }
+      else plegAbierta[tab] = null; };
+    h.addEventListener("click", abre); h.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); abre(ev); } });
+    if (!h.querySelector(".pleg-f")) h.insertAdjacentHTML("beforeend", '<span class="pleg-f" aria-hidden="true">▾</span>');
+  });
+}
+new MutationObserver(() => plegar()).observe(document.getElementById("app"), { childList: true, subtree: true });
+// Buscar una opción o seguir la guía abre la sección donde está
+const abrirPleg = el => { const c = el && el.closest && el.closest(".caja.pleg.cerrada"); if (c) { c.classList.remove("cerrada"); plegAbierta[tab] = c.dataset.pleg; } };
+
 function vistaTienda(){
   if (!paquetesListos && fOn("promos")) { cargarPaquetes().then(() => { if (tab === "tienda") vistaTienda(); }); }
   const t = tienda, h = t.horario || {}, tm = t.tema || {};
@@ -2477,10 +2750,16 @@ function vistaTienda(){
       ${campo("horario.cierra", "Cierra", h.cierra, 'type="time"')}
       ${campoFoto("Logo", 'data-t="tema.logo"', tm.logo)}
       ${campo("direccion", "Dirección completa (para el mapa y Cómo llegar)", t.direccion, 'placeholder="Av. México 123 Nte, Centro, Tepic, Nay."')}
-      <label class="switch" style="grid-column:1/-1;align-items:flex-start"><input type="checkbox" data-ocultar-dir${API.dirOculta(t) ? " checked" : ""}><span><b>🙈 Ocultar mi dirección a los clientes</b><br><small class="mute">No se muestran tu zona, tu dirección, el mapa ni "Cómo llegar" en el menú ni en Mi sitio. El envío por distancia se sigue calculando. A quien pase a recoger le dirá que le mandas la ubicación por WhatsApp.</small></span></label>
+      <label class="switch largo" style="grid-column:1/-1;align-items:flex-start"><input type="checkbox" data-ocultar-dir${API.dirOculta(t) ? " checked" : ""}><span><b>🙈 Ocultar mi dirección a los clientes</b><br><small class="mute">No se muestran tu zona, tu dirección, el mapa ni "Cómo llegar" en el menú ni en Mi sitio. El envío por distancia se sigue calculando. A quien pase a recoger le dirá que le mandas la ubicación por WhatsApp.</small></span></label>
+      <label class="switch largo" style="grid-column:1/-1;align-items:flex-start"><input type="checkbox" data-ingles${API.soloEspanol(t) ? "" : " checked"}><span><b>🇺🇸 Mostrar el menú también en inglés</b><br><small class="mute">Tus clientes pueden cambiar el menú a inglés con un botón. Si lo apagas, todo queda solo en español, sin ese botón y sin campos en inglés en tu panel.</small></span></label>
       ${campo("pie_titulo", "Título del pie de página", t.pie_titulo, 'placeholder="Hecho con pasión" maxlength="60"')}
       ${campo("pie_texto", "Texto del pie de página", t.pie_texto, 'placeholder="Vacío = muestra tu WhatsApp" maxlength="140"')}
-    </div><p class="mute">Días que abre: ${["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"].map((d, i) => `<label class="switch" style="display:inline-flex;margin-right:10px"><input type="checkbox" data-dia="${i}"${(h.dias || []).includes(i) ? " checked" : ""}>${d}</label>`).join("")}</p></form>
+    </div><p class="mute">Días que abre: ${["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"].map((d, i) => `<label class="switch" style="display:inline-flex;margin-right:10px"><input type="checkbox" data-dia="${i}"${(h.dias || []).includes(i) ? " checked" : ""}>${d}</label>`).join("")}</p>
+    <details class="por-dia"${Object.keys(h.por_dia || {}).length ? " open" : ""}><summary>🕒 ¿Algún día abres en otro horario? (ej. viernes y sábado hasta las 2 am)</summary>
+      <p class="mute" style="margin:6px 0 8px">Deja vacío el día que abre en tu horario normal. Si cierras después de medianoche, pon la hora tal cual (ej. cierra 02:00).</p>
+      ${[1, 2, 3, 4, 5, 6, 0].map(i => { const x = (h.por_dia || {})[i] || {}; return `<div class="hd-fila${(h.dias || []).includes(i) ? "" : " apagado"}"><b>${["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"][i]}</b>
+        <label>Abre<input type="time" data-hd="${i}" data-hk="abre" value="${esc(x.abre || "")}"></label><label>Cierra<input type="time" data-hd="${i}" data-hk="cierra" value="${esc(x.cierra || "")}"></label></div>`; }).join("")}
+    </details></form>
     <div class="caja" id="ubiTienda"><h2>📍 Ubicación exacta en el mapa</h2>
       <p class="mute" style="margin-top:0">Pon el pin en la puerta de tu negocio. Tus clientes verán el botón <b>Cómo llegar</b> y, si pasan a recoger, el pedido incluye tu ubicación.</p>
       <div class="ubi-mapa"><div id="mapaTienda" style="position:absolute;inset:0"></div><span class="ubi-pin" aria-hidden="true">📍</span></div>
@@ -2587,9 +2866,14 @@ function vistaTienda(){
       if (["desde_monto", "desde_piezas"].includes(k) && v === 0) { toast("Escribe una cantidad mayor a 0", true); return; }
       cambio.envio = { ...(tienda.envio || {}), [k]: v };
       const ej = document.getElementById("envioEjemplo"); if (ej) ej.textContent = ejemploEnvio(cambio.envio);
+    } else if (el.hasAttribute("data-ingles")) {
+      cambio.preferencias = { ...(tienda.preferencias || {}), solo_es: !el.checked };
+      toast(el.checked ? "Listo: tu menú también se puede ver en inglés" : "Listo: tu menú queda solo en español");
     } else if (el.hasAttribute("data-ocultar-dir")) {
       cambio.preferencias = { ...(tienda.preferencias || {}), ocultar_direccion: el.checked };
       toast(el.checked ? "Listo: tu dirección ya no se muestra a los clientes" : "Tu dirección se vuelve a mostrar");
+    } else if (el.dataset.propinaOn !== undefined) {
+      cambio.pago = { ...(tienda.pago || {}), propina: el.checked || undefined };
     } else if (el.dataset.pmet) {
       const metodos = [...document.querySelectorAll("[data-pmet]")].filter(x => x.checked).map(x => x.dataset.pmet);
       if (!metodos.length) { el.checked = true; toast("Deja al menos una forma de pago", true); return; }
@@ -2609,6 +2893,14 @@ function vistaTienda(){
     } else if (el.dataset.dia !== undefined) {
       const dias = [...document.querySelectorAll("[data-dia]")].filter(x => x.checked).map(x => +x.dataset.dia);
       cambio.horario = { ...(tienda.horario || {}), dias };
+      document.querySelectorAll(".hd-fila").forEach(f => { const i = +f.querySelector("[data-hd]").dataset.hd; f.classList.toggle("apagado", !dias.includes(i)); });
+    } else if (el.dataset.hd !== undefined) {
+      const por = {};
+      document.querySelectorAll(".hd-fila").forEach(f => { const a = f.querySelector('[data-hk="abre"]'), c = f.querySelector('[data-hk="cierra"]');
+        if (a.value && c.value) por[a.dataset.hd] = { abre: a.value, cierra: c.value }; });
+      if ((el.value && !el.closest(".hd-fila").querySelector(el.dataset.hk === "abre" ? '[data-hk="cierra"]' : '[data-hk="abre"]').value)) return toast("Pon también a qué hora " + (el.dataset.hk === "abre" ? "cierras" : "abres") + " ese día");
+      cambio.horario = { ...(tienda.horario || {}), por_dia: por };
+      if (!Object.keys(por).length) delete cambio.horario.por_dia;
     } else if (el.dataset.t) {
       const k = el.dataset.t, v = el.value.trim();
       if (k === "nombre" && !v) { toast("El nombre no puede ir vacío", true); el.value = tienda.nombre; return; }
@@ -2768,27 +3060,27 @@ async function mapaTienda(){
 
 /* ---------- Caja: validar y canjear regalos, sumar visitas ---------- */
 const TIPO_REGALO = { bienvenida: "🎁 Regalo de bienvenida", cumple: "🎂 Regalo de cumpleaños", cortesia: "☕ Cortesía por visitas", promo: "🏷️ Promoción" };
-const ERR_CAJA = { ya_canjeado: "Ese regalo ya se había usado.", cupon_vencido: "Ese regalo ya venció.", visita_reciente: "Ya se registró una visita de este cliente hace menos de 2 horas.", texto_corto: "Escribe el código completo o los 10 dígitos del celular.", sin_permiso: "No tienes permiso para esta tienda." };
+const ERR_CAJA = { ya_canjeado: "Ese regalo ya se había usado.", cupon_vencido: "Ese regalo ya venció.", visita_reciente: "Ya se registró una visita de este cliente hace menos de 2 horas.", texto_corto: "Escribe al menos 3 letras del nombre, el código completo o los 10 dígitos del celular.", sin_permiso: "No tienes permiso para esta tienda." };
 const errCaja = e => { const m = (e && e.message) || String(e); return ERR_CAJA[m] || (/function .*caja_|Could not find the function/i.test(m) ? "Falta activar la sección Caja en la base de datos (archivo 13_caja_cupones_y_visitas.sql)." : m); };
 async function vistaCaja(){
   const cuerpo = document.getElementById("cuerpo");
   cuerpo.onchange = cuerpo.onclick = null;
   const fecha = f => f ? new Date(String(f).length === 10 ? f + "T12:00:00" : f).toLocaleDateString("es-MX", { day: "numeric", month: "long" }) : "";
   cuerpo.innerHTML = `<div class="caja"><h2>Caja: regalos y visitas</h2>
-      <p class="mute" style="margin-top:0">Cuando un cliente te enseñe el código de su regalo, escríbelo aquí. Verás si es válido y lo marcas como usado para que no se use dos veces. También puedes buscar por su celular o el código de su tarjeta para sumarle una visita.</p>
-      <form id="fCaja" class="caja-busca" autocomplete="off"><input id="cajaTxt" maxlength="20" placeholder="Código o celular" aria-label="Código del regalo, código de tarjeta o celular" autocapitalize="characters" spellcheck="false"><button class="btn" type="submit">Buscar</button></form></div>
+      <p class="mute" style="margin-top:0">Cuando un cliente te enseñe el código de su regalo, escríbelo aquí. Verás si es válido y lo marcas como usado para que no se use dos veces. También puedes buscarlo por su nombre, su celular o el código de su tarjeta para sumarle una visita.</p>
+      <form id="fCaja" class="caja-busca" autocomplete="off"><input id="cajaTxt" maxlength="40" placeholder="Nombre, código o celular" aria-label="Nombre del cliente, código del regalo, código de tarjeta o celular" spellcheck="false"><button class="btn" type="submit">Buscar</button></form></div>
     <div id="cajaRes" class="caja-res" aria-live="polite"></div>
     <div class="caja"><h2>¿Cómo funciona?</h2><ol class="mute" style="margin:0;padding-left:20px;display:grid;gap:4px">
       <li>El cliente se registra en tu menú y recibe un código de 6 letras con su regalo de bienvenida (${esc(tienda.regalo_bienvenida || "configúralo en Mi tienda → Regalos")}).</li>
       <li>Lo enseña al pagar. Tú lo buscas aquí y tocas <b>Canjear</b>.</li>
-      <li>Cada vez que te visita tocas <b>Sumar visita</b>.${tienda.visitas_para_cortesia ? ` Al llegar a ${tienda.visitas_para_cortesia} visitas se le crea solo: ${esc(tienda.cortesia || "su cortesía")}.` : ""}</li>
+      <li>Cada vez que te visita tocas <b>Sumar visita</b>. Si su pedido lleva su celular (también los de Tomar pedido), la visita se suma sola al entregarlo, aunque no tenga cuenta.${tienda.visitas_para_cortesia ? ` Al llegar a ${tienda.visitas_para_cortesia} visitas se le crea solo: ${esc(tienda.cortesia || "su cortesía")}.` : ""}</li>
       <li>En el mes de su cumpleaños le aparece solo su regalo de cumpleaños${tienda.regalo_cumple ? ` (${esc(tienda.regalo_cumple)})` : ""}.</li></ol></div>`;
   const res = document.getElementById("cajaRes"), txt = document.getElementById("cajaTxt");
   let ultimo = "";
   const pintarFicha = (c, marcado, alerta) => {
     const N = c.visitas_para_cortesia, v = N ? c.visitas % N : 0;
     res.innerHTML = `${alerta || ""}<div class="caja"><h2>${esc(c.nombre)} <span class="pill">${c.celular.slice(2).replace(/(\d{3})(\d{3})(\d{4})/, "$1 $2 $3")}</span></h2>
-      <p class="mute" style="margin:0">Cumpleaños: ${c.cumple_dia}/${c.cumple_mes} · Visitas: <b>${c.visitas}</b>${c.ultima_visita ? ` · Última: ${fecha(c.ultima_visita)}` : ""}</p>
+      <p class="mute" style="margin:0">${c.cumple_dia ? `Cumpleaños: ${c.cumple_dia}/${c.cumple_mes} · ` : ""}Visitas: <b>${c.visitas}</b>${c.ultima_visita ? ` · Última: ${fecha(c.ultima_visita)}` : ""}</p>
       ${N ? `<div class="sellos-caja" aria-label="${v} de ${N} visitas para su cortesía">${Array.from({ length: N }, (_, i) => `<i class="${i < v ? "on" : ""}">${i < v ? "★" : ""}</i>`).join("")}</div>` : ""}
       <button class="btn sec" type="button" data-visita="${c.id}">☕ Sumar visita</button></div>
       <div class="caja"><h2>Regalos por usar</h2>${c.pendientes.length ? c.pendientes.map(u => `<div class="regalo${u.id === marcado ? " marcado" : ""}"><span><b>${esc(u.descripcion)}</b><br><code>${esc(u.codigo)}</code></span>
@@ -2801,7 +3093,12 @@ async function vistaCaja(){
     res.innerHTML = `<p class="mute">Buscando…</p>`;
     const { data, error } = await sb.rpc("caja_buscar", { p_tienda: tienda.id, p_texto: q });
     if (error) { res.innerHTML = alerta("mal", esc(errCaja(error))); return; }
-    if (!data.encontrado) { res.innerHTML = alerta("mal", "No encontramos ese código ni ese celular en tu tienda. Revisa que esté bien escrito."); return; }
+    if (!data.encontrado && data.varios) {
+      res.innerHTML = `<div class="caja"><h2>Encontramos ${data.total} clientes</h2><p class="mute" style="margin-top:0">Toca el que buscas.${data.total > data.varios.length ? " Si no está, escribe su nombre más completo." : ""}</p>
+        <div class="caja-varios">${data.varios.map(c => `<button type="button" class="btn sec" data-cliente="${esc(c.id)}"><b>${esc(c.nombre)}</b><small>Cel. ···${esc(c.tel4)} · ${c.visitas} visita${c.visitas == 1 ? "" : "s"}</small></button>`).join("")}</div></div>`;
+      return;
+    }
+    if (!data.encontrado) { res.innerHTML = alerta("mal", "No encontramos ese nombre, código o celular en tu tienda. Revisa que esté bien escrito."); return; }
     if (data.premio) return pintarPremio(data.premio);
     const u = data.cupon;
     let a = "";
@@ -2819,6 +3116,12 @@ async function vistaCaja(){
       ${!u.canjeado_en && !u.vencido ? `<button class="btn chico" type="button" data-premio="${esc(u.id)}" data-txt="${esc(MASCOTA.premioTexto(u, false))}">Canjear</button>` : ""}<small>Lo ganó jugando con la mascota · ${fecha(u.creado)}${u.vence ? " · vence el " + fecha(u.vence) : ""}</small></div></div>`;
   }
   res.onclick = async e => {
+    const bk = e.target.closest("[data-cliente]");
+    if (bk) {
+      bk.disabled = true; const { data, error } = await sb.rpc("caja_cliente", { p_cliente: bk.dataset.cliente });
+      if (error) { bk.disabled = false; toast(errCaja(error), true); return; }
+      pintarFicha(data.cliente, null, ""); return;
+    }
     const bp = e.target.closest("[data-premio]");
     if (bp) {
       if (!confirm(`¿Marcar como usado este cupón (${bp.dataset.txt})? Ya no se podrá volver a usar.`)) return;
@@ -2953,22 +3256,27 @@ const filaPaso = k => { const c = (cfgPed().estados || {})[k] || {}, fin = k ===
   return `<div class="paso-cfg" data-k="${k}"><label class="sw"><input type="checkbox" data-paso-on="${k}"${fin ? " checked disabled" : API.pasoOn(cfgPed(), k) ? " checked" : ""}><span>${ESTADOS_PED[k][0]}</span></label><input type="text" data-paso-nom="${k}" maxlength="30" placeholder="${esc(API.NOMBRE_PASO[k])}" value="${esc(c.nombre || "")}" aria-label="Nombre del paso ${esc(API.NOMBRE_PASO[k])}">${fin ? `<span class="mover fijo" title="Siempre es el último paso">🔒</span>` : MOVER}</div>`; };
 const filaExtra = x => `<div class="extra-cfg" data-extra="${x.id}" data-k="${x.id}"><div class="extra-fila"><input type="checkbox" data-x-on${x.on !== false ? " checked" : ""} aria-label="Usar este estado"><input type="text" data-x-emo maxlength="4" value="${esc(x.emoji || "📌")}" aria-label="Emoji" class="emo"><input type="text" data-x-nom maxlength="30" value="${esc(x.nombre || "")}" placeholder="Nombre del estado (ej. Empacando)" aria-label="Nombre del estado">${MOVER}<button type="button" class="btn texto" data-x-borrar aria-label="Borrar estado">🗑️</button></div><textarea data-x-txt maxlength="500" rows="2" placeholder="Mensaje para el cliente (opcional). Puedes usar {nombre}, {pedido} y {link}.">${esc(x.texto || "")}</textarea></div>`;
 const filaRapido = r => `<div class="rapido-cfg" data-rapido="${esc(r.id)}"><input type="checkbox" data-r-on${r.on !== false ? " checked" : ""} aria-label="Mostrar este mensaje"><textarea data-r-txt maxlength="300" rows="2" placeholder="Escribe el mensaje…" aria-label="Mensaje de un toque">${esc(r.texto || "")}</textarea><span class="r-acc">${MOVER}<button type="button" class="btn texto" data-r-borrar aria-label="Borrar mensaje">🗑️</button></span></div>`;
+// Links dentro de un texto ya escapado: se vuelven hipervínculos que se pueden tocar
+const enlaces = t => t.replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)\]])/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+// Número de pedido de la tienda (#1, #2…, migración 35); sin la migración se usa el número interno
+const nPed = p => (p && p.numero != null ? p.numero : p && p.id);
 const linkPedido = c => new URL("./pedido?c=" + encodeURIComponent(c), location.href).href;
 const $$p = n => n == null ? "" : "$" + Number(n).toLocaleString("es-MX", { minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: 2 });
 function llenarMsj(txt, p){
   return txt.replace(/\{nombre\}/gi, (p.nombre || p.cliente_nombre || "").split(" ")[0] || "")
-    .replace(/\{pedido\}/gi, p.id).replace(/\{tienda\}/gi, tienda.nombre).replace(/\{total\}/gi, $$p(p.total))
+    .replace(/\{pedido\}/gi, nPed(p)).replace(/\{tienda\}/gi, tienda.nombre).replace(/\{total\}/gi, $$p(p.total))
     .replace(/\{link\}/gi, linkPedido(p.codigo)).replace(/ ,/g, ",").replace(/¡Hola !/g, "¡Hola!").trim();
 }
 const waCliente = (tel, txt) => { const t = String(tel || "").replace(/\D/g, ""); return t ? "https://wa.me/" + (t.length === 10 ? "52" + t : t) + "?text=" + encodeURIComponent(txt) : ""; };
 const horaCorta = d => { const x = new Date(d), hoy = new Date(); return x.toDateString() === hoy.toDateString() ? x.toLocaleTimeString("es-MX", { hour: "numeric", minute: "2-digit" }) : x.toLocaleString("es-MX", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }); };
 let filtroPed = localStorage.getItem("filtro-pedidos") || "pendientes", tPed = null;
 /* ---------- Pedidos: buscar anteriores y corte de ventas (migración 19) ---------- */
-let modoPed = localStorage.getItem("modo-pedidos") || "lista";
-const MODOS_PED = [["lista", "📋 Pedidos", "pedidos"], ["buscar", "🔎 Buscar", "pedidos"], ["corte", "🧾 Corte de ventas", "corte"], ["config", "⚙️ Configuración", "cfg"]];
+let modoPed = "lista";   // al entrar al panel siempre se abre la lista de pedidos
+const MODOS_PED = [["lista", "📋 Pedidos", "pedidos"], ["tomar", "➕ Tomar pedido", "pedidos"], ["cocina", "🔥 Cocina", "pedidos"], ["buscar", "🔎 Buscar", "pedidos"], ["corte", "🧾 Corte de ventas", "corte"], ["config", "⚙️ Configuración", "cfg"]];
 const modosPed = () => MODOS_PED.filter(([, , k]) => k === "cfg" ? puedoCfgPed() : puedo(k));
-const segPed = () => `<div class="seg seg-ped" role="tablist" aria-label="Qué ver en Pedidos">${modosPed().map(([k, n]) => `<button type="button" role="tab" data-modo-ped="${k}" aria-selected="${modoPed === k}" aria-pressed="${modoPed === k}">${n}</button>`).join("")}</div>`;
-document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-modo-ped]"); if (!b || tab !== "pedidos") return; modoPed = b.dataset.modoPed; localStorage.setItem("modo-pedidos", modoPed); vistaPedidos(); });
+// Las partes de Pedidos (Cocina, Tomar pedido, Corte…) ya están en el menú de secciones; aquí no se repiten.
+const segPed = () => "";
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-modo-ped]"); if (!b) return; abrirEnt(["pedidos", "", b.dataset.modoPed]); pintar(); });
 // Fecha "AAAA-MM-DD" en la zona horaria de la tienda (n = días hacia atrás)
 const diaTienda = (n = 0) => { const d = new Date(Date.now() - n * 864e5); try { return new Intl.DateTimeFormat("en-CA", { timeZone: tienda.zona_horaria || "America/Mexico_City" }).format(d); } catch (e) { return d.toISOString().slice(0, 10); } };
 const sumaDias = (s, n) => { const d = new Date(s + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
@@ -2998,7 +3306,7 @@ function csvPedidos(L){
       nomEst(p.estado, p.modo), (PAGO_NOM[p.pago_metodo] || p.pago || "").replace(/^\S+\s/, ""), prodsTxt(p), p.piezas ?? "", p.envio ?? "", p.total ?? ""])]);
 }
 const itemPed = p => `<button type="button" class="ped-item est-${p.estado}" data-ped="${p.id}">
-  <span class="ped-top"><b>#${p.id} · ${esc(p.cliente_nombre || "Cliente")}</b><span class="pill est est-${p.estado}">${emoEst(p.estado)} ${esc(nomEst(p.estado, p.modo))}</span></span>
+  <span class="ped-top"><b>#${nPed(p)} · ${esc(p.cliente_nombre || "Cliente")}</b><span class="pill est est-${p.estado}">${emoEst(p.estado)} ${esc(nomEst(p.estado, p.modo))}</span></span>
   <span class="ped-sub">${MODO_PED[p.modo] || ""}${p.mesa ? " " + p.mesa : ""}${p.colonia ? " · " + esc(p.colonia) : ""} · ${p.piezas || 0} pza${p.piezas === 1 ? "" : "s"} · <b>${$$p(p.total)}</b>${p.pago_metodo ? " · " + PAGO_NOM[p.pago_metodo] : ""}</span>
   <span class="ped-sub"><span>📅 ${fechaDe(p.creado)} ${horaDe(p.creado)}</span>${p.cliente_tel ? `<span>📞 ${esc(p.cliente_tel)}</span>` : ""}</span>
   ${(p.items || []).length ? `<span class="ped-sub ped-prods">${esc(prodsTxt(p).slice(0, 160))}</span>` : ""}</button>`;
@@ -3008,7 +3316,7 @@ async function vistaBuscarPed(){
   const cuerpo = document.getElementById("cuerpo"); cuerpo.onchange = cuerpo.onclick = cuerpo.oninput = null; clearInterval(tPed);
   if (!BP.desde && BP.rango) [BP.desde, BP.hasta] = rangoPed(BP.rango);
   const pasos = [...new Set(["nuevo", ...API.ordenPasos(cfgPed(), "domicilio"), ...API.ordenPasos(cfgPed(), "recoger"), "cancelado"])];
-  cuerpo.innerHTML = `<div class="caja">${segPed()}<h2 style="margin-top:12px">🔎 Buscar pedidos</h2>
+  cuerpo.innerHTML = `<div class="caja"><h2>🔎 Buscar pedidos</h2>
     <form id="bpForm" class="bp-form" role="search">
       <input type="search" id="bpTexto" value="${esc(BP.texto)}" placeholder="Número (#123), cliente, teléfono, producto o colonia" aria-label="Qué buscar" autocomplete="off">
       <div class="chips-rango">${[...RANGOS, ["30", "Últimos 30 días"], ["todo", "Todo"]].map(([k, n]) => `<button type="button" class="chip-r" data-rango="${k}" aria-pressed="${BP.rango === k}">${n}</button>`).join("")}</div>
@@ -3078,7 +3386,7 @@ let CR = { rango: "hoy", desde: "", hasta: "", solo: false }, CRdatos = null;
 async function vistaCorte(){
   const cuerpo = document.getElementById("cuerpo"); cuerpo.onchange = cuerpo.onclick = cuerpo.oninput = null; clearInterval(tPed);
   if (CR.rango) [CR.desde, CR.hasta] = rangoPed(CR.rango);
-  cuerpo.innerHTML = `<div class="caja">${segPed()}<h2 style="margin-top:12px">🧾 Corte de ventas</h2>
+  cuerpo.innerHTML = `<div class="caja"><h2>🧾 Corte de ventas</h2>
       <div class="chips-rango">${RANGOS.map(([k, n]) => `<button type="button" class="chip-r" data-crango="${k}" aria-pressed="${CR.rango === k}">${n}</button>`).join("")}</div>
       <div class="grid bp-filtros"><label>Desde<input type="date" id="crDesde" value="${esc(CR.desde)}" max="${diaTienda()}"></label><label>Hasta<input type="date" id="crHasta" value="${esc(CR.hasta)}" max="${diaTienda()}"></label></div>
       <label class="switch largo" style="margin-top:10px"><input type="checkbox" id="crSolo"${CR.solo ? " checked" : ""}> Contar solo pedidos entregados (si no, cuenta todo menos lo cancelado)</label></div>
@@ -3162,12 +3470,16 @@ async function guardarCfgPed(cambios){
 function vistaCfgPedidos(){
   const cuerpo = document.getElementById("cuerpo"); cuerpo.onchange = cuerpo.onclick = cuerpo.oninput = null; clearInterval(tPed);
   const edita = puedo("pedidos_config");
-  cuerpo.innerHTML = `<div class="caja">${segPed()}<h2 style="margin-top:12px">⚙️ Configuración de pedidos</h2>
+  cuerpo.innerHTML = `<div class="caja"><h2>⚙️ Configuración de pedidos</h2>
     <p class="mute" style="margin:0">${edita ? "Cómo te llegan los pedidos, los pasos que ve tu cliente y los mensajes que le mandas. Todo se guarda solo." : "🔒 Puedes ver la configuración, pero no cambiarla. Pídele al dueño el permiso \"Cambiar configuración de pedidos\"."}</p></div>
     <div id="avisosPush"></div>
     <fieldset class="cfg-ped"${edita ? "" : " disabled"}>
     <details class="caja" id="cfgPedidos" open><summary><b>⚙️ Cómo recibes pedidos y pasos del seguimiento</b></summary>
       <label class="fun" style="margin-top:10px"><input type="checkbox" id="pedDirecto"${cfgPed().directo ? " checked" : ""}><span><b>Recibir pedidos directo aquí, sin WhatsApp</b><small>El botón del menú dice "Realizar pedido". El cliente ve su link de seguimiento al instante y a ti te llega a esta pestaña con sonido. Activa los avisos (arriba) para enterarte aunque tengas el panel cerrado.</small></span></label>
+      <label class="fun" style="margin-top:10px"><input type="checkbox" id="pedTablero"${cfgPed().tablero ? " checked" : ""}><span><b>📺 Pantalla de "Pedidos listos"</b><small>Ábrela en una tablet o tele del local: muestra el número de pedido y el primer nombre de quien pasa a recoger o está en mesa, y suena cuando uno queda listo. ${cfgPed().tablero ? `<a href="${esc(new URL("./listos?t=" + encodeURIComponent(tienda.slug), location.href).href)}" target="_blank" rel="noopener">Abrir la pantalla ↗</a>` : "Actívala para ver el link."}</small></span></label>
+      <h3 style="margin:16px 0 4px;font-size:15px">🔥 Cuando avanzas un pedido en Cocina</h3>
+      <p class="mute" style="margin:0 0 6px">Al tocar el botón grande de Cocina siempre le avisamos al cliente. Elige cómo:</p>
+      <div class="aviso-coc">${[["chat", "💬 Mensaje en su link de seguimiento", "Le llega al chat de su pedido, con notificación si las activó."], ["wa", "📲 Por WhatsApp", "Se abre WhatsApp con el mensaje listo para enviar (y también queda en su chat). Si el pedido no trae teléfono, se manda solo al chat."], ["auto", "🔔 Solo el aviso automático", "Cambia el estado en su link y le llega la notificación si las activó, sin mensaje."]].map(([k, n, d]) => `<label class="fun"><input type="radio" name="avisoCoc" value="${k}"${(cfgPed().aviso_cocina || "chat") === k ? " checked" : ""}><span><b>${n}</b><small>${d}</small></span></label>`).join("")}</div>
       <h3 style="margin:16px 0 4px;font-size:15px">Pasos que ve tu cliente</h3>
       <p class="mute" style="margin:0 0 8px">Ordénalos con ▲▼, apaga los que no uses y cámbiales el nombre si quieres. "En camino" es para domicilio; "Listo" para recoger y mesa. También puedes crear tus propios pasos, como "Empacando" o "Horneando".</p>
       <div class="pasos-cfg" id="pasosLista">${ordenCfgPasos().map(k => k.startsWith("x_") ? filaExtra(API.extrasPedido(cfgPed()).find(x => x.id === k)) : filaPaso(k)).join("")}</div>
@@ -3183,7 +3495,7 @@ function vistaCfgPedidos(){
   pintarAvisos(document.getElementById("avisosPush"), "config");
   let tC = null;
   async function guardarCfg(){
-    const c = { ...cfgPed(), directo: document.getElementById("pedDirecto").checked, estados: {} };
+    const c = { ...cfgPed(), directo: document.getElementById("pedDirecto").checked, tablero: document.getElementById("pedTablero").checked || undefined, aviso_cocina: (cuerpo.querySelector('[name="avisoCoc"]:checked') || {}).value || "chat", estados: {} };
     cuerpo.querySelectorAll("[data-paso-nom]").forEach(i => { const k = i.dataset.pasoNom, on = cuerpo.querySelector(`[data-paso-on="${k}"]`).checked, n = i.value.trim().slice(0, 30);
       if (!on && k !== "entregado" || n) c.estados[k] = { ...(on || k === "entregado" ? {} : { on: false }), ...(n ? { nombre: n } : {}) }; });
     c.extras = [...cuerpo.querySelectorAll("[data-extra]")].map(d => ({ id: d.dataset.extra, emoji: d.querySelector("[data-x-emo]").value.trim().slice(0, 4) || "📌",
@@ -3197,7 +3509,7 @@ function vistaCfgPedidos(){
   }
   ["cfgPedidos", "msjPedidos"].forEach(id => {
     const d = document.getElementById(id);
-    d.addEventListener("change", e => { if (e.target.matches("#pedDirecto,[data-paso-on],[data-x-on],[data-r-on]")) { guardarCfg().then(() => { if (e.target.id === "pedDirecto") vistaPedidos(); }); } });
+    d.addEventListener("change", e => { if (e.target.matches("#pedDirecto,#pedTablero,[name=avisoCoc],[data-paso-on],[data-x-on],[data-r-on]")) { guardarCfg().then(() => { if (e.target.id === "pedDirecto" || e.target.id === "pedTablero") vistaPedidos(); }); } });
     d.addEventListener("input", e => { if (e.target.matches("[data-paso-nom],[data-x-nom],[data-x-emo],[data-x-txt],[data-r-txt]")) { e.stopPropagation(); clearTimeout(tC); tC = setTimeout(guardarCfg, 800); } });
     d.addEventListener("click", e => {
       const mv = e.target.closest("[data-subir],[data-bajar]");
@@ -3229,10 +3541,13 @@ function vistaCfgPedidos(){
   }
 }
 async function vistaPedidos(){
+  if (modoPed !== "tomar") document.getElementById("tpBarra")?.remove();
   const ms = modosPed().map(x => x[0]); if (!ms.includes(modoPed)) modoPed = ms[0] || "lista";
   if (modoPed === "buscar") return vistaBuscarPed();
   if (modoPed === "corte") return vistaCorte();
   if (modoPed === "config") return vistaCfgPedidos();
+  if (modoPed === "cocina") return vistaCocina();
+  if (modoPed === "tomar") return vistaTomar();
   const cuerpo = document.getElementById("cuerpo"); cuerpo.onchange = cuerpo.onclick = cuerpo.oninput = null; clearInterval(tPed);
   if (!cuerpo.querySelector("#pedLista")) cuerpo.innerHTML = `<p class="mute">Cargando pedidos…</p>`;
   const { data, error } = await sb.rpc("tienda_pedidos", { p_tienda: tienda.id, p_filtro: filtroPed, p_limite: 150 });
@@ -3240,15 +3555,16 @@ async function vistaPedidos(){
   if (error) { cuerpo.innerHTML = `<div class="caja"><h2>Pedidos</h2><p class="err">${/tienda_pedidos|Could not find/.test(error.message) ? "Falta correr la migración 16 en Supabase." : esc(error.message)}</p></div>`; return; }
   marcarPedidos(data.nuevos + data.sin_leer + (data.pagos || 0));
   const L = data.lista || [];
-  cuerpo.innerHTML = `<div id="avisosPush">${pintarAvisos.ultimo || ""}</div><div class="caja">${segPed()}<h2 style="margin-top:12px">Pedidos ${data.nuevos ? `<span class="pill nuevo-p">${data.nuevos} nuevo${data.nuevos === 1 ? "" : "s"}</span>` : ""}
+  cuerpo.innerHTML = `<div class="caja"><h2>Pedidos ${data.nuevos ? `<span class="pill nuevo-p">${data.nuevos} nuevo${data.nuevos === 1 ? "" : "s"}</span>` : ""}
       <span class="ped-tools"><select id="pedFiltro" aria-label="Qué pedidos ver">${[["pendientes", "Pendientes"], ["hoy", "De hoy"], ["entregados", "Entregados"], ["todos", "Todos (60 días)"]].map(([v, n]) => `<option value="${v}"${filtroPed === v ? " selected" : ""}>${n}</option>`).join("")}</select>
       <button type="button" class="btn sec chico" id="pedRecargar" title="Actualizar">🔄</button></span></h2>
-    <p class="mute" style="margin-top:0">${cfgPed().directo ? "Los clientes hacen su pedido desde tu menú y llega directo aquí (no por WhatsApp)." : "Cada pedido que te mandan por WhatsApp aparece aquí."} Ábrelo para cambiar su estado y avisarle al cliente; él lo ve en su link de seguimiento.</p>
     <div class="ped-lista" id="pedLista">${L.length ? L.map(p => `<button type="button" class="ped-item est-${p.estado}${p.sin_leer ? " con-msj" : ""}" data-ped="${p.id}">
-        <span class="ped-top"><b>#${p.id} · ${esc(p.cliente_nombre || "Cliente")}</b><span class="pill est est-${p.estado}">${emoEst(p.estado)} ${esc(nomEst(p.estado, p.modo))}</span></span>
+        <span class="ped-top"><b>#${nPed(p)} · ${esc(p.cliente_nombre || "Cliente")}</b><span class="pill est est-${p.estado}">${emoEst(p.estado)} ${esc(nomEst(p.estado, p.modo))}</span></span>
         <span class="ped-sub">${MODO_PED[p.modo] || ""}${p.mesa ? " " + p.mesa : ""}${p.colonia ? " · " + esc(p.colonia) : ""} · ${p.piezas || 0} pza${p.piezas === 1 ? "" : "s"} · <b>${$$p(p.total)}</b></span>
         <span class="ped-sub"><span>🕒 ${horaCorta(p.creado)}</span>${p.pago_estado === "en_revision" ? `<span class="pago-n">💳 Revisar pago</span>` : p.pago_estado === "por_confirmar" ? `<span class="mute">💳 Pago pendiente</span>` : ""}${p.sin_leer ? `<span class="msj-n">💬 ${p.sin_leer} mensaje${p.sin_leer === 1 ? "" : "s"} nuevo${p.sin_leer === 1 ? "" : "s"}</span>` : ""}${p.estrellas ? `<span>${"⭐".repeat(p.estrellas)}</span>` : ""}</span></button>`).join("")
-      : `<p class="mute">${filtroPed === "pendientes" ? "No tienes pedidos pendientes. 🎉" : "No hay pedidos en este filtro."}</p>`}</div></div>
+      : `<p class="mute">${filtroPed === "pendientes" ? "No tienes pedidos pendientes. 🎉" : "No hay pedidos en este filtro."}</p>`}</div>
+    <p class="mute" style="margin:12px 0 0;font-size:13px">${cfgPed().directo ? "Los clientes piden desde tu menú y llega directo aquí." : "Cada pedido que te mandan por WhatsApp aparece aquí."} Ábrelo para cambiar su estado; el cliente lo ve en su link de seguimiento.</p></div>
+    <div id="avisosPush">${pintarAvisos.ultimo || ""}</div>
     ${cfgPed().directo === undefined && puedoCfgPed() ? `<p class="caja mute" style="margin:0">⚙️ ¿Recibes pedidos por WhatsApp o directo aquí? Elígelo en <button type="button" class="btn texto" data-modo-ped="config">Configuración</button>.</p>` : ""}`;
   pintarAvisos(document.getElementById("avisosPush"), "lista");
   document.getElementById("pedFiltro").onchange = e => { filtroPed = e.target.value; localStorage.setItem("filtro-pedidos", filtroPed); vistaPedidos(); };
@@ -3394,6 +3710,285 @@ async function limpiarComprobantes(){
   const r = await sb.storage.from("comprobantes").remove(data); if (r.error) return;
   await sb.rpc("tienda_comprobantes_olvidar", { p_tienda: tienda.id, p_rutas: data });
 }
+const progTxtP = iso => new Date(iso).toLocaleString("es-MX", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+/* ---------- Opciones de cada producto: en un paquete, cada pieza en su propio bloque y color ----------
+   El menú guarda "Latte Frío 1 · Sabor: Avellana · Latte Frío 1 · Tipo de leche: Deslactosada · Latte Frío 2 · Sabor: …".
+   Aquí se separa por pieza para que se sepa exacto qué sabor y leche van con cada una. */
+function piezasDe(txt){
+  const segs = String(txt || "").split(" · ").map(x => x.trim()).filter(Boolean), out = []; let hay = false;
+  for (let i = 0; i < segs.length; i++) {
+    const s = segs[i];
+    if (!s.includes(":") && i + 1 < segs.length && segs[i + 1].includes(":")) { hay = true; const nom = s, ult = out[out.length - 1];
+      if (ult && ult.pieza === nom) ult.lineas.push(segs[++i]); else out.push({ pieza: nom, lineas: [segs[++i]] }); }
+    else { const ult = out[out.length - 1]; if (ult && ult.pieza === null) ult.lineas.push(s); else out.push({ pieza: null, lineas: [s] }); }
+  }
+  return hay ? out : null;
+}
+const resaltaSin = t => esc(t).replace(/(Sin [^,·|]+)/g, "<b class=\"sin\">$1</b>");
+function opcHTML(txt, imp){
+  if (!txt) return "";
+  const ps = piezasDe(txt);
+  if (!ps) return imp ? `<div class="op">${resaltaSin(txt)}</div>` : `<small>${resaltaSin(txt)}</small>`;
+  let n = 0;
+  return `<div class="${imp ? "op " : ""}piezas">${ps.map(b => b.pieza === null ? `<div class="pz-gral">${b.lineas.map(resaltaSin).join(" · ")}</div>`
+    : `<div class="pz pz-${n++ % 6}"><b class="pz-nom">${imp ? "▸ " : `<i aria-hidden="true">${n}</i>`}${esc(b.pieza)}</b>${b.lineas.map(l => `<span class="pz-l">${resaltaSin(l)}</span>`).join("")}</div>`).join("")}</div>`;
+}
+
+/* ---------- Comanda para la cocina (impresora térmica de 58 mm o cualquier impresora) ---------- */
+function comandaHTML(p){
+  const hora = new Date(p.creado || Date.now()).toLocaleString("es-MX", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+  return `<section class="cmd"><h1>${esc(tienda.nombre)}</h1><div class="num">#${nPed(p)}</div><p class="c">${hora}</p>
+    <p class="modo">${(MODO_PED[p.modo] || "").replace(/^\S+\s/, "")}${p.mesa ? " " + p.mesa : ""}</p>${p.programado ? `<p class="modo">PARA: ${esc(progTxtP(p.programado))}</p>` : ""}${p.nombre && p.nombre !== "Mostrador" && p.nombre !== "Mesa " + p.mesa ? `<p class="c"><b>${esc(p.nombre)}</b>${p.tel ? " · " + esc(p.tel) : ""}</p>` : ""}
+    ${p.modo === "domicilio" && p.direccion ? `<p>Dirección: ${esc(p.direccion)}${p.referencia ? " · " + esc(p.referencia) : ""}</p>` : ""}<hr>
+    ${(p.items || []).map(x => `<div class="it"><b>${x.cant || 1} x ${esc(x.nombre)}</b>${opcHTML(x.opciones, true)}</div>`).join("")}
+    ${p.notas ? `<hr><p class="nota">NOTA: ${esc(p.notas)}</p>` : ""}<hr>
+    <p>Total ${$$p(p.total)}${Number(p.envio) ? ` (envío ${$$p(p.envio)})` : ""}${Number(p.propina) ? ` (propina ${$$p(p.propina)})` : ""}</p>${p.pago ? `<p>${esc(p.pago)}</p>` : ""}</section>`;
+}
+function imprimirComanda(L){
+  const w = window.open("", "_blank", "width=420,height=700"); if (!w) return toast("Tu navegador bloqueó la ventana. Permite ventanas emergentes para este sitio.", true);
+  w.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Comanda · ${esc(tienda.nombre)}</title>
+    <style>@page{size:58mm auto;margin:2mm}body{font:13px/1.3 ui-monospace,Menlo,Consolas,monospace;color:#000;margin:0 auto;width:54mm}
+    h1{font-size:14px;text-align:center;margin:4px 0 0}.num{font-size:36px;font-weight:800;text-align:center;line-height:1.1}.c{text-align:center;margin:2px 0}
+    .modo{font-size:16px;font-weight:800;text-align:center;margin:2px 0;text-transform:uppercase}p{margin:3px 0}.it{margin:6px 0;font-size:14px}.op{padding-left:8px}
+    .sin{font-size:15px;text-decoration:underline}.nota{font-weight:700}.pz{border-left:3px solid #000;padding:2px 0 2px 6px;margin:4px 0}.pz-nom{display:block;font-size:14px}.pz-l{display:block;padding-left:8px}.pz-gral{margin-top:2px}hr{border:0;border-top:1px dashed #000;margin:6px 0}.cmd{page-break-after:always;padding-bottom:8mm}
+    .no-imp{margin:10px 0;text-align:center}.no-imp button{font:700 15px system-ui;padding:10px 18px;border-radius:99px;border:0;background:#1f5a57;color:#fff;cursor:pointer}
+    .no-imp small{display:block;color:#555;margin-top:6px;font:12px system-ui}@media print{.no-imp{display:none}}</style></head>
+    <body><div class="no-imp"><button onclick="print()">🖨️ Imprimir</button><small>En una impresora de tickets elige el papel de 58 mm. Sirve también una impresora normal.</small></div>${L.map(comandaHTML).join("")}</body></html>`);
+  w.document.close(); setTimeout(() => { try { w.focus(); w.print(); } catch (e) {} }, 400);
+}
+
+/* ---------- Cómo vamos hoy: espera, pausa de envíos e ingredientes agotados (migración 27) ---------- */
+const vigT = iso => { const t = iso ? Date.parse(iso) : NaN; return isFinite(t) && t > Date.now() ? t : 0; };
+const horaT = t => new Date(t).toLocaleTimeString("es-MX", { hour: "numeric", minute: "2-digit" });
+const agotadosHoy = () => { const tu = tienda.turno || {}; return tu.agotados_fecha === diaTienda() && Array.isArray(tu.agotados) ? tu.agotados : []; };
+function cajaTurnoHTML(){
+  const tu = tienda.turno || {}, esp = Number(tu.espera) > 0 && vigT(tu.espera_hasta) ? Number(tu.espera) : 0, dom = vigT(tu.domicilio_hasta), ag = agotadosHoy();
+  const hayDom = (tienda.entregas || ["domicilio"]).includes("domicilio") && fOn("domicilio"), ings = todosIngredientes();
+  const opEsp = [0, 15, 25, 40, 60]; if (esp && !opEsp.includes(esp)) opEsp.push(esp);
+  return `<div class="caja turno"><h2>⏱️ Cómo vamos hoy</h2>
+    <p class="t-lab">Tiempo de espera que ve el cliente antes de pedir ${esp ? `<small class="mute">· se quita solo a las ${horaT(vigT(tu.espera_hasta))}</small>` : ""}</p>
+    <div class="apertura">${opEsp.map(m => `<label><input type="radio" name="tEsp" data-t-esp="${m}"${esp === m ? " checked" : ""}>${m ? m + " min" : "Normal"}</label>`).join("")}</div>
+    ${hayDom ? `<p class="t-lab">Envíos a domicilio ${dom ? `<b class="t-pausa">· en pausa hasta las ${horaT(dom)}</b>` : ""}</p>
+    <div class="apertura">${[[0, dom ? "Reanudar ya" : "Activos"], [30, "Pausar 30 min"], [60, "Pausar 1 hora"], [120, "Pausar 2 horas"]].map(([m, n]) => `<label><input type="radio" name="tDom" data-t-dom="${m}"${m === 0 && !dom ? " checked" : ""}>${n}</label>`).join("")}</div>` : ""}
+    <p class="t-lab">¿Se acabó algo? Tócalo y se esconde del menú por hoy. Mañana regresa solo.</p>
+    <div class="t-ing">${ings.map(n => { const on = ag.includes(n.toLowerCase()); return `<button type="button" class="chip-ing${on ? " on" : ""}" data-t-ing="${esc(n.toLowerCase())}" aria-pressed="${on}">${on ? "🚫 " : ""}${esc(n)}</button>`; }).join("")}</div>
+    <form class="t-ing-f" data-t-otro><input maxlength="40" placeholder="Otro: tocino, queso, pan…" aria-label="Ingrediente que se acabó"><button class="btn sec chico" type="submit">Se acabó</button></form>
+    ${ings.length ? "" : `<p class="mute" style="margin:8px 0 0;font-size:13px">Tip: en <b>Menú y precios → Más detalles</b> escribe qué lleva cada producto. Así el cliente quita lo que no quiere y aquí aparecen los ingredientes para marcarlos.</p>`}</div>`;
+}
+function activarTurno(caja){
+  const guardar = async cambios => {
+    const r = await sb.rpc("tienda_turno", { p_tienda: tienda.id, p_cambios: cambios });
+    if (r.error) { toast(/tienda_turno|Could not find/.test(r.error.message) ? "Falta correr la migración 27 en Supabase." : /sin_permiso/.test(r.error.message) ? "Tu cuenta no tiene permiso de pedidos." : "No se guardó: " + r.error.message, true); }
+    else { tienda.turno = r.data; toast("Listo ✓ Tus clientes ya lo ven"); }
+    caja.innerHTML = cajaTurnoHTML();
+  };
+  caja.onchange = e => { const el = e.target;
+    if (el.dataset.tEsp !== undefined) guardar({ espera: +el.dataset.tEsp || null });
+    if (el.dataset.tDom !== undefined) guardar({ domicilio_min: +el.dataset.tDom || null }); };
+  caja.onclick = e => { const b = e.target.closest("[data-t-ing]"); if (!b) return;
+    const k = b.dataset.tIng, ag = agotadosHoy(); guardar({ agotados: ag.includes(k) ? ag.filter(x => x !== k) : [...ag, k] }); };
+  caja.onsubmit = e => { e.preventDefault(); const i = e.target.querySelector("input"), v = i.value.trim().toLowerCase(); if (!v) return;
+    const ag = agotadosHoy(); if (!ag.includes(v)) guardar({ agotados: [...ag, v] }); };
+}
+
+/* ---------- Vista de cocina: pendientes con letra grande, el más viejo primero ---------- */
+let tCoc = null, cocDatos = [];
+function siguientePaso(p){ const pasos = API.pasosPedido(cfgPed(), p.modo); if (p.estado === "nuevo") return pasos[0]; const i = pasos.indexOf(p.estado); return i >= 0 ? pasos[i + 1] : null; }
+function tarjetaCocina(p){
+  const ref = p.programado ? new Date(p.programado) : new Date(p.creado), falta = Math.round((ref - Date.now()) / 60000);   // programado: cuenta desde la hora pedida
+  const min = Math.max(0, -falta), sig = siguientePaso(p);
+  return `<article class="coc${min >= 25 ? " tarde" : min >= 15 ? " ojo" : ""} est-${p.estado}">
+    <header><b>#${nPed(p)}</b><span>${MODO_PED[p.modo] || ""}${p.mesa ? " " + p.mesa : ""}</span><span class="coc-min">⏱ ${falta > 0 ? "en " + (falta >= 120 ? Math.round(falta / 60) + " h" : falta + " min") : min < 1 ? "ahorita" : min + " min"}</span></header>
+    ${p.nombre ? `<p class="coc-nom">${esc(p.nombre)}</p>` : ""}${p.programado ? `<p class="coc-prog">📅 Para ${esc(progTxtP(p.programado))}</p>` : ""}
+    <ul>${(p.items || []).map(x => `<li><b>${x.cant || 1} ×</b> ${esc(x.nombre)}${opcHTML(x.opciones)}</li>`).join("")}</ul>
+    ${p.notas ? `<p class="coc-nota">📝 ${esc(p.notas)}</p>` : ""}
+    <footer>${sig ? `<button type="button" class="btn coc-sig" data-coc-sig="${p.id}|${sig}">${emoEst(sig)} ${esc(nomEst(sig, p.modo))}</button>` : ""}
+      <button type="button" class="btn sec chico" data-coc-imp="${p.id}" title="Imprimir comanda">🖨️</button><button type="button" class="btn sec chico" data-coc-ver="${p.id}">Abrir</button></footer></article>`;
+}
+// "Cómo vamos hoy" queda abajo de los pedidos y cerrado; arriba se ve un resumen de cómo está
+let cocTurnoAbierto = false;
+function resumenTurno(){
+  const tu = tienda.turno || {}, esp = Number(tu.espera) > 0 && vigT(tu.espera_hasta) ? Number(tu.espera) : 0, ag = agotadosHoy();
+  return [esp ? `espera ${esp} min` : "espera normal", vigT(tu.domicilio_hasta) ? "envíos en pausa" : "", ag.length ? `${ag.length} agotado${ag.length === 1 ? "" : "s"}` : ""].filter(Boolean).join(" · ");
+}
+// Pantalla completa de Cocina: solo las comandas, sin la barra verde ni el menú del panel
+function cocinaCompleta(si){
+  document.body.classList.toggle("coc-grande", si);
+  const el = document.documentElement;
+  if (si && !document.fullscreenElement && el.requestFullscreen) el.requestFullscreen().catch(() => {});
+  if (!si && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  const b = document.getElementById("cocGrande"); if (b) b.textContent = si ? "✕ Salir de pantalla completa" : "⛶ Pantalla completa";
+  scrollTo(0, 0);
+}
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && document.body.classList.contains("coc-grande")) cocinaCompleta(false); });
+async function vistaCocina(){
+  const cuerpo = document.getElementById("cuerpo"); cuerpo.onchange = cuerpo.onclick = cuerpo.oninput = cuerpo.onsubmit = null; clearInterval(tPed); clearInterval(tCoc);
+  if (!cuerpo.querySelector("#cocLista")) cuerpo.innerHTML = `<p class="mute">Cargando cocina…</p>`;
+  const { data, error } = await sb.rpc("tienda_cocina", { p_tienda: tienda.id });
+  if (tab !== "pedidos" || modoPed !== "cocina") return;
+  if (error) { cuerpo.innerHTML = `<div class="caja"><p class="err">${/tienda_cocina|Could not find/.test(error.message) ? "Falta correr la migración 27 en Supabase." : esc(error.message)}</p></div>`; return; }
+  cocDatos = data || [];
+  const enTurno = document.activeElement && document.activeElement.closest && document.activeElement.closest("#cajaTurno");
+  const luego = p => p.programado && new Date(p.programado) - Date.now() > 60 * 6e4, ahora = cocDatos.filter(p => !luego(p)), despues = cocDatos.filter(luego);
+  const lista = `<div id="cocLista"><div class="coc-lista">${ahora.length ? ahora.map(tarjetaCocina).join("") : `<p class="caja mute" style="margin:0">No hay pedidos pendientes. 🎉</p>`}</div>
+    ${despues.length ? `<details class="caja coc-luego"><summary><b>📅 Programados para más tarde (${despues.length})</b> <span class="mute">· pasan arriba una hora antes</span></summary><div class="coc-lista" style="margin-top:10px">${despues.map(tarjetaCocina).join("")}</div></details>` : ""}</div>`;
+  if (cuerpo.querySelector("#cocLista") && enTurno) { cuerpo.querySelector("#cocLista").outerHTML = lista; }
+  else {
+    cuerpo.innerHTML = `<div class="caja coc-cab"><h2>🔥 Cocina <span class="ped-tools"><button type="button" class="btn sec chico" id="cocGrande">${document.body.classList.contains("coc-grande") ? "✕ Salir de pantalla completa" : "⛶ Pantalla completa"}</button><button type="button" class="btn sec chico" id="cocRecargar" title="Actualizar">🔄</button></span></h2>
+      <p class="mute" style="margin:0;font-size:14px">El más viejo primero. El botón grande lo pasa al siguiente paso. Se actualiza solo.</p></div>
+      ${lista}${puedo("pedidos") ? `<details class="caja turno-pleg"${cocTurnoAbierto ? " open" : ""}><summary><b>⏱️ Cómo vamos hoy</b> <span class="mute">${esc(resumenTurno())}</span></summary><div id="cajaTurno">${cajaTurnoHTML()}</div></details>` : ""}`;
+    const tp = cuerpo.querySelector(".turno-pleg"); if (tp) tp.ontoggle = () => { cocTurnoAbierto = tp.open; };
+    const ct = document.getElementById("cajaTurno"); if (ct) activarTurno(ct);
+    document.getElementById("cocRecargar").onclick = () => vistaCocina();
+    document.getElementById("cocGrande").onclick = () => cocinaCompleta(!document.body.classList.contains("coc-grande"));
+  }
+  document.getElementById("cocLista").onclick = async e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.cocVer) return abrirPedido(+b.dataset.cocVer);
+    if (b.dataset.cocImp) return imprimirComanda(cocDatos.filter(p => p.id === +b.dataset.cocImp));
+    if (b.dataset.cocSig) { const [id, est] = b.dataset.cocSig.split("|"); b.disabled = true;
+      // Siempre se le avisa al cliente: por WhatsApp, en su chat o solo con el aviso automático (Configuración de pedidos)
+      const p = cocDatos.find(x => x.id === +id) || { id: +id }, como = cfgPed().aviso_cocina || "chat";
+      const msj = como === "auto" ? null : llenarMsj(textoMsj(est), p) || null;
+      if (como === "wa" && p.tel && msj) window.open(waCliente(p.tel, msj), "_blank", "noopener");
+      const r = await sb.rpc("tienda_pedido_estado", { p_id: +id, p_estado: est, p_mensaje: msj });
+      if (r.error) { b.disabled = false; return toast(r.error.message, true); }
+      toast(`#${nPed(p)} → ${nomEst(est, p.modo)} ✓ ${como === "auto" ? "· aviso automático" : como === "wa" && p.tel ? "· WhatsApp" : "· avisado en su chat"}`); vistaCocina(); }
+  };
+  tCoc = setInterval(() => { if (tab !== "pedidos" || modoPed !== "cocina") return clearInterval(tCoc); if (document.visibilityState === "visible" && !document.querySelector(".ped-fondo")) vistaCocina(); }, 15000);
+}
+
+/* ---------- Tomar pedido: el mesero o la caja captura el pedido de quien no usa el celular ---------- */
+const TP = { lineas: [], modo: "recoger", mesa: "", nombre: "", notas: "", pago: "efectivo", tel: "", direccion: "", cupon: "" };
+let cuponesTP = null;   // cupones que se pueden usar hoy (null = aún no carga o falta la migración 33)
+const PAGOS_TP = { efectivo: "Efectivo", tarjeta: "Tarjeta (terminal)", transferencia: "Transferencia" };
+const gruposDe = pid => grupos.filter(g => g.platillo_grupos.some(x => x.platillo_id === pid)).sort((a, b) => (a.platillo_grupos.find(x => x.platillo_id === pid).orden || 0) - (b.platillo_grupos.find(x => x.platillo_id === pid).orden || 0));
+const acabado = nom => { const n = " " + String(nom || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase() + " ", ag = agotadosHoy().map(a => a.normalize("NFD").replace(/[\u0300-\u036f]/g, "")); return ag.some(a => n.includes(" " + a + " ")); };
+const platDisponible = p => p.disponible !== false && !ingDe(p.id).some(i => i.fijo && acabado(i.n));
+const totalTP = () => TP.lineas.reduce((s, l) => s + l.precio * l.cant, 0);
+// Descuento del cupón elegido (solo para mostrar; la base lo vuelve a calcular al guardar)
+function cuponTP(){
+  const cod = String(TP.cupon || "").trim().toUpperCase(); if (!cod) return null;
+  const c = (cuponesTP || []).find(x => x.codigo === cod), sub = totalTP();
+  if (!c) return { cod, des: 0, aviso: cuponesTP ? "Ese cupón no existe o no se puede usar hoy" : "" };
+  if (c.minimo && sub < Number(c.minimo)) return { cod, des: 0, aviso: `Necesita una compra mínima de ${$$p(c.minimo)}` };
+  const des = c.tipo === "pct" ? Math.round(sub * Math.min(Number(c.valor), 100)) / 100 : Math.min(Number(c.valor), sub);
+  return { cod, des, c };
+}
+const pagarTP = () => Math.max(totalTP() - (cuponTP()?.des || 0), 0);
+const ERR_CUPON = { cupon_no_existe: "Ese cupón no existe", cupon_solo_domicilio: "Ese cupón es de envío gratis, no aplica aquí", cupon_pausado: "Ese cupón está pausado",
+  cupon_aun_no: "Ese cupón todavía no empieza", cupon_vencido: "Ese cupón ya venció", cupon_agotado: "Ese cupón ya se acabó", cupon_minimo: "No llega a la compra mínima del cupón" };
+function agregarTP(l){ const igual = TP.lineas.find(x => x.pid === l.pid && x.opciones === l.opciones && x.precio === l.precio); if (igual) igual.cant += l.cant; else TP.lineas.push(l); pintarTP(); }
+// "¿Te gustaría agregar…?" → "Extras"; igual que en el menú, para que la comanda diga "Latte 1 · Sabor: Avellana"
+const etiquetaG = n => { const x = String(n || "").replace(/^¿\s*/, "").replace(/\?$/, "").replace(/^Te gustaría agregar\s*/i, "").replace(/^Elige\s+(el|la|los|las|tu|tus)?\s*/i, "").replace(/\s+(de|para)\s+tu\s+\S+$/i, "").trim(); return x ? x[0].toUpperCase() + x.slice(1) : n; };
+const opsVivas = g => ({ ...g, opciones: g.opciones.filter(o => o.disponible !== false && !acabado(o.nombre.es)) });
+function elegirTP(p, k){
+  // Paquete personalizable: cada pieza trae los grupos de su producto (Latte 1 · Sabor, Latte 2 · Sabor…)
+  let gs, quitar = [], base;
+  if (k) {
+    gs = []; base = Number(k.precio);
+    if (k.personalizable) k.paquete_items.forEach(it => { const pr = plats.find(x => x.id === it.platillo_id); if (!pr) return;
+      for (let n = 1; n <= it.cantidad; n++) gruposDe(pr.id).map(opsVivas).filter(g => g.opciones.length).forEach(g => {
+        const pieza = pr.nombre.es + (it.cantidad > 1 ? " " + n : "");
+        gs.push({ ...g, id: g.id + "~" + it.platillo_id + "~" + n, pieza, nombre: { es: pieza + " · " + etiquetaG(g.nombre.es) }, base: etiquetaG(g.nombre.es) }); }); });
+    p = { id: null, nombre: { es: (k.nombre || {}).es || "Paquete" } };
+    const incluye = k.paquete_items.map(it => `${it.cantidad}× ${(plats.find(x => x.id === it.platillo_id) || { nombre: { es: "" } }).nombre.es}`).join(", ");
+    if (!gs.length) return agregarTP({ pid: null, nombre: p.nombre.es, opciones: incluye, precio: base, cant: 1 });
+  } else {
+    gs = gruposDe(p.id).map(opsVivas).filter(g => g.opciones.length);
+    quitar = ingDe(p.id).filter(i => !i.fijo && !acabado(i.n)); base = ofertaVigente(p) ?? Number(p.precio);
+    if (!gs.length && !quitar.length) return agregarTP({ pid: p.id, nombre: p.nombre.es, opciones: "", precio: base, cant: 1 });
+  }
+  const fondo = document.createElement("div"); fondo.className = "ped-fondo"; document.body.appendChild(fondo);
+  fondo.innerHTML = `<div class="ped-hoja tp-hoja" role="dialog" aria-modal="true" aria-label="${esc(p.nombre.es)}"><header class="ped-cab"><div><h2>${esc(p.nombre.es)}</h2><p class="mute" style="margin:2px 0 0">${$$p(base)}</p></div><button type="button" class="cerrar-x" data-x aria-label="Cerrar">×</button></header>
+    ${gs.map((g, i) => `${g.pieza && (i === 0 || gs[i - 1].pieza !== g.pieza) ? `<p class="tp-pieza pz-${[...new Set(gs.map(x => x.pieza))].indexOf(g.pieza) % 6}"><b>${esc(g.pieza)}</b></p>` : ""}<section class="ped-sec" data-g="${g.id}"><h3>${esc(g.pieza ? g.base : g.nombre.es)} <small class="mute">${g.minimo > 0 ? (g.maximo > 1 ? `elige de ${g.minimo} a ${g.maximo}` : "elige 1") : g.maximo > 1 ? `opcional · hasta ${g.maximo}` : "opcional"}</small></h3>
+      <div class="tp-ops">${g.opciones.map(o => `<label class="tp-op"><input type="${g.maximo > 1 ? "checkbox" : "radio"}" name="g${g.id}" value="${o.id}">${esc(o.nombre.es)}${Number(o.precio) ? ` <small>+${$$p(o.precio)}</small>` : ""}</label>`).join("")}</div></section>`).join("")}
+    ${quitar.length ? `<section class="ped-sec"><h3>¿Le quitamos algo?</h3><div class="tp-ops">${quitar.map(i => `<label class="tp-op sin"><input type="checkbox" data-sin value="${esc(i.n)}">Sin ${esc(i.n.toLowerCase())}</label>`).join("")}</div></section>` : ""}
+    <p class="err" data-err hidden></p><div class="tp-pie"><button type="button" class="btn" data-ok>Agregar · ${$$p(base)}</button></div></div>`;
+  const cerrar = () => fondo.remove();
+  fondo.onclick = e => { if (e.target === fondo || e.target.closest("[data-x]")) cerrar(); };
+  fondo.addEventListener("change", () => { let t = base; gs.forEach(g => fondo.querySelectorAll(`[data-g="${g.id}"] input:checked`).forEach(i => { const o = g.opciones.find(x => x.id === i.value); t += Number(o && o.precio) || 0; })); fondo.querySelector("[data-ok]").textContent = "Agregar · " + $$p(t); });
+  fondo.querySelectorAll('input[type="checkbox"]').forEach(i => i.onchange = () => { const sec = i.closest("[data-g]"); if (!sec) return; const g = gs.find(x => x.id === sec.dataset.g), marcados = sec.querySelectorAll("input:checked");
+    if (marcados.length > g.maximo) { i.checked = false; toast(`Máximo ${g.maximo}`, true); } });
+  fondo.querySelector("[data-ok]").onclick = () => {
+    let precio = base; const partes = [];
+    for (const g of gs) { const sel = [...fondo.querySelectorAll(`[data-g="${g.id}"] input:checked`)].map(i => g.opciones.find(o => o.id === i.value));
+      if (sel.length < g.minimo) { const er = fondo.querySelector("[data-err]"); er.hidden = false; er.textContent = "Falta elegir: " + g.nombre.es; return; }
+      sel.forEach(o => precio += Number(o.precio) || 0); if (sel.length) partes.push(g.pieza ? `${g.pieza} · ${g.base}: ${sel.map(o => o.nombre.es).join(", ")}` : sel.map(o => o.nombre.es).join(", ")); }
+    const sin = [...fondo.querySelectorAll("[data-sin]:checked")].map(i => "Sin " + i.value.toLowerCase()); if (sin.length) partes.push(sin.join(", "));
+    agregarTP({ pid: p.id, nombre: p.nombre.es, opciones: partes.join(" · "), precio, cant: 1 }); cerrar();
+  };
+}
+function pintarTP(){
+  const c = document.getElementById("tpPedido"); if (!c) return;
+  const ents = tienda.entregas || ["domicilio"], mesas = Number(tienda.mesas) || 0;
+  const modos = [["recoger", "🛍️ Para llevar"], ...(mesas || ents.includes("mesa") ? [["mesa", "🍽️ Mesa"]] : []), ...(ents.includes("domicilio") && fOn("domicilio") ? [["domicilio", "🛵 A domicilio"]] : [])];
+  if (!modos.some(m => m[0] === TP.modo)) TP.modo = "recoger";
+  c.innerHTML = `<h2>🧾 Pedido</h2>
+    ${TP.lineas.length ? `<ul class="ped-items">${TP.lineas.map((l, i) => `<li><span><b>${l.cant} ×</b> ${esc(l.nombre)}${l.opciones ? opcHTML(l.opciones) : ""}</span><span class="tp-cant"><button type="button" class="btn sec chico" data-tp-menos="${i}" aria-label="Quitar uno">−</button><button type="button" class="btn sec chico" data-tp-mas="${i}" aria-label="Agregar otro">+</button><b>${$$p(l.precio * l.cant)}</b></span></li>`).join("")}</ul>
+      ${(() => { const k = cuponTP(); return k && k.des ? `<p class="ped-total"><span>Subtotal ${$$p(totalTP())}</span><span>🏷️ ${esc(k.cod)} −${$$p(k.des)}</span><b>Total ${$$p(pagarTP())}</b></p>` : `<p class="ped-total"><b>Total ${$$p(totalTP())}</b></p>`; })()}` : `<p class="mute">Toca los productos para agregarlos.</p>`}
+    <div class="apertura">${modos.map(([k, n]) => `<label><input type="radio" name="tpModo" data-tp-modo="${k}"${TP.modo === k ? " checked" : ""}>${n}</label>`).join("")}</div>
+    <div class="grid">${TP.modo === "mesa" ? (mesas ? `<label>Mesa<select data-tp="mesa"><option value="">Elige…</option>${Array.from({ length: mesas }, (_, i) => `<option${String(i + 1) === TP.mesa ? " selected" : ""}>${i + 1}</option>`).join("")}</select></label>` : `<label>Mesa<input data-tp="mesa" inputmode="numeric" maxlength="4" value="${esc(TP.mesa)}"></label>`) : ""}
+      <label>Nombre (opcional)<input data-tp="nombre" maxlength="50" value="${esc(TP.nombre)}" placeholder="Para llamarle cuando esté listo"></label>
+      <label>${TP.modo === "domicilio" ? "Teléfono" : "Celular (opcional)"}<input data-tp="tel" type="tel" inputmode="numeric" maxlength="14" value="${esc(TP.tel)}"${TP.modo === "domicilio" ? "" : ` placeholder="${fOn("regalos") ? "Para sumarle su visita" : "10 dígitos"}"`}></label>
+      ${TP.modo === "domicilio" ? `<label style="grid-column:1/-1">Dirección<input data-tp="direccion" maxlength="200" value="${esc(TP.direccion)}"></label>` : ""}
+      ${cuponesTP && cuponesTP.length ? `<label>🏷️ Cupón (opcional)<select data-tp-cupon><option value="">Sin cupón</option>${cuponesTP.map(c => `<option value="${esc(c.codigo)}"${TP.cupon === c.codigo ? " selected" : ""}>${esc(c.codigo)} · ${c.tipo === "pct" ? Number(c.valor) + "%" : $$p(c.valor)}${c.minimo ? ` (mín. ${$$p(c.minimo)})` : ""}</option>`).join("")}</select></label>`
+        : `<label>🏷️ Cupón (opcional)<input data-tp-cupon maxlength="20" autocapitalize="characters" value="${esc(TP.cupon)}" placeholder="${cuponesTP ? "No hay cupones activos" : "Escribe el código"}"></label>`}
+      ${(() => { const k = cuponTP(); return k && k.aviso ? `<p class="err" style="grid-column:1/-1;margin:0">${esc(k.aviso)}</p>` : ""; })()}
+      <label>Pago<select data-tp="pago">${Object.entries(PAGOS_TP).map(([k, n]) => `<option value="${k}"${TP.pago === k ? " selected" : ""}>${n}</option>`).join("")}</select></label>
+      ${TP.modo !== "mesa" ? `<label>📅 Para otro día u hora (opcional)<input data-tp="programado" type="datetime-local" value="${esc(TP.programado || "")}"></label>` : ""}
+      <label style="grid-column:1/-1">Notas (opcional)<input data-tp="notas" maxlength="200" value="${esc(TP.notas)}" placeholder="Bien dorado, salsa aparte…"></label></div>
+    <div class="est-acc"><button type="button" class="btn" id="tpEnviar"${TP.lineas.length ? "" : " disabled"}>🔥 Mandar a cocina</button>${TP.lineas.length ? `<button type="button" class="btn texto" id="tpVaciar">Vaciar</button>` : ""}</div>`;
+  // En celular el pedido queda abajo: una barra fija dice cuánto lleva y lleva hasta él
+  let barra = document.getElementById("tpBarra"); if (!barra) { barra = document.createElement("button"); barra.type = "button"; barra.id = "tpBarra"; barra.className = "tp-barra"; barra.onclick = () => document.getElementById("tpPedido")?.scrollIntoView({ behavior: "smooth", block: "start" }); document.body.appendChild(barra); }
+  const n = TP.lineas.reduce((a, l) => a + l.cant, 0); barra.hidden = !n; barra.textContent = `🧾 ${n} producto${n === 1 ? "" : "s"} · ${$$p(pagarTP())} · Ver pedido ↓`;
+}
+async function vistaTomar(){
+  const cuerpo = document.getElementById("cuerpo"); cuerpo.onchange = cuerpo.onclick = cuerpo.oninput = cuerpo.onsubmit = null; clearInterval(tPed); clearInterval(tCoc);
+  if (!paquetesListos && fOn("promos")) { cuerpo.innerHTML = `<p class="mute">Cargando menú…</p>`; await cargarPaquetes(); if (tab !== "pedidos" || modoPed !== "tomar") return; }
+  const paqs = fOn("promos") ? paquetes.filter(k => paqueteVigente(k) && k.paquete_items.every(it => { const p = plats.find(x => x.id === it.platillo_id); return p && platDisponible(p); })) : [];
+  const tile = (id, nom, precio, extra = "") => `<button type="button" class="tp-prod" data-tp-add="${id}"><b>${esc(nom)}</b><span>${$$p(precio)}${extra}</span></button>`;
+  cuerpo.innerHTML = `<div class="caja"><h2>➕ Tomar pedido</h2>
+      <p class="mute" style="margin-top:0">Para quien pide en el mostrador o con el mesero, sin celular. El pedido entra a <b>Cocina</b>, a la comanda y al corte de ventas como cualquier otro.</p></div>
+    <div class="tp-cols"><div class="tp-menu">${paqs.length ? `<div class="caja"><h3>🎁 Paquetes y promociones</h3><div class="tp-grid">${paqs.map(k => tile("paq:" + k.id, (k.nombre || {}).es || "Paquete", k.precio)).join("")}</div></div>` : ""}
+      ${cats.map(c => { const ps = plats.filter(p => p.categoria_id === c.id && platDisponible(p)); return ps.length ? `<div class="caja"><h3>${esc(c.nombre.es)}</h3><div class="tp-grid">${ps.map(p => tile(p.id, p.nombre.es, ofertaVigente(p) ?? p.precio, gruposDe(p.id).length || ingDe(p.id).some(i => !i.fijo) ? " · ✎" : "")).join("")}</div></div>` : ""; }).join("") || `<p class="caja mute">Agrega productos en Menú y precios.</p>`}</div>
+    <div class="caja tp-pedido" id="tpPedido"></div></div>`;
+  pintarTP();
+  if (fOn("promos")) sb.rpc("tienda_cupones_caja", { p_tienda: tienda.id }).then(r => { cuponesTP = r.error ? null : (r.data || []); if (tab === "pedidos" && modoPed === "tomar") pintarTP(); });
+  if ("IntersectionObserver" in window) new IntersectionObserver(([en]) => document.getElementById("tpBarra")?.classList.toggle("oculta", en.isIntersecting)).observe(document.getElementById("tpPedido"));
+  cuerpo.onclick = async e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.tpAdd) { const id = b.dataset.tpAdd;
+      if (id.startsWith("paq:")) { const k = paquetes.find(x => x.id === id.slice(4)); if (!k) return;
+        return elegirTP(null, k); }
+      const p = plats.find(x => x.id === id); if (p) elegirTP(p); return; }
+    if (b.dataset.tpMas) { TP.lineas[+b.dataset.tpMas].cant++; return pintarTP(); }
+    if (b.dataset.tpMenos) { const l = TP.lineas[+b.dataset.tpMenos]; if (--l.cant <= 0) TP.lineas.splice(+b.dataset.tpMenos, 1); return pintarTP(); }
+    if (b.id === "tpVaciar") { if (confirm("¿Vaciar este pedido?")) { TP.lineas = []; pintarTP(); } return; }
+    if (b.id === "tpEnviar") {
+      if (TP.modo === "mesa" && !/^\d{1,4}$/.test(TP.mesa)) return toast("Escribe el número de mesa", true);
+      if (TP.modo === "domicilio" && !TP.direccion.trim()) return toast("Escribe la dirección", true);
+      b.disabled = true;
+      const prog = TP.modo !== "mesa" && TP.programado ? new Date(TP.programado) : null;
+      if (prog && !(prog > Date.now() - 6e5)) { b.disabled = false; return toast("La fecha programada ya pasó", true); }
+      const k = cuponTP(); if (k && k.aviso && cuponesTP) { b.disabled = false; return toast(k.aviso, true); }
+      const datos = { programado: prog ? prog.toISOString() : null, modo: TP.modo, mesa: TP.mesa, nombre: TP.nombre, tel: TP.tel, direccion: TP.direccion, notas: TP.notas, pago_metodo: TP.pago, pago: PAGOS_TP[TP.pago],
+        total: Math.round(totalTP() * 100) / 100, items: TP.lineas.map(l => ({ pid: l.pid, nombre: l.nombre, opciones: l.opciones, cant: l.cant, precio: l.precio })) };
+      if (k) datos.cupon = k.cod;
+      const r = await sb.rpc(k ? "tienda_pedido_manual_cupon" : "tienda_pedido_manual", { p_tienda: tienda.id, p_datos: datos });
+      if (r.error) { b.disabled = false; const m = r.error.message, e = Object.keys(ERR_CUPON).find(x => m.includes(x));
+        return toast(e ? ERR_CUPON[e] : /tienda_pedido_manual_cupon/.test(m) ? "Falta correr la migración 33 en Supabase para usar cupones." : /tienda_pedido_manual|Could not find/.test(m) ? "Falta correr la migración 27 en Supabase." : "No se guardó: " + m, true); }
+      if (k) { const des = Number(r.data.descuento) || 0; datos.cupon = k.cod; datos.descuento = des; datos.total = Math.max(Math.round((datos.total - des) * 100) / 100, 0); }
+      const hecho = { id: r.data.id, numero: r.data.numero, creado: new Date().toISOString(), programado: datos.programado, modo: TP.modo, mesa: TP.modo === "mesa" ? TP.mesa : null, nombre: TP.nombre || (TP.modo === "mesa" ? "Mesa " + TP.mesa : "Mostrador"), tel: TP.tel, direccion: TP.direccion, notas: TP.notas, pago: PAGOS_TP[TP.pago], total: datos.total, cupon: datos.cupon || null, descuento: datos.descuento || null, items: datos.items };
+      Object.assign(TP, { lineas: [], mesa: "", nombre: "", notas: "", tel: "", direccion: "", programado: "", cupon: "" }); pintarTP();
+      document.getElementById("tpPedido").insertAdjacentHTML("afterbegin", `<div class="tp-hecho">✅ Pedido <b>#${nPed(hecho)}</b> enviado a cocina. <button type="button" class="btn sec chico" id="tpImp">🖨️ Imprimir comanda</button></div>`);
+      document.getElementById("tpImp").onclick = () => imprimirComanda([hecho]);
+    }
+  };
+  cuerpo.onchange = e => { const el = e.target; if (el.dataset.tpModo) { TP.modo = el.dataset.tpModo; pintarTP(); } else if ("tpCupon" in el.dataset) { TP.cupon = el.value.trim().toUpperCase(); pintarTP(); } else if (el.dataset.tp) TP[el.dataset.tp] = el.value; };
+  cuerpo.oninput = e => { const el = e.target; if (el.dataset.tp) TP[el.dataset.tp] = el.value; };
+}
+
 async function abrirPedido(id){
   clearInterval(tDet);
   let fondo = document.querySelector(".ped-fondo");
@@ -3414,24 +4009,25 @@ async function abrirPedido(id){
     let i = pasos.indexOf(p.estado); if (i < 0 && p.estado !== "nuevo" && p.estado !== "cancelado") i = pasos.filter(k => orden.indexOf(k) <= orden.indexOf(p.estado)).length - 1;
     const dir = p.modo === "domicilio" ? [p.direccion, p.referencia && "Ref: " + p.referencia].filter(Boolean).join(" · ") : "";
     const mapa = p.lat && p.lng ? `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}` : p.direccion ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(p.direccion) : "";
-    hoja.innerHTML = `<header class="ped-cab"><div><h2>Pedido #${p.id}</h2><p class="mute" style="margin:2px 0 0">${horaCorta(p.creado)} · ${MODO_PED[p.modo] || ""}${p.mesa ? " " + p.mesa : ""}</p></div><button type="button" class="cerrar-x" data-x aria-label="Cerrar">×</button></header>
+    hoja.innerHTML = `<header class="ped-cab"><div><h2>Pedido #${nPed(p)}</h2><p class="mute" style="margin:2px 0 0">${horaCorta(p.creado)} · ${MODO_PED[p.modo] || ""}${p.mesa ? " " + p.mesa : ""}</p></div><button type="button" class="btn sec chico" data-comanda title="Imprimir comanda para la cocina">🖨️ Comanda</button><button type="button" class="cerrar-x" data-x aria-label="Cerrar">×</button></header>
       <div class="pasos-ped">${pasos.map((k, n) => `<span class="${n <= i ? "hecho" : ""}${k === p.estado ? " ahora" : ""}">${emoEst(k)}<small>${esc(nomEst(k, p.modo))}</small></span>`).join("")}</div>
       ${p.estado === "cancelado" ? `<p class="ped-cancel">✖️ Este pedido está cancelado</p>` : ""}
-      <section class="ped-sec"><h3>Cliente</h3><p><b>${esc(p.nombre || "Sin nombre")}</b>${p.tel ? ` · <a href="tel:${esc(p.tel)}">${esc(p.tel)}</a> · <a href="${esc(waCliente(p.tel, "Hola " + (p.nombre || "").split(" ")[0] + ", te escribo de " + tienda.nombre + " sobre tu pedido #" + p.id + "."))}" target="_blank" rel="noopener">WhatsApp ↗</a>` : ""}</p>
-        ${dir ? `<p>📍 ${esc(dir)}${mapa ? ` · <a href="${esc(mapa)}" target="_blank" rel="noopener">Abrir mapa ↗</a>` : ""}</p>` : ""}${p.pago ? `<p>💳 ${esc(p.pago)}</p>` : ""}${p.notas ? `<p>📝 ${esc(p.notas)}</p>` : ""}${p.cupon ? `<p>🏷️ Cupón <b>${esc(p.cupon)}</b>${Number(p.descuento) ? ` · −$${Number(p.descuento).toLocaleString("es-MX")}` : ""}</p>` : ""}</section>
+      <section class="ped-sec"><h3>Cliente ${"con_cuenta" in p ? `<span class="pill ${p.con_cuenta ? "cta-si" : "cta-no"}">${p.con_cuenta ? "👤 Con cuenta" : "👻 Sin cuenta"}</span>` : ""}${p.num_pedido ? `<span class="pill cta-n" title="Pedidos de este cliente en tu tienda (por cuenta o celular)">${p.num_pedido === 1 ? "⭐ Primer pedido" : `${p.num_pedido}º pedido`}${p.pedidos_cliente > p.num_pedido ? ` de ${p.pedidos_cliente}` : ""}</span>` : ""}${p.avisos_cliente ? `<span class="pill cta-si" title="El cliente recibe una notificación cada vez que cambias el estado">🔔 Recibe avisos</span>` : ""}</h3><p><b>${esc(p.nombre || "Sin nombre")}</b>${p.tel ? ` · <a href="tel:${esc(p.tel)}">${esc(p.tel)}</a> · <a href="${esc(waCliente(p.tel, "Hola " + (p.nombre || "").split(" ")[0] + ", te escribo de " + tienda.nombre + " sobre tu pedido #" + nPed(p) + "."))}" target="_blank" rel="noopener">WhatsApp ↗</a>` : ""}</p>
+        ${dir ? `<p>📍 ${esc(dir)}${mapa ? ` · <a href="${esc(mapa)}" target="_blank" rel="noopener">Abrir mapa ↗</a>` : ""}</p>` : ""}${p.programado ? `<p class="ped-prog">📅 <b>Programado para ${esc(progTxtP(p.programado))}</b></p>` : ""}${p.pago ? `<p>💳 ${esc(p.pago)}</p>` : ""}${p.notas ? `<p>📝 ${esc(p.notas)}</p>` : ""}${p.cupon ? `<p>🏷️ Cupón <b>${esc(p.cupon)}</b>${Number(p.descuento) ? ` · −$${Number(p.descuento).toLocaleString("es-MX")}` : ""}</p>` : ""}</section>
       ${p.pago_estado ? `<section class="ped-sec pago-sec est-pago-${p.pago_estado}"><h3>💳 Pago ${p.pago_metodo === "link" ? "con link" : "por transferencia"}</h3>
         <p class="pago-estado">${{ por_confirmar: "⏳ El cliente todavía no manda su comprobante.", en_revision: "👀 El cliente mandó su comprobante. Revísalo y confírmalo.", confirmado: "✅ Pago confirmado.", rechazado: "❌ Rechazaste el comprobante. Esperando uno nuevo." }[p.pago_estado]}</p>
-        ${p.comprobante ? `<a class="comp-img" id="compLink" target="_blank" rel="noopener"><img id="compImg" alt="Comprobante de pago del pedido #${p.id}"></a>` : `<p class="mute" style="font-size:13px">También te lo puede mandar por WhatsApp. Si ya lo recibiste por ahí, confírmalo aquí.</p>`}
+        ${p.comprobante ? `<a class="comp-img" id="compLink" target="_blank" rel="noopener"><img id="compImg" alt="Comprobante de pago del pedido #${nPed(p)}"></a>` : `<p class="mute" style="font-size:13px">También te lo puede mandar por WhatsApp. Si ya lo recibiste por ahí, confírmalo aquí.</p>`}
         ${p.pago_estado !== "confirmado" ? `<div class="est-btns"><button type="button" class="btn chico" data-pago="si">✅ Confirmar pago</button>${p.comprobante && p.pago_estado !== "rechazado" ? `<button type="button" class="btn sec chico" data-pago="no">❌ Rechazar</button>` : ""}</div>` : ""}</section>` : ""}
-      <section class="ped-sec"><h3>Productos</h3><ul class="ped-items">${(p.items || []).map(x => `<li><span><b>${x.cant || 1} ×</b> ${esc(x.nombre)}${x.opciones ? `<small>${esc(x.opciones)}</small>` : ""}</span><span>${x.precio != null ? $$p(x.precio * (x.cant || 1)) : ""}</span></li>`).join("")}</ul>
-        <p class="ped-total">${p.envio ? `<span>Envío ${$$p(p.envio)}</span>` : ""}<b>Total ${$$p(p.total)}</b></p></section>
-      <section class="ped-sec"><h3>Cambiar estado y avisar</h3><div class="est-btns">${[...pasos, "cancelado"].map(k => `<button type="button" class="btn ${k === p.estado ? "" : "sec "}chico" data-est="${k}">${emoEst(k)} ${esc(nomEst(k, p.modo))}</button>`).join("")}
+      <section class="ped-sec"><h3>Productos</h3><ul class="ped-items">${(p.items || []).map(x => `<li><span><b>${x.cant || 1} ×</b> ${esc(x.nombre)}${opcHTML(x.opciones)}</span><span>${x.precio != null ? $$p(x.precio * (x.cant || 1)) : ""}</span></li>`).join("")}</ul>
+        <p class="ped-total">${p.envio ? `<span>Envío ${$$p(p.envio)}</span>` : ""}${Number(p.propina) ? `<span>Propina ${$$p(p.propina)}</span>` : ""}<b>Total ${$$p(p.total)}</b></p>
+        ${p.modo === "domicilio" && puedo("pedidos") ? `<button type="button" class="btn sec chico" data-repartidor>🛵 Mandar al repartidor</button> <small class="mute">Le llega la dirección, el mapa y cuánto cobrar, y marca "Entregado" desde su celular, sin cuenta.</small>` : ""}</section>
+      <section class="ped-sec"><h3>Cambiar estado y avisar</h3><div class="est-btns">${[...pasos, "cancelado"].map(k => `<button type="button" class="btn ${k === "cancelado" ? "est-cancel " : ""}${k === p.estado ? "" : "sec "}chico" data-est="${k}">${emoEst(k)} ${esc(nomEst(k, p.modo))}</button>`).join("")}
         ${p.estado === "entregado" && fOn("opiniones") && !p.encuesta ? `<button type="button" class="btn sec chico" data-est="opinion">⭐ Pedir opinión</button>` : ""}</div>
         <div class="est-aviso" id="estAviso" hidden></div>
         ${p.encuesta ? `<p class="mute">Calificó su pedido: ${"⭐".repeat(p.encuesta.estrellas)}${p.encuesta.comentario ? ` · "${esc(p.encuesta.comentario)}"` : ""}</p>` : ""}
         ${historialPed(p)}</section>
       <section class="ped-sec"><h3>💬 Chat con el cliente</h3><p class="mute" style="font-size:13px;margin-top:0">El cliente te escribe desde su link de seguimiento. Lo que respondas aquí lo ve ahí mismo.</p>
-        <div class="chat" id="pedChat">${(p.mensajes || []).length ? p.mensajes.map(m => `<div class="burbuja ${m.de}"><span>${esc(m.texto).replace(/\n/g, "<br>")}</span><small>${horaCorta(m.creado)}${m.de === "tienda" ? (m.leido ? " · ✓✓ visto" : " · ✓") : ""}</small></div>`).join("") : `<p class="mute" style="text-align:center;font-size:13px">Sin mensajes todavía.</p>`}</div>
+        <div class="chat" id="pedChat">${(p.mensajes || []).length ? p.mensajes.map(m => `<div class="burbuja ${m.de}"><span>${enlaces(esc(m.texto)).replace(/\n/g, "<br>")}</span><small>${horaCorta(m.creado)}${m.de === "tienda" ? (m.leido ? " · ✓✓ visto" : " · ✓") : ""}</small></div>`).join("") : `<p class="mute" style="text-align:center;font-size:13px">Sin mensajes todavía.</p>`}</div>
         <div class="rapidas">${rapidosPed().filter(r => r.on !== false && r.texto).map(r => `<button type="button" class="chip-r" data-rapida="${esc(r.id)}">${esc(r.texto.slice(0, 38))}${r.texto.length > 38 ? "…" : ""}</button>`).join("")}</div>
         <form class="chat-form" id="pedChatF"><textarea id="pedChatTxt" rows="1" maxlength="1000" placeholder="Escribe un mensaje…">${esc(borrador)}</textarea><button class="btn" type="submit">Enviar</button></form>
         <a class="btn sec chico" style="text-decoration:none;margin-top:8px" href="${esc(linkPedido(p.codigo))}" target="_blank" rel="noopener">Ver lo que ve el cliente ↗</a></section>`;
@@ -3447,6 +4043,18 @@ async function abrirPedido(id){
       toast(ok ? "Pago confirmado ✓" : "Le pedimos otro comprobante"); if (await cargar()) pintarP();
     });
     hoja.querySelector("[data-x]").onclick = cerrar;
+    hoja.querySelector("[data-comanda]").onclick = () => imprimirComanda([p]);
+    const br = hoja.querySelector("[data-repartidor]");
+    if (br) br.onclick = async () => {
+      const w = window.open("", "_blank");   // se abre con el toque para que el navegador no la bloquee
+      const r = await sb.rpc("tienda_repartidor", { p_id: p.id });
+      if (r.error) { if (w) w.close(); return toast(/tienda_repartidor|Could not find/.test(r.error.message) ? "Falta correr la migración 28 en Supabase." : r.error.message, true); }
+      const link = new URL("./entrega?c=" + encodeURIComponent(r.data.codigo) + "&k=" + encodeURIComponent(r.data.clave), location.href).href;
+      const cobrar = /efectivo/i.test(p.pago || "") || !p.pago ? `Cobrar: ${$$p(p.total)}${p.pago ? " (" + p.pago + ")" : ""}` : `Pago: ${p.pago}`;
+      const txt = [`🛵 Pedido #${nPed(p)} · ${tienda.nombre}`, `${p.nombre || ""}${p.tel ? " · " + p.tel : ""}`, `📍 ${p.direccion || ""}${p.referencia ? " · " + p.referencia : ""}`, cobrar, "", `Abre aquí el mapa y marca "Entregado": ${link}`].join("\n");
+      const url = "https://wa.me/?text=" + encodeURIComponent(txt);
+      if (w) w.location = url; else location.href = url;
+    };
     hoja.querySelectorAll("[data-est]").forEach(b => b.onclick = () => prepararAviso(b.dataset.est));
     hoja.querySelectorAll("[data-rapida]").forEach(b => b.onclick = () => { const t = hoja.querySelector("#pedChatTxt"); t.value = llenarMsj((rapidosPed().find(r => r.id === b.dataset.rapida) || {}).texto || "", p); t.focus(); });
     hoja.querySelector("#pedChatF").onsubmit = async e => {
@@ -3462,9 +4070,11 @@ async function abrirPedido(id){
     caja.hidden = false;
     caja.innerHTML = `<label><span>${est === "opinion" ? "Mensaje para pedir su opinión" : "Cambiar a <b>" + esc(nomEst(est, p.modo)) + "</b> y avisarle:"}</span><textarea id="estTxt" rows="3" maxlength="1000">${esc(txt)}</textarea></label>
       <div class="est-acc">${wa ? `<button type="button" class="btn" data-avisar="wa">📲 Guardar y mandar por WhatsApp</button>` : ""}<button type="button" class="btn ${wa ? "sec" : ""}" data-avisar="chat">${est === "opinion" ? "Mandar al chat" : "Guardar y avisar en su link"}</button><button type="button" class="btn texto" data-avisar="no">Cancelar</button></div>`;
+    caja.classList.toggle("aviso-cancel", est === "cancelado");
     caja.scrollIntoView({ block: "nearest", behavior: "smooth" });
     caja.querySelectorAll("[data-avisar]").forEach(b => b.onclick = async () => {
       if (b.dataset.avisar === "no") { caja.hidden = true; return; }
+      if (est === "cancelado" && !confirm(`¿Seguro que quieres CANCELAR el pedido #${nPed(p)}?\n\nEl cliente verá que su pedido fue cancelado.`)) return;
       const v = caja.querySelector("#estTxt").value.trim();
       if (b.dataset.avisar === "wa") window.open(waCliente(p.tel, v), "_blank", "noopener");
       b.disabled = true;
@@ -3652,7 +4262,7 @@ async function vistaOpiniones(){
       ${data.productos.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(nom(x.nombre))}</td><td>${"★".repeat(Math.round(x.prom))} <b>${Number(x.prom).toFixed(1)}</b></td><td>${x.n}</td></tr>`).join("")}</tbody></table></div></div>` : ""}
     ${(data.encuestas || []).length ? `<div class="caja" id="opEncuestas"><h2>Encuestas recientes</h2>
       ${esDueno() ? `<p class="mute" style="margin-top:-4px;font-size:14px">Puedes ocultar una encuesta (deja de contar en tu promedio) o borrarla para siempre.${data.ocultas ? ` <label class="switch" style="display:inline-flex;margin-left:6px"><input type="checkbox" id="opVerOcultas"${verOcultas ? " checked" : ""}> Ver las ${data.ocultas} oculta${data.ocultas === 1 ? "" : "s"}</label>` : ""}</p>` : ""}
-      <div class="op-lista">${data.encuestas.filter(e => verOcultas || !e.oculta).map(e => `<div class="op-item${e.estrellas <= 2 ? " baja" : ""}${e.oculta ? " oculta" : ""}"><div><b>${"⭐".repeat(e.estrellas)}</b> · ${esc(e.nombre || "Cliente")} · <span class="mute">Pedido #${e.pedido_id} · ${horaCorta(e.creado)}</span></div>
+      <div class="op-lista">${data.encuestas.filter(e => verOcultas || !e.oculta).map(e => `<div class="op-item${e.estrellas <= 2 ? " baja" : ""}${e.oculta ? " oculta" : ""}"><div><b>${"⭐".repeat(e.estrellas)}</b> · ${esc(e.nombre || "Cliente")} · <span class="mute">Pedido #${e.pedido_numero ?? e.pedido_id} · ${horaCorta(e.creado)}</span></div>
         ${[["Sabor", e.sabor], ["Tiempo", e.tiempo], ["Atención", e.atencion]].filter(x => x[1]).length ? `<small class="mute">${[["Sabor", e.sabor], ["Tiempo", e.tiempo], ["Atención", e.atencion]].filter(x => x[1]).map(([n, v]) => n + " " + v + "★").join(" · ")}</small>` : ""}
         ${e.comentario ? `<p>"${esc(e.comentario)}"</p>` : ""}${e.estrellas <= 2 && e.tel ? `<a class="wa-btn" style="width:max-content;justify-self:start;align-self:flex-start" href="${esc(waCliente(e.tel, "Hola " + (e.nombre || "").split(" ")[0] + ", gracias por tu opinión sobre tu pedido en " + tienda.nombre + ". Lamentamos que no haya sido lo que esperabas. ¿Nos cuentas qué pasó para mejorar?"))}" target="_blank" rel="noopener">💬 Dar seguimiento</a>` : ""}
         ${esDueno() ? `<span class="op-acc">${e.oculta ? `<small class="mute">Oculta: no cuenta en tu promedio</small>` : ""}<button type="button" class="btn texto" data-enc-ocultar="${e.id}" data-v="${e.oculta ? "0" : "1"}">${e.oculta ? "👁️ Volver a mostrar" : "🙈 Ocultar"}</button><button type="button" class="btn texto peligro-t" data-enc-borrar="${e.id}">🗑️ Borrar</button></span>` : ""}</div>`).join("") || `<p class="mute">Todas las encuestas de este periodo están ocultas.</p>`}</div></div>` : ""}

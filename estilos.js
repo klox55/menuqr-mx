@@ -1,6 +1,6 @@
 /* Catálogo compartido por el panel y el registro:
    - TEMAS: combinaciones de colores y letras listas para usar.
-   - ESTILOS: formas de acomodar el menú (clásico, cuadrícula, fotos grandes, lista, carta).
+   - ESTILOS: formas de acomodar el menú (clásico, cuadrícula, fotos grandes, lista, carta, por grupos).
    - Galerías visuales para elegir tema y estilo.
    - "Llenar con una foto": manda la foto a la función leer-foto y deja revisar el resultado. */
 window.CATALOGO = (() => {
@@ -47,7 +47,10 @@ window.CATALOGO = (() => {
     cuadricula: { nombre: "Cuadrícula",     desc: "Dos columnas con foto grande. Ideal si tienes fotos de casi todo." },
     fotos:      { nombre: "Fotos grandes",  desc: "Una tarjeta grande por producto, como en Instagram. Para lucir platillos." },
     lista:      { nombre: "Lista compacta", desc: "Foto chiquita y renglones cortos. Para menús largos." },
-    carta:      { nombre: "Carta elegante", desc: "Sin fotos: nombre, puntitos y precio, como un menú de restaurante." }
+    carta:      { nombre: "Carta elegante", desc: "Sin fotos: nombre, puntitos y precio, como un menú de restaurante." },
+    historias:  { nombre: "Historias",      desc: "Una página por grupo que se desliza a la derecha, con fotos de fondo. Al tocar un nombre baja su foto y lo que lleva." },
+    abajo:      { nombre: "Historias hacia abajo", desc: "Como Historias, pero se baja con el dedo: un grupo tras otro con su foto de fondo. Al tocar un nombre baja su foto y lo que lleva." },
+    grupos:     { nombre: "Por grupos",     desc: "Títulos grandes y solo nombres. Al tocar un nombre se abre su foto, qué lleva y cómo se prepara." }
   };
   // Dibujito de cada estilo con los colores del tema (vista previa en la galería).
   function miniEstilo(k, t){
@@ -61,6 +64,13 @@ window.CATALOGO = (() => {
     else if (k === "fotos") c = [0, 1].map(() => card(foto("100%", "52px", 0) + `<div class="me-tx">${linea("70%", t.texto, 6)}${linea("90%", t.suave, 4)}${precio}</div>`, "padding:0;overflow:hidden")).join("");
     else if (k === "lista") c = `<div class="me-card" style="background:${t.papel};border-color:${t.linea};padding:4px 6px">${[0, 1, 2, 3, 4, 5].map(() => `<div class="me-row" style="border-color:${t.linea}">${foto("14px", "14px", 4)}${linea("55%")}<span style="flex:1"></span>${precio}</div>`).join("")}</div>`;
     else if (k === "carta") c = `<div class="me-cat" style="color:${t.pie}">— Menú —</div>${[0, 1, 2, 3, 4].map(() => `<div class="me-carta">${linea("38%", t.texto, 6)}<span class="me-dots" style="border-color:${t.suave}"></span>${precio}</div><div style="padding:0 0 4px">${linea("60%", t.suave, 3)}</div>`).join("")}`;
+    else if (k === "historias") c = `<div style="display:flex;gap:3px">${[0,1,2,3].map(i => `<i style="flex:1;height:3px;border-radius:2px;background:${i ? t.linea : t.texto}"></i>`).join("")}</div>`
+      + `<div style="border-radius:8px;height:122px;padding:10px 8px;display:grid;gap:5px;align-content:end;background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.55)),linear-gradient(135deg,${t.acento},${t.principal})">${linea("70%", "#fff", 11)}${[0,1,2].map(i => `<div style="display:flex;gap:4px;align-items:center">${linea(["50%","38%","44%"][i], "#fff", 6)}${linea("10%", "rgba(255,255,255,.7)", 3)}</div>`).join("")}</div>`;
+    else if (k === "abajo") c = [0, 1].map(i => `<div style="border-radius:8px;height:64px;padding:8px;display:grid;gap:4px;align-content:end;background:linear-gradient(180deg,rgba(0,0,0,.1),rgba(0,0,0,.55)),linear-gradient(${i ? 200 : 135}deg,${t.acento},${t.principal})">${linea("55%", "#fff", 9)}${linea("40%", "#fff", 5)}${linea("46%", "#fff", 5)}</div>`).join("")
+      + `<div style="text-align:center;color:${t.suave};font-size:12px;line-height:1">↓</div>`;
+    else if (k === "grupos") c = `<div style="display:flex;gap:4px;align-items:center;border-bottom:2px solid ${t.texto};padding-bottom:3px">${linea("8%", t.acento, 4)}${linea("55%", t.texto, 9)}</div>`
+      + [0, 1, 2, 3].map(i => `<div style="display:flex;gap:4px;align-items:center">${linea(["46%", "38%", "52%", "30%"][i], t.texto, 6)}${linea("10%", t.suave, 3)}</div>`).join("")
+      + foto("100%", "40px", 6);
     else c = [0, 1, 2].map(() => card(`<div class="me-row" style="border:0;padding:0">${foto("26px", "26px")}<div class="me-tx" style="flex:1;padding:0">${linea("70%")}${linea("90%", t.suave, 3)}${precio}</div></div>`)).join("");
     return `<div class="me" style="background:${t.fondo}">${c}</div>`;
   }
