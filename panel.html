@@ -1315,12 +1315,12 @@ function filaPlatillo(p){
       <label>Descripción<textarea data-f="descripcion.es">${esc(p.descripcion.es || "")}</textarea></label>
       <label>Nombre en inglés<input data-f="nombre.en" value="${esc(p.nombre.en || "")}"></label>
       <label>Descripción en inglés<textarea data-f="descripcion.en">${esc(p.descripcion.en || "")}</textarea></label>
-      <label>¿Cómo se prepara? <span class="mute">(opcional, se ve en el estilo "Por grupos" al tocar el producto; un paso por renglón)</span><textarea data-f="preparacion.es" maxlength="1200" placeholder="Molemos el café al momento&#10;Extraemos un shot doble&#10;Texturizamos la leche y servimos">${esc((p.preparacion || {}).es || "")}</textarea></label>
+      <label>¿Cómo se prepara? <span class="mute">(opcional, se ve en los estilos "Por grupos" e "Historias" al tocar el producto; un paso por renglón)</span><textarea data-f="preparacion.es" maxlength="1200" placeholder="Molemos el café al momento&#10;Extraemos un shot doble&#10;Texturizamos la leche y servimos">${esc((p.preparacion || {}).es || "")}</textarea></label>
       <label>¿Cómo se prepara? en inglés<textarea data-f="preparacion.en" maxlength="1200">${esc((p.preparacion || {}).en || "")}</textarea></label>
-      <label>Etiquetas (separadas por coma)<input data-f="etiquetas" value="${esc((p.etiquetas || []).join(", "))}" placeholder="favorito, nuevo, vegano"></label>
+      <label>Etiquetas (separadas por coma)<input data-f="etiquetas" value="${esc((p.etiquetas || []).join(", "))}" placeholder="favorito, nuevo, vegano, estrella"></label>
       ${campoFoto("Foto del producto", 'data-f="foto"', p.foto)}
       <label>Categoría<select data-f="categoria_id">${cats.map(c => `<option value="${c.id}"${c.id === p.categoria_id ? " selected" : ""}>${esc(c.nombre.es)}</option>`).join("")}</select></label>
-      ${(() => { const L = ingDe(p.id); return `<div class="ing-cfg"><b>🥬 ¿Qué lleva?</b><span class="mute">El cliente toca lo que no quiere y en el pedido sale "Sin cebolla". Si se te acaba algo, márcalo en Pedidos → Cocina. En el estilo "Por grupos" también se ve en la ficha del producto.</span>
+      ${(() => { const L = ingDe(p.id); return `<div class="ing-cfg"><b>🥬 ¿Qué lleva?</b><span class="mute">El cliente toca lo que no quiere y en el pedido sale "Sin cebolla". Si se te acaba algo, márcalo en Pedidos → Cocina. En los estilos "Por grupos" e "Historias" también se ve al tocar el producto.</span>
         <label>Se puede quitar (separados por coma)<input data-ing="q" maxlength="300" value="${esc(L.filter(i => !i.fijo).map(i => i.n).join(", "))}" placeholder="cebolla, jitomate, mostaza, catsup, chiles"></label>
         <label>Lleva siempre (si se acaba, el producto se agota)<input data-ing="f" maxlength="200" value="${esc(L.filter(i => i.fijo).map(i => i.n).join(", "))}" placeholder="pan, salchicha"></label></div>`; })()}
     </div></details></div>`;
@@ -1406,8 +1406,8 @@ function vistaMenu(){
         <button class="btn sec chico" data-mover="${c.id}" data-dir="-1" type="button" ${i ? "" : "disabled"} aria-label="Subir categoría">↑</button>
         <button class="btn sec chico" data-mover="${c.id}" data-dir="1" type="button" ${i < cats.length - 1 ? "" : "disabled"} aria-label="Bajar categoría">↓</button>
         <button class="btn peligro chico" data-borrar-c="${c.id}" type="button">Borrar</button></div>
-      ${(tienda.tema || {}).estilo === "grupos" ? `<details class="cat-foto"><summary>Foto del grupo <span class="mute">(opcional)</span></summary>
-        <p class="mute" style="margin:6px 0">En el estilo "Por grupos" se ve junto a la lista. Si no pones una, usamos la foto del primer producto que tenga.</p>
+      ${["grupos", "historias"].includes((tienda.tema || {}).estilo) ? `<details class="cat-foto"><summary>Foto del grupo <span class="mute">(opcional)</span></summary>
+        <p class="mute" style="margin:6px 0">${(tienda.tema || {}).estilo === "historias" ? "En el estilo \"Historias\" es la foto de la página de este grupo (abajo de la lista, arriba o de fondo, se acomoda sola). Usa una foto vertical o cuadrada." : "En el estilo \"Por grupos\" se ve junto a la lista."} Si no pones una, usamos la foto del primer producto que tenga.</p>
         ${campoFoto("Foto del grupo", 'data-cf="foto"', c.foto)}</details>` : ""}
       ${plats.filter(p => p.categoria_id === c.id).map(filaPlatillo).join("")}
       <div style="padding-top:12px"><button class="btn sec chico" data-nuevo-p="${c.id}" type="button">+ Agregar platillo</button></div>

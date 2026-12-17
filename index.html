@@ -540,6 +540,80 @@ section.cat .g-cab h2{margin:0;font-weight:800;text-transform:uppercase;letter-s
   .g-foto{position:sticky;top:150px;aspect-ratio:1/1}}
 body.estilo-grupos section.cat{margin-bottom:34px}
 
+/* Historias: una página por grupo que se desliza a la derecha, con foto de fondo o foto en la página */
+body.estilo-historias #menu{max-width:none;padding:0}
+body.estilo-historias .pie{margin-top:0}
+.hs{position:relative;--hs-h:max(560px,calc(100svh - 128px))}
+.hs-pasos{position:absolute;top:10px;left:12px;right:12px;z-index:3;display:flex;gap:4px;pointer-events:none}
+.hs-pasos i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.45);box-shadow:0 0 2px rgba(0,0,0,.25);overflow:hidden}
+.hs-pasos i.ya{background:rgba(255,255,255,.95)}
+.hs-pasos i.on{background:linear-gradient(90deg,#fff 50%,rgba(255,255,255,.45) 50%)}
+.hs-tira{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.hs-tira::-webkit-scrollbar{display:none}
+.hs-pag{container-type:inline-size;flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;height:var(--hs-h);position:relative;overflow:hidden;background:var(--papel);color:var(--ink);display:flex;flex-direction:column}
+.hs-scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:40px max(6cqw,22px) 70px;display:flex;flex-direction:column;gap:14px;scrollbar-width:none}
+.hs-scroll::-webkit-scrollbar{display:none}
+.hs-pag.fondo{background:#1b1512;color:#fff}
+.hs-pag.fondo .hs-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hs-pag.fondo::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.18) 35%,rgba(0,0,0,.5))}
+.hs-pag.fondo .hs-scroll{position:relative;z-index:2;justify-content:center}
+.hs-pag.arriba .hs-foto-top{height:38%;flex:none;width:100%;object-fit:cover;display:block}
+.hs-pag.arriba .hs-scroll{padding-top:22px}
+.hs-tit{display:flex;align-items:baseline;gap:6px;margin:0}
+.hs-tit small{font:700 13px/1 var(--f-txt,Figtree),sans-serif;opacity:.8}
+.hs-tit h2{font-family:var(--f-tit,Figtree),system-ui,sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:-.02em;font-size:calc(clamp(34px,10cqw,64px)*var(--esc-tit,1));line-height:.95;color:inherit;margin:0}
+.hs-lista{list-style:none;margin:0;padding:0 0 0 6px;display:grid;gap:2px}
+.hs-nom{border:0;background:none;color:inherit;padding:2px 0;text-align:left;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;width:100%}
+.hs-nom b{font:800 calc(clamp(22px,7cqw,40px)*var(--esc-txt,1))/1.15 var(--f-tit,Figtree),system-ui,sans-serif;letter-spacing:-.015em}
+.hs-pre{font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.02em;opacity:.85;white-space:nowrap}
+.hs-pre span+span{margin-left:10px}
+.hs-sub{display:block;width:100%;font-size:13px;font-weight:600;opacity:.8;margin-top:-2px}
+.hs-nom[aria-expanded=true] b{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px;text-decoration-color:var(--mango)}
+.hs-cuantos{font:700 12px/1 var(--f-txt,Figtree),sans-serif;background:var(--mango);color:#fff;border-radius:99px;padding:4px 8px;align-self:center}
+/* Detalle que baja al tocar un nombre */
+.hs-det{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s ease}
+.hs-det.ver{grid-template-rows:1fr}
+.hs-det>div{overflow:hidden}
+.hs-det-in{margin:8px 0 14px;background:var(--papel);color:var(--ink);border-radius:18px;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.18);transform:translateY(-12px);opacity:0;transition:transform .32s ease,opacity .25s ease}
+.hs-det.ver .hs-det-in{transform:none;opacity:1}
+.hs-det-foto{border:0;padding:0;display:block;width:100%;aspect-ratio:16/10;background:var(--soft)}
+.hs-det-foto img,.hs-det-foto svg,.hs-det-foto .collage{width:100%;height:100%;object-fit:cover}
+.hs-det-tx{padding:14px 16px 16px;display:grid;gap:10px}
+.hs-det-tx .ficha-desc{font-size:15px}
+.hs-det-bot{display:flex;gap:10px;align-items:center}
+.hs-det-bot .btn{flex:1;min-height:46px;font-size:16px}
+.hs-foto{border-radius:4px;overflow:hidden;flex:none;width:min(100%,520px);aspect-ratio:4/5;max-height:46vh;object-fit:cover;display:block}
+.hs-pag:not(.fondo) .hs-foto-fila{display:flex;gap:14px;align-items:flex-start}
+.hs-pag:not(.fondo) .hs-foto-fila .hs-foto{width:68%}
+.hs-leyenda{font:700 11px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-line;opacity:.85}
+.hs-marca{position:absolute;right:max(6cqw,22px);bottom:18px;z-index:2;font:800 18px/1 var(--f-tit,Figtree),system-ui,sans-serif;text-align:right;text-transform:uppercase;letter-spacing:.02em;max-width:45%;pointer-events:none}
+.hs-pag:has(.hs-det.ver) .hs-marca{display:none}
+body.con-pedido .hs-scroll{padding-bottom:120px}
+.hs-marca small{display:block;text-transform:none;font-weight:700;font-size:16px}
+/* Producto estrella */
+.hs-estrella{border:0;padding:0;background:none;color:inherit;text-align:left;display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px;align-items:center;border-radius:18px;background:color-mix(in srgb,var(--mango) 18%,transparent);padding:8px;margin-top:4px}
+.hs-pag.fondo .hs-estrella{background:rgba(255,255,255,.16);backdrop-filter:blur(6px)}
+.hs-estrella img,.hs-estrella svg{width:86px;height:86px;border-radius:12px;object-fit:cover}
+.hs-estrella small{font:800 11px/1 var(--f-txt,Figtree),sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mango)}
+.hs-pag.fondo .hs-estrella small{color:#ffd79a}
+.hs-estrella b{display:block;font:800 20px/1.15 var(--f-tit,Figtree),system-ui,sans-serif;margin:4px 0 2px}
+.hs-estrella span{font-size:13px;opacity:.85}
+/* Portada */
+.hs-pag.portada .hs-scroll{justify-content:flex-end;padding-bottom:90px}
+.hs-portada-tit{font-family:var(--f-tit,Figtree),system-ui,sans-serif;font-size:clamp(40px,11.5cqw,76px);overflow-wrap:anywhere;line-height:.9;text-transform:uppercase;letter-spacing:-.03em;margin:0}
+.hs-portada-tit span{font-weight:300}.hs-portada-tit b{font-weight:800}
+.hs-desliza{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;opacity:.9;animation:hsDesliza 1.6s ease-in-out infinite}
+@keyframes hsDesliza{50%{transform:translateX(8px)}}
+@media(prefers-reduced-motion:reduce){.hs-desliza{animation:none}.hs-det,.hs-det-in{transition:none}}
+.hs-flecha{position:absolute;top:50%;z-index:4;width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.9);box-shadow:0 4px 14px rgba(0,0,0,.2);font-size:22px;display:none;transform:translateY(-50%)}
+.hs-flecha.izq{left:14px}.hs-flecha.der{right:14px}
+.hs-flecha:disabled{opacity:0;pointer-events:none}
+@media(min-width:760px){.hs-flecha{display:grid;place-items:center}
+  .hs-pag{flex-basis:min(100%,520px)}
+  .hs-tira{gap:0;padding:0 calc(50% - 260px);scroll-padding:0 calc(50% - 260px)}
+  .hs-pag{scroll-snap-align:center;border-radius:0}
+  .hs{background:#111}}
+
 /* Ficha del producto (al tocar el nombre en el estilo Por grupos) */
 .hoja.ficha{padding:0;overflow-x:hidden}
 .ficha-foto{position:relative;background:var(--soft);aspect-ratio:4/3;max-height:46vh;width:100%;overflow:hidden;border:0;padding:0;display:block}
@@ -1142,6 +1216,7 @@ function menu(){
   const t = T[lang], b = q.trim().toLowerCase();
   const cats = M.categorias.map(c => ({...c, ps: c.platillos.filter(p => !b || (tx(p.nombre)+" "+tx(p.desc)).toLowerCase().includes(b))})).filter(c => c.ps.length);
   $("chips").innerHTML = cats.map((c,i) => `<button class="chip${i?"":" on"}" type="button" data-ir="${esc(c.id)}">${esc(tx(c.nombre))}</button>`).join("");
+  if (document.body.classList.contains("estilo-historias") && cats.length) { $("menu").innerHTML = menuHistorias(cats); armarHistorias(); return; }
   if (document.body.classList.contains("estilo-grupos")) { $("menu").innerHTML = cats.length ? menuGrupos(cats) : `<p class="vacio">${b ? t.nada : (lang === "en" ? "The menu is coming soon." : "Muy pronto verás aquí nuestro menú.")}</p>`; espia(); return; }
   $("menu").innerHTML = cats.length ? cats.map(c => `<section class="cat" id="cat-${esc(c.id)}" data-cat="${esc(c.id)}"><h2>${esc(tx(c.nombre))}</h2><div class="lista">${c.ps.map(p => `
     <article class="item">
@@ -1158,6 +1233,8 @@ function refrescarControles(){
   document.querySelectorAll("[data-ctl]").forEach(el => el.innerHTML = control(todos[el.dataset.ctl]));
   document.querySelectorAll("[data-gcuantos]").forEach(el => { const n = cuantosDe(el.dataset.gcuantos); el.innerHTML = n ? `<i>${n}</i>›` : "›"; });
   if (FICHA && $("ficha").classList.contains("ver")) fichaPie();
+  document.querySelectorAll("[data-hbot]").forEach(el => el.innerHTML = botonesProd(todos[el.dataset.hbot]));
+  document.querySelectorAll("[data-hcu]").forEach(el => { const n = cuantosDe(el.dataset.hcu); el.hidden = !n; el.textContent = n || ""; });
 }
 
 /* ---------- Estilo "Por grupos": título grande por grupo, solo nombres y una foto del grupo ---------- */
@@ -1179,8 +1256,96 @@ function menuGrupos(cats){
         ${foto ? `<button class="g-foto" type="button" ${fotoPid ? `data-ficha="${esc(fotoPid)}"` : ""} aria-label="${esc(tx(c.nombre))}" ${fotoPid ? "" : 'tabindex="-1"'}><img src="${esc(foto)}" alt="" loading="lazy"></button>` : ""}</div>
     </div></section>`; }).join("");
 }
+
+/* ---------- Estilo "Historias": una página por grupo que se desliza a la derecha ----------
+   Portada con el producto estrella, y cada grupo con título grande y solo nombres. La foto del grupo se acomoda
+   sola (abajo de la lista, arriba o de fondo, alternando). Al tocar un nombre baja su detalle: foto, qué lleva,
+   cómo se prepara y el botón para pedir. Producto estrella = etiqueta "estrella" (o "favorito"). */
+const esEstrella = p => (p.etiquetas || []).some(e => /^(estrella|favorito|star)$/i.test(e));
+function preciosHist(p, ley){
+  const g = (p.grupos || []).find(g => !g.sin && !g.pieza && g.min > 0 && g.max === 1 && g.opciones.length >= 2 && g.opciones.length <= 3);
+  if (!g) return `<span>${(p.grupos || []).some(g => !g.sin && g.min > 0 && g.opciones.some(o => Number(o.precio) > 0)) ? (lang === "en" ? "from " : "desde ") : ""}${dinero(precioDe(p)).replace("$", "")}</span>`;
+  const noms = g.opciones.map(o => tx(o.nombre).trim()), largo = noms.map(n => n[0]).length === new Set(noms.map(n => n[0].toLowerCase())).size ? 1 : 3;
+  return g.opciones.map((o, i) => { const k = noms[i].slice(0, largo).toLowerCase(); ley[k] = noms[i].toLowerCase();
+    return `<span>${esc(k)}.${dinero(precioDe(p) + Number(o.precio)).replace("$", "")}</span>`; }).join("");
+}
+function menuHistorias(cats){
+  const en = lang === "en", marca = esc(N.nombre || "");
+  const todosP = cats.flatMap(c => c.ps), estrella = todosP.find(p => esEstrella(p) && (p.foto || p.collage)) || todosP.find(p => p.foto);
+  const tarjeta = (p, pag) => `<button class="hs-estrella" type="button" data-hstar="${esc(p.id)}" data-hpag="${pag}">${imagen(p)}<div><small>★ ${en ? "House favorite" : "La estrella de la casa"}</small><b>${esc(tx(p.nombre))}</b><span>${dinero(precioDe(p))} · ${en ? "See what's in it" : "Ver qué lleva"} ↓</span></div></button>`;
+  const fondoPortada = (TM.portada || (estrella && estrella.foto)) || "";
+  const portada = `<article class="hs-pag portada${fondoPortada ? " fondo" : ""}" data-hp="0" aria-label="${en ? "Cover" : "Portada"}">${fondoPortada ? `<img class="hs-bg" src="${esc(fondoPortada)}" alt="">` : ""}
+    <div class="hs-scroll"><h2 class="hs-portada-tit"><span>${en ? "Our " : "Nuestro "}</span><b>${en ? "Menu" : "Menú"}</b></h2>
+      ${estrella ? tarjeta(estrella, 0).replace('data-hpag="0"', `data-hpag="${1 + cats.findIndex(c => c.ps.includes(estrella))}"`) : ""}
+      <span class="hs-desliza">${en ? "Swipe to see more" : "Desliza para ver más"} →</span></div>
+    <div class="hs-marca">${marca}</div></article>`;
+  const pags = cats.map((c, i) => {
+    const fp = c.ps.find(p => p.foto && !p.collage), foto = c.foto || (fp && fp.foto) || "";
+    const modo = !foto ? "sola" : ["foto", "arriba", "fondo"][i % 3], ley = {};
+    const est = c.ps.find(esEstrella);
+    const lista = `<ul class="hs-lista">${c.ps.map(p => {
+      const sab = (p.grupos || []).find(g => /sabor|flavor/i.test((g.nombre || {}).es || ""));
+      const n = cuantosDe(p.id);
+      return `<li data-hit="${esc(p.id)}"><button class="hs-nom" type="button" data-hver="${esc(p.id)}" aria-expanded="false"><b>${esc(tx(p.nombre))}</b><span class="hs-pre">${preciosHist(p, ley)}</span>${n ? `<span class="hs-cuantos" data-hcu="${esc(p.id)}">${n}</span>` : `<span class="hs-cuantos" data-hcu="${esc(p.id)}" hidden></span>`}${sab ? `<span class="hs-sub">${esc(sab.opciones.map(o => tx(o.nombre).toLowerCase()).join(", "))}</span>` : ""}</button>
+        <div class="hs-det" data-hdet="${esc(p.id)}"><div></div></div></li>`; }).join("")}</ul>`;
+    const leyenda = Object.keys(ley).length ? `<div class="hs-leyenda">${Object.entries(ley).map(([k, v]) => `${esc(k)}. ${esc(v)}`).join("\n")}</div>` : "";
+    const tit = `<div class="hs-tit"><small>${i + 1}.</small><h2>${esc(tx(c.nombre))}</h2></div>`;
+    const img = cls => `<img class="${cls}" src="${esc(foto)}" alt="" loading="lazy">`;
+    const cuerpo = modo === "foto" ? `${tit}${lista}${est && est.foto && est.foto !== foto ? tarjeta(est, i + 1) : ""}<div class="hs-foto-fila">${img("hs-foto")}${leyenda}</div>`
+      : `${tit}${lista}${leyenda}${est && (est.foto || est.collage) && est.foto !== foto ? tarjeta(est, i + 1) : ""}`;
+    return `<article class="hs-pag ${modo}" data-hp="${i + 1}" id="cat-${esc(c.id)}" data-cat="${esc(c.id)}" aria-label="${esc(tx(c.nombre))}">
+      ${modo === "fondo" ? img("hs-bg") : modo === "arriba" ? img("hs-foto-top") : ""}<div class="hs-scroll">${cuerpo}</div><div class="hs-marca">${marca}</div></article>`; }).join("");
+  const total = cats.length + 1;
+  return `<div class="hs"><div class="hs-pasos" aria-hidden="true">${Array.from({ length: total }, (_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</div>
+    <button class="hs-flecha izq" type="button" data-hmover="-1" aria-label="${en ? "Previous" : "Anterior"}" disabled>‹</button><button class="hs-flecha der" type="button" data-hmover="1" aria-label="${en ? "Next" : "Siguiente"}">›</button>
+    <div class="hs-tira" id="hsTira">${portada}${pags}</div></div>`;
+}
+let HS_PAG = 0;
+function armarHistorias(){
+  const tira = $("hsTira"); if (!tira) return; if (obs) obs.disconnect();
+  const pags = [...tira.querySelectorAll(".hs-pag")];
+  const actual = () => { const x = tira.scrollLeft + tira.clientWidth / 2; let k = 0; pags.forEach((p, i) => { if (p.offsetLeft <= x) k = i; }); return k; };
+  const pintar = () => { const k = actual(); if (k === HS_PAG && tira.dataset.listo) return; tira.dataset.listo = 1; HS_PAG = k;
+    document.querySelectorAll(".hs-pasos i").forEach((el, i) => el.className = i < k ? "ya" : i === k ? "on" : "");
+    document.querySelector('[data-hmover="-1"]').disabled = k === 0; document.querySelector('[data-hmover="1"]').disabled = k === pags.length - 1;
+    const id = pags[k].dataset.cat; if (id) marcarChip(id); };
+  let t = 0; tira.addEventListener("scroll", () => { cancelAnimationFrame(t); t = requestAnimationFrame(pintar); }, { passive: true });
+  if (HS_PAG && pags[HS_PAG]) tira.scrollLeft = pags[HS_PAG].offsetLeft - (tira.clientWidth - pags[HS_PAG].clientWidth) / 2;
+  pintar();
+}
+function irPagina(k, suave = true){
+  const tira = $("hsTira"), pags = tira ? tira.querySelectorAll(".hs-pag") : []; if (!pags[k]) return;
+  tira.scrollTo({ left: pags[k].offsetLeft - (tira.clientWidth - pags[k].clientWidth) / 2, behavior: suave && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto" });
+}
+function verDetalleHist(pid, forzar){
+  const li = document.querySelector(`.hs [data-hit="${CSS.escape(pid)}"]`); if (!li) return;
+  const det = li.querySelector(".hs-det"), bt = li.querySelector(".hs-nom"), abrir = forzar || !det.classList.contains("ver");
+  li.closest(".hs-pag").querySelectorAll(".hs-det.ver").forEach(d => { d.classList.remove("ver"); d.previousElementSibling.setAttribute("aria-expanded", "false"); });
+  if (!abrir) return;
+  const p = todos[pid], en = lang === "en";
+  det.firstElementChild.innerHTML = `<div class="hs-det-in">${p.foto || p.collage ? `<button class="hs-det-foto" type="button" ${p.foto ? `data-lupa="${esc(p.id)}"` : ""} aria-label="${T[lang].verFoto}">${imagen(p, false)}</button>` : ""}
+    <div class="hs-det-tx">${tx(p.desc) ? `<p class="ficha-desc">${esc(tx(p.desc))}</p>` : ""}${bloquesProd(p)}${resenasHTML(p.id)}
+      <div class="hs-det-bot" data-hbot="${esc(p.id)}">${botonesProd(p)}</div></div></div>`;
+  det.classList.add("ver"); bt.setAttribute("aria-expanded", "true");
+  const sc = li.closest(".hs-scroll");
+  setTimeout(() => { const r = li.getBoundingClientRect(), rs = sc.getBoundingClientRect(); if (r.top < rs.top + 10 || r.top > rs.top + rs.height * .45) sc.scrollTo({ top: sc.scrollTop + r.top - rs.top - 30, behavior: "smooth" }); }, 340);
+}
 const t0 = k => { const v = T[lang][k]; return typeof v === "string" ? v : k; };
 let FICHA = null;
+// Qué incluye, qué lleva, cómo se prepara y qué se puede elegir (ficha de "Por grupos" y detalle de "Historias")
+function bloquesProd(p){
+  const en = lang === "en";
+  const bloques = [];
+  if (p.paquete) bloques.push([en ? "Includes" : "Incluye", `<ul class="incluye">${p.items.map(i => `<li>${i.cantidad} × ${esc(tx(i.nombre))}</li>`).join("")}</ul>`]);
+  if ((p.lleva || []).length || (p.sinHoy || []).length)
+    bloques.push([en ? "What's in it" : "¿Qué lleva?", `<div class="ficha-ings">${(p.lleva || []).map(n => `<span>${esc(n)}</span>`).join("")}${(p.sinHoy || []).map(n => `<span class="sin" title="${en ? "Not available today" : "Hoy no hay"}">${esc(n)}</span>`).join("")}</div>${(p.sinHoy || []).length ? `<p class="sin-hoy" style="color:#b45309;font-weight:600;font-size:14px">⚠️ ${en ? "Today without" : "Hoy va sin"} ${esc(p.sinHoy.join(", ").toLowerCase())}</p>` : ""}`]);
+  const prep = tx(p.prep).trim();
+  if (prep) { const pasos = prep.split(/\n+/).map(x => x.replace(/^\s*(\d+[.)-]|[-•*])\s*/, "").trim()).filter(Boolean);
+    bloques.push([en ? "How it's made" : "¿Cómo se prepara?", pasos.length > 1 ? `<ol>${pasos.map(x => `<li>${esc(x)}</li>`).join("")}</ol>` : `<p>${esc(prep)}</p>`]); }
+  const gs = (p.grupos || []).filter(g => !g.sin && !g.pieza);
+  if (gs.length) bloques.push([en ? "You can choose" : "Puedes elegir", `<div class="ficha-ings">${gs.map(g => `<span>${esc(etiquetaGrupo(tx(g.nombre)))}</span>`).join("")}</div>`]);
+  return bloques.map(([h, c]) => `<div class="ficha-bloque"><h3>${h}</h3>${c}</div>`).join("");
+}
 function abrirFicha(pid){
   const p = todos[pid]; if (!p) return; FICHA = p;
   const en = lang === "en", t = T[lang];
@@ -1192,30 +1357,24 @@ function abrirFicha(pid){
   const tg = [...(p.paquete ? [`<span class="tag paquete">${t.paquete}</span>`] : []), ...(p.oferta != null ? [`<span class="tag oferta">${t.oferta} −${Math.round(100 - 100 * p.oferta / p.precio)}%</span>`] : []), ...(p.etiquetas || []).map(g => `<span class="tag ${esc(g)}">${esc(g.charAt(0).toUpperCase() + g.slice(1))}</span>`)];
   $("fichaTags").innerHTML = tg.length ? `<div class="tags">${tg.join("")}</div>` : "";
   $("fichaDesc").textContent = tx(p.desc); $("fichaDesc").hidden = !tx(p.desc);
-  const bloques = [];
-  if (p.paquete) bloques.push([en ? "Includes" : "Incluye", `<ul class="incluye">${p.items.map(i => `<li>${i.cantidad} × ${esc(tx(i.nombre))}</li>`).join("")}</ul>`]);
-  if ((p.lleva || []).length || (p.sinHoy || []).length)
-    bloques.push([en ? "What's in it" : "¿Qué lleva?", `<div class="ficha-ings">${(p.lleva || []).map(n => `<span>${esc(n)}</span>`).join("")}${(p.sinHoy || []).map(n => `<span class="sin" title="${en ? "Not available today" : "Hoy no hay"}">${esc(n)}</span>`).join("")}</div>${(p.sinHoy || []).length ? `<p class="sin-hoy" style="color:#b45309;font-weight:600;font-size:14px">⚠️ ${en ? "Today without" : "Hoy va sin"} ${esc(p.sinHoy.join(", ").toLowerCase())}</p>` : ""}`]);
-  const prep = tx(p.prep).trim();
-  if (prep) { const pasos = prep.split(/\n+/).map(x => x.replace(/^\s*(\d+[.)-]|[-•*])\s*/, "").trim()).filter(Boolean);
-    bloques.push([en ? "How it's made" : "¿Cómo se prepara?", pasos.length > 1 ? `<ol>${pasos.map(x => `<li>${esc(x)}</li>`).join("")}</ol>` : `<p>${esc(prep)}</p>`]); }
-  const gs = (p.grupos || []).filter(g => !g.sin && !g.pieza);
-  if (gs.length) bloques.push([en ? "You can choose" : "Puedes elegir", `<div class="ficha-ings">${gs.map(g => `<span>${esc(etiquetaGrupo(tx(g.nombre)))}</span>`).join("")}</div>`]);
   const hz = HECHOS_ON && window.MASCOTA ? MASCOTA.productosHechos(TI.historia, id => PRODS[id], lang).find(x => String(x.pid) === String(pid)) : null;
-  $("fichaMas").innerHTML = bloques.map(([h, c]) => `<div class="ficha-bloque"><h3>${h}</h3>${c}</div>`).join("")
+  $("fichaMas").innerHTML = bloquesProd(p)
     + (hz ? `<button type="button" class="hz-prod" id="hzFicha">🔍 ${en ? "What's inside?" : "¿De qué está hecho?"}</button>` : "") + resenasHTML(p.id);
   if (hz) $("hzFicha").onclick = () => MASCOTA.abrirHistoria(ctxMascota(), { hechos: true, pid });
   fichaPie();
   $("ficha").scrollTop = 0;
   mostrar("ficha", true);
 }
+// Botones para pedir: Elegir (con opciones), Agregar o − n + (sin opciones)
+function botonesProd(p, listo){
+  const t = T[lang], en = lang === "en", n = cuantosDe(p.id), nom = esc(tx(p.nombre));
+  if ((p.grupos || []).length) return `<button class="btn pri" type="button" data-elegir="${esc(p.id)}">${n ? `<span class="cuantos">${n}</span>` : ""}${t.elegir} · ${dinero(precioDe(p))}</button>`;
+  if (n) return `<div class="paso"><button type="button" data-menos="${esc(p.id)}" aria-label="${t.quitar} ${nom}">−</button><b>${n}</b><button type="button" data-mas="${esc(p.id)}" aria-label="${t.agregar} ${nom}">+</button></div>${listo ? `<button class="btn sec" type="button" data-listo>${en ? "Keep browsing" : "Seguir viendo"}</button>` : ""}`;
+  return `<button class="btn pri" type="button" data-mas="${esc(p.id)}">${t.agregar} · ${dinero(precioDe(p))}</button>`;
+}
 function fichaPie(){
-  const p = FICHA, t = T[lang], en = lang === "en", n = cuantosDe(p.id), nom = esc(tx(p.nombre));
-  if ((p.grupos || []).length) $("fichaPie").innerHTML = `<button class="btn pri" type="button" id="fichaElegir">${n ? `<span class="cuantos">${n}</span>` : ""}${t.elegir} · ${dinero(precioDe(p))}</button>`;
-  else if (n) $("fichaPie").innerHTML = `<div class="paso"><button type="button" data-menos="${esc(p.id)}" aria-label="${t.quitar} ${nom}">−</button><b>${n}</b><button type="button" data-mas="${esc(p.id)}" aria-label="${t.agregar} ${nom}">+</button></div><button class="btn sec" type="button" id="fichaListo">${en ? "Keep browsing" : "Seguir viendo"}</button>`;
-  else $("fichaPie").innerHTML = `<button class="btn pri" type="button" data-mas="${esc(p.id)}">${t.agregar} · ${dinero(precioDe(p))}</button>`;
-  const el = $("fichaElegir"); if (el) el.onclick = () => { mostrar("ficha", false); abrirProducto(p.id); };
-  const li = $("fichaListo"); if (li) li.onclick = () => mostrar("ficha", false);
+  $("fichaPie").innerHTML = botonesProd(FICHA, true);
+  const li = $("fichaPie").querySelector("[data-listo]"); if (li) li.onclick = () => mostrar("ficha", false);
 }
 $("fichaCerrar").onclick = () => mostrar("ficha", false);
 $("fichaFoto").onclick = () => { if (FICHA && FICHA.foto) lupa(FICHA.id, true); };
@@ -2337,6 +2496,9 @@ function marcarChip(id){
 }
 function irA(id){
   const sec = document.getElementById("cat-" + id); if (!sec) return;
+  if (sec.classList.contains("hs-pag")) { marcarChip(id); irPagina(+sec.dataset.hp);
+    const y = $("hsTira").getBoundingClientRect().top + window.scrollY - document.querySelector(".bar").getBoundingClientRect().height;
+    if (Math.abs(window.scrollY - y) > 40) window.scrollTo({ top: y, behavior: "smooth" }); return; }
   const barra = document.querySelector(".bar").getBoundingClientRect().height;
   const y = sec.getBoundingClientRect().top + window.scrollY - barra - 8;
   saltando = Date.now() + 900; marcarChip(id);
@@ -2351,12 +2513,15 @@ function espia(){
 }
 
 document.addEventListener("click", e => {
-  const m = e.target.closest("[data-mas]"), l = e.target.closest("[data-menos]"), el = e.target.closest("[data-elegir]"), lu = e.target.closest("[data-lupa]"), ir = e.target.closest("[data-ir]"), lg = e.target.closest("[data-l]"), fi = e.target.closest("[data-ficha]");
+  const m = e.target.closest("[data-mas]"), l = e.target.closest("[data-menos]"), el = e.target.closest("[data-elegir]"), lu = e.target.closest("[data-lupa]"), ir = e.target.closest("[data-ir]"), lg = e.target.closest("[data-l]"), fi = e.target.closest("[data-ficha]"), hv = e.target.closest("[data-hver]"), hs = e.target.closest("[data-hstar]"), hm = e.target.closest("[data-hmover]");
   if (m) agregarLinea(m.dataset.mas, [], 1);
   else if (l) { const i = pedido.findIndex(x => x.pid === l.dataset.menos && !x.sel.length); if (i >= 0) { pedido[i].cant--; if (!pedido[i].cant) pedido.splice(i, 1); refrescarControles(); pedidoUI(); } }
-  else if (el) abrirProducto(el.dataset.elegir);
+  else if (el) { mostrar("ficha", false); abrirProducto(el.dataset.elegir); }
   else if (lu) lupa(lu.dataset.lupa);
   else if (fi) abrirFicha(fi.dataset.ficha);
+  else if (hv) verDetalleHist(hv.dataset.hver);
+  else if (hs) { const k = +hs.dataset.hpag; if (k !== HS_PAG) { irPagina(k); setTimeout(() => verDetalleHist(hs.dataset.hstar, true), 450); } else verDetalleHist(hs.dataset.hstar, true); }
+  else if (hm) irPagina(Math.max(0, HS_PAG + +hm.dataset.hmover));
   else if (ir) irA(ir.dataset.ir);
   else if (lg){ lang = lg.dataset.l; store.set(clave+"-lang", lang); portada(); menu(); pedidoUI(); miPedido(); if ($("hoja").classList.contains("ver")) formEntrega(); if (P && $("prod").classList.contains("ver")) abrirProducto(P.p.id); if (FICHA && $("ficha").classList.contains("ver")) abrirFicha(FICHA.id); pintaCtaTop(); }
 });
@@ -2646,7 +2811,7 @@ const PG = (() => {
     const x = typeof sel === "string" ? document.querySelector(sel) : sel;
     if (x) { x.classList.add("pg-pulso"); pulso = x; }
   }
-  const primerAgregar = () => [...document.querySelectorAll("#menu [data-ctl] button, #menu .g-nom")].find(b => { const r = b.getBoundingClientRect(); return r.bottom > 60 && r.top < innerHeight - 150; }) || document.querySelector("#menu [data-ctl] button, #menu .g-nom");
+  const primerAgregar = () => [...document.querySelectorAll("#menu [data-ctl] button, #menu .g-nom, #menu .hs-nom")].find(b => { const r = b.getBoundingClientRect(); return r.bottom > 60 && r.top < innerHeight - 150; }) || document.querySelector("#menu [data-ctl] button, #menu .g-nom, #menu .hs-nom");
   function pintar(){
     const t = Lx(), T0 = T[lang]; caja();
     document.body.classList.toggle("pg-on", paso > 0);
@@ -2662,7 +2827,7 @@ const PG = (() => {
       el.innerHTML = `${cara()}<div><b>${t.hola}</b><p>${t.holaTxt}</p><div class="pg-bot"><button type="button" class="btn pri" data-pg="si">${t.si}</button><button type="button" class="btn sec" data-pg="no">${t.no}</button></div></div>`;
     } else {
       el.className = "pg";
-      el.innerHTML = `${cara()}<div><small>${t.paso(paso, 3)}</small><p>${paso === 1 ? (document.body.classList.contains("estilo-grupos") ? t.p1g : t.p1)(esc(T0.agregar)) : t.p2(esc(T0.ver))}</p></div><button type="button" class="pg-x" data-pg="x" aria-label="${t.salir}">×</button>`;
+      el.innerHTML = `${cara()}<div><small>${t.paso(paso, 3)}</small><p>${paso === 1 ? (document.body.matches(".estilo-grupos,.estilo-historias") ? t.p1g : t.p1)(esc(T0.agregar)) : t.p2(esc(T0.ver))}</p></div><button type="button" class="pg-x" data-pg="x" aria-label="${t.salir}">×</button>`;
       marcar(paso === 1 ? primerAgregar() : "#flota");
       if (paso === 1 && pulso) { const r = pulso.getBoundingClientRect(); if (r.bottom > innerHeight - 190 || r.top < 70) pulso.scrollIntoView({ block: "center", behavior: "smooth" }); }
     }

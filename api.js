@@ -67,7 +67,7 @@ window.API = (() => {
     const b = document.body;
     if (b) { ESTILOS.forEach(e => b.classList.remove("estilo-" + e)); if (ESTILOS.includes(tm.estilo) && tm.estilo !== "clasico") b.classList.add("estilo-" + tm.estilo); }
   }
-  const ESTILOS = ["clasico", "cuadricula", "fotos", "lista", "carta", "grupos"];
+  const ESTILOS = ["clasico", "cuadricula", "fotos", "lista", "carta", "grupos", "historias"];
 
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 

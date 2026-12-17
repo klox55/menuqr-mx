@@ -48,6 +48,7 @@ window.CATALOGO = (() => {
     fotos:      { nombre: "Fotos grandes",  desc: "Una tarjeta grande por producto, como en Instagram. Para lucir platillos." },
     lista:      { nombre: "Lista compacta", desc: "Foto chiquita y renglones cortos. Para menús largos." },
     carta:      { nombre: "Carta elegante", desc: "Sin fotos: nombre, puntitos y precio, como un menú de restaurante." },
+    historias:  { nombre: "Historias",      desc: "Una página por grupo que se desliza a la derecha, con fotos de fondo. Al tocar un nombre baja su foto y lo que lleva." },
     grupos:     { nombre: "Por grupos",     desc: "Títulos grandes y solo nombres. Al tocar un nombre se abre su foto, qué lleva y cómo se prepara." }
   };
   // Dibujito de cada estilo con los colores del tema (vista previa en la galería).
@@ -62,6 +63,8 @@ window.CATALOGO = (() => {
     else if (k === "fotos") c = [0, 1].map(() => card(foto("100%", "52px", 0) + `<div class="me-tx">${linea("70%", t.texto, 6)}${linea("90%", t.suave, 4)}${precio}</div>`, "padding:0;overflow:hidden")).join("");
     else if (k === "lista") c = `<div class="me-card" style="background:${t.papel};border-color:${t.linea};padding:4px 6px">${[0, 1, 2, 3, 4, 5].map(() => `<div class="me-row" style="border-color:${t.linea}">${foto("14px", "14px", 4)}${linea("55%")}<span style="flex:1"></span>${precio}</div>`).join("")}</div>`;
     else if (k === "carta") c = `<div class="me-cat" style="color:${t.pie}">— Menú —</div>${[0, 1, 2, 3, 4].map(() => `<div class="me-carta">${linea("38%", t.texto, 6)}<span class="me-dots" style="border-color:${t.suave}"></span>${precio}</div><div style="padding:0 0 4px">${linea("60%", t.suave, 3)}</div>`).join("")}`;
+    else if (k === "historias") c = `<div style="display:flex;gap:3px">${[0,1,2,3].map(i => `<i style="flex:1;height:3px;border-radius:2px;background:${i ? t.linea : t.texto}"></i>`).join("")}</div>`
+      + `<div style="border-radius:8px;height:122px;padding:10px 8px;display:grid;gap:5px;align-content:end;background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.55)),linear-gradient(135deg,${t.acento},${t.principal})">${linea("70%", "#fff", 11)}${[0,1,2].map(i => `<div style="display:flex;gap:4px;align-items:center">${linea(["50%","38%","44%"][i], "#fff", 6)}${linea("10%", "rgba(255,255,255,.7)", 3)}</div>`).join("")}</div>`;
     else if (k === "grupos") c = `<div style="display:flex;gap:4px;align-items:center;border-bottom:2px solid ${t.texto};padding-bottom:3px">${linea("8%", t.acento, 4)}${linea("55%", t.texto, 9)}</div>`
       + [0, 1, 2, 3].map(i => `<div style="display:flex;gap:4px;align-items:center">${linea(["46%", "38%", "52%", "30%"][i], t.texto, 6)}${linea("10%", t.suave, 3)}</div>`).join("")
       + foto("100%", "40px", 6);
