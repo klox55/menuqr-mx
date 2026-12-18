@@ -286,6 +286,7 @@ body.pg-on .envio-tip,body.pg-on .msc-globo{display:none!important}
 .wiz-pie .btn{min-height:52px}
 .wiz-pie .atras{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:14px;padding:0 16px;font:inherit;font-weight:700;min-height:52px;cursor:pointer}
 .wiz-pie .solo{grid-column:1/-1}
+.wiz-msc{display:flex;gap:10px;align-items:center;margin:10px 0 2px;background:var(--soft);border-radius:14px;padding:8px 12px 8px 8px;font-size:14px;line-height:1.35}.wiz-msc p{margin:0}.wiz-msc-cara{flex:none;width:46px;height:46px;display:grid;place-items:center}.wiz-msc-cara svg{width:100%;height:100%}.wiz-msc-cara.emoji{font-size:30px}
 .mas-opc{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);z-index:2;width:max-content;max-width:calc(100% - 24px);border:0;border-radius:16px;background:var(--ink);color:var(--papel);font:inherit;font-weight:700;font-size:14.5px;line-height:1.3;padding:10px 16px;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer;animation:masOpc 1.4s ease-in-out infinite;transition:opacity .25s}
 .mas-opc small{display:block;font-weight:500;font-size:12.5px;opacity:.85}.mas-opc.fuera{opacity:0}
 @keyframes masOpc{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,5px)}}
@@ -1580,6 +1581,7 @@ function pintarWiz(){
     $("wiz").innerHTML = `<div class="wiz-barra" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${num}"><i style="width:${Math.round(100 * num / total)}%"></i></div>
       <div class="wiz-txt"><span>${x.tipo === "resumen" ? "✓ " + t.wResumen : t.wPaso(num, total - 1)}</span><span>${dinero(unitarioP())}</span></div>
       ${z ? `<div class="wiz-pieza">${z.item.foto ? `<img src="${esc(z.item.foto)}" alt="">` : `<span class="num">${W.iguales && z.item.cantidad > 1 ? "×" + z.item.cantidad : z.n}</span>`}<div><b>${esc(nombrePieza(z))}</b><small>${esc(faltanDe(z.grupos).length && eleccionPieza(z) === t.wSinExtras ? t.wEligeOpc : eleccionPieza(z))}</small></div></div>
+        ${z.grupos.length ? mascotaPieza(z) : ""}
         ${!W.iguales && z.n > 1 && z.grupos.length ? `<button type="button" class="wiz-igual" data-wiz="igual">${t.wIgualAnt}</button>` : ""}` : ""}`;
   }
   const pie = $("wizPie"), enRes = x.tipo === "resumen";
@@ -1592,6 +1594,18 @@ function pintarWiz(){
   } else if (enRes) {
     pie.innerHTML = `<button type="button" class="atras solo" data-wiz="atras">${t.wAtras}</button>`;
   }
+}
+// En los paquetes con piezas repetidas (2 Latte Frío…), la mascota explica que cada una puede ir con opciones distintas
+function mascotaPieza(z){
+  const c = z.item.cantidad; if (c < 2) return "";
+  const en = lang === "en", nom = esc(tx(z.item.nombre)), g = z.grupos[0], et = esc(etiquetaGrupo(tx(g.base || g.nombre)).toLowerCase());
+  const txt = P.wiz.iguales
+    ? (en ? `Whatever you choose here goes on your ${c} ${nom}. Pick from all the options 👇` : `Lo que elijas aquí va para tus ${c} ${nom}. Escoge entre todas las opciones 👇`)
+    : z.n === 1
+      ? (en ? `<b>Each ${nom} can be different!</b> This is #1 of ${c}: choose its ${et} from all the options 👇` : `<b>¡Cada ${nom} puede ir diferente!</b> Este es el 1 de ${c}: elige su ${et} entre todas las opciones 👇`)
+      : (en ? `Now your ${nom} ${z.n}: you can choose a different ${et} than #${z.n - 1} 👇` : `Ahora tu ${nom} ${z.n}: puedes elegir otro ${et}, diferente al del ${z.n - 1} 👇`);
+  const cara = MASCOTA_ON ? MASCOTA.svgMascota(TI.mascota || {}) : "👋";
+  return `<div class="wiz-msc"><span class="wiz-msc-cara${MASCOTA_ON ? "" : " emoji"}" aria-hidden="true">${cara}</span><p>${txt}</p></div>`;
 }
 function introHTML(){
   const t = T[lang], W = P.wiz, i = W.repetida, n = i.cantidad, nom = tx(i.nombre);
