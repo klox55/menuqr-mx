@@ -5,6 +5,7 @@
 //      Con token: prueba un Access Token nuevo antes de guardarlo. Sin token: usa el guardado.
 //  * { accion: "imprimir", tienda_id, contenido, referencia } → manda el ticket (texto con etiquetas {b} {w} {center} {br}…).
 //  * { accion: "prueba", tienda_id }                → imprime un ticket de prueba (solo el dueño).
+//  * { accion: "pdv", tienda_id, terminal, token? } → pone la terminal en modo PDV (solo el dueño).
 //  * { accion: "estado", tienda_id, id }            → ¿la terminal ya tomó la impresión? (created / on_terminal / …)
 // El Access Token vive en public.tienda_point (migración 36) y nunca sale de aquí.
 // Publicar con "Verify JWT" apagado (la función revisa la sesión por su cuenta).
@@ -96,6 +97,17 @@ Deno.serve(async (req) => {
       if (!r.ok) return responder({ error: errorMP(r.status, r.datos) }, 400);
       const ts = (r.datos?.data?.terminals || []).map((t: any) => ({ id: String(t.id), modo: t.operating_mode || "", tienda: t.store_id || "", caja: t.external_pos_id || "" }));
       return responder({ terminales: ts });
+    }
+
+    // Poner una terminal en modo PDV (integrada por API), que es el que acepta impresiones. Solo el dueño.
+    if (b.accion === "pdv") {
+      if (rol !== "dueno") return responder({ error: "Solo el dueño configura la terminal." }, 403);
+      const token = typeof b.token === "string" && b.token.trim() ? b.token.trim() : cfg?.access_token;
+      const term = String(b.terminal || "").replace(/[^A-Za-z0-9_-]/g, "");
+      if (!token || !term) return responder({ error: "Falta el Access Token o la terminal." }, 400);
+      const r = await mp(token, "/terminals/v1/setup", { method: "PATCH", body: JSON.stringify({ terminals: [{ id: term, operating_mode: "PDV" }] }) });
+      if (!r.ok) return responder({ error: r.status === 403 ? "Mercado Pago no dejó cambiar la terminal: revisa en tu app de Mercado Pago que esté asignada a una sucursal y una caja." : r.status === 412 ? "Esa caja ya tiene otra terminal en modo PDV. Asigna esta terminal a otra caja en tu app de Mercado Pago." : errorMP(r.status, r.datos) }, 400);
+      return responder({ ok: true });
     }
 
     if (!cfg?.access_token || !cfg?.terminal_id) return responder({ error: "Falta configurar la terminal Point en Configuración → Pedidos y avisos." }, 400);

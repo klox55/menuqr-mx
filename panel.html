@@ -3874,7 +3874,7 @@ function pintarPoint(){
         if (tok && !/^(APP_USR|TEST)-[A-Za-z0-9_-]+$/.test(tok)) throw new Error("Ese no parece un Access Token. Debe empezar con APP_USR-");
         const d = await llamarPoint({ accion: "terminales", token: tok || undefined });
         const ts = d.terminales || [];
-        document.getElementById("ptLista").innerHTML = ts.length ? `<p style="margin:12px 0 6px;font-weight:700">¿Cuál terminal usas para imprimir?</p><div class="caja-varios">${ts.map(t => `<button type="button" class="btn sec" data-pt="elegir" data-term="${esc(t.id)}"><b>${esc(t.id.replace(/__/g, " · "))}</b><small>${t.modo === "PDV" ? "Modo PDV ✓" : "Modo " + esc(t.modo || "sin definir") + " · para imprimir debe estar en PDV"}${t.caja ? " · Caja " + esc(t.caja) : ""}</small></button>`).join("")}</div>`
+        document.getElementById("ptLista").innerHTML = ts.length ? `<p style="margin:12px 0 6px;font-weight:700">¿Cuál terminal usas para imprimir?</p><div class="caja-varios">${ts.map(t => `<button type="button" class="btn sec" data-pt="elegir" data-term="${esc(t.id)}"><b>${esc(t.id.replace(/__/g, " · "))}</b><small>${t.modo === "PDV" ? "Modo PDV ✓" : "Modo " + esc(t.modo || "sin definir") + " · para imprimir debe estar en PDV"}${t.caja ? " · Caja " + esc(t.caja) : ""}</small></button>${t.modo !== "PDV" ? `<button type="button" class="btn texto" data-pt="pdv" data-term="${esc(t.id)}">Poner esta terminal en modo PDV</button>` : ""}`).join("")}</div>`
           : `<p class="mute" style="margin-top:10px">No encontramos terminales en esa cuenta de Mercado Pago. Revisa que tu Point esté ligada a la misma cuenta.</p>`;
       }
       if (a === "elegir") {
@@ -3882,6 +3882,7 @@ function pintarPoint(){
         if (r.error) throw new Error(/falta_token/.test(r.error.message) ? "Primero pega tu Access Token." : /token_invalido/.test(r.error.message) ? "Ese Access Token no es válido." : r.error.message);
         POINT = { tid: tienda.id, ...r.data }; toast("Terminal conectada ✓ Manda una prueba"); pintarPoint(); return;
       }
+      if (a === "pdv") { await llamarPoint({ accion: "pdv", terminal: b.dataset.term, token: tok || undefined }); toast("Listo, ya está en modo PDV ✓ Si no cambia en la terminal, apágala y préndela."); b.closest("#cajaPoint").querySelector('[data-pt="buscar"]').click(); return; }
       if (a === "prueba") { await llamarPoint({ accion: "prueba" }); toast("Prueba enviada. Debe salir en la terminal en unos segundos 🖨️"); }
       if (a === "quitar") {
         if (!confirm("¿Desconectar la terminal? Se borra el Access Token guardado.")) return;
