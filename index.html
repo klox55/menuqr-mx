@@ -664,6 +664,40 @@ body.estilo-abajo .hs-desliza{animation-name:hsBaja}
 @keyframes hsBaja{50%{transform:translateY(6px)}}
 body.estilo-abajo.con-pedido .hs-pag:last-child .hs-scroll{padding-bottom:120px}
 
+/* Estilo Vitrina: fondo oscuro (o el que elija la tienda), un producto grande por grupo y los demás de dos en dos.
+   Nombre y precio arriba, foto abajo. Los colores salen de API.vitrina (Diseño → Colores de Vitrina). */
+body.estilo-vitrina{background:var(--vt-fondo)}
+body.estilo-vitrina :is(.hero,.bar,#menu,#sabores,.mi-pedido){color:var(--vt-sobre);--bg:var(--vt-fondo);--ink:var(--vt-sobre);--cafe:var(--vt-sobre);--mute:var(--vt-sobre-suave);--line:var(--vt-linea);--papel:var(--vt-chip);--soft:var(--vt-chip)}
+body.estilo-vitrina .hero{background:var(--vt-fondo);border-bottom-color:var(--vt-linea)}
+body.estilo-vitrina .bar{background:color-mix(in srgb,var(--vt-fondo) 92%,transparent)}
+body.estilo-vitrina .chip.on{background:var(--vt-sobre);color:var(--vt-fondo);border-color:var(--vt-sobre)}
+body.estilo-vitrina section.cat h2{color:var(--vt-sobre);letter-spacing:-.01em}
+body.estilo-vitrina .lista{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+body.estilo-vitrina :is(.vit span,.pastilla,.sabores h2){color:#1d1d1f}body.estilo-vitrina .sabores h2{color:var(--vt-sobre)}
+body.estilo-vitrina .item{--ink:var(--vt-texto);--cafe:var(--vt-texto);--mute:var(--vt-texto-suave);--line:rgba(0,0,0,.08);--soft:color-mix(in srgb,var(--vt-texto) 6%,var(--vt-tarjeta));
+  display:flex;flex-direction:column;align-items:stretch;gap:10px;background:var(--vt-tarjeta);color:var(--vt-texto);border:0;border-radius:14px;padding:12px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+body.estilo-vitrina .item-cuerpo{min-height:0;gap:3px;flex:1 0 auto;display:flex;flex-direction:column;padding:0}
+body.estilo-vitrina .item h3{font-family:var(--f-txt,Figtree),sans-serif;font-weight:700;font-size:calc(15.5px*var(--esc-txt,1));line-height:1.2;letter-spacing:-.01em}
+body.estilo-vitrina .item p{font-size:12.5px;-webkit-line-clamp:1}
+body.estilo-vitrina .item .tags,body.estilo-vitrina .item .incluye,body.estilo-vitrina .item .estrellas-p{font-size:12px}
+body.estilo-vitrina .item .tag{color:#1d1d1f}
+body.estilo-vitrina .precio{color:var(--vt-texto);font-size:15px}
+body.estilo-vitrina .precio.rebaja{color:var(--vt-precio)}
+body.estilo-vitrina .item-pie{padding-top:4px;gap:6px;width:100%;justify-content:space-between}
+body.estilo-vitrina .item .mas{height:36px;min-width:36px;padding:0 10px;font-size:0;gap:4px;background:var(--vt-precio)}
+body.estilo-vitrina .item .mas b{font-size:22px;line-height:1}body.estilo-vitrina .item .mas .cuantos{font-size:13px}
+body.estilo-vitrina .item .paso button{width:32px;height:32px}
+body.estilo-vitrina .item .foto{order:2;width:100%;height:auto;aspect-ratio:4/3;border-radius:10px}
+body.estilo-vitrina .item.destacado{grid-column:1/-1;padding:20px 18px 18px;border-radius:18px;gap:14px}
+body.estilo-vitrina .item.destacado h3{font-size:calc(26px*var(--esc-tit,1));line-height:1.1}
+body.estilo-vitrina .item.destacado p{font-size:14.5px;-webkit-line-clamp:2}
+body.estilo-vitrina .item.destacado .precio{font-size:20px}
+body.estilo-vitrina .item.destacado .mas{font-size:15px;height:42px;padding:0 16px}body.estilo-vitrina .item.destacado .mas b{font-size:18px}
+body.estilo-vitrina .item.destacado .foto{aspect-ratio:16/10;border-radius:12px}
+body.estilo-vitrina .pie{margin-top:24px}
+@media(min-width:900px){body.estilo-vitrina .lista{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}body.estilo-vitrina .item.destacado{grid-column:span 2;grid-row:span 2}body.estilo-vitrina .item.destacado .item-cuerpo{flex:none}
+  body.estilo-vitrina .item.destacado .foto{flex:1;aspect-ratio:auto;min-height:220px}}
+
 /* Ficha del producto (al tocar el nombre en el estilo Por grupos) */
 .hoja.ficha{padding:0;overflow-x:hidden}
 .ficha-foto{position:relative;background:var(--soft);aspect-ratio:4/3;max-height:46vh;width:100%;overflow:hidden;border:0;padding:0;display:block}
@@ -944,7 +978,8 @@ const AVISO_SOLO_VER = { es: "Por ahora no recibimos pedidos en línea. Muestra 
 document.title = N.nombre + " · Menú";
 { // Pestaña y barra del celular con la identidad de la tienda
   const col = v => typeof v === "string" && /^#[0-9a-f]{3,8}$/i.test(v);
-  if (col(TM.fondo)) document.querySelector('meta[name="theme-color"]')?.setAttribute("content", TM.fondo);
+  const fondoBarra = TM.estilo === "vitrina" ? API.vitrina(TM)["--vt-fondo"] : TM.fondo;
+  if (col(fondoBarra)) document.querySelector('meta[name="theme-color"]')?.setAttribute("content", fondoBarra);
   if (TM.logo && /^(https:\/\/|data:image\/|[^:]+$)/i.test(TM.logo)) document.querySelectorAll('link[rel="icon"]').forEach((l, i) => { if (i) l.remove(); else { l.href = TM.logo; l.removeAttribute("type"); } });
   const ds = (typeof TI.lema === "string" ? TI.lema : (TI.lema && TI.lema.es)) || "";
   document.querySelector('meta[name="description"]')?.setAttribute("content", (ds ? ds + " · " : "") + "Mira el menú de " + N.nombre + " y pide por WhatsApp.");
@@ -1278,16 +1313,22 @@ function menu(){
   $("chips").innerHTML = cats.map((c,i) => `<button class="chip${i?"":" on"}" type="button" data-ir="${esc(c.id)}">${esc(tx(c.nombre))}</button>`).join("");
   if (document.body.matches(".estilo-historias,.estilo-abajo") && cats.length) { $("menu").innerHTML = menuHistorias(cats); armarHistorias(); return; }
   if (document.body.classList.contains("estilo-grupos")) { $("menu").innerHTML = cats.length ? menuGrupos(cats) : `<p class="vacio">${b ? t.nada : (lang === "en" ? "The menu is coming soon." : "Muy pronto verás aquí nuestro menú.")}</p>`; espia(); return; }
-  $("menu").innerHTML = cats.length ? cats.map(c => `<section class="cat" id="cat-${esc(c.id)}" data-cat="${esc(c.id)}"><h2>${esc(tx(c.nombre))}</h2><div class="lista">${c.ps.map(p => `
-    <article class="item">
+  const vitrina = document.body.classList.contains("estilo-vitrina");
+  $("menu").innerHTML = cats.length ? cats.map(c => { const dest = vitrina ? destacadoDe(c.ps) : null; return `<section class="cat" id="cat-${esc(c.id)}" data-cat="${esc(c.id)}"><h2>${esc(tx(c.nombre))}</h2><div class="lista">${(dest ? [dest, ...c.ps.filter(x => x !== dest)] : c.ps).map(p => `
+    <article class="item${p === dest ? " destacado" : ""}">
       <button class="foto" type="button" data-lupa="${esc(p.id)}" aria-label="${t.verFoto}: ${esc(tx(p.nombre))}">${imagen(p)}${p.foto ? '<span class="lupa" aria-hidden="true">⤢</span>' : ""}</button>
       <div class="item-cuerpo"><h3>${esc(tx(p.nombre))}</h3>${estrellasP(p.id)}${tx(p.desc) ? `<p>${esc(tx(p.desc))}</p>` : ""}
         ${(p.lleva || []).length && !tx(p.desc) ? `<p class="lleva">${lang === "en" ? "Comes with" : "Lleva"}: ${esc(p.lleva.join(", ").toLowerCase())}</p>` : ""}${(p.sinHoy || []).length ? `<p class="sin-hoy">⚠️ ${lang === "en" ? "Today without" : "Hoy va sin"} ${esc(p.sinHoy.join(", ").toLowerCase())}</p>` : ""}
         ${p.paquete ? `<ul class="incluye">${p.items.map(i => `<li>${i.cantidad} × ${esc(tx(i.nombre))}</li>`).join("")}</ul>` : ""}
         ${(() => { const tg = [...(p.paquete ? [`<span class="tag paquete">${t.paquete}</span>`] : []), ...(p.oferta != null ? [`<span class="tag oferta">${t.oferta} −${Math.round(100 - 100 * p.oferta / p.precio)}%</span>`] : []), ...(p.etiquetas || []).map(g => `<span class="tag ${esc(g)}">${esc(g.charAt(0).toUpperCase() + g.slice(1))}</span>`)]; return tg.length ? `<div class="tags">${tg.join("")}</div>` : ""; })()}
         <div class="item-pie"><span>${precioHTML(p)}${(p.oferta != null && p.oferta_hasta) || (p.paquete && p.hasta) ? `<span class="hasta">${t.hasta(fechaCorta(p.oferta_hasta || p.hasta))}</span>` : ""}</span><span data-ctl="${esc(p.id)}">${control(p)}</span></div></div>
-    </article>`).join("")}</div></section>`).join("") : `<p class="vacio">${b ? t.nada : (lang === "en" ? "The menu is coming soon." : "Muy pronto verás aquí nuestro menú.")}</p>`;
+    </article>`).join("")}</div></section>`; }).join("") : `<p class="vacio">${b ? t.nada : (lang === "en" ? "The menu is coming soon." : "Muy pronto verás aquí nuestro menú.")}</p>`;
   espia();
+}
+// Estilo Vitrina: el producto grande de cada grupo es el que tiene la etiqueta "estrella" (o "favorito"); si no hay, el primero con foto
+function destacadoDe(ps){
+  const et = p => (p.etiquetas || []).map(x => String(x).toLowerCase());
+  return ps.find(p => et(p).includes("estrella")) || ps.find(p => et(p).includes("favorito")) || ps.find(p => p.foto) || ps[0] || null;
 }
 function refrescarControles(){
   document.querySelectorAll("[data-ctl]").forEach(el => el.innerHTML = control(todos[el.dataset.ctl]));

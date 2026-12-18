@@ -50,7 +50,8 @@ window.CATALOGO = (() => {
     carta:      { nombre: "Carta elegante", desc: "Sin fotos: nombre, puntitos y precio, como un menú de restaurante." },
     historias:  { nombre: "Historias",      desc: "Una página por grupo que se desliza a la derecha, con fotos de fondo. Al tocar un nombre baja su foto y lo que lleva." },
     abajo:      { nombre: "Historias hacia abajo", desc: "Como Historias, pero se baja con el dedo: un grupo tras otro con su foto de fondo. Al tocar un nombre baja su foto y lo que lleva." },
-    grupos:     { nombre: "Por grupos",     desc: "Títulos grandes y solo nombres. Al tocar un nombre se abre su foto, qué lleva y cómo se prepara." }
+    grupos:     { nombre: "Por grupos",     desc: "Títulos grandes y solo nombres. Al tocar un nombre se abre su foto, qué lleva y cómo se prepara." },
+    vitrina:    { nombre: "Vitrina",        desc: "Fondo oscuro, un producto grande por grupo y los demás en tarjetas de dos en dos con nombre, precio y foto. Tú eliges sus colores." }
   };
   // Dibujito de cada estilo con los colores del tema (vista previa en la galería).
   function miniEstilo(k, t){
@@ -71,6 +72,9 @@ window.CATALOGO = (() => {
     else if (k === "grupos") c = `<div style="display:flex;gap:4px;align-items:center;border-bottom:2px solid ${t.texto};padding-bottom:3px">${linea("8%", t.acento, 4)}${linea("55%", t.texto, 9)}</div>`
       + [0, 1, 2, 3].map(i => `<div style="display:flex;gap:4px;align-items:center">${linea(["46%", "38%", "52%", "30%"][i], t.texto, 6)}${linea("10%", t.suave, 3)}</div>`).join("")
       + foto("100%", "40px", 6);
+    else if (k === "vitrina") { const f = t.vt_fondo || "#111418", tj = t.vt_tarjeta || "#ffffff", tx = t.vt_texto || "#16181d", pr = t.vt_precio || t.principal;
+      const vc = (big) => `<div style="background:${tj};border-radius:6px;padding:${big ? "7px" : "5px"};display:grid;gap:3px">${linea(big ? "70%" : "85%", tx, big ? 7 : 5)}${linea("30%", pr, big ? 5 : 4)}${foto("100%", big ? "44px" : "26px", 4)}</div>`;
+      return `<div class="me" style="background:${f}">${vc(true)}<div class="me-g2">${vc()}${vc()}</div></div>`; }
     else c = [0, 1, 2].map(() => card(`<div class="me-row" style="border:0;padding:0">${foto("26px", "26px")}<div class="me-tx" style="flex:1;padding:0">${linea("70%")}${linea("90%", t.suave, 3)}${precio}</div></div>`)).join("");
     return `<div class="me" style="background:${t.fondo}">${c}</div>`;
   }
