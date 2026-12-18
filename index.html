@@ -257,6 +257,10 @@ body.pg-on .msc,body.pg-guia-on .msc{opacity:0!important;pointer-events:none!imp
 .pg-hoja .pg-x{top:4px;right:4px}
 .pg-hoja .pg-cara{animation:pgFlota 2.6s ease-in-out infinite}
 .pg-hoja p{margin:2px 0 0;font-size:14.5px;line-height:1.4}.pg-hoja .pg-luego{color:var(--mute);font-size:13.5px;margin-top:6px}
+/* Instrucciones de la mascota: ella flota a un lado y habla con un globito (en la confirmación y en los paquetes) */
+.msc-dice{margin:8px 0 2px;text-align:left}.msc-dice>div{padding:10px 14px;font-size:14px;line-height:1.4}.msc-dice>div p{margin:0;font-size:14px}
+.msc-dice.quieto>div{animation:none}
+.ok-hoja .msc-dice{margin:2px 0}
 body.pg-on .envio-tip,body.pg-on .msc-globo{display:none!important}
 .pg-pulso{animation:pgPulso 1.5s ease-in-out infinite!important;position:relative;z-index:2}
 @keyframes pgPulso{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--mango) 70%,transparent)}50%{box-shadow:0 0 0 9px color-mix(in srgb,var(--mango) 0%,transparent),0 0 0 4px var(--mango)}}
@@ -286,6 +290,11 @@ body.pg-on .envio-tip,body.pg-on .msc-globo{display:none!important}
 .wiz-pie .btn{min-height:52px}
 .wiz-pie .atras{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:14px;padding:0 16px;font:inherit;font-weight:700;min-height:52px;cursor:pointer}
 .wiz-pie .solo{grid-column:1/-1}
+.mas-opc{position:absolute;left:12px;right:12px;bottom:calc(100% + 8px);z-index:2;display:flex;align-items:flex-end;gap:8px;border:0;background:none;padding:0;font:inherit;color:#2b2118;text-align:left;cursor:pointer;transition:opacity .25s}
+.mas-opc .pg-cara{animation:pgFlota 2.6s ease-in-out infinite;filter:drop-shadow(0 4px 8px rgba(0,0,0,.2))}
+.mas-opc .globo{background:#fff;border-radius:18px 18px 18px 4px;padding:9px 14px;box-shadow:0 8px 24px rgba(0,0,0,.22);font-weight:700;font-size:14.5px;line-height:1.3;animation:pgGlobo .4s cubic-bezier(.3,1.5,.5,1) both}
+.mas-opc small{display:block;font-weight:500;font-size:12.5px;color:#6b5d50}.mas-opc.fuera{opacity:0}
+@media(prefers-reduced-motion:reduce){.mas-opc .pg-cara,.mas-opc .globo{animation:none}}
 .falta{grid-column:1/-1;color:#9a4a16;font-size:13px;font-weight:600;margin:0;text-align:center}
 
 /* Pedido */
@@ -326,6 +335,7 @@ body.con-pedido .invita{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 112p
 .ok-hoja{background:var(--papel);border-radius:22px;padding:24px 20px 18px;max-width:400px;width:100%;display:grid;gap:10px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25)}
 .ok-hoja h2{margin:0;font-size:24px}.ok-hoja p{margin:0}.ok-ico{font-size:44px;line-height:1}
 .ok-mute{color:var(--mute);font-size:14px}
+.ok-fondo{overflow-y:auto}.ok-hoja{max-height:calc(100dvh - 36px);overflow-y:auto}
 .hecho-con{display:inline-flex;gap:4px;align-items:center;justify-content:center;margin:12px auto 4px;background:var(--top);color:#fff;border-radius:99px;padding:8px 16px;font-size:14px;text-decoration:none}.ok-pago{background:#fff7e0;border:1px solid #efd9a6;border-radius:10px;padding:8px 10px;font-size:14px;font-weight:600}.ok-link{font-size:13px;background:var(--soft);border-radius:10px;padding:8px 10px;word-break:break-all;color:var(--ink)}
 .btn.pri{background:var(--top);color:#fff}
 .btn.pri:disabled{opacity:.45;cursor:not-allowed}
@@ -658,6 +668,40 @@ body.estilo-abajo .hs-desliza{animation-name:hsBaja}
 @keyframes hsBaja{50%{transform:translateY(6px)}}
 body.estilo-abajo.con-pedido .hs-pag:last-child .hs-scroll{padding-bottom:120px}
 
+/* Estilo Vitrina: fondo oscuro (o el que elija la tienda), un producto grande por grupo y los demás de dos en dos.
+   Nombre y precio arriba, foto abajo. Los colores salen de API.vitrina (Diseño → Colores de Vitrina). */
+body.estilo-vitrina{background:var(--vt-fondo)}
+body.estilo-vitrina :is(.hero,.bar,#menu,#sabores,.mi-pedido){color:var(--vt-sobre);--bg:var(--vt-fondo);--ink:var(--vt-sobre);--cafe:var(--vt-sobre);--mute:var(--vt-sobre-suave);--line:var(--vt-linea);--papel:var(--vt-chip);--soft:var(--vt-chip)}
+body.estilo-vitrina .hero{background:var(--vt-fondo);border-bottom-color:var(--vt-linea)}
+body.estilo-vitrina .bar{background:color-mix(in srgb,var(--vt-fondo) 92%,transparent)}
+body.estilo-vitrina .chip.on{background:var(--vt-sobre);color:var(--vt-fondo);border-color:var(--vt-sobre)}
+body.estilo-vitrina section.cat h2{color:var(--vt-sobre);letter-spacing:-.01em}
+body.estilo-vitrina .lista{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+body.estilo-vitrina :is(.vit span,.pastilla,.sabores h2){color:#1d1d1f}body.estilo-vitrina .sabores h2{color:var(--vt-sobre)}
+body.estilo-vitrina .item{--ink:var(--vt-texto);--cafe:var(--vt-texto);--mute:var(--vt-texto-suave);--line:rgba(0,0,0,.08);--soft:color-mix(in srgb,var(--vt-texto) 6%,var(--vt-tarjeta));
+  display:flex;flex-direction:column;align-items:stretch;gap:10px;background:var(--vt-tarjeta);color:var(--vt-texto);border:0;border-radius:14px;padding:12px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+body.estilo-vitrina .item-cuerpo{min-height:0;gap:3px;flex:1 0 auto;display:flex;flex-direction:column;padding:0}
+body.estilo-vitrina .item h3{font-family:var(--f-txt,Figtree),sans-serif;font-weight:700;font-size:calc(15.5px*var(--esc-txt,1));line-height:1.2;letter-spacing:-.01em}
+body.estilo-vitrina .item p{font-size:12.5px;-webkit-line-clamp:1}
+body.estilo-vitrina .item .tags,body.estilo-vitrina .item .incluye,body.estilo-vitrina .item .estrellas-p{font-size:12px}
+body.estilo-vitrina .item .tag{color:#1d1d1f}
+body.estilo-vitrina .precio{color:var(--vt-texto);font-size:15px}
+body.estilo-vitrina .precio.rebaja{color:var(--vt-precio)}
+body.estilo-vitrina .item-pie{padding-top:4px;gap:6px;width:100%;justify-content:space-between}
+body.estilo-vitrina .item .mas{height:36px;min-width:36px;padding:0 10px;font-size:0;gap:4px;background:var(--vt-precio)}
+body.estilo-vitrina .item .mas b{font-size:22px;line-height:1}body.estilo-vitrina .item .mas .cuantos{font-size:13px}
+body.estilo-vitrina .item .paso button{width:32px;height:32px}
+body.estilo-vitrina .item .foto{order:2;width:100%;height:auto;aspect-ratio:4/3;border-radius:10px}
+body.estilo-vitrina .item.destacado{grid-column:1/-1;padding:20px 18px 18px;border-radius:18px;gap:14px}
+body.estilo-vitrina .item.destacado h3{font-size:calc(26px*var(--esc-tit,1));line-height:1.1}
+body.estilo-vitrina .item.destacado p{font-size:14.5px;-webkit-line-clamp:2}
+body.estilo-vitrina .item.destacado .precio{font-size:20px}
+body.estilo-vitrina .item.destacado .mas{font-size:15px;height:42px;padding:0 16px}body.estilo-vitrina .item.destacado .mas b{font-size:18px}
+body.estilo-vitrina .item.destacado .foto{aspect-ratio:16/10;border-radius:12px}
+body.estilo-vitrina .pie{margin-top:24px}
+@media(min-width:900px){body.estilo-vitrina .lista{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}body.estilo-vitrina .item.destacado{grid-column:span 2;grid-row:span 2}body.estilo-vitrina .item.destacado .item-cuerpo{flex:none}
+  body.estilo-vitrina .item.destacado .foto{flex:1;aspect-ratio:auto;min-height:220px}}
+
 /* Ficha del producto (al tocar el nombre en el estilo Por grupos) */
 .hoja.ficha{padding:0;overflow-x:hidden}
 .ficha-foto{position:relative;background:var(--soft);aspect-ratio:4/3;max-height:46vh;width:100%;overflow:hidden;border:0;padding:0;display:block}
@@ -938,7 +982,8 @@ const AVISO_SOLO_VER = { es: "Por ahora no recibimos pedidos en línea. Muestra 
 document.title = N.nombre + " · Menú";
 { // Pestaña y barra del celular con la identidad de la tienda
   const col = v => typeof v === "string" && /^#[0-9a-f]{3,8}$/i.test(v);
-  if (col(TM.fondo)) document.querySelector('meta[name="theme-color"]')?.setAttribute("content", TM.fondo);
+  const fondoBarra = TM.estilo === "vitrina" ? API.vitrina(TM)["--vt-fondo"] : TM.fondo;
+  if (col(fondoBarra)) document.querySelector('meta[name="theme-color"]')?.setAttribute("content", fondoBarra);
   if (TM.logo && /^(https:\/\/|data:image\/|[^:]+$)/i.test(TM.logo)) document.querySelectorAll('link[rel="icon"]').forEach((l, i) => { if (i) l.remove(); else { l.href = TM.logo; l.removeAttribute("type"); } });
   const ds = (typeof TI.lema === "string" ? TI.lema : (TI.lema && TI.lema.es)) || "";
   document.querySelector('meta[name="description"]')?.setAttribute("content", (ds ? ds + " · " : "") + "Mira el menú de " + N.nombre + " y pide por WhatsApp.");
@@ -1272,16 +1317,22 @@ function menu(){
   $("chips").innerHTML = cats.map((c,i) => `<button class="chip${i?"":" on"}" type="button" data-ir="${esc(c.id)}">${esc(tx(c.nombre))}</button>`).join("");
   if (document.body.matches(".estilo-historias,.estilo-abajo") && cats.length) { $("menu").innerHTML = menuHistorias(cats); armarHistorias(); return; }
   if (document.body.classList.contains("estilo-grupos")) { $("menu").innerHTML = cats.length ? menuGrupos(cats) : `<p class="vacio">${b ? t.nada : (lang === "en" ? "The menu is coming soon." : "Muy pronto verás aquí nuestro menú.")}</p>`; espia(); return; }
-  $("menu").innerHTML = cats.length ? cats.map(c => `<section class="cat" id="cat-${esc(c.id)}" data-cat="${esc(c.id)}"><h2>${esc(tx(c.nombre))}</h2><div class="lista">${c.ps.map(p => `
-    <article class="item">
+  const vitrina = document.body.classList.contains("estilo-vitrina");
+  $("menu").innerHTML = cats.length ? cats.map(c => { const dest = vitrina ? destacadoDe(c.ps) : null; return `<section class="cat" id="cat-${esc(c.id)}" data-cat="${esc(c.id)}"><h2>${esc(tx(c.nombre))}</h2><div class="lista">${(dest ? [dest, ...c.ps.filter(x => x !== dest)] : c.ps).map(p => `
+    <article class="item${p === dest ? " destacado" : ""}">
       <button class="foto" type="button" data-lupa="${esc(p.id)}" aria-label="${t.verFoto}: ${esc(tx(p.nombre))}">${imagen(p)}${p.foto ? '<span class="lupa" aria-hidden="true">⤢</span>' : ""}</button>
       <div class="item-cuerpo"><h3>${esc(tx(p.nombre))}</h3>${estrellasP(p.id)}${tx(p.desc) ? `<p>${esc(tx(p.desc))}</p>` : ""}
         ${(p.lleva || []).length && !tx(p.desc) ? `<p class="lleva">${lang === "en" ? "Comes with" : "Lleva"}: ${esc(p.lleva.join(", ").toLowerCase())}</p>` : ""}${(p.sinHoy || []).length ? `<p class="sin-hoy">⚠️ ${lang === "en" ? "Today without" : "Hoy va sin"} ${esc(p.sinHoy.join(", ").toLowerCase())}</p>` : ""}
         ${p.paquete ? `<ul class="incluye">${p.items.map(i => `<li>${i.cantidad} × ${esc(tx(i.nombre))}</li>`).join("")}</ul>` : ""}
         ${(() => { const tg = [...(p.paquete ? [`<span class="tag paquete">${t.paquete}</span>`] : []), ...(p.oferta != null ? [`<span class="tag oferta">${t.oferta} −${Math.round(100 - 100 * p.oferta / p.precio)}%</span>`] : []), ...(p.etiquetas || []).map(g => `<span class="tag ${esc(g)}">${esc(g.charAt(0).toUpperCase() + g.slice(1))}</span>`)]; return tg.length ? `<div class="tags">${tg.join("")}</div>` : ""; })()}
         <div class="item-pie"><span>${precioHTML(p)}${(p.oferta != null && p.oferta_hasta) || (p.paquete && p.hasta) ? `<span class="hasta">${t.hasta(fechaCorta(p.oferta_hasta || p.hasta))}</span>` : ""}</span><span data-ctl="${esc(p.id)}">${control(p)}</span></div></div>
-    </article>`).join("")}</div></section>`).join("") : `<p class="vacio">${b ? t.nada : (lang === "en" ? "The menu is coming soon." : "Muy pronto verás aquí nuestro menú.")}</p>`;
+    </article>`).join("")}</div></section>`; }).join("") : `<p class="vacio">${b ? t.nada : (lang === "en" ? "The menu is coming soon." : "Muy pronto verás aquí nuestro menú.")}</p>`;
   espia();
+}
+// Estilo Vitrina: el producto grande de cada grupo es el que tiene la etiqueta "estrella" (o "favorito"); si no hay, el primero con foto
+function destacadoDe(ps){
+  const et = p => (p.etiquetas || []).map(x => String(x).toLowerCase());
+  return ps.find(p => et(p).includes("estrella")) || ps.find(p => et(p).includes("favorito")) || ps.find(p => p.foto) || ps[0] || null;
 }
 function refrescarControles(){
   document.querySelectorAll("[data-ctl]").forEach(el => el.innerHTML = control(todos[el.dataset.ctl]));
@@ -1494,6 +1545,7 @@ function nombrePieza(z){
   return tx(z.item.nombre) + (c > 1 ? (P.wiz.iguales ? " × " + c + " · " + t.wIguales : " " + z.n) : "");
 }
 function irPaso(i, sinScroll){
+  document.querySelector("#prod .mas-opc")?.remove();
   const W = P.wiz; armarPasos();
   W.paso = Math.max(0, Math.min(i, W.pasos.length - 1));
   const x = W.pasos[W.paso];
@@ -1532,6 +1584,7 @@ function pintarWiz(){
     $("wiz").innerHTML = `<div class="wiz-barra" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${num}"><i style="width:${Math.round(100 * num / total)}%"></i></div>
       <div class="wiz-txt"><span>${x.tipo === "resumen" ? "✓ " + t.wResumen : t.wPaso(num, total - 1)}</span><span>${dinero(unitarioP())}</span></div>
       ${z ? `<div class="wiz-pieza">${z.item.foto ? `<img src="${esc(z.item.foto)}" alt="">` : `<span class="num">${W.iguales && z.item.cantidad > 1 ? "×" + z.item.cantidad : z.n}</span>`}<div><b>${esc(nombrePieza(z))}</b><small>${esc(faltanDe(z.grupos).length && eleccionPieza(z) === t.wSinExtras ? t.wEligeOpc : eleccionPieza(z))}</small></div></div>
+        ${z.grupos.length ? mascotaPieza(z) : ""}
         ${!W.iguales && z.n > 1 && z.grupos.length ? `<button type="button" class="wiz-igual" data-wiz="igual">${t.wIgualAnt}</button>` : ""}` : ""}`;
   }
   const pie = $("wizPie"), enRes = x.tipo === "resumen";
@@ -1544,6 +1597,23 @@ function pintarWiz(){
   } else if (enRes) {
     pie.innerHTML = `<button type="button" class="atras solo" data-wiz="atras">${t.wAtras}</button>`;
   }
+}
+// La mascota (o una manita 👋 si la tienda no la tiene) dice algo con su globito
+const caraMsc = () => MASCOTA_ON ? `<span class="pg-cara" aria-hidden="true">${MASCOTA.svgMascota(TI.mascota || {})}</span>` : `<span class="pg-cara pg-emoji" aria-hidden="true">👋</span>`;
+const mascotaDice = (html, cls = "") => `<div class="pg-hoja msc-dice ${cls}">${caraMsc()}<div><p>${html}</p></div></div>`;
+// En los paquetes con piezas repetidas (2 Latte Frío…), la mascota explica que cada una puede ir con opciones distintas
+function mascotaPieza(z){
+  const c = z.item.cantidad; if (c < 2) return "";
+  const en = lang === "en", nom = esc(tx(z.item.nombre)), g = z.grupos[0], et = esc(etiquetaGrupo(tx(g.base || g.nombre)).toLowerCase());
+  const txt = P.wiz.iguales
+    ? (en ? `Whatever you choose here goes on your ${c} ${nom}. Pick from all the options 👇` : `Lo que elijas aquí va para tus ${c} ${nom}. Escoge entre todas las opciones 👇`)
+    : z.n === 1
+      ? (en ? `<b>Each ${nom} can be different!</b> This is #1 of ${c}: choose its ${et} from all the options 👇` : `<b>¡Cada ${nom} puede ir diferente!</b> Este es el 1 de ${c}: elige su ${et} entre todas las opciones 👇`)
+      : (en ? `Now your ${nom} ${z.n}: you can choose a different ${et} than #${z.n - 1} 👇` : `Ahora tu ${nom} ${z.n}: puedes elegir otro ${et}, diferente al del ${z.n - 1} 👇`);
+  // El globito salta solo la primera vez que se ve en esta pieza (al elegir opciones se vuelve a pintar sin brincar)
+  const W = P.wiz, k = z.k + (W.iguales ? "=" : ""); W.mscVistos = W.mscVistos || new Set();
+  const visto = W.mscVistos.has(k); W.mscVistos.add(k);
+  return mascotaDice(txt, visto ? "quieto" : "");
 }
 function introHTML(){
   const t = T[lang], W = P.wiz, i = W.repetida, n = i.cantidad, nom = tx(i.nombre);
@@ -1605,9 +1675,39 @@ function siguiente(gid){
   const gs = gruposVista(), i = gs.findIndex(g => g.id === gid);
   const sig = gs.slice(i + 1).concat(gs.slice(0, i)).find(g => !grupoListo(g));
   P.abierto = sig ? sig.id : null;
+  // Primer pedido: al terminar lo obligatorio de un paquete, se abren los extras y se avisa que hay más opciones abajo
+  const extra = !sig && P.wiz ? avisoExtras(gs) : null;
+  if (extra) P.abierto = extra.id;
   pintarGrupos();
   if (sig) setTimeout(() => document.querySelector(`#grupos [data-g="${sig.id}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" }), 260);
+  else if (extra) setTimeout(() => mostrarMasOpciones(extra.id), 260);
   else if (P.wiz) setTimeout(() => document.querySelector('#wizPie [data-wiz="sig"]')?.focus({ preventScroll: true }), 60);
+}
+// ¿Es su primer pedido? (sin cuenta, sin datos guardados ni pedidos en este teléfono)
+const primerPedido = () => !VISTA && !CTA && !datos.nombre && !datos.tel && !store.get("menuqr-primera-ok", false) && !(window.MisPedidos && MisPedidos.locales().length) && !pedidoVivo();
+function avisoExtras(gs){
+  const x = pasoActual(); if (!x || x.tipo !== "pieza" || !primerPedido()) return null;
+  const W = P.wiz; W.avisados = W.avisados || new Set();
+  if (W.avisados.has(x.z.k)) return null;
+  const g = gs.find(g => g.min === 0 && !totalGrupo(g.id)); if (!g) return null;
+  W.avisados.add(x.z.k); return g;
+}
+function mostrarMasOpciones(gid){
+  const pie = document.querySelector("#prod .prod-pie"), grupo = document.querySelector(`#grupos [data-g="${gid}"]`); if (!pie || !grupo) return;
+  pie.querySelector(".mas-opc")?.remove();
+  const en = lang === "en", b = document.createElement("button");
+  b.type = "button"; b.className = "mas-opc";
+  const tapado = grupo.getBoundingClientRect().bottom > pie.getBoundingClientRect().top - 4;   // ¿los extras quedan debajo del botón?
+  b.innerHTML = caraMsc() + `<span class="globo">${tapado ? (en ? "👇 There are more options below <small>(optional) · Swipe to see them</small>" : "👇 ¡Hay más opciones abajo! <small>(opcionales) · Desliza para verlas</small>")
+    : (en ? "✨ You can add extras <small>(optional) · or tap Next</small>" : "✨ También puedes agregar extras <small>(opcionales) · o toca Siguiente</small>")}</span>`;
+  pie.appendChild(b);
+  const hoja = $("prod"), quitar = () => { b.classList.add("fuera"); setTimeout(() => b.remove(), 250); hoja.removeEventListener("scroll", alBajar); };
+  const alBajar = () => { if (grupo.getBoundingClientRect().bottom < pie.getBoundingClientRect().top + 10) quitar(); };
+  b.onclick = () => { grupo.scrollIntoView({ block: "start", behavior: "smooth" }); quitar(); };
+  hoja.addEventListener("scroll", alBajar, { passive: true });
+  setTimeout(() => { if (b.isConnected) quitar(); }, tapado ? 9000 : 5000);
+  // Un empujoncito: baja un poco la hoja para que se vea que hay más
+  if (tapado) hoja.scrollBy({ top: Math.min(160, Math.max(0, grupo.getBoundingClientRect().top - pie.getBoundingClientRect().top + 120)), behavior: "smooth" });
 }
 $("prod").addEventListener("click", e => {
   const b = e.target.closest("[data-wiz],[data-wiz-ir]"); if (!b || !P || !P.wiz) return;
@@ -2402,6 +2502,17 @@ function botonPedido(){
   if (DIRECTO) b.removeAttribute("target"); else b.target = "_blank";
   if (PEDIDOS) $("copiar").hidden = DIRECTO;
 }
+// En la confirmación, la mascota se presenta y explica para qué sirve (solo si la tienda la tiene prendida)
+function okMascota(en){
+  if (!MASCOTA_ON) return "";
+  const m = TI.mascota || {}, tipo = MASCOTA.tipoDe(m), nom = (m.nombre && String(m.nombre).trim()) || (MASCOTA.TIPOS[tipo] || {}).nombreDef || (en ? "your guide" : "tu guía");
+  const premio = m.premio && m.premio.on, juego = m.juego !== false;
+  const extra = en ? (premio || juego ? " On the menu, tap me" + (juego ? " to play" : "") + (premio ? (juego ? " and" : "") + " win coupons" : "") + "." : "")
+    : (premio || juego ? " En el menú tócame" + (juego ? " para jugar" : "") + (premio ? (juego ? " y" : "") + " ganar cupones" : "") + "." : "");
+  return mascotaDice(`${en
+    ? `<b>Hi, I'm ${esc(nom)}</b>, ${esc(N.nombre)}'s mascot. In your link I'll guide you step by step and let you know when your order is ready.`
+    : `<b>¡Hola, soy ${esc(nom)}!</b> La mascota de ${esc(N.nombre)}. En tu link te guío paso a paso y te aviso cuando tu pedido esté listo.`}${extra}`);
+}
 function confirmarPedido(r){
   const en = lang === "en", link = linkSeguir(r.codigo), d = document.createElement("div");
   d.className = "ok-fondo";
@@ -2410,6 +2521,7 @@ function confirmarPedido(r){
     <p>${en ? esc(N.nombre) + " received your order <b>#" + (r.numero ?? r.id) + "</b>." : esc(N.nombre) + " ya recibió tu pedido <b>#" + (r.numero ?? r.id) + "</b>."}</p>
     <p class="ok-mute">${en ? "Follow its status and chat with the store at this link." : "En este link ves cómo va y puedes escribirle a la tienda."} ${CT[lang].hallar}</p>
     ${r.pago ? `<p class="ok-pago">💳 ${en ? "Upload your payment receipt at this link so the store can accept your order." : "Sube ahí la captura de tu pago para que la tienda acepte tu pedido."}</p>` : ""}
+    ${okMascota(en)}
     <div class="ok-link">${esc(link)}</div>
     <a class="btn pri" href="${esc(link)}">${en ? "Track my order" : "Ver mi pedido"}</a>
     <button type="button" class="btn sec" data-ok-copiar>${en ? "Copy link" : "Copiar link"}</button>

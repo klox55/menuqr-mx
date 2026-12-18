@@ -5,6 +5,18 @@ Para una entrega nueva: sube `VERSION` en `api.js`, actualiza `NOVEDADES` y agre
 
 Formato: **mayor.menor.parche** — mayor = cambio grande de la plataforma, menor = funciones nuevas, parche = correcciones.
 
+## 1.10.0 — diciembre 2026
+- Nuevo estilo de menú **Vitrina** (Diseño → Estilo): fondo oscuro, un producto grande por grupo con su foto y los demás en tarjetas de dos en dos con nombre, precio y foto abajo. El producto grande es el que tiene la etiqueta "estrella" (o "favorito"); si no hay, el primero con foto. En computadora van 4 por renglón y el grande ocupa 2×2.
+- Colores de Vitrina (aparecen en Diseño al elegir el estilo): fondo de la página, fondo de las tarjetas, texto de las tarjetas y color del botón y ofertas, con 4 combinaciones listas (Noche, Carbón cálido, Azul marino y Claro). El nombre de la tienda, los títulos y los botones de grupo se ponen claros u oscuros solos según el fondo. Se guarda en el tema (`vt_fondo`, `vt_tarjeta`, `vt_texto`, `vt_precio`); no necesita migración.
+- Ticket en la terminal **Mercado Pago Point** (Point Smart 1 y 2): en Configuración → Pedidos y avisos el dueño pega su Access Token de Mercado Pago, elige su terminal y manda una prueba. Después sale un botón 🖨️ Point en cada pedido, en Cocina y en Tomar pedido que imprime el ticket con número, tipo de entrega, cliente, productos con sus opciones (cada pieza del paquete aparte), nota y total. Usa la API de impresiones de Point; el token queda guardado en la base y nunca llega al navegador. Requiere la migración 36 y publicar la función `imprimir-point` (con "Verify JWT" apagado). La terminal debe estar en modo PDV: si no lo está, el panel muestra "Poner esta terminal en modo PDV" junto a ella.
+- El panel se puede instalar como app (Chrome y Edge en celular y computadora): el service worker se registra al abrir el panel y atiende la página del panel (sin internet muestra un aviso en lugar de la pantalla del dinosaurio). Botón 📲 Instalar como app en el menú ☰ (celular) y arriba (computadora); en iPhone explica cómo agregarlo a inicio. Ícono adaptable (maskable) para Android.
+- Todas las instrucciones nuevas las dice la mascota flotando con su globito (como en la guía del primer pedido), no en un cuadro.
+- Al terminar el pedido, la ventana de "¡Pedido realizado!" presenta a la mascota de la tienda y explica para qué sirve: guía paso a paso en el link del pedido, avisa cuando está listo y, si está prendido, juego y cupones en el menú.
+- Paquetes en el primer pedido: al contestar lo obligatorio de una pieza, se abren los extras opcionales y sale un aviso "👇 Hay más opciones abajo · Desliza para verlas" (o "Puedes agregar extras" si ya se ven). Solo para quien no ha pedido antes en ese teléfono.
+- Paquetes con piezas repetidas (2 Latte Frío…): en cada pieza la mascota explica que cada una puede ir diferente y que se escoge entre todas las opciones ("¡Cada Latte Frío puede ir diferente! Este es el 1 de 2…", "Ahora tu Latte Frío 2: puedes elegir otro sabor…"). Si eligió "todos iguales", avisa que lo que elija va para todos. Sin mascota sale una manita 👋.
+- Diseño en celular: la barra de Guardar cambios / Descartar es más delgada, con botones más chicos y sin el espacio vacío de abajo.
+- Arreglo: en Mi tienda, la sección "Mi equipo" no se abría al tocarla (se quedaba sin flechita), así que no se podía dar de alta al cajero.
+
 ## 1.9.0 — diciembre 2026
 Pensado para puestos de hotdogs, hamburguesas y comida rápida de noche, pero sirve a cualquier tienda.
 - Ayuda del primer pedido con la mascota: ya no es un cuadro abajo. La mascota vuela junto al botón que hay que tocar (Agregar, Ver mi pedido) y explica con un globito; en el pedido habla desde dentro de la hoja. Sin mascota, sale una manita 👋 que hace lo mismo.

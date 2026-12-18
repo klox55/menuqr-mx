@@ -63,11 +63,26 @@ window.API = (() => {
     ec ? s.setProperty("--esc-tit", ec) : s.removeProperty("--esc-tit");
     if (FUENTES[tm.fuente_titulos]) { fuente(tm.fuente_titulos); s.setProperty("--f-tit", `"${tm.fuente_titulos}"`); } else s.removeProperty("--f-tit");
     if (FUENTES[tm.fuente_texto]) { fuente(tm.fuente_texto); s.setProperty("--f-txt", `"${tm.fuente_texto}"`); } else s.removeProperty("--f-txt");
+    // Estilo Vitrina: su propio fondo (oscuro por defecto), tarjetas, texto y precio, configurables en Diseño
+    const vt = vitrina(tm);
+    Object.entries(vt).forEach(([k, v]) => tm.estilo === "vitrina" ? s.setProperty(k, v) : s.removeProperty(k));
     // Estilo del menú (clásico, cuadrícula, fotos grandes, lista compacta, carta elegante)
     const b = document.body;
     if (b) { ESTILOS.forEach(e => b.classList.remove("estilo-" + e)); if (ESTILOS.includes(tm.estilo) && tm.estilo !== "clasico") b.classList.add("estilo-" + tm.estilo); }
   }
-  const ESTILOS = ["clasico", "cuadricula", "fotos", "lista", "carta", "grupos", "historias", "abajo"];
+  const ESTILOS = ["clasico", "cuadricula", "fotos", "lista", "carta", "grupos", "historias", "abajo", "vitrina"];
+  // Colores del estilo Vitrina. Lo que va sobre el fondo (nombre de la tienda, títulos, botones de grupo) se calcula claro u oscuro según el fondo.
+  const VITRINA_DEF = { vt_fondo: "#111418", vt_tarjeta: "#ffffff", vt_texto: "#16181d" };
+  function vitrina(tm){
+    const ok = v => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v);
+    const f = ok(tm.vt_fondo) ? tm.vt_fondo : VITRINA_DEF.vt_fondo, c = ok(tm.vt_tarjeta) ? tm.vt_tarjeta : VITRINA_DEF.vt_tarjeta, t = ok(tm.vt_texto) ? tm.vt_texto : VITRINA_DEF.vt_texto;
+    const p = ok(tm.vt_precio) ? tm.vt_precio : ok(tm.principal) ? tm.principal : "#c2185b";
+    const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), luz = h => { const [r, g, b] = rgb(h); return (0.299 * r + 0.587 * g + 0.114 * b) / 255; };
+    const oscuro = luz(f) < 0.5, sobre = oscuro ? "#f5f5f7" : "#16181d";
+    return { "--vt-fondo": f, "--vt-tarjeta": c, "--vt-texto": t, "--vt-precio": p, "--vt-sobre": sobre,
+      "--vt-sobre-suave": oscuro ? "rgba(245,245,247,.68)" : "rgba(22,24,29,.62)", "--vt-linea": oscuro ? "rgba(255,255,255,.14)" : "rgba(0,0,0,.1)",
+      "--vt-chip": oscuro ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.05)", "--vt-texto-suave": luz(c) < 0.5 ? "rgba(255,255,255,.66)" : "rgba(0,0,0,.55)" };
+  }
 
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -147,7 +162,7 @@ window.API = (() => {
   };
   const pasosPedido = (cfg, modo) => ordenPasos(cfg, modo).filter(k => pasoOn(cfg, k));
   // Versión de la plataforma: súbela en cada entrega y anota los cambios en CAMBIOS.md (y aquí lo más visible).
-  const VERSION = "1.9.0";
-  const NOVEDADES = ["Tomar pedido en el panel: el mesero o la caja captura lo que pide quien no usa el celular", "Vista de Cocina y comanda para imprimir, con \"Sin cebolla\" bien visible", "Tus clientes quitan ingredientes con un toque y tú marcas lo que se acabó hoy", "Tiempo de espera, pausa de envíos, horario distinto por día y pantalla de \"Pedidos listos\"", "Pedidos programados para otro día, propina opcional y link para tu repartidor"];
-  return { VERSION, NOVEDADES, listo, slug, rpc, tema, esc, FUENTES: Object.keys(FUENTES), FUNCIONES, PARTES_MASCOTA, cobro, listoCobro, fOn, soloEspanol, funEstado, dirOculta, planGratis, planInfo, LIMITE_GRATIS, PASOS_BASE, NOMBRE_PASO, pasoOn, nombrePaso, emojiPaso, extrasPedido, ordenPasos, pasosPedido };
+  const VERSION = "1.10.0";
+  const NOVEDADES = ["Nuevo estilo de menú Vitrina: un producto grande y los demás de dos en dos, con tus colores", "Imprime el ticket de cada pedido en tu terminal Mercado Pago Point", "Instala tu panel como app en el celular o la computadora", "Al terminar el pedido, tu mascota se presenta y explica para qué sirve", "En el primer pedido, el paquete avisa que hay extras opcionales abajo"];
+  return { VERSION, NOVEDADES, listo, slug, rpc, tema, vitrina, VITRINA_DEF, esc, FUENTES: Object.keys(FUENTES), FUNCIONES, PARTES_MASCOTA, cobro, listoCobro, fOn, soloEspanol, funEstado, dirOculta, planGratis, planInfo, LIMITE_GRATIS, PASOS_BASE, NOMBRE_PASO, pasoOn, nombrePaso, emojiPaso, extrasPedido, ordenPasos, pasosPedido };
 })();
