@@ -5,7 +5,9 @@
 //      Con token: prueba un Access Token nuevo antes de guardarlo. Sin token: usa el guardado.
 //  * { accion: "imprimir", tienda_id, contenido, referencia } → manda el ticket (texto con etiquetas {b} {w} {center} {br}…).
 //  * { accion: "prueba", tienda_id }                → imprime un ticket de prueba (solo el dueño).
-//  * { accion: "pdv", tienda_id, terminal, token? } → pone la terminal en modo PDV (solo el dueño).
+//  * { accion: "pdv", tienda_id, terminal?, token?, modo? } → cambia el modo de la terminal (solo el dueño):
+//      modo "PDV" (default, integrada: imprime desde el panel) o "STANDALONE" (normal: cobra tecleando el monto).
+//      Sin terminal usa la guardada.
 //  * { accion: "estado", tienda_id, id }            → ¿la terminal ya tomó la impresión? (created / on_terminal / …)
 // El Access Token vive en public.tienda_point (migración 36) y nunca sale de aquí.
 // Publicar con "Verify JWT" apagado (la función revisa la sesión por su cuenta).
@@ -102,15 +104,17 @@ Deno.serve(async (req) => {
       return responder({ terminales: ts });
     }
 
-    // Poner una terminal en modo PDV (integrada por API), que es el que acepta impresiones. Solo el dueño.
+    // Cambiar el modo de la terminal. PDV (integrada por API) es el que acepta impresiones;
+    // STANDALONE (normal) deja cobrar tecleando el monto en la terminal. Solo el dueño.
     if (b.accion === "pdv") {
       if (rol !== "dueno") return responder({ error: "Solo el dueño configura la terminal." }, 403);
       const token = typeof b.token === "string" && b.token.trim() ? b.token.trim() : cfg?.access_token;
-      const term = String(b.terminal || "").replace(/[^A-Za-z0-9_-]/g, "");
+      const term = String(b.terminal || cfg?.terminal_id || "").replace(/[^A-Za-z0-9_-]/g, "");
+      const modo = b.modo === "STANDALONE" ? "STANDALONE" : "PDV";
       if (!token || !term) return responder({ error: "Falta el Access Token o la terminal." }, 400);
-      const r = await mp(token, "/terminals/v1/setup", { method: "PATCH", body: JSON.stringify({ terminals: [{ id: term, operating_mode: "PDV" }] }) });
+      const r = await mp(token, "/terminals/v1/setup", { method: "PATCH", body: JSON.stringify({ terminals: [{ id: term, operating_mode: modo }] }) });
       if (!r.ok) return responder({ error: r.status === 403 ? "Mercado Pago no dejó cambiar la terminal: revisa en tu app de Mercado Pago que esté asignada a una sucursal y una caja." : r.status === 412 ? "Esa caja ya tiene otra terminal en modo PDV. Asigna esta terminal a otra caja en tu app de Mercado Pago." : errorMP(r.status, r.datos) }, 400);
-      return responder({ ok: true });
+      return responder({ ok: true, modo });
     }
 
     if (!cfg?.access_token || !cfg?.terminal_id) return responder({ error: "Falta configurar la terminal Point en Configuración → Pedidos y avisos." }, 400);
