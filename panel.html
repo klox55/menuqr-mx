@@ -847,6 +847,7 @@ function pintar(){
     // Con el mouse: la rueda también desliza las secciones a los lados
     nav.addEventListener("wheel", e => { if (nav.scrollWidth > nav.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); nav.scrollLeft += e.deltaY; } }, { passive: false }); }
   document.getElementById("ayudaBtn").onclick = () => guiaDe(tab, true);
+  if (!POINT || POINT.tid !== tienda.id) cargarPoint();
   document.getElementById("contactoBtn").onclick = () => abrirContacto();
   document.getElementById("instalarTop").onclick = () => instalarPanel();
   activarBuscador(); activarMenuMas();
@@ -902,7 +903,7 @@ const OPCIONES = [
   ["Opciones: tamaños, sabores y extras", "opciones tamano leche extras sabores grupo toppings", "opciones", "#nuevoG"],
   ["Descuentos y ofertas", "descuento oferta rebaja promocion precio especial happy hour", "promos", ".desc-fila"],
   ["Paquetes, combos y 2x1", "paquete combo 2x1 promocion", "promos", "#nuevoK"],
-  ["Estilo del menú", "estilo lista cuadricula fotos grandes carta diseno", "diseno", "#galEstilos"],
+  ["Estilo del menú", "estilo lista cuadricula fotos grandes carta vitrina oscuro destacado diseno", "diseno", "#galEstilos"],
   ["Colores y tema", "color tema diseno apariencia", "diseno", "#galTemas"],
   ["Letras y tamaño de texto", "letra tipografia fuente tamano texto", "diseno", "#oTxt"],
   ["Mascota de la tienda", "mascota personaje tacita hamburguesa pizza taco saludo globito jugueteo sonido", "mascota", "#msTipo"],
@@ -936,6 +937,7 @@ const OPCIONES = [
   ["Aviso de privacidad", "privacidad datos personales responsable", "tienda", "#fPriv"],
   ["Pedidos de clientes", "pedidos ordenes nuevos aceptar listo entregado estado chat", "pedidos", "#pedFiltro", "lista"],
   ["Mensajes predefinidos de pedidos", "mensajes predefinidos plantillas aceptado listo camino entregado respuesta rapida configuracion", "pedidos", "#msjPedidos", "config"],
+  ["Terminal Mercado Pago Point (imprimir ticket)", "terminal point mercado pago imprimir ticket impresora smart access token", "pedidos", "#cajaPoint", "config"],
   ["Cómo recibes pedidos y pasos del seguimiento", "configuracion pedidos directo whatsapp pasos estados seguimiento notificaciones", "pedidos", "#cfgPedidos", "config"],
   ["Mensaje para pedir el comprobante de pago", "comprobante pago pagaste transferencia mensaje un toque chat rapido", "pedidos", "#rapidosCfg", "config"],
   ["Encuestas y opiniones", "encuesta opinion satisfaccion calificacion estrellas reseñas resenas comentarios", "opiniones", "#opResumen"],
@@ -3492,6 +3494,7 @@ function vistaCfgPedidos(){
   cuerpo.innerHTML = `<div class="caja"><h2>⚙️ Configuración de pedidos</h2>
     <p class="mute" style="margin:0">${edita ? "Cómo te llegan los pedidos, los pasos que ve tu cliente y los mensajes que le mandas. Todo se guarda solo." : "🔒 Puedes ver la configuración, pero no cambiarla. Pídele al dueño el permiso \"Cambiar configuración de pedidos\"."}</p></div>
     <div id="avisosPush"></div>
+    ${esDueno() ? `<div class="caja" id="cajaPoint"></div>` : ""}
     <fieldset class="cfg-ped"${edita ? "" : " disabled"}>
     <details class="caja" id="cfgPedidos" open><summary><b>⚙️ Cómo recibes pedidos y pasos del seguimiento</b></summary>
       <label class="fun" style="margin-top:10px"><input type="checkbox" id="pedDirecto"${cfgPed().directo ? " checked" : ""}><span><b>Recibir pedidos directo aquí, sin WhatsApp</b><small>El botón del menú dice "Realizar pedido". El cliente ve su link de seguimiento al instante y a ti te llega a esta pestaña con sonido. Activa los avisos (arriba) para enterarte aunque tengas el panel cerrado.</small></span></label>
@@ -3512,6 +3515,7 @@ function vistaCfgPedidos(){
       <div class="rapidos-cfg" id="rapidosCfg">${rapidosPed().map(filaRapido).join("")}</div>
       <button type="button" class="btn sec chico" id="rapidoNuevo">+ Agregar mensaje</button></details></fieldset>`;
   pintarAvisos(document.getElementById("avisosPush"), "config");
+  if (esDueno()) { pintarPoint(); cargarPoint().then(() => { if (document.getElementById("cajaPoint")) pintarPoint(); }); }
   let tC = null;
   async function guardarCfg(){
     const c = { ...cfgPed(), directo: document.getElementById("pedDirecto").checked, tablero: document.getElementById("pedTablero").checked || undefined, aviso_cocina: (cuerpo.querySelector('[name="avisoCoc"]:checked') || {}).value || "chat", estados: {} };
@@ -3786,6 +3790,109 @@ function imprimirComanda(L){
   w.document.close(); setTimeout(() => { try { w.focus(); w.print(); } catch (e) {} }, 400);
 }
 
+/* ---------- Ticket en la terminal Mercado Pago Point (migración 36 + función imprimir-point) ----------
+   El ticket se arma aquí con las etiquetas de Point ({b} negrita, {w} letra grande, {center}, {br} salto) y la función
+   lo manda a la terminal con el Access Token de la tienda, que nunca llega al navegador. */
+let POINT = null;   // { tid, configurada, terminal_id, token_fin, falta }
+const pointListo = () => !!(POINT && tienda && POINT.tid === tienda.id && POINT.configurada);
+async function cargarPoint(){
+  if (!tienda || !conPedidos()) return; const tid = tienda.id;
+  const r = await sb.rpc("point_estado", { p_tienda: tid });
+  if (!tienda || tienda.id !== tid) return;
+  POINT = r.error ? { tid, configurada: false, falta: /point_estado|Could not find|schema cache/i.test(r.error.message) } : { tid, ...(r.data || {}) };
+}
+const ptxt = v => String(v ?? "").replace(/[{}]/g, m => m === "{" ? "(" : ")").replace(/\s+/g, " ").trim();
+function ticketPoint(p){
+  const hora = new Date(p.creado || Date.now()).toLocaleString("es-MX", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+  const raya = "--------------------------------{br}", L = [];
+  L.push(`{center}{b}${ptxt(tienda.nombre)}{/b}{/center}{br}`, `{center}{w}#${ptxt(nPed(p))}{/w}{/center}{br}`, `{center}${ptxt(hora)}{/center}{br}`);
+  L.push(`{center}{b}${ptxt(((MODO_PED[p.modo] || "").replace(/^\S+\s/, "") + (p.mesa ? " " + p.mesa : "")).toUpperCase())}{/b}{/center}{br}`);
+  if (p.programado) L.push(`{center}{b}PARA: ${ptxt(progTxtP(p.programado))}{/b}{/center}{br}`);
+  if (p.nombre && p.nombre !== "Mostrador" && p.nombre !== "Mesa " + p.mesa) L.push(`Cliente: ${ptxt(p.nombre)}${p.tel ? " - " + ptxt(p.tel) : ""}{br}`);
+  if (p.modo === "domicilio" && p.direccion) L.push(`Dirección: ${ptxt(p.direccion)}${p.referencia ? " (" + ptxt(p.referencia) + ")" : ""}{br}`);
+  L.push(raya);
+  (p.items || []).forEach(x => {
+    L.push(`{b}${ptxt(x.cant || 1)} x ${ptxt(x.nombre)}{/b}{br}`);
+    if (!x.opciones) return;
+    const ps = piezasDe(x.opciones);
+    if (!ps) { L.push(`  ${ptxt(x.opciones)}{br}`); return; }
+    ps.forEach(b => { if (b.pieza !== null) L.push(`  > ${ptxt(b.pieza)}{br}`); b.lineas.forEach(l => L.push(`${b.pieza !== null ? "    " : "  "}${ptxt(l)}{br}`)); });
+  });
+  if (p.notas) L.push(raya, `{b}NOTA: ${ptxt(p.notas)}{/b}{br}`);
+  L.push(raya);
+  if (Number(p.envio)) L.push(`Envío: ${ptxt($$p(p.envio))}{br}`);
+  if (Number(p.propina)) L.push(`Propina: ${ptxt($$p(p.propina))}{br}`);
+  L.push(`{b}TOTAL: ${ptxt($$p(p.total))}{/b}{br}`);
+  if (p.pago) L.push(`${ptxt(p.pago)}{br}`);
+  L.push("{br}{br}");
+  return L.join("");
+}
+async function llamarPoint(cuerpo){
+  const r = await sb.functions.invoke("imprimir-point", { body: { tienda_id: tienda.id, ...cuerpo } });
+  let d = r.data;
+  if (r.error) { try { d = await r.error.context.json(); } catch (e) {} }
+  if (r.error || !d || d.error) {
+    const m = (d && d.error) || (r.error && r.error.message) || "";
+    throw new Error(/Failed to send|FunctionsFetchError|Function not found|404/i.test(m) ? "Falta publicar la función imprimir-point en Supabase." : m || "No se pudo imprimir");
+  }
+  return d;
+}
+async function imprimirPoint(p, boton){
+  if (!p) return;
+  if (boton) boton.disabled = true;
+  try {
+    const d = await llamarPoint({ accion: "imprimir", contenido: ticketPoint(p), referencia: `pedido-${p.id}-${Date.now()}` });
+    toast("Ticket enviado a la terminal ✓");
+    if (d.id) setTimeout(async () => { try { const e = await llamarPoint({ accion: "estado", id: d.id }); if (e.status === "created") toast("La terminal aún no toma el ticket. Revisa que esté prendida, con internet y en modo PDV.", true); } catch (e) {} }, 8000);
+  } catch (e) { toast(e.message, true); }
+  if (boton) setTimeout(() => { boton.disabled = false; }, 1500);
+}
+function cajaPointHTML(){
+  if (!esDueno()) return "";
+  if (POINT && POINT.falta) return `<details class="caja" id="cajaPoint"><summary><b>🖨️ Terminal Mercado Pago Point</b></summary><p class="mute">Para imprimir tus pedidos en la terminal falta correr la migración 36 en Supabase.</p></details>`;
+  const P = POINT || {}, conToken = !!P.token_fin;
+  return `<details class="caja" id="cajaPoint"${conToken && !P.configurada ? " open" : ""}><summary><b>🖨️ Terminal Mercado Pago Point</b> <span class="pill${P.configurada ? "" : " no"}">${P.configurada ? "Lista" : "Sin conectar"}</span></summary>
+    <p class="mute" style="margin:10px 0">Imprime el ticket de cada pedido en tu Point Smart (1 o 2) con un botón <b>🖨️ Point</b> en el pedido, en Cocina y en Tomar pedido.</p>
+    ${P.configurada ? `<p style="margin:0 0 8px">Terminal: <b>${esc(P.terminal_id)}</b><br><small class="mute">Access Token que termina en …${esc(P.token_fin || "")}</small></p>` : ""}
+    <details class="fino" style="margin-top:4px"${conToken ? "" : " open"}><summary>${conToken ? "Cambiar Access Token" : "1. Pega tu Access Token de Mercado Pago"}</summary>
+      <p class="mute" style="margin:4px 0 8px;font-size:13px">En <b>mercadopago.com.mx/developers</b> → Tus integraciones → crea una aplicación → <b>Credenciales de producción</b> → copia el <b>Access Token</b> (empieza con APP_USR-). Lo guardamos protegido: nadie lo puede ver desde el panel.</p>
+      <input type="password" id="ptToken" autocomplete="off" placeholder="APP_USR-…" maxlength="300"></details>
+    <div class="eq-acc" style="margin-top:10px"><button type="button" class="btn sec chico" data-pt="buscar">${conToken ? "Elegir terminal" : "2. Buscar mis terminales"}</button></div>
+    <div id="ptLista"></div>
+    ${P.configurada ? `<div class="eq-acc" style="margin-top:10px"><button type="button" class="btn chico" data-pt="prueba">🖨️ Imprimir prueba</button><button type="button" class="btn texto" data-pt="quitar">Desconectar</button></div>` : ""}
+    <p class="mute" style="margin:10px 0 0;font-size:13px">Si la prueba no sale, revisa que la terminal esté prendida, con internet y en <b>modo PDV</b> (integrada a un sistema).</p></details>`;
+}
+function pintarPoint(){
+  const c = document.getElementById("cajaPoint"); if (!c) return;
+  const ab = c.open; c.outerHTML = cajaPointHTML(); const n = document.getElementById("cajaPoint"); if (n && ab) n.open = true;
+  const caja = document.getElementById("cajaPoint"); if (!caja) return;
+  caja.onclick = async e => {
+    const b = e.target.closest("[data-pt]"); if (!b) return; const a = b.dataset.pt, tok = (document.getElementById("ptToken") || {}).value?.trim() || "";
+    b.disabled = true;
+    try {
+      if (a === "buscar") {
+        if (tok && !/^(APP_USR|TEST)-[A-Za-z0-9_-]+$/.test(tok)) throw new Error("Ese no parece un Access Token. Debe empezar con APP_USR-");
+        const d = await llamarPoint({ accion: "terminales", token: tok || undefined });
+        const ts = d.terminales || [];
+        document.getElementById("ptLista").innerHTML = ts.length ? `<p style="margin:12px 0 6px;font-weight:700">¿Cuál terminal usas para imprimir?</p><div class="caja-varios">${ts.map(t => `<button type="button" class="btn sec" data-pt="elegir" data-term="${esc(t.id)}"><b>${esc(t.id.replace(/__/g, " · "))}</b><small>${t.modo === "PDV" ? "Modo PDV ✓" : "Modo " + esc(t.modo || "sin definir") + " · para imprimir debe estar en PDV"}${t.caja ? " · Caja " + esc(t.caja) : ""}</small></button>`).join("")}</div>`
+          : `<p class="mute" style="margin-top:10px">No encontramos terminales en esa cuenta de Mercado Pago. Revisa que tu Point esté ligada a la misma cuenta.</p>`;
+      }
+      if (a === "elegir") {
+        const r = await sb.rpc("point_guardar", { p_tienda: tienda.id, p_token: tok || null, p_terminal: b.dataset.term });
+        if (r.error) throw new Error(/falta_token/.test(r.error.message) ? "Primero pega tu Access Token." : /token_invalido/.test(r.error.message) ? "Ese Access Token no es válido." : r.error.message);
+        POINT = { tid: tienda.id, ...r.data }; toast("Terminal conectada ✓ Manda una prueba"); pintarPoint(); return;
+      }
+      if (a === "prueba") { await llamarPoint({ accion: "prueba" }); toast("Prueba enviada. Debe salir en la terminal en unos segundos 🖨️"); }
+      if (a === "quitar") {
+        if (!confirm("¿Desconectar la terminal? Se borra el Access Token guardado.")) return;
+        const r = await sb.rpc("point_quitar", { p_tienda: tienda.id }); if (r.error) throw new Error(r.error.message);
+        POINT = { tid: tienda.id, configurada: false }; toast("Terminal desconectada"); pintarPoint(); return;
+      }
+    } catch (er) { toast(er.message, true); }
+    finally { if (b.isConnected) b.disabled = false; }
+  };
+}
+
 /* ---------- Cómo vamos hoy: espera, pausa de envíos e ingredientes agotados (migración 27) ---------- */
 const vigT = iso => { const t = iso ? Date.parse(iso) : NaN; return isFinite(t) && t > Date.now() ? t : 0; };
 const horaT = t => new Date(t).toLocaleTimeString("es-MX", { hour: "numeric", minute: "2-digit" });
@@ -3832,7 +3939,7 @@ function tarjetaCocina(p){
     <ul>${(p.items || []).map(x => `<li><b>${x.cant || 1} ×</b> ${esc(x.nombre)}${opcHTML(x.opciones)}</li>`).join("")}</ul>
     ${p.notas ? `<p class="coc-nota">📝 ${esc(p.notas)}</p>` : ""}
     <footer>${sig ? `<button type="button" class="btn coc-sig" data-coc-sig="${p.id}|${sig}">${emoEst(sig)} ${esc(nomEst(sig, p.modo))}</button>` : ""}
-      <button type="button" class="btn sec chico" data-coc-imp="${p.id}" title="Imprimir comanda">🖨️</button><button type="button" class="btn sec chico" data-coc-ver="${p.id}">Abrir</button></footer></article>`;
+      <button type="button" class="btn sec chico" data-coc-imp="${p.id}" title="Imprimir comanda">🖨️</button>${pointListo() ? `<button type="button" class="btn sec chico" data-coc-point="${p.id}" title="Imprimir en la terminal Point">🖨️ Point</button>` : ""}<button type="button" class="btn sec chico" data-coc-ver="${p.id}">Abrir</button></footer></article>`;
 }
 // "Cómo vamos hoy" queda abajo de los pedidos y cerrado; arriba se ve un resumen de cómo está
 let cocTurnoAbierto = false;
@@ -3875,6 +3982,7 @@ async function vistaCocina(){
     const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.cocVer) return abrirPedido(+b.dataset.cocVer);
     if (b.dataset.cocImp) return imprimirComanda(cocDatos.filter(p => p.id === +b.dataset.cocImp));
+    if (b.dataset.cocPoint) return imprimirPoint(cocDatos.find(p => p.id === +b.dataset.cocPoint), b);
     if (b.dataset.cocSig) { const [id, est] = b.dataset.cocSig.split("|"); b.disabled = true;
       // Siempre se le avisa al cliente: por WhatsApp, en su chat o solo con el aviso automático (Configuración de pedidos)
       const p = cocDatos.find(x => x.id === +id) || { id: +id }, como = cfgPed().aviso_cocina || "chat";
@@ -4010,8 +4118,9 @@ async function vistaTomar(){
       if (k) { const des = Number(r.data.descuento) || 0; datos.cupon = k.cod; datos.descuento = des; datos.total = Math.max(Math.round((datos.total - des) * 100) / 100, 0); }
       const hecho = { id: r.data.id, numero: r.data.numero, creado: new Date().toISOString(), programado: datos.programado, modo: TP.modo, mesa: TP.modo === "mesa" ? TP.mesa : null, nombre: TP.nombre || (TP.modo === "mesa" ? "Mesa " + TP.mesa : "Mostrador"), tel: TP.tel, direccion: TP.direccion, notas: TP.notas, pago: PAGOS_TP[TP.pago], total: datos.total, cupon: datos.cupon || null, descuento: datos.descuento || null, items: datos.items };
       Object.assign(TP, { lineas: [], mesa: "", nombre: "", notas: "", tel: "", direccion: "", programado: "", cupon: "" }); pintarTP();
-      document.getElementById("tpPedido").insertAdjacentHTML("afterbegin", `<div class="tp-hecho">✅ Pedido <b>#${nPed(hecho)}</b> enviado a cocina. <button type="button" class="btn sec chico" id="tpImp">🖨️ Imprimir comanda</button></div>`);
+      document.getElementById("tpPedido").insertAdjacentHTML("afterbegin", `<div class="tp-hecho">✅ Pedido <b>#${nPed(hecho)}</b> enviado a cocina. <button type="button" class="btn sec chico" id="tpImp">🖨️ Imprimir comanda</button>${pointListo() ? ` <button type="button" class="btn sec chico" id="tpPoint">🖨️ Imprimir en Point</button>` : ""}</div>`);
       document.getElementById("tpImp").onclick = () => imprimirComanda([hecho]);
+      const tpP = document.getElementById("tpPoint"); if (tpP) tpP.onclick = () => imprimirPoint(hecho, tpP);
     }
   };
   cuerpo.onchange = e => { const el = e.target; if (el.dataset.tpModo) { TP.modo = el.dataset.tpModo; pintarTP(); } else if ("tpCupon" in el.dataset) { TP.cupon = el.value.trim().toUpperCase(); pintarTP(); } else if (el.dataset.tp) TP[el.dataset.tp] = el.value; };
@@ -4038,7 +4147,7 @@ async function abrirPedido(id){
     let i = pasos.indexOf(p.estado); if (i < 0 && p.estado !== "nuevo" && p.estado !== "cancelado") i = pasos.filter(k => orden.indexOf(k) <= orden.indexOf(p.estado)).length - 1;
     const dir = p.modo === "domicilio" ? [p.direccion, p.referencia && "Ref: " + p.referencia].filter(Boolean).join(" · ") : "";
     const mapa = p.lat && p.lng ? `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}` : p.direccion ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(p.direccion) : "";
-    hoja.innerHTML = `<header class="ped-cab"><div><h2>Pedido #${nPed(p)}</h2><p class="mute" style="margin:2px 0 0">${horaCorta(p.creado)} · ${MODO_PED[p.modo] || ""}${p.mesa ? " " + p.mesa : ""}</p></div><button type="button" class="btn sec chico" data-comanda title="Imprimir comanda para la cocina">🖨️ Comanda</button><button type="button" class="cerrar-x" data-x aria-label="Cerrar">×</button></header>
+    hoja.innerHTML = `<header class="ped-cab"><div><h2>Pedido #${nPed(p)}</h2><p class="mute" style="margin:2px 0 0">${horaCorta(p.creado)} · ${MODO_PED[p.modo] || ""}${p.mesa ? " " + p.mesa : ""}</p></div><button type="button" class="btn sec chico" data-comanda title="Imprimir comanda para la cocina">🖨️ Comanda</button>${pointListo() ? `<button type="button" class="btn sec chico" data-point title="Imprimir el ticket en la terminal Mercado Pago Point">🖨️ Point</button>` : ""}<button type="button" class="cerrar-x" data-x aria-label="Cerrar">×</button></header>
       <div class="pasos-ped">${pasos.map((k, n) => `<span class="${n <= i ? "hecho" : ""}${k === p.estado ? " ahora" : ""}">${emoEst(k)}<small>${esc(nomEst(k, p.modo))}</small></span>`).join("")}</div>
       ${p.estado === "cancelado" ? `<p class="ped-cancel">✖️ Este pedido está cancelado</p>` : ""}
       <section class="ped-sec"><h3>Cliente ${"con_cuenta" in p ? `<span class="pill ${p.con_cuenta ? "cta-si" : "cta-no"}">${p.con_cuenta ? "👤 Con cuenta" : "👻 Sin cuenta"}</span>` : ""}${p.num_pedido ? `<span class="pill cta-n" title="Pedidos de este cliente en tu tienda (por cuenta o celular)">${p.num_pedido === 1 ? "⭐ Primer pedido" : `${p.num_pedido}º pedido`}${p.pedidos_cliente > p.num_pedido ? ` de ${p.pedidos_cliente}` : ""}</span>` : ""}${p.avisos_cliente ? `<span class="pill cta-si" title="El cliente recibe una notificación cada vez que cambias el estado">🔔 Recibe avisos</span>` : ""}</h3><p><b>${esc(p.nombre || "Sin nombre")}</b>${p.tel ? ` · <a href="tel:${esc(p.tel)}">${esc(p.tel)}</a> · <a href="${esc(waCliente(p.tel, "Hola " + (p.nombre || "").split(" ")[0] + ", te escribo de " + tienda.nombre + " sobre tu pedido #" + nPed(p) + "."))}" target="_blank" rel="noopener">WhatsApp ↗</a>` : ""}</p>
@@ -4073,6 +4182,7 @@ async function abrirPedido(id){
     });
     hoja.querySelector("[data-x]").onclick = cerrar;
     hoja.querySelector("[data-comanda]").onclick = () => imprimirComanda([p]);
+    const bP = hoja.querySelector("[data-point]"); if (bP) bP.onclick = () => imprimirPoint(p, bP);
     const br = hoja.querySelector("[data-repartidor]");
     if (br) br.onclick = async () => {
       const w = window.open("", "_blank");   // se abre con el toque para que el navegador no la bloquee

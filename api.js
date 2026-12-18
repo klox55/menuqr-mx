@@ -162,7 +162,7 @@ window.API = (() => {
   };
   const pasosPedido = (cfg, modo) => ordenPasos(cfg, modo).filter(k => pasoOn(cfg, k));
   // Versión de la plataforma: súbela en cada entrega y anota los cambios en CAMBIOS.md (y aquí lo más visible).
-  const VERSION = "1.9.0";
-  const NOVEDADES = ["Tomar pedido en el panel: el mesero o la caja captura lo que pide quien no usa el celular", "Vista de Cocina y comanda para imprimir, con \"Sin cebolla\" bien visible", "Tus clientes quitan ingredientes con un toque y tú marcas lo que se acabó hoy", "Tiempo de espera, pausa de envíos, horario distinto por día y pantalla de \"Pedidos listos\"", "Pedidos programados para otro día, propina opcional y link para tu repartidor"];
+  const VERSION = "1.10.0";
+  const NOVEDADES = ["Nuevo estilo de menú Vitrina: un producto grande y los demás de dos en dos, con tus colores", "Imprime el ticket de cada pedido en tu terminal Mercado Pago Point", "Instala tu panel como app en el celular o la computadora", "Al terminar el pedido, tu mascota se presenta y explica para qué sirve", "En el primer pedido, el paquete avisa que hay extras opcionales abajo"];
   return { VERSION, NOVEDADES, listo, slug, rpc, tema, vitrina, VITRINA_DEF, esc, FUENTES: Object.keys(FUENTES), FUNCIONES, PARTES_MASCOTA, cobro, listoCobro, fOn, soloEspanol, funEstado, dirOculta, planGratis, planInfo, LIMITE_GRATIS, PASOS_BASE, NOMBRE_PASO, pasoOn, nombrePaso, emojiPaso, extrasPedido, ordenPasos, pasosPedido };
 })();
