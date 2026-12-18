@@ -29,6 +29,9 @@ async function rolDe(req: Request, tiendaId: string): Promise<"dueno" | "pedidos
   if (!jwt) return null;
   const { data: u } = await admin.auth.getUser(jwt);
   if (!u?.user) return null;
+  // El súper admin entra a todas las tiendas como dueño (igual que es_miembro y puede en la base)
+  const { data: sup } = await admin.from("superadmins").select("user_id").eq("user_id", u.user.id).maybeSingle();
+  if (sup) return "dueno";
   const { data: m } = await admin.from("miembros").select("rol, permisos").eq("tienda_id", tiendaId).eq("user_id", u.user.id).maybeSingle();
   if (!m) return null;
   if (m.rol === "dueno") return "dueno";
