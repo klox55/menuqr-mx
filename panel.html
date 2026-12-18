@@ -135,7 +135,7 @@ h3.sub{font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:var(--
   .aviso-guardado.ver{transform:translateX(-50%) translateY(0)}}
 .diseno{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start}
 .diseno .previa{position:sticky;top:76px}
-.vt-temas{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.vt-tema{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:99px;padding:6px 12px 6px 6px;font-weight:700;font-size:13px;min-height:36px}.vt-tema i{width:22px;height:22px;border-radius:6px;border:2px solid}
+.pt-modo{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.vt-temas{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.vt-tema{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:99px;padding:6px 12px 6px 6px;font-weight:700;font-size:13px;min-height:36px}.vt-tema i{width:22px;height:22px;border-radius:6px;border:2px solid}
 .colores{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
 .colores .color{display:flex;flex-direction:row;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:var(--soft);color:var(--ink);font-weight:500}
 .colores input{width:40px;height:32px;min-height:0;padding:0;border:0;background:none;flex:none}
@@ -3859,7 +3859,10 @@ function cajaPointHTML(){
       <input type="password" id="ptToken" autocomplete="off" placeholder="APP_USR-…" maxlength="300"></details>
     <div class="eq-acc" style="margin-top:10px"><button type="button" class="btn sec chico" data-pt="buscar">${conToken ? "Elegir terminal" : "2. Buscar mis terminales"}</button></div>
     <div id="ptLista"></div>
-    ${P.configurada ? `<div class="eq-acc" style="margin-top:10px"><button type="button" class="btn chico" data-pt="prueba">🖨️ Imprimir prueba</button><button type="button" class="btn texto" data-pt="quitar">Desconectar</button></div>` : ""}
+    ${P.configurada ? `<div class="eq-acc" style="margin-top:10px"><button type="button" class="btn chico" data-pt="prueba">🖨️ Imprimir prueba</button><button type="button" class="btn texto" data-pt="quitar">Desconectar</button></div>
+    <div class="pt-modo"><p style="margin:0 0 4px;font-weight:700">Modo de la terminal</p>
+      <p class="mute" style="margin:0 0 8px;font-size:13px"><b>PDV</b>: imprime tickets desde tu panel, pero no deja teclear cobros a mano. <b>Normal</b>: cobras tecleando el monto, pero no imprime desde el panel.</p>
+      <div class="eq-acc"><button type="button" class="btn sec chico" data-pt="pdv">🖨️ Modo PDV</button><button type="button" class="btn sec chico" data-pt="normal">💳 Modo normal</button></div></div>` : ""}
     <p class="mute" style="margin:10px 0 0;font-size:13px">Si la prueba no sale, revisa que la terminal esté prendida, con internet y en <b>modo PDV</b> (integrada a un sistema).</p></details>`;
 }
 function pintarPoint(){
@@ -3874,7 +3877,7 @@ function pintarPoint(){
         if (tok && !/^(APP_USR|TEST)-[A-Za-z0-9_-]+$/.test(tok)) throw new Error("Ese no parece un Access Token. Debe empezar con APP_USR-");
         const d = await llamarPoint({ accion: "terminales", token: tok || undefined });
         const ts = d.terminales || [];
-        document.getElementById("ptLista").innerHTML = ts.length ? `<p style="margin:12px 0 6px;font-weight:700">¿Cuál terminal usas para imprimir?</p><div class="caja-varios">${ts.map(t => `<button type="button" class="btn sec" data-pt="elegir" data-term="${esc(t.id)}"><b>${esc(t.id.replace(/__/g, " · "))}</b><small>${t.modo === "PDV" ? "Modo PDV ✓" : "Modo " + esc(t.modo || "sin definir") + " · para imprimir debe estar en PDV"}${t.caja ? " · Caja " + esc(t.caja) : ""}</small></button>${t.modo !== "PDV" ? `<button type="button" class="btn texto" data-pt="pdv" data-term="${esc(t.id)}">Poner esta terminal en modo PDV</button>` : ""}`).join("")}</div>`
+        document.getElementById("ptLista").innerHTML = ts.length ? `<p style="margin:12px 0 6px;font-weight:700">¿Cuál terminal usas para imprimir?</p><div class="caja-varios">${ts.map(t => `<button type="button" class="btn sec" data-pt="elegir" data-term="${esc(t.id)}"><b>${esc(t.id.replace(/__/g, " · "))}</b><small>${t.modo === "PDV" ? "Modo PDV ✓" : "Modo " + esc(t.modo || "sin definir") + " · para imprimir debe estar en PDV"}${t.caja ? " · Caja " + esc(t.caja) : ""}</small></button>${t.modo !== "PDV" ? `<button type="button" class="btn texto" data-pt="pdv" data-term="${esc(t.id)}">Poner esta terminal en modo PDV</button>` : `<button type="button" class="btn texto" data-pt="normal" data-term="${esc(t.id)}">Regresar a modo normal (cobrar a mano)</button>`}`).join("")}</div>`
           : `<p class="mute" style="margin-top:10px">No encontramos terminales en esa cuenta de Mercado Pago. Revisa que tu Point esté ligada a la misma cuenta.</p>`;
       }
       if (a === "elegir") {
@@ -3882,7 +3885,13 @@ function pintarPoint(){
         if (r.error) throw new Error(/falta_token/.test(r.error.message) ? "Primero pega tu Access Token." : /token_invalido/.test(r.error.message) ? "Ese Access Token no es válido." : r.error.message);
         POINT = { tid: tienda.id, ...r.data }; toast("Terminal conectada ✓ Manda una prueba"); pintarPoint(); return;
       }
-      if (a === "pdv") { await llamarPoint({ accion: "pdv", terminal: b.dataset.term, token: tok || undefined }); toast("Listo, ya está en modo PDV ✓ Si no cambia en la terminal, apágala y préndela."); b.closest("#cajaPoint").querySelector('[data-pt="buscar"]').click(); return; }
+      if (a === "pdv" || a === "normal") {
+        if (a === "normal" && !confirm("¿Regresar la terminal a modo normal? Podrás cobrar tecleando el monto, pero ya no imprimirá tickets desde el panel hasta que la pongas en modo PDV otra vez.")) return;
+        await llamarPoint({ accion: "pdv", modo: a === "normal" ? "STANDALONE" : "PDV", terminal: b.dataset.term || undefined, token: tok || undefined });
+        toast(a === "normal" ? "Listo, la terminal regresó a modo normal ✓ Ya puedes cobrar a mano. Si no cambia, apágala y préndela." : "Listo, ya está en modo PDV ✓ Si no cambia en la terminal, apágala y préndela.");
+        if (document.getElementById("ptLista").innerHTML.trim()) b.closest("#cajaPoint").querySelector('[data-pt="buscar"]').click();
+        return;
+      }
       if (a === "prueba") { await llamarPoint({ accion: "prueba" }); toast("Prueba enviada. Debe salir en la terminal en unos segundos 🖨️"); }
       if (a === "quitar") {
         if (!confirm("¿Desconectar la terminal? Se borra el Access Token guardado.")) return;
