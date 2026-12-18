@@ -286,6 +286,10 @@ body.pg-on .envio-tip,body.pg-on .msc-globo{display:none!important}
 .wiz-pie .btn{min-height:52px}
 .wiz-pie .atras{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:14px;padding:0 16px;font:inherit;font-weight:700;min-height:52px;cursor:pointer}
 .wiz-pie .solo{grid-column:1/-1}
+.mas-opc{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);z-index:2;width:max-content;max-width:calc(100% - 24px);border:0;border-radius:16px;background:var(--ink);color:var(--papel);font:inherit;font-weight:700;font-size:14.5px;line-height:1.3;padding:10px 16px;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer;animation:masOpc 1.4s ease-in-out infinite;transition:opacity .25s}
+.mas-opc small{display:block;font-weight:500;font-size:12.5px;opacity:.85}.mas-opc.fuera{opacity:0}
+@keyframes masOpc{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,5px)}}
+@media(prefers-reduced-motion:reduce){.mas-opc{animation:none}}
 .falta{grid-column:1/-1;color:#9a4a16;font-size:13px;font-weight:600;margin:0;text-align:center}
 
 /* Pedido */
@@ -326,6 +330,8 @@ body.con-pedido .invita{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 112p
 .ok-hoja{background:var(--papel);border-radius:22px;padding:24px 20px 18px;max-width:400px;width:100%;display:grid;gap:10px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25)}
 .ok-hoja h2{margin:0;font-size:24px}.ok-hoja p{margin:0}.ok-ico{font-size:44px;line-height:1}
 .ok-mute{color:var(--mute);font-size:14px}
+.ok-msc{display:flex;gap:10px;align-items:center;text-align:left;background:var(--soft);border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.35}.ok-msc-cara{flex:none;width:56px;height:56px;display:grid;place-items:center}.ok-msc-cara svg{width:100%;height:100%}
+.ok-fondo{overflow-y:auto}.ok-hoja{max-height:calc(100dvh - 36px);overflow-y:auto}
 .hecho-con{display:inline-flex;gap:4px;align-items:center;justify-content:center;margin:12px auto 4px;background:var(--top);color:#fff;border-radius:99px;padding:8px 16px;font-size:14px;text-decoration:none}.ok-pago{background:#fff7e0;border:1px solid #efd9a6;border-radius:10px;padding:8px 10px;font-size:14px;font-weight:600}.ok-link{font-size:13px;background:var(--soft);border-radius:10px;padding:8px 10px;word-break:break-all;color:var(--ink)}
 .btn.pri{background:var(--top);color:#fff}
 .btn.pri:disabled{opacity:.45;cursor:not-allowed}
@@ -1494,6 +1500,7 @@ function nombrePieza(z){
   return tx(z.item.nombre) + (c > 1 ? (P.wiz.iguales ? " × " + c + " · " + t.wIguales : " " + z.n) : "");
 }
 function irPaso(i, sinScroll){
+  document.querySelector("#prod .mas-opc")?.remove();
   const W = P.wiz; armarPasos();
   W.paso = Math.max(0, Math.min(i, W.pasos.length - 1));
   const x = W.pasos[W.paso];
@@ -1605,9 +1612,39 @@ function siguiente(gid){
   const gs = gruposVista(), i = gs.findIndex(g => g.id === gid);
   const sig = gs.slice(i + 1).concat(gs.slice(0, i)).find(g => !grupoListo(g));
   P.abierto = sig ? sig.id : null;
+  // Primer pedido: al terminar lo obligatorio de un paquete, se abren los extras y se avisa que hay más opciones abajo
+  const extra = !sig && P.wiz ? avisoExtras(gs) : null;
+  if (extra) P.abierto = extra.id;
   pintarGrupos();
   if (sig) setTimeout(() => document.querySelector(`#grupos [data-g="${sig.id}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" }), 260);
+  else if (extra) setTimeout(() => mostrarMasOpciones(extra.id), 260);
   else if (P.wiz) setTimeout(() => document.querySelector('#wizPie [data-wiz="sig"]')?.focus({ preventScroll: true }), 60);
+}
+// ¿Es su primer pedido? (sin cuenta, sin datos guardados ni pedidos en este teléfono)
+const primerPedido = () => !VISTA && !CTA && !datos.nombre && !datos.tel && !store.get("menuqr-primera-ok", false) && !(window.MisPedidos && MisPedidos.locales().length) && !pedidoVivo();
+function avisoExtras(gs){
+  const x = pasoActual(); if (!x || x.tipo !== "pieza" || !primerPedido()) return null;
+  const W = P.wiz; W.avisados = W.avisados || new Set();
+  if (W.avisados.has(x.z.k)) return null;
+  const g = gs.find(g => g.min === 0 && !totalGrupo(g.id)); if (!g) return null;
+  W.avisados.add(x.z.k); return g;
+}
+function mostrarMasOpciones(gid){
+  const pie = document.querySelector("#prod .prod-pie"), grupo = document.querySelector(`#grupos [data-g="${gid}"]`); if (!pie || !grupo) return;
+  pie.querySelector(".mas-opc")?.remove();
+  const en = lang === "en", b = document.createElement("button");
+  b.type = "button"; b.className = "mas-opc";
+  const tapado = grupo.getBoundingClientRect().bottom > pie.getBoundingClientRect().top - 4;   // ¿los extras quedan debajo del botón?
+  b.innerHTML = tapado ? (en ? "👇 There are more options below <small>(optional) · Swipe to see them</small>" : "👇 Hay más opciones abajo <small>(opcionales) · Desliza para verlas</small>")
+    : (en ? "✨ You can add extras <small>(optional) · or tap Next</small>" : "✨ Puedes agregar extras <small>(opcionales) · o toca Siguiente</small>");
+  pie.appendChild(b);
+  const hoja = $("prod"), quitar = () => { b.classList.add("fuera"); setTimeout(() => b.remove(), 250); hoja.removeEventListener("scroll", alBajar); };
+  const alBajar = () => { if (grupo.getBoundingClientRect().bottom < pie.getBoundingClientRect().top + 10) quitar(); };
+  b.onclick = () => { grupo.scrollIntoView({ block: "start", behavior: "smooth" }); quitar(); };
+  hoja.addEventListener("scroll", alBajar, { passive: true });
+  setTimeout(() => { if (b.isConnected) quitar(); }, tapado ? 9000 : 5000);
+  // Un empujoncito: baja un poco la hoja para que se vea que hay más
+  if (tapado) hoja.scrollBy({ top: Math.min(160, Math.max(0, grupo.getBoundingClientRect().top - pie.getBoundingClientRect().top + 120)), behavior: "smooth" });
 }
 $("prod").addEventListener("click", e => {
   const b = e.target.closest("[data-wiz],[data-wiz-ir]"); if (!b || !P || !P.wiz) return;
@@ -2402,6 +2439,17 @@ function botonPedido(){
   if (DIRECTO) b.removeAttribute("target"); else b.target = "_blank";
   if (PEDIDOS) $("copiar").hidden = DIRECTO;
 }
+// En la confirmación, la mascota se presenta y explica para qué sirve (solo si la tienda la tiene prendida)
+function okMascota(en){
+  if (!MASCOTA_ON) return "";
+  const m = TI.mascota || {}, tipo = MASCOTA.tipoDe(m), nom = (m.nombre && String(m.nombre).trim()) || (MASCOTA.TIPOS[tipo] || {}).nombreDef || (en ? "your guide" : "tu guía");
+  const premio = m.premio && m.premio.on, juego = m.juego !== false;
+  const extra = en ? (premio || juego ? " On the menu, tap me" + (juego ? " to play" : "") + (premio ? (juego ? " and" : "") + " win coupons" : "") + "." : "")
+    : (premio || juego ? " En el menú tócame" + (juego ? " para jugar" : "") + (premio ? (juego ? " y" : "") + " ganar cupones" : "") + "." : "");
+  return `<div class="ok-msc"><span class="ok-msc-cara" aria-hidden="true">${MASCOTA.svgMascota(m)}</span><p>${en
+    ? `<b>Hi, I'm ${esc(nom)}</b>, ${esc(N.nombre)}'s mascot. In your link I'll guide you step by step and let you know when your order is ready.`
+    : `<b>¡Hola, soy ${esc(nom)}!</b> La mascota de ${esc(N.nombre)}. En tu link te guío paso a paso y te aviso cuando tu pedido esté listo.`}${extra}</p></div>`;
+}
 function confirmarPedido(r){
   const en = lang === "en", link = linkSeguir(r.codigo), d = document.createElement("div");
   d.className = "ok-fondo";
@@ -2410,6 +2458,7 @@ function confirmarPedido(r){
     <p>${en ? esc(N.nombre) + " received your order <b>#" + (r.numero ?? r.id) + "</b>." : esc(N.nombre) + " ya recibió tu pedido <b>#" + (r.numero ?? r.id) + "</b>."}</p>
     <p class="ok-mute">${en ? "Follow its status and chat with the store at this link." : "En este link ves cómo va y puedes escribirle a la tienda."} ${CT[lang].hallar}</p>
     ${r.pago ? `<p class="ok-pago">💳 ${en ? "Upload your payment receipt at this link so the store can accept your order." : "Sube ahí la captura de tu pago para que la tienda acepte tu pedido."}</p>` : ""}
+    ${okMascota(en)}
     <div class="ok-link">${esc(link)}</div>
     <a class="btn pri" href="${esc(link)}">${en ? "Track my order" : "Ver mi pedido"}</a>
     <button type="button" class="btn sec" data-ok-copiar>${en ? "Copy link" : "Copiar link"}</button>

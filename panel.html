@@ -426,7 +426,7 @@ details.fino{border-top:1px solid var(--line);margin-top:16px;padding-top:6px}de
 .metodos input{width:22px;height:22px;min-height:0;accent-color:var(--vio);flex:none;margin-top:2px}
 .metodos small{display:block;color:var(--mute);font-weight:400;font-size:13px}
 .clabe-ok{color:var(--ok);font-weight:700}.clabe-mal{color:var(--mal);font-weight:700}
-@media(max-width:700px){.acciones-d{padding-bottom:66px}}
+@media(max-width:700px){.acciones-d{flex-wrap:nowrap;gap:8px;margin-top:12px;padding:8px 0 calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}.acciones-d>.btn{flex:1 1 0;min-height:38px;padding:6px 10px;font-size:14px;justify-content:center;white-space:nowrap}}
 @media(max-width:700px){.grupo .opc{grid-template-columns:minmax(0,1fr) 78px auto auto;gap:6px}.grupo .opc .switch.hay{font-size:12px}.g-cab-ops{grid-template-columns:minmax(0,1fr) 78px 92px;gap:6px}.g-cuerpo{padding:12px 12px 14px}details.grupo>summary{padding:12px 14px}}
 @media(max-width:600px){.plat{grid-template-columns:minmax(0,1fr) 96px}.plat .switch,.plat .borrar{grid-row:2}.cat-cab{grid-template-columns:minmax(0,1fr) auto}.qr{grid-template-columns:1fr}}
 /* Pulido: transiciones suaves, foco visible en campos y sombras ligeras */
@@ -828,9 +828,9 @@ function pintar(){
   app.innerHTML = `<header class="top"><div class="wrap">
       <h1>${tiendas.length > 1 ? `<select id="selTienda" aria-label="Tienda">${tiendas.map(t => `<option value="${t.id}"${t.id === tienda.id ? " selected" : ""}>${esc(t.nombre)}</option>`).join("")}</select>` : esc(tienda.nombre)}</h1>
       <div class="busca-op" role="search"><input id="buscaOp" type="search" autocomplete="off" placeholder="🔍 Buscar una opción (ej. costo de envío)" aria-label="Buscar una opción del panel" aria-controls="buscaRes" aria-expanded="false"><div class="busca-res" id="buscaRes" role="listbox" hidden></div></div>
-      <div class="acciones-top"><button type="button" class="busca-btn" id="buscaBtn" aria-label="Buscar una opción" aria-expanded="false" aria-controls="buscaOp">🔍</button><button type="button" class="ayuda contacto-btn quita-movil" id="contactoBtn" title="Reportar un problema, pedir una mejora o contactarnos">💬 Contacto${avisoRespuesta ? PUNTO : ""}</button><button type="button" class="ayuda" id="ayudaBtn" title="Ver cómo funciona esta sección">❓ Ayuda</button><a class="quita-movil super-link ver-tienda" href="${esc(urlMenu())}" target="_blank" rel="noopener">👀 Ver mi tienda</a>${soySuper ? `<a class="quita-movil super-link" href="admin.html">Súper admin${avisoSuper ? `<i class="cuenta-n" aria-label="${avisoSuper} mensajes nuevos en el buzón">${avisoSuper}</i>` : ""}</a>` : ""}<button id="salir" type="button" class="quita-movil">Salir</button>
+      <div class="acciones-top"><button type="button" class="busca-btn" id="buscaBtn" aria-label="Buscar una opción" aria-expanded="false" aria-controls="buscaOp">🔍</button><button type="button" class="ayuda contacto-btn quita-movil" id="contactoBtn" title="Reportar un problema, pedir una mejora o contactarnos">💬 Contacto${avisoRespuesta ? PUNTO : ""}</button><button type="button" class="ayuda quita-movil" data-mas="instalar" id="instalarTop" title="Tener Mi panel como app en esta computadora"${instalarApp && !ES_APP ? "" : " hidden"}>📲 Instalar app</button><button type="button" class="ayuda" id="ayudaBtn" title="Ver cómo funciona esta sección">❓ Ayuda</button><a class="quita-movil super-link ver-tienda" href="${esc(urlMenu())}" target="_blank" rel="noopener">👀 Ver mi tienda</a>${soySuper ? `<a class="quita-movil super-link" href="admin.html">Súper admin${avisoSuper ? `<i class="cuenta-n" aria-label="${avisoSuper} mensajes nuevos en el buzón">${avisoSuper}</i>` : ""}</a>` : ""}<button id="salir" type="button" class="quita-movil">Salir</button>
         <button type="button" class="mas-btn" id="masBtn" aria-haspopup="true" aria-expanded="false" aria-controls="masMenu" aria-label="Más opciones">☰${avisoRespuesta || avisoSuper ? PUNTO : ""}</button>
-        <div class="mas-menu" id="masMenu" hidden><a href="${esc(urlMenu())}" target="_blank" rel="noopener">👀 Ver mi tienda ↗</a><button type="button" data-mas="contacto">💬 Contacto${avisoRespuesta ? ' <b class="nuevo">Te contestaron</b>' : ""}</button>${soySuper ? `<a href="admin.html">🛡️ Súper admin${avisoSuper ? ` <b class="nuevo">${avisoSuper} nuevo${avisoSuper === 1 ? "" : "s"}</b>` : ""}</a>` : ""}<button type="button" data-mas="salir">🚪 Salir</button></div></div>
+        <div class="mas-menu" id="masMenu" hidden><a href="${esc(urlMenu())}" target="_blank" rel="noopener">👀 Ver mi tienda ↗</a><button type="button" data-mas="contacto">💬 Contacto${avisoRespuesta ? ' <b class="nuevo">Te contestaron</b>' : ""}</button>${soySuper ? `<a href="admin.html">🛡️ Súper admin${avisoSuper ? ` <b class="nuevo">${avisoSuper} nuevo${avisoSuper === 1 ? "" : "s"}</b>` : ""}</a>` : ""}<button type="button" data-mas="instalar"${botonInstalarVisible() ? "" : " hidden"}>📲 Instalar como app</button><button type="button" data-mas="salir">🚪 Salir</button></div></div>
       <div class="grupos-tab" role="group" aria-label="Categorías del panel">${GRUPOS_TAB.filter(([, , ts]) => ts.some(entVisible)).map(([g, n]) => `<button type="button" data-grupo="${g}" aria-pressed="${grupoDeTab() === g}">${n}${g === "hoy" ? `<i class="cuenta-tab" id="cuentaVentas"${avisoPedidos ? "" : " hidden"}>${avisoPedidos || ""}</i>` : ""}</button>`).join("")}</div>
       <div class="tabs-caja"><button type="button" class="tabs-flecha izq" aria-label="Ver secciones anteriores">‹</button>
       <nav class="tabs" role="tablist" data-gm="${grupoDeTab()}">${GRUPOS_TAB.map(([g, n, ts]) => { const vis = ts.filter(entVisible); return vis.length ? `<span class="tg" data-g="${g}" aria-hidden="true">${n}</span>` + vis.map(e => { const [k, v, m] = e; return `<button role="tab" data-tab="${k}"${m ? ` data-modo="${m}"` : ""} data-g="${g}" aria-selected="${entActiva(e)}">${v}${m === "lista" ? `<i class="cuenta-tab" id="cuentaPed"${avisoPedidos ? "" : " hidden"}>${avisoPedidos || ""}</i>` : ""}</button>`; }).join("") : ""; }).join("")}</nav>
@@ -847,6 +847,7 @@ function pintar(){
     nav.addEventListener("wheel", e => { if (nav.scrollWidth > nav.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); nav.scrollLeft += e.deltaY; } }, { passive: false }); }
   document.getElementById("ayudaBtn").onclick = () => guiaDe(tab, true);
   document.getElementById("contactoBtn").onclick = () => abrirContacto();
+  document.getElementById("instalarTop").onclick = () => instalarPanel();
   activarBuscador(); activarMenuMas();
   document.getElementById("salir").onclick = async () => { await sb.auth.signOut({ scope: "local" }); pantallaLogin(); };
   const sel = document.getElementById("selTienda");
@@ -992,7 +993,7 @@ function activarMenuMas(){
   const btn = document.getElementById("masBtn"), menu = document.getElementById("masMenu"), lupa = document.getElementById("buscaBtn"), busca = document.querySelector(".busca-op");
   const abrir = si => { menu.hidden = !si; btn.setAttribute("aria-expanded", String(si)); };
   btn.onclick = e => { e.stopPropagation(); abrir(menu.hidden); };
-  menu.onclick = e => { const b = e.target.closest("[data-mas]"); if (!b) return; abrir(false); if (b.dataset.mas === "contacto") abrirContacto(); else document.getElementById("salir").click(); };
+  menu.onclick = e => { const b = e.target.closest("[data-mas]"); if (!b) return; abrir(false); if (b.dataset.mas === "contacto") abrirContacto(); else if (b.dataset.mas === "instalar") instalarPanel(); else document.getElementById("salir").click(); };
   document.addEventListener("click", e => { if (!menu.hidden && !menu.contains(e.target)) abrir(false); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !menu.hidden) { abrir(false); btn.focus(); } });
   lupa.onclick = () => { const ver = !busca.classList.contains("abierto"); busca.classList.toggle("abierto", ver); lupa.setAttribute("aria-expanded", String(ver)); if (ver) document.getElementById("buscaOp").focus(); };
@@ -2630,9 +2631,9 @@ const PERMISOS = [["pedidos", "📦 Ver y atender pedidos"], ["caja", "🎁 Caja
   ["precios", "💲 Cambiar precios y productos agotados"], ["productos", "🍽️ Crear, editar y borrar productos"], ["promos", "🏷️ Ofertas, paquetes y 2x1"]];
 const chkPermisos = (sel, attr) => `<div class="perm-lista">${PERMISOS.map(([k, n]) => `<label><input type="checkbox" ${attr}="${k}"${sel.includes(k) ? " checked" : ""}><span>${n}</span></label>`).join("")}</div>`;
 async function pintarEquipo(){
-  const caja = document.getElementById("cajaEquipo"); if (!caja) return;
-  const { data, error } = await sb.rpc("tienda_equipo", { p_tienda: tienda.id });
   if (!document.getElementById("cajaEquipo")) return;
+  const { data, error } = await sb.rpc("tienda_equipo", { p_tienda: tienda.id });
+  const caja = document.getElementById("cajaEquipo"); if (!caja) return;   // si Mi tienda se volvió a pintar mientras cargaba, se usa la caja nueva
   if (error) { caja.innerHTML = `<h2>👥 Mi equipo</h2><p class="mute">${/tienda_equipo|Could not find/.test(error.message) ? "Para dar acceso a tus cajeros falta correr la migración 18 en Supabase." : esc(error.message)}</p>`; return; }
   const cajeros = data.miembros.filter(m => m.rol === "caja"), inv = data.invitaciones || [];
   caja.innerHTML = `<h2>👥 Mi equipo</h2>
@@ -2698,10 +2699,12 @@ function plegar(){
   if (!PLEG_TABS.includes(tab)) return;
   const cu = document.getElementById("cuerpo"); if (!cu) return;
   cu.querySelectorAll(":scope > .caja, :scope > div > .caja").forEach(c => {
-    if (c.classList.contains("pleg")) return;
-    const h = c.querySelector(":scope > h2"); if (!h) return;
-    const clave = h.textContent.replace(/\s+/g, " ").trim().slice(0, 40);
-    c.classList.add("pleg"); c.dataset.pleg = clave; c.classList.toggle("cerrada", plegAbierta[tab] !== clave);
+    // Una sección que se vuelve a pintar por dentro (ej. Mi equipo, que primero dice "Cargando…") trae un título nuevo: se vuelve a conectar
+    const h = c.querySelector(":scope > h2"); if (!h || h.dataset.plegListo) return;
+    h.dataset.plegListo = "1";
+    const clave = c.dataset.pleg || h.textContent.replace(/\s+/g, " ").trim().slice(0, 40);
+    if (!c.classList.contains("pleg")) { c.classList.add("pleg"); c.dataset.pleg = clave; }
+    c.classList.toggle("cerrada", plegAbierta[tab] !== clave);
     h.setAttribute("role", "button"); h.tabIndex = 0; h.setAttribute("aria-expanded", plegAbierta[tab] === clave);
     const abre = ev => { if (ev.target.closest("a,button:not(.pleg-f),input,select,label")) return; const cerrar = !c.classList.contains("cerrada");
       cu.querySelectorAll(".caja.pleg").forEach(x => { x.classList.add("cerrada"); x.querySelector(":scope > h2").setAttribute("aria-expanded", "false"); });
@@ -3600,7 +3603,15 @@ const ES_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platfo
 const ES_APP = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 const pushClave = id => "push-" + id;
 let instalarApp = null;   // Android y computadora: botón "Instalar Mi panel"
-addEventListener("beforeinstallprompt", e => { e.preventDefault(); instalarApp = e; document.querySelectorAll("[data-push=instalar]").forEach(b => b.hidden = false); });
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); instalarApp = e; document.querySelectorAll("[data-push=instalar],[data-mas=instalar]").forEach(b => b.hidden = ES_APP); });
+addEventListener("appinstalled", () => { instalarApp = null; document.querySelectorAll("[data-push=instalar],[data-mas=instalar]").forEach(b => b.hidden = true); });
+// En iPhone no hay botón de instalar: se explica cómo agregarlo a la pantalla de inicio
+function botonInstalarVisible(){ return !ES_APP && (!!instalarApp || ES_IOS); }
+async function instalarPanel(){
+  if (instalarApp) { instalarApp.prompt(); const r = await instalarApp.userChoice; instalarApp = null; document.querySelectorAll("[data-push=instalar],[data-mas=instalar]").forEach(b => b.hidden = true); if (r.outcome === "accepted") toast("¡Listo! Ya tienes Mi panel como app ✓"); return; }
+  if (ES_IOS) return toast("En Safari toca Compartir ⬆️ y luego \"Agregar a inicio\".");
+  toast("Abre el menú ⋮ de Chrome y toca \"Instalar app\" o \"Agregar a pantalla de inicio\".");
+}
 function nombreDispositivo(){
   const u = navigator.userAgent, so = /iPhone/.test(u) ? "iPhone" : /iPad/.test(u) || ES_IOS ? "iPad" : /Android/.test(u) ? "Android" : /Windows/.test(u) ? "Windows" : /Mac/.test(u) ? "Mac" : "Computadora";
   const nav = /Edg\//.test(u) ? "Edge" : /SamsungBrowser/.test(u) ? "Samsung" : /Firefox|FxiOS/.test(u) ? "Firefox" : /Chrome|CriOS/.test(u) ? "Chrome" : /Safari/.test(u) ? "Safari" : "";
@@ -3608,6 +3619,8 @@ function nombreDispositivo(){
 }
 function b64aBytes(s){ const p = "=".repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(b, c => c.charCodeAt(0)); }
 async function swPanel(){ await navigator.serviceWorker.register("/sw.js", { scope: "/" }); return navigator.serviceWorker.ready; }
+// El panel se registra al abrir para que Chrome y Edge lo ofrezcan como app instalable (celular y computadora)
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {}));
 async function pushEstado(){
   if (!PUSH_OK) return { soporte: false, activo: false };
   const reg = await navigator.serviceWorker.getRegistration("/"), sub = reg && await reg.pushManager.getSubscription();
@@ -3674,7 +3687,7 @@ async function pintarAvisos(caja, modo){
   caja.onclick = async ev => {
     const b = ev.target.closest("[data-push]"); if (!b) return; const a = b.dataset.push;
     if (a === "ocultar") { localStorage.setItem("push-oculto", tienda.id); caja.innerHTML = pintarAvisos.ultimo = ""; return toast("Lo puedes activar después en Pedidos → Configuración"); }
-    if (a === "instalar") { if (!instalarApp) return; instalarApp.prompt(); const r = await instalarApp.userChoice; instalarApp = null; b.hidden = true; if (r.outcome === "accepted") toast("¡Listo! Ya tienes Mi panel como app ✓"); return; }
+    if (a === "instalar") return instalarPanel();
     b.disabled = true;
     try {
       if (a === "activar") { await activarPush(); toast("Avisos activados ✓ Te mandamos uno de prueba"); sb.functions.invoke("avisar-pedido", { body: { tipo: "prueba", tienda_id: tienda.id } }); }

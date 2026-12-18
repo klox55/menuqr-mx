@@ -1,15 +1,48 @@
 {
+  "id": "/panel.html",
   "name": "Mi panel · Menú QR",
   "short_name": "Mi panel",
+  "description": "Recibe y atiende los pedidos de tu menú, cambia precios y ve tus ventas.",
   "start_url": "/panel.html",
   "scope": "/",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
   "background_color": "#f7f1e6",
   "theme_color": "#1f5a57",
   "lang": "es-MX",
+  "dir": "ltr",
+  "categories": [
+    "business",
+    "food"
+  ],
   "icons": [
-    { "src": "/img/icono-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/img/icono-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "/img/icono.svg", "sizes": "any", "type": "image/svg+xml" }
+    {
+      "src": "/img/icono-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/img/icono-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/img/icono-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/img/icono.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
   ]
 }

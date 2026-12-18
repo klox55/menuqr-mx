@@ -1,8 +1,20 @@
-/* Service worker del panel: solo muestra los avisos de pedidos (notificaciones push)
+/* Service worker del panel: muestra los avisos de pedidos (notificaciones push)
    y el aviso "tu pedido está listo" de la página de seguimiento del cliente.
-   No guarda páginas en caché ni intercepta nada del sitio, así que no cambia cómo carga el menú. */
+   También hace que el panel se pueda instalar como app: solo atiende la página del panel
+   (siempre la pide a internet; sin señal muestra un aviso). No guarda nada en caché
+   ni toca el menú de los clientes. */
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
+
+const SIN_SENAL = `<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#1f5a57">
+<title>Mi panel</title><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#f7f1e6;color:#2b2118;font:16px system-ui,sans-serif;text-align:center;padding:24px">
+<div><p style="font-size:48px;margin:0">📶</p><h1 style="font-size:22px">Sin internet</h1><p>Tu panel necesita conexión para ver los pedidos.<br>Revisa tu señal o el wifi.</p>
+<button onclick="location.reload()" style="border:0;border-radius:99px;background:#1f5a57;color:#fff;font:inherit;font-weight:700;padding:12px 22px">Reintentar</button></div></body></html>`;
+self.addEventListener("fetch", e => {
+  const r = e.request;
+  if (r.mode !== "navigate" || !new URL(r.url).pathname.startsWith("/panel")) return;   // todo lo demás pasa directo, como siempre
+  e.respondWith(fetch(r).catch(() => new Response(SIN_SENAL, { headers: { "Content-Type": "text/html; charset=utf-8" } })));
+});
 
 self.addEventListener("push", e => {
   let d = {};
