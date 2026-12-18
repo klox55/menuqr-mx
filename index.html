@@ -257,6 +257,10 @@ body.pg-on .msc,body.pg-guia-on .msc{opacity:0!important;pointer-events:none!imp
 .pg-hoja .pg-x{top:4px;right:4px}
 .pg-hoja .pg-cara{animation:pgFlota 2.6s ease-in-out infinite}
 .pg-hoja p{margin:2px 0 0;font-size:14.5px;line-height:1.4}.pg-hoja .pg-luego{color:var(--mute);font-size:13.5px;margin-top:6px}
+/* Instrucciones de la mascota: ella flota a un lado y habla con un globito (en la confirmación y en los paquetes) */
+.msc-dice{margin:8px 0 2px;text-align:left}.msc-dice>div{padding:10px 14px;font-size:14px;line-height:1.4}.msc-dice>div p{margin:0;font-size:14px}
+.msc-dice.quieto>div{animation:none}
+.ok-hoja .msc-dice{margin:2px 0}
 body.pg-on .envio-tip,body.pg-on .msc-globo{display:none!important}
 .pg-pulso{animation:pgPulso 1.5s ease-in-out infinite!important;position:relative;z-index:2}
 @keyframes pgPulso{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--mango) 70%,transparent)}50%{box-shadow:0 0 0 9px color-mix(in srgb,var(--mango) 0%,transparent),0 0 0 4px var(--mango)}}
@@ -286,11 +290,11 @@ body.pg-on .envio-tip,body.pg-on .msc-globo{display:none!important}
 .wiz-pie .btn{min-height:52px}
 .wiz-pie .atras{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:14px;padding:0 16px;font:inherit;font-weight:700;min-height:52px;cursor:pointer}
 .wiz-pie .solo{grid-column:1/-1}
-.wiz-msc{display:flex;gap:10px;align-items:center;margin:10px 0 2px;background:var(--soft);border-radius:14px;padding:8px 12px 8px 8px;font-size:14px;line-height:1.35}.wiz-msc p{margin:0}.wiz-msc-cara{flex:none;width:46px;height:46px;display:grid;place-items:center}.wiz-msc-cara svg{width:100%;height:100%}.wiz-msc-cara.emoji{font-size:30px}
-.mas-opc{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);z-index:2;width:max-content;max-width:calc(100% - 24px);border:0;border-radius:16px;background:var(--ink);color:var(--papel);font:inherit;font-weight:700;font-size:14.5px;line-height:1.3;padding:10px 16px;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer;animation:masOpc 1.4s ease-in-out infinite;transition:opacity .25s}
-.mas-opc small{display:block;font-weight:500;font-size:12.5px;opacity:.85}.mas-opc.fuera{opacity:0}
-@keyframes masOpc{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,5px)}}
-@media(prefers-reduced-motion:reduce){.mas-opc{animation:none}}
+.mas-opc{position:absolute;left:12px;right:12px;bottom:calc(100% + 8px);z-index:2;display:flex;align-items:flex-end;gap:8px;border:0;background:none;padding:0;font:inherit;color:#2b2118;text-align:left;cursor:pointer;transition:opacity .25s}
+.mas-opc .pg-cara{animation:pgFlota 2.6s ease-in-out infinite;filter:drop-shadow(0 4px 8px rgba(0,0,0,.2))}
+.mas-opc .globo{background:#fff;border-radius:18px 18px 18px 4px;padding:9px 14px;box-shadow:0 8px 24px rgba(0,0,0,.22);font-weight:700;font-size:14.5px;line-height:1.3;animation:pgGlobo .4s cubic-bezier(.3,1.5,.5,1) both}
+.mas-opc small{display:block;font-weight:500;font-size:12.5px;color:#6b5d50}.mas-opc.fuera{opacity:0}
+@media(prefers-reduced-motion:reduce){.mas-opc .pg-cara,.mas-opc .globo{animation:none}}
 .falta{grid-column:1/-1;color:#9a4a16;font-size:13px;font-weight:600;margin:0;text-align:center}
 
 /* Pedido */
@@ -331,7 +335,6 @@ body.con-pedido .invita{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 112p
 .ok-hoja{background:var(--papel);border-radius:22px;padding:24px 20px 18px;max-width:400px;width:100%;display:grid;gap:10px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25)}
 .ok-hoja h2{margin:0;font-size:24px}.ok-hoja p{margin:0}.ok-ico{font-size:44px;line-height:1}
 .ok-mute{color:var(--mute);font-size:14px}
-.ok-msc{display:flex;gap:10px;align-items:center;text-align:left;background:var(--soft);border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.35}.ok-msc-cara{flex:none;width:56px;height:56px;display:grid;place-items:center}.ok-msc-cara svg{width:100%;height:100%}
 .ok-fondo{overflow-y:auto}.ok-hoja{max-height:calc(100dvh - 36px);overflow-y:auto}
 .hecho-con{display:inline-flex;gap:4px;align-items:center;justify-content:center;margin:12px auto 4px;background:var(--top);color:#fff;border-radius:99px;padding:8px 16px;font-size:14px;text-decoration:none}.ok-pago{background:#fff7e0;border:1px solid #efd9a6;border-radius:10px;padding:8px 10px;font-size:14px;font-weight:600}.ok-link{font-size:13px;background:var(--soft);border-radius:10px;padding:8px 10px;word-break:break-all;color:var(--ink)}
 .btn.pri{background:var(--top);color:#fff}
@@ -1595,6 +1598,9 @@ function pintarWiz(){
     pie.innerHTML = `<button type="button" class="atras solo" data-wiz="atras">${t.wAtras}</button>`;
   }
 }
+// La mascota (o una manita 👋 si la tienda no la tiene) dice algo con su globito
+const caraMsc = () => MASCOTA_ON ? `<span class="pg-cara" aria-hidden="true">${MASCOTA.svgMascota(TI.mascota || {})}</span>` : `<span class="pg-cara pg-emoji" aria-hidden="true">👋</span>`;
+const mascotaDice = (html, cls = "") => `<div class="pg-hoja msc-dice ${cls}">${caraMsc()}<div><p>${html}</p></div></div>`;
 // En los paquetes con piezas repetidas (2 Latte Frío…), la mascota explica que cada una puede ir con opciones distintas
 function mascotaPieza(z){
   const c = z.item.cantidad; if (c < 2) return "";
@@ -1604,8 +1610,10 @@ function mascotaPieza(z){
     : z.n === 1
       ? (en ? `<b>Each ${nom} can be different!</b> This is #1 of ${c}: choose its ${et} from all the options 👇` : `<b>¡Cada ${nom} puede ir diferente!</b> Este es el 1 de ${c}: elige su ${et} entre todas las opciones 👇`)
       : (en ? `Now your ${nom} ${z.n}: you can choose a different ${et} than #${z.n - 1} 👇` : `Ahora tu ${nom} ${z.n}: puedes elegir otro ${et}, diferente al del ${z.n - 1} 👇`);
-  const cara = MASCOTA_ON ? MASCOTA.svgMascota(TI.mascota || {}) : "👋";
-  return `<div class="wiz-msc"><span class="wiz-msc-cara${MASCOTA_ON ? "" : " emoji"}" aria-hidden="true">${cara}</span><p>${txt}</p></div>`;
+  // El globito salta solo la primera vez que se ve en esta pieza (al elegir opciones se vuelve a pintar sin brincar)
+  const W = P.wiz, k = z.k + (W.iguales ? "=" : ""); W.mscVistos = W.mscVistos || new Set();
+  const visto = W.mscVistos.has(k); W.mscVistos.add(k);
+  return mascotaDice(txt, visto ? "quieto" : "");
 }
 function introHTML(){
   const t = T[lang], W = P.wiz, i = W.repetida, n = i.cantidad, nom = tx(i.nombre);
@@ -1690,8 +1698,8 @@ function mostrarMasOpciones(gid){
   const en = lang === "en", b = document.createElement("button");
   b.type = "button"; b.className = "mas-opc";
   const tapado = grupo.getBoundingClientRect().bottom > pie.getBoundingClientRect().top - 4;   // ¿los extras quedan debajo del botón?
-  b.innerHTML = tapado ? (en ? "👇 There are more options below <small>(optional) · Swipe to see them</small>" : "👇 Hay más opciones abajo <small>(opcionales) · Desliza para verlas</small>")
-    : (en ? "✨ You can add extras <small>(optional) · or tap Next</small>" : "✨ Puedes agregar extras <small>(opcionales) · o toca Siguiente</small>");
+  b.innerHTML = caraMsc() + `<span class="globo">${tapado ? (en ? "👇 There are more options below <small>(optional) · Swipe to see them</small>" : "👇 ¡Hay más opciones abajo! <small>(opcionales) · Desliza para verlas</small>")
+    : (en ? "✨ You can add extras <small>(optional) · or tap Next</small>" : "✨ También puedes agregar extras <small>(opcionales) · o toca Siguiente</small>")}</span>`;
   pie.appendChild(b);
   const hoja = $("prod"), quitar = () => { b.classList.add("fuera"); setTimeout(() => b.remove(), 250); hoja.removeEventListener("scroll", alBajar); };
   const alBajar = () => { if (grupo.getBoundingClientRect().bottom < pie.getBoundingClientRect().top + 10) quitar(); };
@@ -2501,9 +2509,9 @@ function okMascota(en){
   const premio = m.premio && m.premio.on, juego = m.juego !== false;
   const extra = en ? (premio || juego ? " On the menu, tap me" + (juego ? " to play" : "") + (premio ? (juego ? " and" : "") + " win coupons" : "") + "." : "")
     : (premio || juego ? " En el menú tócame" + (juego ? " para jugar" : "") + (premio ? (juego ? " y" : "") + " ganar cupones" : "") + "." : "");
-  return `<div class="ok-msc"><span class="ok-msc-cara" aria-hidden="true">${MASCOTA.svgMascota(m)}</span><p>${en
+  return mascotaDice(`${en
     ? `<b>Hi, I'm ${esc(nom)}</b>, ${esc(N.nombre)}'s mascot. In your link I'll guide you step by step and let you know when your order is ready.`
-    : `<b>¡Hola, soy ${esc(nom)}!</b> La mascota de ${esc(N.nombre)}. En tu link te guío paso a paso y te aviso cuando tu pedido esté listo.`}${extra}</p></div>`;
+    : `<b>¡Hola, soy ${esc(nom)}!</b> La mascota de ${esc(N.nombre)}. En tu link te guío paso a paso y te aviso cuando tu pedido esté listo.`}${extra}`);
 }
 function confirmarPedido(r){
   const en = lang === "en", link = linkSeguir(r.codigo), d = document.createElement("div");
