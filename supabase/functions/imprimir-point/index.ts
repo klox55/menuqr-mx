@@ -114,7 +114,9 @@ Deno.serve(async (req) => {
       if (!token || !term) return responder({ error: "Falta el Access Token o la terminal." }, 400);
       const r = await mp(token, "/terminals/v1/setup", { method: "PATCH", body: JSON.stringify({ terminals: [{ id: term, operating_mode: modo }] }) });
       if (!r.ok) return responder({ error: r.status === 403 ? "Mercado Pago no dejó cambiar la terminal: revisa en tu app de Mercado Pago que esté asignada a una sucursal y una caja." : r.status === 412 ? "Esa caja ya tiene otra terminal en modo PDV. Asigna esta terminal a otra caja en tu app de Mercado Pago." : errorMP(r.status, r.datos) }, 400);
-      return responder({ ok: true, modo });
+      // Lo que Mercado Pago dice que quedó (para que el dueño vea si de verdad cambió)
+      const quedo = (r.datos?.terminals || []).find((t: any) => String(t.id) === term)?.operating_mode || "";
+      return responder({ ok: true, modo, quedo });
     }
 
     if (!cfg?.access_token || !cfg?.terminal_id) return responder({ error: "Falta configurar la terminal Point en Configuración → Pedidos y avisos." }, 400);

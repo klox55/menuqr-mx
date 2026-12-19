@@ -3907,8 +3907,10 @@ function pintarPoint(){
       }
       if (a === "pdv" || a === "normal") {
         if (a === "normal" && !confirm("¿Regresar la terminal a modo normal? Podrás cobrar tecleando el monto, pero ya no imprimirá tickets desde el panel hasta que la pongas en modo PDV otra vez.")) return;
-        await llamarPoint({ accion: "pdv", modo: a === "normal" ? "STANDALONE" : "PDV", terminal: b.dataset.term || undefined, token: tok || undefined });
-        toast(a === "normal" ? "Listo, la terminal regresó a modo normal ✓ Ya puedes cobrar a mano. Si no cambia, apágala y préndela." : "Listo, ya está en modo PDV ✓ Si no cambia en la terminal, apágala y préndela.");
+        const pide = a === "normal" ? "STANDALONE" : "PDV";
+        const d = await llamarPoint({ accion: "pdv", modo: pide, terminal: b.dataset.term || undefined, token: tok || undefined });
+        if (d.quedo && d.quedo !== pide) throw new Error(`Mercado Pago aceptó el cambio pero dice que la terminal sigue en modo ${d.quedo}. Cámbiala desde la terminal o desde tu cuenta de Mercado Pago.`);
+        toast(a === "normal" ? "Mercado Pago confirmó el modo normal ✓ Apaga y prende la terminal para que lo tome (puede tardar unos minutos)." : "Mercado Pago confirmó el modo PDV ✓ Apaga y prende la terminal para que lo tome.");
         if (document.getElementById("ptLista").innerHTML.trim()) b.closest("#cajaPoint").querySelector('[data-pt="buscar"]').click();
         return;
       }
