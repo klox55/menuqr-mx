@@ -6,6 +6,7 @@ Para una entrega nueva: sube `VERSION` en `api.js`, actualiza `NOVEDADES` y agre
 Formato: **mayor.menor.parche** — mayor = cambio grande de la plataforma, menor = funciones nuevas, parche = correcciones.
 
 ## 1.10.0 — diciembre 2026
+- Ticket de la Point más completo: precio de cada producto con su importe, subtotal, cupón y descuento, colonia y referencia en negritas, "PAGADO" o "POR COBRAR" con el método de pago, QR del seguimiento del pedido y pie con "¡Gracias por tu compra!" y el link del menú. Solo cambia el panel.
 - Terminal Point: nuevo bloque **Modo de la terminal** en Configuración → Pedidos y avisos con dos botones, 🖨️ Modo PDV (imprime desde el panel) y 💳 Modo normal (cobrar tecleando el monto). En la lista de terminales, las que están en PDV muestran "Regresar a modo normal". Cambia la función `imprimir-point` (hay que volver a publicarla).
 - Terminal Point: la cuenta de súper admin ya puede configurar e imprimir (antes salía "Tu cuenta no tiene permiso de ver pedidos en esta tienda").
 - Nuevo estilo de menú **Vitrina** (Diseño → Estilo): fondo oscuro, un producto grande por grupo con su foto y los demás en tarjetas de dos en dos con nombre, precio y foto abajo. El producto grande es el que tiene la etiqueta "estrella" (o "favorito"); si no hay, el primero con foto. En computadora van 4 por renglón y el grande ocupa 2×2.
