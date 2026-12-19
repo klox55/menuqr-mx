@@ -3804,27 +3804,47 @@ async function cargarPoint(){
 const ptxt = v => String(v ?? "").replace(/[{}]/g, m => m === "{" ? "(" : ")").replace(/\s+/g, " ").trim();
 function ticketPoint(p){
   const hora = new Date(p.creado || Date.now()).toLocaleString("es-MX", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
-  const raya = "--------------------------------{br}", L = [];
+  const ANCHO = 32, raya = "-".repeat(ANCHO) + "{br}", L = [];
+  // Texto a la izquierda y monto a la derecha en el mismo renglón (la Point imprime 32 caracteres)
+  const fila = (izq, der, neg) => { izq = (String(izq).match(/^ */)[0]) + ptxt(izq); der = ptxt(der); const esp = Math.max(1, ANCHO - izq.length - der.length); const t = izq.length + der.length + 1 > ANCHO ? izq + "{br}" + " ".repeat(Math.max(0, ANCHO - der.length)) + der : izq + " ".repeat(esp) + der; return (neg ? "{b}" + t + "{/b}" : t) + "{br}"; };
+  const sinEmoji = t => String(t || "").replace(/^\S+\s/, "");
   L.push(`{center}{b}${ptxt(tienda.nombre)}{/b}{/center}{br}`, `{center}{w}#${ptxt(nPed(p))}{/w}{/center}{br}`, `{center}${ptxt(hora)}{/center}{br}`);
-  L.push(`{center}{b}${ptxt(((MODO_PED[p.modo] || "").replace(/^\S+\s/, "") + (p.mesa ? " " + p.mesa : "")).toUpperCase())}{/b}{/center}{br}`);
+  L.push(`{center}{b}${ptxt((sinEmoji(MODO_PED[p.modo]) + (p.mesa ? " " + p.mesa : "")).toUpperCase())}{/b}{/center}{br}`);
   if (p.programado) L.push(`{center}{b}PARA: ${ptxt(progTxtP(p.programado))}{/b}{/center}{br}`);
-  if (p.nombre && p.nombre !== "Mostrador" && p.nombre !== "Mesa " + p.mesa) L.push(`Cliente: ${ptxt(p.nombre)}${p.tel ? " - " + ptxt(p.tel) : ""}{br}`);
-  if (p.modo === "domicilio" && p.direccion) L.push(`Dirección: ${ptxt(p.direccion)}${p.referencia ? " (" + ptxt(p.referencia) + ")" : ""}{br}`);
   L.push(raya);
+  if (p.nombre && p.nombre !== "Mostrador" && p.nombre !== "Mesa " + p.mesa) L.push(`Cliente: {b}${ptxt(p.nombre)}{/b}{br}`, p.tel ? `Tel: ${ptxt(p.tel)}{br}` : "");
+  if (p.modo === "domicilio") {
+    if (p.direccion) L.push(`Dirección: ${ptxt(p.direccion)}{br}`);
+    if (p.colonia) L.push(`{b}Colonia: ${ptxt(p.colonia)}{/b}{br}`);
+    if (p.referencia) L.push(`{b}Referencia: ${ptxt(p.referencia)}{/b}{br}`);
+  }
+  L.push(raya);
+  let suma = 0, conPrecio = true;
   (p.items || []).forEach(x => {
-    L.push(`{b}${ptxt(x.cant || 1)} x ${ptxt(x.nombre)}{/b}{br}`);
-    if (!x.opciones) return;
-    const ps = piezasDe(x.opciones);
-    if (!ps) { L.push(`  ${ptxt(x.opciones)}{br}`); return; }
-    ps.forEach(b => { if (b.pieza !== null) L.push(`  > ${ptxt(b.pieza)}{br}`); b.lineas.forEach(l => L.push(`${b.pieza !== null ? "    " : "  "}${ptxt(l)}{br}`)); });
+    const cant = Number(x.cant) || 1, pu = Number(x.precio);
+    L.push(`{b}${ptxt(cant)} x ${ptxt(x.nombre)}{/b}{br}`);
+    if (x.opciones) {
+      const ps = piezasDe(x.opciones);
+      if (!ps) L.push(`  ${ptxt(x.opciones)}{br}`);
+      else ps.forEach(b => { if (b.pieza !== null) L.push(`  > ${ptxt(b.pieza)}{br}`); b.lineas.forEach(l => L.push(`${b.pieza !== null ? "    " : "  "}${ptxt(l)}{br}`)); });
+    }
+    if (isFinite(pu) && x.precio != null) { suma += pu * cant; L.push(fila(cant > 1 ? `  ${cant} x ${$$p(pu)}` : "", $$p(pu * cant))); }
+    else conPrecio = false;
   });
   if (p.notas) L.push(raya, `{b}NOTA: ${ptxt(p.notas)}{/b}{br}`);
   L.push(raya);
-  if (Number(p.envio)) L.push(`Envío: ${ptxt($$p(p.envio))}{br}`);
-  if (Number(p.propina)) L.push(`Propina: ${ptxt($$p(p.propina))}{br}`);
-  L.push(`{b}TOTAL: ${ptxt($$p(p.total))}{/b}{br}`);
-  if (p.pago) L.push(`${ptxt(p.pago)}{br}`);
-  L.push("{br}{br}");
+  const envio = Number(p.envio) || 0, propina = Number(p.propina) || 0, desc = Number(p.descuento) || 0;
+  const sub = conPrecio && suma ? suma : Number(p.total) - envio - propina + desc;
+  if (isFinite(sub) && sub > 0 && (envio || propina || desc || conPrecio)) L.push(fila("Subtotal", $$p(sub)));
+  if (desc) L.push(fila(`Descuento${p.cupon ? " (" + p.cupon + ")" : ""}`, "-" + $$p(desc)));
+  if (envio) L.push(fila("Envío", $$p(envio)));
+  if (propina) L.push(fila("Propina", $$p(propina)));
+  L.push(fila("TOTAL", $$p(p.total), true));
+  const metodo = sinEmoji(PAGO_NOM[p.pago_metodo]) || sinEmoji(p.pago);
+  const pagado = p.pago_estado === "confirmado";
+  L.push(raya, `{center}{b}${pagado ? "PAGADO" : "POR COBRAR"}{/b}${metodo ? " - " + ptxt(metodo) : ""}{/center}{br}`);
+  if (p.codigo) L.push("{br}", `{center}Sigue tu pedido:{/center}{br}`, `{center}{qr}${linkPedido(p.codigo)}{/qr}{/center}{br}`);
+  L.push(raya, `{center}{b}¡Gracias por tu compra!{/b}{/center}{br}`, `{center}${ptxt(urlMenu().replace(/^https?:\/\//, ""))}{/center}{br}`, "{br}{br}");
   return L.join("");
 }
 async function llamarPoint(cuerpo){
