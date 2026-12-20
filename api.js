@@ -100,7 +100,9 @@ window.API = (() => {
     ["stats", "📊 Estadísticas", "Visitas, pedidos y productos más vistos"],
     ["costos", "🧮 Calculadora de costos", "Costo de cada producto con sus insumos y precio sugerido"],
     ["mascota", "🐾 Mascota y Mi sitio", "Un personaje que saluda, recomienda y juega en el menú, y la página web de la tienda"],
-    ["hechos", "☕ ¿De qué está hecho?", "Animación con las capas de bebidas, hamburguesas, pizzas o tacos"]
+    ["hechos", "☕ ¿De qué está hecho?", "Animación con las capas de bebidas, hamburguesas, pizzas o tacos"],
+    ["point_cobro", "💳 Cobros en la terminal Point", "Cobrar pedidos o un monto libre en la terminal Mercado Pago Point desde el panel"],
+    ["point_imprimir", "🖨️ Tickets en la terminal Point", "Imprimir el ticket de cada pedido en la terminal Mercado Pago Point"]
   ];
   // Planes: Gratis (menú con QR, hasta 30 productos y pedidos por WhatsApp) y Pago (todo).
   // tiendas.plan = { tipo: "prueba"|"gratis"|"pago", prueba_hasta, hasta }. Al vencer, queda en Gratis.
