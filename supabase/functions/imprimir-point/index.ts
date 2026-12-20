@@ -9,6 +9,11 @@
 //      modo "PDV" (default, integrada: imprime desde el panel) o "STANDALONE" (normal: cobra tecleando el monto).
 //      Sin terminal usa la guardada.
 //  * { accion: "estado", tienda_id, id }            → ¿la terminal ya tomó la impresión? (created / on_terminal / …)
+//  * { accion: "cobrar", tienda_id, monto, pedido_id?, concepto? } → manda un cobro a la terminal (API Orders, type point).
+//      Con pedido_id cobra ese pedido; sin él, el monto libre que escribió el dueño o el cajero.
+//  * { accion: "cobro_estado", tienda_id, id }      → estado del cobro (created / at_terminal / processed / canceled …).
+//      Si quedó pagado y era de un pedido, marca el pedido como pagado con tarjeta.
+//  * { accion: "cobro_cancelar", tienda_id, id }    → cancela el cobro si la terminal aún no lo cobra.
 // El Access Token vive en public.tienda_point (migración 36) y nunca sale de aquí.
 // Publicar con "Verify JWT" apagado (la función revisa la sesión por su cuenta).
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -138,6 +143,58 @@ Deno.serve(async (req) => {
       const r = await imprimir(cfg.access_token, cfg.terminal_id, c, "prueba-" + Date.now());
       if (!r.ok) return responder({ error: errorMP(r.status, r.datos) }, 400);
       return responder({ id: r.datos?.id, status: r.datos?.status });
+    }
+
+    // ---------- Cobros en la terminal (API Orders) ----------
+    if (b.accion === "cobrar") {
+      let monto = Math.round(Number(b.monto) * 100) / 100;
+      const pedidoId = b.pedido_id ? Number(b.pedido_id) : null;
+      if (pedidoId) {
+        // El monto de un pedido sale de la base, no del navegador
+        const { data: ped } = await admin.from("pedidos").select("id, tienda_id, pago_estado, total").eq("id", pedidoId).maybeSingle();
+        if (!ped || ped.tienda_id !== tiendaId) return responder({ error: "No encontré ese pedido." }, 404);
+        if (ped.pago_estado === "confirmado") return responder({ error: "Ese pedido ya está pagado." }, 400);
+        monto = Math.round(Number(ped.total) * 100) / 100;
+      }
+      if (!isFinite(monto) || monto < 1 || monto > 200000) return responder({ error: "El monto debe ser entre $1 y $200,000." }, 400);
+      const ref = pedidoId ? `ped-${pedidoId}-${Date.now().toString(36)}` : `libre-${Date.now().toString(36)}`;
+      const concepto = limpiar(String(b.concepto || "")).slice(0, 60);
+      const r = await mp(cfg.access_token, "/v1/orders", {
+        method: "POST",
+        headers: { "X-Idempotency-Key": crypto.randomUUID() },
+        body: JSON.stringify({
+          type: "point", external_reference: ref, expiration_time: "PT15M",
+          ...(concepto ? { description: concepto } : {}),
+          transactions: { payments: [{ amount: monto.toFixed(2) }] },
+          config: { point: { terminal_id: cfg.terminal_id, print_on_terminal: "seller_ticket" } },
+        }),
+      });
+      if (!r.ok) return responder({ error: r.status === 409 ? "La terminal ya tiene otro cobro pendiente. Termínalo o cancélalo primero." : errorMP(r.status, r.datos) }, 400);
+      return responder({ id: r.datos?.id, status: r.datos?.status });
+    }
+
+    if (b.accion === "cobro_estado" || b.accion === "cobro_cancelar") {
+      const id = String(b.id || "").replace(/[^A-Za-z0-9_-]/g, "");
+      if (!id) return responder({ error: "Falta el cobro" }, 400);
+      if (b.accion === "cobro_cancelar") {
+        const c = await mp(cfg.access_token, `/v1/orders/${id}/cancel`, { method: "POST", headers: { "X-Idempotency-Key": crypto.randomUUID(), "x-allow-cancelable-status": "at_terminal" } });
+        if (!c.ok) return responder({ error: c.status === 409 ? "Ya no se puede cancelar: la terminal lo está cobrando. Cancélalo en la terminal." : errorMP(c.status, c.datos) }, 400);
+        return responder({ id, status: c.datos?.status || "canceled" });
+      }
+      const r = await mp(cfg.access_token, "/v1/orders/" + id);
+      if (!r.ok) return responder({ error: errorMP(r.status, r.datos) }, 400);
+      const o = r.datos || {}, pago = o.transactions?.payments?.[0] || {};
+      let marcado = false;
+      // Pedido pagado en la terminal: se marca pagado con tarjeta (solo si el cobro es de esta terminal y de ese pedido)
+      const m = /^ped-(\d+)-/.exec(String(o.external_reference || ""));
+      if (o.status === "processed" && m && o.config?.point?.terminal_id === cfg.terminal_id) {
+        const { data: ped } = await admin.from("pedidos").select("id, tienda_id, estado, pago_estado").eq("id", Number(m[1])).maybeSingle();
+        if (ped && ped.tienda_id === tiendaId && ped.pago_estado !== "confirmado") {
+          await admin.from("pedidos").update({ pago_estado: "confirmado", pago_metodo: "tarjeta", pago: "💳 Tarjeta (terminal Point)", estado: ped.estado === "nuevo" ? "aceptado" : ped.estado, actualizado: new Date().toISOString() }).eq("id", ped.id);
+          marcado = true;
+        }
+      }
+      return responder({ id, status: o.status || "", detalle: o.status_detail || "", monto: pago.amount || o.total_amount || "", metodo: pago.payment_method?.type || "", marcado });
     }
 
     if (b.accion === "imprimir") {
