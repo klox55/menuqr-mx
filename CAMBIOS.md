@@ -6,6 +6,7 @@ Para una entrega nueva: sube `VERSION` en `api.js`, actualiza `NOVEDADES` y agre
 Formato: **mayor.menor.parche** — mayor = cambio grande de la plataforma, menor = funciones nuevas, parche = correcciones.
 
 ## 1.10.0 — diciembre 2026
+- Switches para la terminal Point en Funciones (dueño) y en el súper panel: **💳 Cobros en la terminal Point** y **🖨️ Tickets en la terminal Point**, por separado. Al apagar uno desaparecen sus botones del panel y la función `imprimir-point` rechaza esas acciones.
 - **Cobrar en la terminal Point** desde el panel (API Orders de Mercado Pago, la terminal debe estar en modo PDV): botón 💳 Cobrar en cada pedido y después de Tomar pedido, que manda el total a la terminal, espera el pago y, cuando se aprueba, marca el pedido como pagado con tarjeta. También 💳 Cobrar (arriba en computadora, en el menú ☰ en celular y en la caja de la terminal) para cobrar un monto libre con concepto opcional. Se puede cancelar el cobro mientras la terminal no lo cobre. El monto de un pedido lo toma la función de la base, no del navegador. Cambia la función `imprimir-point`.
 - Al cambiar el modo de la terminal, el panel muestra el modo que confirmó Mercado Pago.
 - Ticket de la Point más completo: precio de cada producto con su importe, subtotal, cupón y descuento, colonia y referencia en negritas, "PAGADO" o "POR COBRAR" con el método de pago, QR del seguimiento del pedido y pie con "¡Gracias por tu compra!" y el link del menú. Solo cambia el panel.

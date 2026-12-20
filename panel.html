@@ -830,9 +830,9 @@ function pintar(){
   app.innerHTML = `<header class="top"><div class="wrap">
       <h1>${tiendas.length > 1 ? `<select id="selTienda" aria-label="Tienda">${tiendas.map(t => `<option value="${t.id}"${t.id === tienda.id ? " selected" : ""}>${esc(t.nombre)}</option>`).join("")}</select>` : esc(tienda.nombre)}</h1>
       <div class="busca-op" role="search"><input id="buscaOp" type="search" autocomplete="off" placeholder="🔍 Buscar una opción (ej. costo de envío)" aria-label="Buscar una opción del panel" aria-controls="buscaRes" aria-expanded="false"><div class="busca-res" id="buscaRes" role="listbox" hidden></div></div>
-      <div class="acciones-top"><button type="button" class="busca-btn" id="buscaBtn" aria-label="Buscar una opción" aria-expanded="false" aria-controls="buscaOp">🔍</button><button type="button" class="ayuda contacto-btn quita-movil" id="contactoBtn" title="Reportar un problema, pedir una mejora o contactarnos">💬 Contacto${avisoRespuesta ? PUNTO : ""}</button><button type="button" class="ayuda quita-movil" data-mas="cobrar" id="cobrarTop" title="Cobrar un monto en la terminal Mercado Pago Point"${pointListo() ? "" : " hidden"}>💳 Cobrar</button><button type="button" class="ayuda quita-movil" data-mas="instalar" id="instalarTop" title="Tener Mi panel como app en esta computadora"${instalarApp && !ES_APP ? "" : " hidden"}>📲 Instalar app</button><button type="button" class="ayuda" id="ayudaBtn" title="Ver cómo funciona esta sección">❓ Ayuda</button><a class="quita-movil super-link ver-tienda" href="${esc(urlMenu())}" target="_blank" rel="noopener">👀 Ver mi tienda</a>${soySuper ? `<a class="quita-movil super-link" href="admin.html">Súper admin${avisoSuper ? `<i class="cuenta-n" aria-label="${avisoSuper} mensajes nuevos en el buzón">${avisoSuper}</i>` : ""}</a>` : ""}<button id="salir" type="button" class="quita-movil">Salir</button>
+      <div class="acciones-top"><button type="button" class="busca-btn" id="buscaBtn" aria-label="Buscar una opción" aria-expanded="false" aria-controls="buscaOp">🔍</button><button type="button" class="ayuda contacto-btn quita-movil" id="contactoBtn" title="Reportar un problema, pedir una mejora o contactarnos">💬 Contacto${avisoRespuesta ? PUNTO : ""}</button><button type="button" class="ayuda quita-movil" data-mas="cobrar" id="cobrarTop" title="Cobrar un monto en la terminal Mercado Pago Point"${pointCob() ? "" : " hidden"}>💳 Cobrar</button><button type="button" class="ayuda quita-movil" data-mas="instalar" id="instalarTop" title="Tener Mi panel como app en esta computadora"${instalarApp && !ES_APP ? "" : " hidden"}>📲 Instalar app</button><button type="button" class="ayuda" id="ayudaBtn" title="Ver cómo funciona esta sección">❓ Ayuda</button><a class="quita-movil super-link ver-tienda" href="${esc(urlMenu())}" target="_blank" rel="noopener">👀 Ver mi tienda</a>${soySuper ? `<a class="quita-movil super-link" href="admin.html">Súper admin${avisoSuper ? `<i class="cuenta-n" aria-label="${avisoSuper} mensajes nuevos en el buzón">${avisoSuper}</i>` : ""}</a>` : ""}<button id="salir" type="button" class="quita-movil">Salir</button>
         <button type="button" class="mas-btn" id="masBtn" aria-haspopup="true" aria-expanded="false" aria-controls="masMenu" aria-label="Más opciones">☰${avisoRespuesta || avisoSuper ? PUNTO : ""}</button>
-        <div class="mas-menu" id="masMenu" hidden><a href="${esc(urlMenu())}" target="_blank" rel="noopener">👀 Ver mi tienda ↗</a><button type="button" data-mas="contacto">💬 Contacto${avisoRespuesta ? ' <b class="nuevo">Te contestaron</b>' : ""}</button>${soySuper ? `<a href="admin.html">🛡️ Súper admin${avisoSuper ? ` <b class="nuevo">${avisoSuper} nuevo${avisoSuper === 1 ? "" : "s"}</b>` : ""}</a>` : ""}<button type="button" data-mas="cobrar"${pointListo() ? "" : " hidden"}>💳 Cobrar en la terminal</button><button type="button" data-mas="instalar"${botonInstalarVisible() ? "" : " hidden"}>📲 Instalar como app</button><button type="button" data-mas="salir">🚪 Salir</button></div></div>
+        <div class="mas-menu" id="masMenu" hidden><a href="${esc(urlMenu())}" target="_blank" rel="noopener">👀 Ver mi tienda ↗</a><button type="button" data-mas="contacto">💬 Contacto${avisoRespuesta ? ' <b class="nuevo">Te contestaron</b>' : ""}</button>${soySuper ? `<a href="admin.html">🛡️ Súper admin${avisoSuper ? ` <b class="nuevo">${avisoSuper} nuevo${avisoSuper === 1 ? "" : "s"}</b>` : ""}</a>` : ""}<button type="button" data-mas="cobrar"${pointCob() ? "" : " hidden"}>💳 Cobrar en la terminal</button><button type="button" data-mas="instalar"${botonInstalarVisible() ? "" : " hidden"}>📲 Instalar como app</button><button type="button" data-mas="salir">🚪 Salir</button></div></div>
       <div class="grupos-tab" role="group" aria-label="Categorías del panel">${GRUPOS_TAB.filter(([, , ts]) => ts.some(entVisible)).map(([g, n]) => `<button type="button" data-grupo="${g}" aria-pressed="${grupoDeTab() === g}">${n}${g === "hoy" ? `<i class="cuenta-tab" id="cuentaVentas"${avisoPedidos ? "" : " hidden"}>${avisoPedidos || ""}</i>` : ""}</button>`).join("")}</div>
       <div class="tabs-caja"><button type="button" class="tabs-flecha izq" aria-label="Ver secciones anteriores">‹</button>
       <nav class="tabs" role="tablist" data-gm="${grupoDeTab()}">${GRUPOS_TAB.map(([g, n, ts]) => { const vis = ts.filter(entVisible); return vis.length ? `<span class="tg" data-g="${g}" aria-hidden="true">${n}</span>` + vis.map(e => { const [k, v, m] = e; return `<button role="tab" data-tab="${k}"${m ? ` data-modo="${m}"` : ""} data-g="${g}" aria-selected="${entActiva(e)}">${v}${m === "lista" ? `<i class="cuenta-tab" id="cuentaPed"${avisoPedidos ? "" : " hidden"}>${avisoPedidos || ""}</i>` : ""}</button>`; }).join("") : ""; }).join("")}</nav>
@@ -3497,7 +3497,7 @@ function vistaCfgPedidos(){
   cuerpo.innerHTML = `<div class="caja"><h2>⚙️ Configuración de pedidos</h2>
     <p class="mute" style="margin:0">${edita ? "Cómo te llegan los pedidos, los pasos que ve tu cliente y los mensajes que le mandas. Todo se guarda solo." : "🔒 Puedes ver la configuración, pero no cambiarla. Pídele al dueño el permiso \"Cambiar configuración de pedidos\"."}</p></div>
     <div id="avisosPush"></div>
-    ${esDueno() ? `<div class="caja" id="cajaPoint"></div>` : ""}
+    ${esDueno() && pointAlguna() ? `<div class="caja" id="cajaPoint"></div>` : ""}
     <fieldset class="cfg-ped"${edita ? "" : " disabled"}>
     <details class="caja" id="cfgPedidos" open><summary><b>⚙️ Cómo recibes pedidos y pasos del seguimiento</b></summary>
       <label class="fun" style="margin-top:10px"><input type="checkbox" id="pedDirecto"${cfgPed().directo ? " checked" : ""}><span><b>Recibir pedidos directo aquí, sin WhatsApp</b><small>El botón del menú dice "Realizar pedido". El cliente ve su link de seguimiento al instante y a ti te llega a esta pestaña con sonido. Activa los avisos (arriba) para enterarte aunque tengas el panel cerrado.</small></span></label>
@@ -3518,7 +3518,7 @@ function vistaCfgPedidos(){
       <div class="rapidos-cfg" id="rapidosCfg">${rapidosPed().map(filaRapido).join("")}</div>
       <button type="button" class="btn sec chico" id="rapidoNuevo">+ Agregar mensaje</button></details></fieldset>`;
   pintarAvisos(document.getElementById("avisosPush"), "config");
-  if (esDueno()) { pintarPoint(); cargarPoint().then(() => { if (document.getElementById("cajaPoint")) pintarPoint(); }); }
+  if (esDueno() && pointAlguna()) { pintarPoint(); cargarPoint().then(() => { if (document.getElementById("cajaPoint")) pintarPoint(); }); }
   let tC = null;
   async function guardarCfg(){
     const c = { ...cfgPed(), directo: document.getElementById("pedDirecto").checked, tablero: document.getElementById("pedTablero").checked || undefined, aviso_cocina: (cuerpo.querySelector('[name="avisoCoc"]:checked') || {}).value || "chat", estados: {} };
@@ -3798,12 +3798,15 @@ function imprimirComanda(L){
    lo manda a la terminal con el Access Token de la tienda, que nunca llega al navegador. */
 let POINT = null;   // { tid, configurada, terminal_id, token_fin, falta }
 const pointListo = () => !!(POINT && tienda && POINT.tid === tienda.id && POINT.configurada);
+// Cada parte se puede apagar en Funciones (el dueño) o en el súper panel
+const pointImp = () => pointListo() && fOn("point_imprimir"), pointCob = () => pointListo() && fOn("point_cobro");
+const pointAlguna = () => fOn("point_imprimir") || fOn("point_cobro");
 async function cargarPoint(){
   if (!tienda || !conPedidos()) return; const tid = tienda.id;
   const r = await sb.rpc("point_estado", { p_tienda: tid });
   if (!tienda || tienda.id !== tid) return;
   POINT = r.error ? { tid, configurada: false, falta: /point_estado|Could not find|schema cache/i.test(r.error.message) } : { tid, ...(r.data || {}) };
-  document.querySelectorAll("[data-mas=cobrar]").forEach(b => b.hidden = !pointListo());
+  document.querySelectorAll("[data-mas=cobrar]").forEach(b => b.hidden = !pointCob());
 }
 const ptxt = v => String(v ?? "").replace(/[{}]/g, m => m === "{" ? "(" : ")").replace(/\s+/g, " ").trim();
 function ticketPoint(p){
@@ -3873,6 +3876,7 @@ async function imprimirPoint(p, boton){
 }
 /* ---------- Cobrar en la terminal Point (API Orders): pedido o monto libre ---------- */
 function cobrarPoint({ pedido = null, monto = null, alTerminar = null } = {}){
+  if (!fOn("point_cobro")) return toast("Los cobros en la terminal están apagados en Funciones.", true);
   if (!pointListo()) return toast("Primero conecta tu terminal en Configuración → Pedidos y avisos.", true);
   const fondo = document.createElement("div"); fondo.className = "cobro-fondo"; document.body.appendChild(fondo);
   let vivo = true, idCobro = null, t = null;
@@ -3950,7 +3954,7 @@ function cajaPointHTML(){
       <input type="password" id="ptToken" autocomplete="off" placeholder="APP_USR-…" maxlength="300"></details>
     <div class="eq-acc" style="margin-top:10px"><button type="button" class="btn sec chico" data-pt="buscar">${conToken ? "Elegir terminal" : "2. Buscar mis terminales"}</button></div>
     <div id="ptLista"></div>
-    ${P.configurada ? `<div class="eq-acc" style="margin-top:10px"><button type="button" class="btn chico" data-pt="cobrar">💳 Cobrar un monto</button><button type="button" class="btn sec chico" data-pt="prueba">🖨️ Imprimir prueba</button><button type="button" class="btn texto" data-pt="quitar">Desconectar</button></div>
+    ${P.configurada ? `<div class="eq-acc" style="margin-top:10px">${fOn("point_cobro") ? `<button type="button" class="btn chico" data-pt="cobrar">💳 Cobrar un monto</button>` : ""}${fOn("point_imprimir") ? `<button type="button" class="btn sec chico" data-pt="prueba">🖨️ Imprimir prueba</button>` : ""}<button type="button" class="btn texto" data-pt="quitar">Desconectar</button></div>
     <div class="pt-modo"><p style="margin:0 0 4px;font-weight:700">Modo de la terminal</p>
       <p class="mute" style="margin:0 0 8px;font-size:13px"><b>PDV</b>: imprime tickets desde tu panel, pero no deja teclear cobros a mano. <b>Normal</b>: cobras tecleando el monto, pero no imprime desde el panel.</p>
       <div class="eq-acc"><button type="button" class="btn sec chico" data-pt="pdv">🖨️ Modo PDV</button><button type="button" class="btn sec chico" data-pt="normal">💳 Modo normal</button></div></div>` : ""}
@@ -4043,7 +4047,7 @@ function tarjetaCocina(p){
     <ul>${(p.items || []).map(x => `<li><b>${x.cant || 1} ×</b> ${esc(x.nombre)}${opcHTML(x.opciones)}</li>`).join("")}</ul>
     ${p.notas ? `<p class="coc-nota">📝 ${esc(p.notas)}</p>` : ""}
     <footer>${sig ? `<button type="button" class="btn coc-sig" data-coc-sig="${p.id}|${sig}">${emoEst(sig)} ${esc(nomEst(sig, p.modo))}</button>` : ""}
-      <button type="button" class="btn sec chico" data-coc-imp="${p.id}" title="Imprimir comanda">🖨️</button>${pointListo() ? `<button type="button" class="btn sec chico" data-coc-point="${p.id}" title="Imprimir en la terminal Point">🖨️ Point</button>` : ""}<button type="button" class="btn sec chico" data-coc-ver="${p.id}">Abrir</button></footer></article>`;
+      <button type="button" class="btn sec chico" data-coc-imp="${p.id}" title="Imprimir comanda">🖨️</button>${pointImp() ? `<button type="button" class="btn sec chico" data-coc-point="${p.id}" title="Imprimir en la terminal Point">🖨️ Point</button>` : ""}<button type="button" class="btn sec chico" data-coc-ver="${p.id}">Abrir</button></footer></article>`;
 }
 // "Cómo vamos hoy" queda abajo de los pedidos y cerrado; arriba se ve un resumen de cómo está
 let cocTurnoAbierto = false;
@@ -4222,7 +4226,7 @@ async function vistaTomar(){
       if (k) { const des = Number(r.data.descuento) || 0; datos.cupon = k.cod; datos.descuento = des; datos.total = Math.max(Math.round((datos.total - des) * 100) / 100, 0); }
       const hecho = { id: r.data.id, numero: r.data.numero, creado: new Date().toISOString(), programado: datos.programado, modo: TP.modo, mesa: TP.modo === "mesa" ? TP.mesa : null, nombre: TP.nombre || (TP.modo === "mesa" ? "Mesa " + TP.mesa : "Mostrador"), tel: TP.tel, direccion: TP.direccion, notas: TP.notas, pago: PAGOS_TP[TP.pago], total: datos.total, cupon: datos.cupon || null, descuento: datos.descuento || null, items: datos.items };
       Object.assign(TP, { lineas: [], mesa: "", nombre: "", notas: "", tel: "", direccion: "", programado: "", cupon: "" }); pintarTP();
-      document.getElementById("tpPedido").insertAdjacentHTML("afterbegin", `<div class="tp-hecho">✅ Pedido <b>#${nPed(hecho)}</b> enviado a cocina. <button type="button" class="btn sec chico" id="tpImp">🖨️ Imprimir comanda</button>${pointListo() ? ` <button type="button" class="btn sec chico" id="tpPoint">🖨️ Imprimir en Point</button>${hecho.total >= 1 ? ` <button type="button" class="btn chico" id="tpCobrar">💳 Cobrar en Point</button>` : ""}` : ""}</div>`);
+      document.getElementById("tpPedido").insertAdjacentHTML("afterbegin", `<div class="tp-hecho">✅ Pedido <b>#${nPed(hecho)}</b> enviado a cocina. <button type="button" class="btn sec chico" id="tpImp">🖨️ Imprimir comanda</button>${pointImp() ? ` <button type="button" class="btn sec chico" id="tpPoint">🖨️ Imprimir en Point</button>` : ""}${pointCob() && hecho.total >= 1 ? ` <button type="button" class="btn chico" id="tpCobrar">💳 Cobrar en Point</button>` : ""}</div>`);
       document.getElementById("tpImp").onclick = () => imprimirComanda([hecho]);
       const tpP = document.getElementById("tpPoint"); if (tpP) tpP.onclick = () => imprimirPoint(hecho, tpP);
       const tpC = document.getElementById("tpCobrar"); if (tpC) tpC.onclick = () => cobrarPoint({ pedido: hecho });
@@ -4252,7 +4256,7 @@ async function abrirPedido(id){
     let i = pasos.indexOf(p.estado); if (i < 0 && p.estado !== "nuevo" && p.estado !== "cancelado") i = pasos.filter(k => orden.indexOf(k) <= orden.indexOf(p.estado)).length - 1;
     const dir = p.modo === "domicilio" ? [p.direccion, p.referencia && "Ref: " + p.referencia].filter(Boolean).join(" · ") : "";
     const mapa = p.lat && p.lng ? `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}` : p.direccion ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(p.direccion) : "";
-    hoja.innerHTML = `<header class="ped-cab"><div><h2>Pedido #${nPed(p)}</h2><p class="mute" style="margin:2px 0 0">${horaCorta(p.creado)} · ${MODO_PED[p.modo] || ""}${p.mesa ? " " + p.mesa : ""}</p></div><button type="button" class="btn sec chico" data-comanda title="Imprimir comanda para la cocina">🖨️ Comanda</button>${pointListo() ? `<button type="button" class="btn sec chico" data-point title="Imprimir el ticket en la terminal Mercado Pago Point">🖨️ Point</button>${p.pago_estado !== "confirmado" && p.estado !== "cancelado" && Number(p.total) >= 1 ? `<button type="button" class="btn chico" data-cobrar title="Cobrar este pedido en la terminal Mercado Pago Point">💳 Cobrar</button>` : ""}` : ""}<button type="button" class="cerrar-x" data-x aria-label="Cerrar">×</button></header>
+    hoja.innerHTML = `<header class="ped-cab"><div><h2>Pedido #${nPed(p)}</h2><p class="mute" style="margin:2px 0 0">${horaCorta(p.creado)} · ${MODO_PED[p.modo] || ""}${p.mesa ? " " + p.mesa : ""}</p></div><button type="button" class="btn sec chico" data-comanda title="Imprimir comanda para la cocina">🖨️ Comanda</button>${pointImp() ? `<button type="button" class="btn sec chico" data-point title="Imprimir el ticket en la terminal Mercado Pago Point">🖨️ Point</button>` : ""}${pointCob() && p.pago_estado !== "confirmado" && p.estado !== "cancelado" && Number(p.total) >= 1 ? `<button type="button" class="btn chico" data-cobrar title="Cobrar este pedido en la terminal Mercado Pago Point">💳 Cobrar</button>` : ""}<button type="button" class="cerrar-x" data-x aria-label="Cerrar">×</button></header>
       <div class="pasos-ped">${pasos.map((k, n) => `<span class="${n <= i ? "hecho" : ""}${k === p.estado ? " ahora" : ""}">${emoEst(k)}<small>${esc(nomEst(k, p.modo))}</small></span>`).join("")}</div>
       ${p.estado === "cancelado" ? `<p class="ped-cancel">✖️ Este pedido está cancelado</p>` : ""}
       <section class="ped-sec"><h3>Cliente ${"con_cuenta" in p ? `<span class="pill ${p.con_cuenta ? "cta-si" : "cta-no"}">${p.con_cuenta ? "👤 Con cuenta" : "👻 Sin cuenta"}</span>` : ""}${p.num_pedido ? `<span class="pill cta-n" title="Pedidos de este cliente en tu tienda (por cuenta o celular)">${p.num_pedido === 1 ? "⭐ Primer pedido" : `${p.num_pedido}º pedido`}${p.pedidos_cliente > p.num_pedido ? ` de ${p.pedidos_cliente}` : ""}</span>` : ""}${p.avisos_cliente ? `<span class="pill cta-si" title="El cliente recibe una notificación cada vez que cambias el estado">🔔 Recibe avisos</span>` : ""}</h3><p><b>${esc(p.nombre || "Sin nombre")}</b>${p.tel ? ` · <a href="tel:${esc(p.tel)}">${esc(p.tel)}</a> · <a href="${esc(waCliente(p.tel, "Hola " + (p.nombre || "").split(" ")[0] + ", te escribo de " + tienda.nombre + " sobre tu pedido #" + nPed(p) + "."))}" target="_blank" rel="noopener">WhatsApp ↗</a>` : ""}</p>
