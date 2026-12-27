@@ -145,7 +145,7 @@ h3.sub{font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:var(--
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden}.seg button{border:0;background:none;padding:6px 12px;font-weight:600;font-size:13px}.seg button[aria-pressed=true]{background:var(--vio);color:#fff}
 label output{font-weight:700;color:var(--ink);margin-left:6px}
 input[type=range]{padding:0;min-height:30px;accent-color:var(--vio);background:none;border:0}
-.grid2{display:grid;gap:0 16px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.grid2{display:grid;gap:0 16px;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}
 .barras{display:flex;align-items:flex-end;gap:3px;height:190px;padding-top:18px}
 .barras .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0;cursor:default}
 .barras .col i{display:block;width:100%;max-width:28px;background:var(--vio);border-radius:4px 4px 0 0}
@@ -437,7 +437,7 @@ details.fino{border-top:1px solid var(--line);margin-top:16px;padding-top:6px}de
 .metodos input{width:22px;height:22px;min-height:0;accent-color:var(--vio);flex:none;margin-top:2px}
 .metodos small{display:block;color:var(--mute);font-weight:400;font-size:13px}
 .clabe-ok{color:var(--ok);font-weight:700}.clabe-mal{color:var(--mal);font-weight:700}
-@media(max-width:700px){.acciones-d{flex-wrap:nowrap;gap:8px;margin-top:12px;padding:8px 0 calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}.acciones-d>.btn{flex:1 1 0;min-height:38px;padding:6px 10px;font-size:14px;justify-content:center;white-space:nowrap}}
+@media(max-width:700px){.acciones-d{gap:8px;margin-top:12px;padding:8px 0 calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}.acciones-d>.btn{flex:1 1 auto;max-width:100%;min-height:38px;padding:6px 10px;font-size:14px;justify-content:center;text-align:center}}
 @media(max-width:700px){.grupo .opc{grid-template-columns:minmax(0,1fr) 78px auto auto;gap:6px}.grupo .opc .switch.hay{font-size:12px}.g-cab-ops{grid-template-columns:minmax(0,1fr) 78px 92px;gap:6px}.g-cuerpo{padding:12px 12px 14px}details.grupo>summary{padding:12px 14px}}
 @media(max-width:600px){.plat{grid-template-columns:minmax(0,1fr) 96px}.plat .switch,.plat .borrar{grid-row:2}.cat-cab{grid-template-columns:minmax(0,1fr) auto}.qr{grid-template-columns:1fr}}
 /* Pulido: transiciones suaves, foco visible en campos y sombras ligeras */

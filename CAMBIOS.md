@@ -5,6 +5,10 @@ Para una entrega nueva: sube `VERSION` en `api.js`, actualiza `NOVEDADES` y agre
 
 Formato: **mayor.menor.parche** — mayor = cambio grande de la plataforma, menor = funciones nuevas, parche = correcciones.
 
+## 1.12.1 — diciembre 2026
+- Publicar y QR en celular: el botón "Compartir imagen y mensaje" ya no se sale de la tarjeta ni ensancha la página. Si los botones no caben juntos, se acomodan uno debajo del otro.
+- Estadísticas ya no se sale de lado en celulares muy angostos (320 px).
+
 ## 1.12.0 — diciembre 2026
 - **Mi tienda agrupada**: arriba dice si la tienda está abierta o cerrada (Automático, Abierta, Cerrada) y abajo hay 5 grupos: Tu negocio, Cómo vendes, Lo que ven tus clientes, Códigos QR, y Equipo y cuenta. Cada renglón muestra lo que ya está puesto y se abre en su propia pantalla; se regresa con la flecha o con el botón atrás del celular. Formas de entrega usa switches. La guía y el buscador llevan a la pantalla correcta. Switch: **🗂️ Pantalla agrupada en Mi tienda** (`tienda_grupos`); al apagarlo regresa la lista anterior.
 - **💵 Pago con y cambio** (`pago_cambio`): en efectivo a domicilio, el menú revisa que "¿Con cuánto pagas?" alcance para el total y muestra el cambio. El pedido llega como "Efectivo (pago con $500 · cambio $294)" y el ticket de la Point imprime "Pago con" y "Cambio". Va en el texto del pago; no necesita migración.
