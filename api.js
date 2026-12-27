@@ -172,7 +172,7 @@ window.API = (() => {
   };
   const pasosPedido = (cfg, modo) => ordenPasos(cfg, modo).filter(k => pasoOn(cfg, k));
   // Versión de la plataforma: súbela en cada entrega y anota los cambios en CAMBIOS.md (y aquí lo más visible).
-  const VERSION = "1.11.0";
+  const VERSION = "1.11.1";
   const NOVEDADES = ["Efectos de tienda: nieve, corazones, papel picado y más en tu menú según la fecha. Tus clientes juegan con ellos y los pueden quitar. Préndelos en Configuración → Efectos de tienda", "Nuevo estilo de menú Vitrina: un producto grande y los demás de dos en dos, con tus colores", "Imprime el ticket de cada pedido en tu terminal Mercado Pago Point", "Instala tu panel como app en el celular o la computadora", "Al terminar el pedido, tu mascota se presenta y explica para qué sirve", "En el primer pedido, el paquete avisa que hay extras opcionales abajo"];
   return { VERSION, NOVEDADES, listo, slug, rpc, tema, vitrina, VITRINA_DEF, esc, FUENTES: Object.keys(FUENTES), FUNCIONES, PARTES_MASCOTA, PARTES_EFECTOS, cobro, listoCobro, fOn, prefOn, soloEspanol, funEstado, dirOculta, planGratis, planInfo, LIMITE_GRATIS, PASOS_BASE, NOMBRE_PASO, pasoOn, nombrePaso, emojiPaso, extrasPedido, ordenPasos, pasosPedido };
 })();
