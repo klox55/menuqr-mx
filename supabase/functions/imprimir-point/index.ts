@@ -94,6 +94,14 @@ Deno.serve(async (req) => {
 
   const rol = await rolDe(req, tiendaId);
   if (!rol) return responder({ error: "Tu cuenta no tiene permiso de ver pedidos en esta tienda." }, 403);
+  // Cobros e impresiones se pueden apagar por separado (súper panel: tiendas.funciones; dueño: preferencias.off)
+  const { data: tf } = await admin.from("tiendas").select("funciones, preferencias").eq("id", tiendaId).maybeSingle();
+  const apagada = (k: string) => tf?.funciones?.[k] === false || (Array.isArray(tf?.preferencias?.off) && tf.preferencias.off.includes(k));
+  const offCobro = apagada("point_cobro"), offImp = apagada("point_imprimir");
+  const accion = String(b.accion || "");
+  // Un cobro que ya estaba en la terminal se puede seguir consultando o cancelar aunque se apague la función
+  if ((accion === "cobrar" && offCobro) || (["imprimir", "prueba", "estado"].includes(accion) && offImp) || (["terminales", "pdv"].includes(accion) && offCobro && offImp))
+    return responder({ error: accion === "cobrar" ? "Los cobros en la terminal están apagados para esta tienda." : offCobro && offImp ? "La terminal Mercado Pago Point está apagada para esta tienda." : "Las impresiones en la terminal están apagadas para esta tienda." }, 403);
 
   const { data: cfg, error: e1 } = await admin.from("tienda_point").select("access_token, terminal_id").eq("tienda_id", tiendaId).maybeSingle();
   if (e1) return responder({ error: /tienda_point/.test(e1.message) ? "Falta correr la migración 36 en Supabase." : e1.message }, 500);

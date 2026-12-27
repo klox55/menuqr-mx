@@ -327,6 +327,7 @@ body.con-insignia .envio-tip{bottom:calc(max(14px,env(safe-area-inset-bottom)) +
 body:has(.hoja.ver) .envio-tip{display:none}
 body.con-pedido .invita{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 112px)}
 .meta .envio-gratis{font-weight:700;color:var(--top)}
+.cambio-msg{margin:4px 0 0;font-size:14px;font-weight:600;color:var(--mute)}.cambio-msg.mal{color:#c0262d}
 .nota-envio{font-size:13px;color:var(--mute);background:var(--soft);border-radius:10px;padding:8px 12px;margin:8px 0 0}
 .acciones{display:grid;gap:10px;margin-top:16px}
 .btn{display:flex;justify-content:center;align-items:center;gap:10px;border:0;border-radius:14px;min-height:52px;font-weight:700;font-size:17px;text-decoration:none;padding:0 16px}
@@ -1994,7 +1995,7 @@ function formEntrega(){
       + campo("colonia", f.colonia, true, 'maxlength="60"') + (sinNumero() ? campo("ref", f.refSn, true, `maxlength="120" placeholder="${f.refSnPh}"`) : campo("ref", f.ref, false, 'maxlength="120"'))
     h += campo("nombre", f.nombre, true, 'autocomplete="name" maxlength="50"') + campo("tel", f.tel, true, 'type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="14"')
       + selectorPago()
-      + (pagoElegido() === "efectivo" ? campo("cambio", f.cambio, false, 'inputmode="decimal" maxlength="8" placeholder="$500"') : "")
+      + (pagoElegido() === "efectivo" ? campo("cambio", f.cambio, false, 'inputmode="decimal" maxlength="8" placeholder="$500"') + (CAMBIO_ON ? '<p class="cambio-msg" id="cambioMsg" role="status" hidden></p>' : "") : "")
       + (ENVIO.activo || TI.envio_nota ? `<p class="nota-envio">${ENVIO.activo ? `🚚 ${f.envio}: ${ENVIO.dist ? f.envioDist(dinero(ENVIO.costo), ENVIO.kmBase, dinero(ENVIO.porKm), ENVIO.maxKm) : dinero(ENVIO.costo)}${CON_GRATIS ? " · " + (ENVIO.regla === "monto" ? f.gratisDesdeMonto(dinero(ENVIO.monto)) : f.gratisDesdePiezas(ENVIO.piezas)).toLowerCase() : ""}${TI.envio_nota ? "<br>" : ""}` : ""}${esc(TI.envio_nota || "")}</p>` : "");
   } else if (modo === "mesa") {
     h = campo("mesa", f.mesa, true, 'inputmode="numeric" maxlength="4"' + (MESA && datos.mesa === MESA ? " readonly" : "")) + campo("nombre", f.nombre, false, 'autocomplete="given-name" maxlength="50"');
@@ -2481,10 +2482,32 @@ function validar(marcar){
   if (PROG.on && modo !== "mesa" && !progISO()) { ok = false; msg = lang === "en" ? "Choose the day and time for your order." : "Elige el día y la hora de tu pedido."; if (marcar) $("f_prog")?.setAttribute("aria-invalid", true); }
   const tel = $("f_tel");
   if (tel && tel.value.trim() && tel.value.replace(/\D/g, "").replace(/^52/, "").length !== 10) { ok = false; msg = T[lang].tel10; if (marcar) tel.setAttribute("aria-invalid", true); }
+  const pc = textoPagoCon();
+  if (pc && pc.mal) { ok = false; msg = pc.txt; if (marcar) $("f_cambio")?.setAttribute("aria-invalid", true); }
   return { ok, msg: msg || T[lang].eFalta };
 }
+/* "¿Con cuánto pagas?" en efectivo a domicilio (función pago_cambio): debe cubrir el total, y el pedido lleva cuánto cambio hay que darle */
+const CAMBIO_ON = FON("pago_cambio");
+const totalPedido = () => { const s = cuentas().s; return Math.round((s - descPremio(s) + costoEnvio() + propinaMonto()) * 100) / 100; };
+function pagoCon(){   // null = no aplica o lo dejó vacío
+  if (!CAMBIO_ON || modo !== "domicilio" || pagoElegido() !== "efectivo") return null;
+  const txt = String(datos.cambio || "").replace(/[$\s,]/g, ""); if (!txt) return null;
+  const total = totalPedido(), con = /^\d+(\.\d{1,2})?$/.test(txt) ? Number(txt) : NaN;
+  return { con, total, cambio: Math.round((con - total) * 100) / 100 };
+}
+function textoPagoCon(){
+  const c = pagoCon(), en = lang === "en"; if (!c) return null;
+  if (!(c.con > 0)) return { mal: true, txt: en ? "Write only the amount, e.g. 500." : "Escribe solo la cantidad, ej. 500." };
+  if (c.cambio < 0) return { mal: true, txt: en ? `${dinero(c.con)} doesn't cover your total of ${dinero(c.total)}. Enter that amount or more.` : `Con ${dinero(c.con)} no alcanza: tu total es ${dinero(c.total)}. Pon esa cantidad o más.` };
+  return { txt: c.cambio ? (en ? `Your change: ${dinero(c.cambio)}` : `Te llevamos ${dinero(c.cambio)} de cambio`) : (en ? "Exact amount, no change needed" : "Pago exacto, sin cambio") };
+}
+function pintarPagoCon(){
+  const el = $("cambioMsg"); if (!el) return; const t = textoPagoCon();
+  el.hidden = !t; el.textContent = t ? t.txt : ""; el.classList.toggle("mal", !!(t && t.mal));
+}
 function lineaPago(f, d){
-  const pg = pagoElegido();
+  const pg = pagoElegido(), c = pagoCon();
+  if (c && c.cambio >= 0) return "Pago: " + f[pg] + " (pago con " + dinero(c.con) + " · cambio " + dinero(c.cambio) + ")";
   return "Pago: " + f[pg] + (pg === "efectivo" && d.cambio && modo === "domicilio" ? " (pago con " + (String(d.cambio).startsWith("$") ? "" : "$") + d.cambio + ")" : "")
     + (pg === "transferencia" ? " (te envío el comprobante)" : pg === "link" ? " (pago con el link)" : "");
 }
@@ -2599,6 +2622,7 @@ function pedidoUI(){
   $("flota").classList.toggle("ver", n > 0);
   $("lineas").innerHTML = pedido.map((l, i) => { const p = todos[l.pid], r = resumenSel(l);
     return `<div class="linea"><span>${esc(tx(p.nombre))}${r ? `<small>${esc(r)}</small>` : ""}</span><div class="paso"><button type="button" data-lmenos="${i}" aria-label="${t.quitar}">−</button><b>${l.cant}</b><button type="button" data-lmas="${i}" aria-label="${t.agregar}">+</button></div><span class="precio">${dinero(l.cant * unitario(l))}</span></div>`; }).join("");
+  pintarPagoCon();
   if ($("pagoMonto")) $("pagoMonto").textContent = dinero(s - dp + ce);
   $("wa").href = DIRECTO ? "#" : "https://wa.me/" + encodeURIComponent(N.whatsapp || "") + "?text=" + encodeURIComponent(mensaje());
   if (!n) mostrar("hoja", false);
