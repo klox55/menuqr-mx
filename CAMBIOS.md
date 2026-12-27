@@ -5,6 +5,12 @@ Para una entrega nueva: sube `VERSION` en `api.js`, actualiza `NOVEDADES` y agre
 
 Formato: **mayor.menor.parche** — mayor = cambio grande de la plataforma, menor = funciones nuevas, parche = correcciones.
 
+## 1.12.0 — diciembre 2026
+- **Mi tienda agrupada**: arriba dice si la tienda está abierta o cerrada (Automático, Abierta, Cerrada) y abajo hay 5 grupos: Tu negocio, Cómo vendes, Lo que ven tus clientes, Códigos QR, y Equipo y cuenta. Cada renglón muestra lo que ya está puesto y se abre en su propia pantalla; se regresa con la flecha o con el botón atrás del celular. Formas de entrega usa switches. La guía y el buscador llevan a la pantalla correcta. Switch: **🗂️ Pantalla agrupada en Mi tienda** (`tienda_grupos`); al apagarlo regresa la lista anterior.
+- **💵 Pago con y cambio** (`pago_cambio`): en efectivo a domicilio, el menú revisa que "¿Con cuánto pagas?" alcance para el total y muestra el cambio. El pedido llega como "Efectivo (pago con $500 · cambio $294)" y el ticket de la Point imprime "Pago con" y "Cambio". Va en el texto del pago; no necesita migración.
+- Switches para la terminal Point en Funciones (dueño) y en el súper panel: **💳 Cobros en la terminal Point** y **🖨️ Tickets en la terminal Point**, por separado. Al apagar uno desaparecen sus botones del panel y la función `imprimir-point` rechaza esas acciones.
+- Seguimiento del pedido: los pasos van parejos en una sola fila en celular; si los nombres no caben, baja un poco la letra y solo al final se reparten en más filas.
+
 ## 1.11.0 — diciembre 2026
 - **Efectos de tienda** (Configuración → Efectos de tienda): 12 efectos de temporada que salen solos en sus fechas (luces, nieve, fuegos artificiales, corazones, jacarandas, globos, flores, lluvia, papel picado, hojas, fantasmas y cempasúchil) y 6 divertidos (antojos según lo que vende la tienda, burbujas, vapor de café, luciérnagas, confeti al agregar y estrellitas al tocar). Empieza apagado: cada tienda lo prende.
 - Los efectos son interactivos: la nieve se junta sobre "Ver mi pedido" (o en el piso) y se mueve con el dedo, los globos, burbujas, corazones y fantasmas se truenan, los fuegos artificiales se lanzan al tocar, las hojas y flores se barren y las luciérnagas siguen al dedo. Mover la nieve del botón no abre el pedido; un toque normal sí.
@@ -14,7 +20,6 @@ Formato: **mayor.menor.parche** — mayor = cambio grande de la plataforma, meno
 - `efectos.js` solo se descarga en el menú si la tienda tiene los efectos prendidos.
 
 ## 1.10.0 — diciembre 2026
-- Switches para la terminal Point en Funciones (dueño) y en el súper panel: **💳 Cobros en la terminal Point** y **🖨️ Tickets en la terminal Point**, por separado. Al apagar uno desaparecen sus botones del panel y la función `imprimir-point` rechaza esas acciones.
 - **Cobrar en la terminal Point** desde el panel (API Orders de Mercado Pago, la terminal debe estar en modo PDV): botón 💳 Cobrar en cada pedido y después de Tomar pedido, que manda el total a la terminal, espera el pago y, cuando se aprueba, marca el pedido como pagado con tarjeta. También 💳 Cobrar (arriba en computadora, en el menú ☰ en celular y en la caja de la terminal) para cobrar un monto libre con concepto opcional. Se puede cancelar el cobro mientras la terminal no lo cobre. El monto de un pedido lo toma la función de la base, no del navegador. Cambia la función `imprimir-point`.
 - Al cambiar el modo de la terminal, el panel muestra el modo que confirmó Mercado Pago.
 - Ticket de la Point más completo: precio de cada producto con su importe, subtotal, cupón y descuento, colonia y referencia en negritas, "PAGADO" o "POR COBRAR" con el método de pago, QR del seguimiento del pedido y pie con "¡Gracias por tu compra!" y el link del menú. Solo cambia el panel.

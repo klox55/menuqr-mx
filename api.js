@@ -103,7 +103,9 @@ window.API = (() => {
     ["hechos", "☕ ¿De qué está hecho?", "Animación con las capas de bebidas, hamburguesas, pizzas o tacos"],
     ["efectos", "🎉 Efectos de tienda", "Nieve, corazones, papel picado, globos… en el menú según la fecha. Empieza apagado: cada tienda lo prende"],
     ["point_cobro", "💳 Cobros en la terminal Point", "Cobrar pedidos o un monto libre en la terminal Mercado Pago Point desde el panel"],
-    ["point_imprimir", "🖨️ Tickets en la terminal Point", "Imprimir el ticket de cada pedido en la terminal Mercado Pago Point"]
+    ["point_imprimir", "🖨️ Tickets en la terminal Point", "Imprimir el ticket de cada pedido en la terminal Mercado Pago Point"],
+    ["pago_cambio", "💵 Pago con y cambio", "En efectivo a domicilio, lo que pone el cliente debe cubrir el total, y el pedido y el ticket dicen cuánto cambio llevar"],
+    ["tienda_grupos", "🗂️ Pantalla agrupada en Mi tienda", "Mi tienda en 5 grupos con su resumen. Apagada, vuelve la lista anterior"]
   ];
   // Planes: Gratis (menú con QR, hasta 30 productos y pedidos por WhatsApp) y Pago (todo).
   // tiendas.plan = { tipo: "prueba"|"gratis"|"pago", prueba_hasta, hasta }. Al vencer, queda en Gratis.
@@ -118,7 +120,7 @@ window.API = (() => {
   const PARTES_EFECTOS = [
     ["efx_temporada", "🗓️ Efectos de temporada", "Nieve, corazones, papel picado, cempasúchil…"], ["efx_divertidos", "🫧 Efectos divertidos", "Burbujas, antojos, luciérnagas, confeti…"],
     ["efx_jugar", "👆 Jugar con los efectos", "El cliente mueve la nieve con el dedo, truena globos…"]];
-  const PLAN_GRATIS_INCLUYE = ["pedidos"], LIMITE_GRATIS = 30;
+  const PLAN_GRATIS_INCLUYE = ["pedidos", "pago_cambio", "tienda_grupos"], LIMITE_GRATIS = 30;
   // Campaña de venta: mientras el súper admin no la prenda, nadie ve planes ni cobros y todos tienen todo incluido
   let COBRO = false;
   const listoCobro = listo ? rpc("plataforma_cobro", {}).then(v => { COBRO = v === true; }).catch(() => {}) : Promise.resolve();
@@ -174,7 +176,7 @@ window.API = (() => {
   };
   const pasosPedido = (cfg, modo) => ordenPasos(cfg, modo).filter(k => pasoOn(cfg, k));
   // Versión de la plataforma: súbela en cada entrega y anota los cambios en CAMBIOS.md (y aquí lo más visible).
-  const VERSION = "1.11.0";
-  const NOVEDADES = ["Efectos de tienda: nieve, corazones, papel picado y más en tu menú según la fecha. Tus clientes juegan con ellos y los pueden quitar. Préndelos en Configuración → Efectos de tienda", "Nuevo estilo de menú Vitrina: un producto grande y los demás de dos en dos, con tus colores", "Imprime el ticket de cada pedido en tu terminal Mercado Pago Point", "Instala tu panel como app en el celular o la computadora", "Al terminar el pedido, tu mascota se presenta y explica para qué sirve", "En el primer pedido, el paquete avisa que hay extras opcionales abajo"];
+  const VERSION = "1.12.0";
+  const NOVEDADES = ["Mi tienda ordenada en 5 grupos: ves de un vistazo si estás abierto y qué tienes puesto, y cada opción se abre en su propia pantalla", "Pago con y cambio: si el cliente paga en efectivo, el menú revisa que le alcance y tu pedido dice cuánto cambio llevar", "Prende o apaga por separado los cobros y los tickets de tu terminal Point en Funciones", "Efectos de tienda: nieve, corazones, papel picado y más en tu menú según la fecha. Tus clientes juegan con ellos y los pueden quitar. Préndelos en Configuración → Efectos de tienda", "Nuevo estilo de menú Vitrina: un producto grande y los demás de dos en dos, con tus colores", "Imprime el ticket de cada pedido en tu terminal Mercado Pago Point"];
   return { VERSION, NOVEDADES, listo, slug, rpc, tema, vitrina, VITRINA_DEF, esc, FUENTES: Object.keys(FUENTES), FUNCIONES, PARTES_MASCOTA, PARTES_EFECTOS, cobro, listoCobro, fOn, prefOn, soloEspanol, funEstado, dirOculta, planGratis, planInfo, LIMITE_GRATIS, PASOS_BASE, NOMBRE_PASO, pasoOn, nombrePaso, emojiPaso, extrasPedido, ordenPasos, pasosPedido };
 })();

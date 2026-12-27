@@ -513,6 +513,54 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--vio);box
 .ms-escena .msc-globo{max-width:220px;padding-right:13px}
 .ms-acc{display:flex;flex-wrap:wrap;gap:6px}
 /* Pedidos: buscar y corte */
+/* Mi tienda agrupada: lista en 5 grupos y cada sección en su propia pantalla (función tienda_grupos) */
+.mt>.caja,.mt>.mt-cab,.mt>.mt-ver{display:none!important}
+.mt[data-sec]>#mtLista{display:none}.mt[data-sec]>.mt-cab{display:flex!important}.mt[data-sec]>.mt-ver:not([hidden]){display:flex!important}
+.mt>.caja.mt-esta{display:block!important}.mt>.caja.mt-esta>h2:first-child{display:none}
+#mtLista{display:flex;flex-direction:column;gap:22px;max-width:680px;margin:0 auto;padding-top:14px}
+.mt-hero{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:14px;box-shadow:0 1px 2px rgba(59,42,30,.04),0 8px 22px rgba(59,42,30,.05)}
+.mt-id{display:flex;align-items:center;gap:14px}.mt-id img,.mt-id .mt-ini{width:76px;height:56px;object-fit:contain;flex:none}
+.mt-ini{display:grid;place-items:center;border-radius:14px;background:#e4ece6;color:var(--vio);font:600 22px Lora,Georgia,serif}
+.mt-id>div{min-width:0}.mt-id h2{margin:0;font-size:21px;line-height:1.2}.mt-id p{margin:3px 0 0;font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+.mt-seg,.mt .apertura{display:flex;flex-wrap:nowrap;gap:4px;background:var(--crema);border-radius:14px;padding:4px;margin:0}
+.mt-seg label,.mt .apertura label{position:relative;flex:1;min-width:0;min-height:44px;display:flex;flex-direction:row;align-items:center;justify-content:center;text-align:center;border:0;border-radius:11px;padding:6px 4px;background:none;color:var(--cafe);font-weight:600;font-size:15px;line-height:1.2;cursor:pointer}
+.mt-seg label:has(input:checked),.mt .apertura label:has(input:checked){background:var(--vio);color:#fff}
+.mt-seg label:has(input:focus-visible),.mt .apertura label:has(input:focus-visible){outline:3px solid #b98246;outline-offset:2px}
+.mt-seg input,.mt .apertura input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}
+.mt-vermenu,.mt-ver a{display:flex;flex:1;align-items:center;justify-content:center;min-height:44px;border-radius:99px;border:1px solid var(--vio);color:var(--vio);font-weight:700;font-size:15px;text-decoration:none;background:none}
+.mt-g>h2{margin:0 4px 8px;font-size:18px;color:var(--ink)}
+.mt-filas{background:var(--bg);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.mt-fila{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 14px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-align:left}
+.mt-fila:first-child{border-top:0}.mt-fila:focus-visible{outline-offset:-3px}
+.mt-ico{width:40px;height:40px;border-radius:12px;background:#e4ece6;color:var(--vio);display:flex;align-items:center;justify-content:center;flex:none}
+.mt svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mt-t{flex:1;min-width:0}.mt-t b{display:block;font-size:16px;font-weight:600}.mt-t small{display:block;font-size:14px;color:var(--mute);font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mt-t small.falta{color:#9a5b00;font-weight:600}.mt-fila>svg{color:#8a7361}
+.mt-sw{display:flex;align-items:center;gap:12px;padding:0 4px;color:var(--ink);font-size:15px;cursor:pointer}.mt-sw .mt-t small{white-space:normal}
+.mt-cab{align-items:center;gap:4px;max-width:1040px;margin:0 0 16px}
+.mt-cab button{width:44px;height:44px;border:0;border-radius:99px;background:none;color:var(--vio);display:flex;align-items:center;justify-content:center;padding:0;flex:none}
+.mt-cab h2{margin:0;font-size:20px;line-height:1.2}.mt-cab h2:focus{outline:none}.mt-cab small{font-size:14px;color:var(--mute)}
+.mt-ver{margin-bottom:14px}
+/* Dentro de cada sección, los sí/no son interruptores a la derecha */
+.mt input[role=switch]{appearance:none;-webkit-appearance:none;order:2;flex:none;position:relative;width:52px!important;height:32px!important;min-height:0;margin:0 0 0 auto;padding:0;border:0;border-radius:99px;background:#a8998a;cursor:pointer;transition:background-color .15s}
+.mt input[role=switch]::before{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}
+.mt input[role=switch]:checked{background:var(--vio)}.mt input[role=switch]:checked::before{transform:translateX(20px)}
+.mt input[role=switch]:disabled{opacity:.5;cursor:default}
+.mt .fun-t{grid-template-columns:minmax(0,1fr) auto}
+.mt .switch.largo{align-items:center;gap:12px}
+.mt .entregas,.mt .metodos{display:block;border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:0}
+.mt .entregas label,.mt .metodos label{align-items:center;gap:12px;min-height:64px;padding:10px 14px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;font-size:16px}
+.mt .entregas label:first-child,.mt .metodos label:first-child{border-top:0}.mt .entregas label>span:not(.mt-ico),.mt .metodos label>span{flex:1;min-width:0}
+.mt .entregas small,.mt .metodos small{font-size:14px}
+.mt .metodos{margin-bottom:12px}.mt .mt-sub{margin:20px 4px 8px;font-size:18px}
+.mt .envio-conf{border:1px solid var(--line)!important;border-radius:18px;padding:14px!important;margin:0!important}.mt .envio-conf>h3.sub{display:none}
+@media(max-width:700px){
+  body.mt-abierta header.top,body.mt-abierta #avisoPrueba{display:none}
+  body.mt-abierta main{padding-top:0}
+  .mt>.mt-cab{position:sticky;top:0;z-index:6;margin:0 -16px 16px;padding:10px 16px 10px 8px;padding-top:max(10px,env(safe-area-inset-top));background:var(--vio);color:#fff}
+  .mt-cab button,.mt-cab small{color:#fff}.mt-cab small{opacity:.85}
+  .mt .envio-conf .apertura:not(:first-of-type){flex-direction:column}
+}
 .caja.pleg>h2{cursor:pointer;user-select:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.caja.pleg>h2 .pleg-f{margin-left:auto;flex:none;width:32px;height:32px;border-radius:99px;background:var(--soft);display:grid;place-items:center;font-size:16px;color:var(--vio);transition:transform .15s}
 .caja.pleg:not(.cerrada)>h2 .pleg-f{transform:rotate(180deg)}.caja.pleg.cerrada>:not(h2){display:none!important}.caja.pleg.cerrada{padding-top:12px;padding-bottom:12px;margin-bottom:10px}.caja.pleg.cerrada>h2{margin:0}
 .tp-hoja .tp-pie{position:sticky;bottom:-22px;margin:16px -18px -22px;padding:12px 18px 16px;background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -6px 16px rgba(0,0,0,.06)}
@@ -838,6 +886,7 @@ function pintar(){
   document.body.classList.toggle("es-caja", !esDueno());
   document.body.classList.toggle("solo-precios", !esDueno() && !puedo("productos"));
   API.FUNCIONES.forEach(([k]) => document.body.classList.toggle("sin-f-" + k, !fOn(k)));
+  if (!agrupada()) cerrarSec();
   app.innerHTML = `<header class="top"><div class="wrap">
       <h1>${tiendas.length > 1 ? `<select id="selTienda" aria-label="Tienda">${tiendas.map(t => `<option value="${t.id}"${t.id === tienda.id ? " selected" : ""}>${esc(t.nombre)}</option>`).join("")}</select>` : esc(tienda.nombre)}</h1>
       <div class="busca-op" role="search"><input id="buscaOp" type="search" autocomplete="off" placeholder="🔍 Buscar una opción (ej. costo de envío)" aria-label="Buscar una opción del panel" aria-controls="buscaRes" aria-expanded="false"><div class="busca-res" id="buscaRes" role="listbox" hidden></div></div>
@@ -849,7 +898,7 @@ function pintar(){
       <nav class="tabs" role="tablist" data-gm="${grupoDeTab()}">${GRUPOS_TAB.map(([g, n, ts]) => { const vis = ts.filter(entVisible); return vis.length ? `<span class="tg" data-g="${g}" aria-hidden="true">${n}</span>` + vis.map(e => { const [k, v, m] = e; return `<button role="tab" data-tab="${k}"${m ? ` data-modo="${m}"` : ""} data-g="${g}" aria-selected="${entActiva(e)}">${v}${m === "lista" ? `<i class="cuenta-tab" id="cuentaPed"${avisoPedidos ? "" : " hidden"}>${avisoPedidos || ""}</i>` : ""}</button>`; }).join("") : ""; }).join("")}</nav>
       <button type="button" class="tabs-flecha der" aria-label="Ver más secciones">›</button></div></div></header>
     <div class="wrap" id="avisoPrueba"></div><main class="wrap" id="cuerpo"></main><small class="version-pie">Menú QR · versión ${API.VERSION}</small>`;
-  document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { abrirEnt([b.dataset.tab, "", b.dataset.modo]); pintar(); });
+  document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { cerrarSec(); abrirEnt([b.dataset.tab, "", b.dataset.modo]); pintar(); });
   document.querySelectorAll("[data-grupo]").forEach(b => b.onclick = () => { const g = GRUPOS_TAB.find(x => x[0] === b.dataset.grupo); const e = g && g[2].find(entVisible); if (e) { abrirEnt(e); pintar(); } });
   { const nav = app.querySelector(".tabs"), sb2 = nav && nav.querySelector("[aria-selected=true]"), [fi, fd] = app.querySelectorAll(".tabs-flecha");
     const flechas = () => { const max = nav.scrollWidth - nav.clientWidth; fi.disabled = nav.scrollLeft <= 4; fd.disabled = nav.scrollLeft >= max - 4; };
@@ -893,7 +942,7 @@ function textoPrueba(d, pi){
 async function avisoPrueba(){
   if (!esDueno()) return;
   const d = await datosPrueba(); if (!d || !d.aplica) return;
-  const cp = document.getElementById("cajaPlan"); if (cp && !cp.querySelector(".prueba-avance")) cp.outerHTML = cajaPlan();
+  const cp = document.getElementById("cajaPlan"); if (cp && !cp.querySelector(".prueba-avance")) { cp.outerHTML = cajaPlan(); if (agrupada()) { mtSwitches(document.getElementById("cajaPlan")); pintarMT(); } }
   const pi = API.planInfo(tienda), cu = document.getElementById("avisoPrueba"); if (!cu || cu.querySelector(".aviso-prueba")) return;
   const cerca = d.pedidos >= Math.ceil(d.limite * 0.7) || (pi.dias != null && pi.dias <= 14);
   const clave = "prueba-oculta-" + tienda.id, hoy = new Date().toDateString();
@@ -947,6 +996,10 @@ const OPCIONES = [
   ["Transferencia y CLABE", "transferencia clabe banco cuenta deposito", "tienda", '[data-pago="clabe"]'],
   ["Link de pago", "link pago mercado pago clip tarjeta en linea", "tienda", '[data-pago="link"]'],
   ["Regalos y lealtad", "regalo bienvenida cumpleanos cortesia visitas lealtad", "tienda", "#fLealtad"],
+  ["Pago con y cambio (efectivo)", "cambio efectivo cuanto paga billete feria ticket", "tienda", '#cajaPlan [data-pref="pago_cambio"]'],
+  ["Pantalla agrupada de Mi tienda", "pantalla agrupada lista grupos mi tienda anterior", "tienda", '[data-pref="tienda_grupos"]'],
+  ["Funciones de tu tienda", "funciones encender apagar prender desactivar plan", "tienda", "#cajaPlan"],
+  ["Mi equipo", "equipo cajero acceso permisos invitar", "tienda", "#cajaEquipo"],
   ["Aviso de privacidad", "privacidad datos personales responsable", "tienda", "#fPriv"],
   ["Pedidos de clientes", "pedidos ordenes nuevos aceptar listo entregado estado chat", "pedidos", "#pedFiltro", "lista"],
   ["Mensajes predefinidos de pedidos", "mensajes predefinidos plantillas aceptado listo camino entregado respuesta rapida configuracion", "pedidos", "#msjPedidos", "config"],
@@ -1179,6 +1232,15 @@ const GUIAS = {
     { sel: "#fPago", titulo: "Formas de pago", texto: "Elige cómo te pagan. Si aceptas transferencia, pon tu CLABE y el cliente la podrá copiar." },
     { sel: "#fLealtad", titulo: "Regalos", texto: "Define el regalo por registrarse, el de cumpleaños y la cortesía por visitas." }
   ],
+  tienda_grupos: [
+    { titulo: "Mi tienda", texto: "Los datos de tu negocio, cómo entregas y cómo te pagan, en 5 grupos." },
+    { sel: "#fAbierto", titulo: "Abrir y cerrar", texto: "Aquí ves si estás abierto. Déjalo en <b>Automático</b> según tu horario, o ciérralo un rato si se te junta el trabajo." },
+    { sel: '[data-mt="fTienda"]', titulo: "Toca un renglón", texto: "Se abre en su propia pantalla. Abajo del nombre ves lo que tienes puesto. Para regresar, toca la flecha o el botón atrás de tu celular." },
+    { sel: '[data-mt="fEntregas"]', titulo: "Entrega y envío", texto: "Domicilio, mesa o recoger, el costo de envío y desde cuánto es gratis." },
+    { sel: '[data-mt="fPago"]', titulo: "Formas de pago", texto: "Elige cómo te pagan. Si aceptas transferencia, pon tu CLABE y el cliente la podrá copiar." },
+    { sel: '[data-mt="cajaQR"]', titulo: "Tu código QR ✨", texto: "Descárgalo o imprime tu cartel. No cambia aunque cambies precios." },
+    { sel: '[data-mt="cajaPlan"]', titulo: "Funciones de tu tienda", texto: "Enciende solo lo que vas a usar." }
+  ],
   pedidos: [...GUIA_GENERAL,
     { titulo: "Tus pedidos 📦", texto: "Cada vez que entras a tu panel, aquí empiezas: llega cada pedido con productos, datos del cliente y dirección." },
     { sel: "#pedFiltro", titulo: "Filtros", texto: "Pendientes, los de hoy o los ya entregados." },
@@ -1223,15 +1285,20 @@ const GUIAS = {
 let guiaEspera = 0;
 async function guiaDe(t, forzar){
   if (!window.GUIA || !GUIAS[t]) return;
+  let lista = GUIAS[t];
+  if (t === "tienda" && agrupada()) {   // en una sección abierta explica esa sección; si no, la lista
+    const dentro = mtSec ? GUIAS.tienda.filter(p => p.sel && document.querySelector(`#${mtSec} ${p.sel}, #${mtSec}${p.sel}`)) : [];
+    if (dentro.length) lista = dentro.map(p => p.sel === "#" + mtSec ? { ...p, sel: "#mtCab" } : p); else { cerrarSec(); lista = GUIAS.tienda_grupos; }
+  }
   const visto = "guia-vista-" + t;
   if (!forzar && (localStorage.getItem(visto) || localStorage.getItem("guias-apagadas"))) return;
   const yo = ++guiaEspera;
   // Espera a que la sección termine de cargar (algunas traen datos del servidor)
-  for (let k = 0; k < 25; k++) { if (yo !== guiaEspera || tab !== t) return; const ps = GUIAS[t].filter(p => p.sel); if (!ps.length || ps.some(p => document.querySelector(p.sel))) break; await new Promise(r => setTimeout(r, 200)); }
+  for (let k = 0; k < 25; k++) { if (yo !== guiaEspera || tab !== t) return; const ps = lista.filter(p => p.sel); if (!ps.length || ps.some(p => document.querySelector(p.sel))) break; await new Promise(r => setTimeout(r, 200)); }
   await new Promise(r => setTimeout(r, forzar ? 50 : 500));
   if (yo !== guiaEspera || tab !== t || document.querySelector(".msj-fondo")) return;
   document.querySelectorAll(".caja.pleg.cerrada").forEach(c => c.classList.remove("cerrada"));   // la guía señala cosas de todas las secciones
-  GUIA.iniciar(GUIAS[t], { alTerminar: () => localStorage.setItem(visto, "1"), alSaltarTodo: () => localStorage.setItem("guias-apagadas", "1") });
+  GUIA.iniciar(lista, { alTerminar: () => localStorage.setItem(visto, "1"), alSaltarTodo: () => localStorage.setItem("guias-apagadas", "1") });
 }
 
 /* ---------- Historial de movimientos ---------- */
@@ -2741,6 +2808,7 @@ async function pintarEquipo(){
   const caja = document.getElementById("cajaEquipo"); if (!caja) return;   // si Mi tienda se volvió a pintar mientras cargaba, se usa la caja nueva
   if (error) { caja.innerHTML = `<h2>👥 Mi equipo</h2><p class="mute">${/tienda_equipo|Could not find/.test(error.message) ? "Para dar acceso a tus cajeros falta correr la migración 18 en Supabase." : esc(error.message)}</p>`; return; }
   const cajeros = data.miembros.filter(m => m.rol === "caja"), inv = data.invitaciones || [];
+  MT_EQUIPO = { tid: tienda.id, n: cajeros.length, inv: inv.length }; if (!mtSec) pintarMT();
   caja.innerHTML = `<h2>👥 Mi equipo</h2>
     <p class="mute" style="margin-top:0">Da acceso a tu cajero o encargado con su correo y elige qué puede hacer. Lo que no le permitas no le aparece en el panel y la base de datos se lo bloquea. Precios, diseño, Mi tienda, costos y tu equipo siempre son solo tuyos.</p>
     <div class="equipo">${cajeros.map(m => `<details class="miembro-e" data-u="${m.user_id}"><summary><b>${esc(m.correo || "Cuenta")}</b><span class="pill">Caja · ${m.permisos.length} permiso${m.permisos.length === 1 ? "" : "s"}</span></summary>
@@ -2802,7 +2870,7 @@ document.addEventListener("change", e => { const c = e.target.closest("[data-pre
    Se aplica sola cada vez que la sección se vuelve a pintar; recuerda cuál dejaste abierta. */
 const PLEG_TABS = ["tienda"], plegAbierta = {};
 function plegar(){
-  if (!PLEG_TABS.includes(tab)) return;
+  if (!PLEG_TABS.includes(tab) || agrupada()) return;
   const cu = document.getElementById("cuerpo"); if (!cu) return;
   cu.querySelectorAll(":scope > .caja, :scope > div > .caja").forEach(c => {
     // Una sección que se vuelve a pintar por dentro (ej. Mi equipo, que primero dice "Cargando…") trae un título nuevo: se vuelve a conectar
@@ -2822,7 +2890,138 @@ function plegar(){
 }
 new MutationObserver(() => plegar()).observe(document.getElementById("app"), { childList: true, subtree: true });
 // Buscar una opción o seguir la guía abre la sección donde está
-const abrirPleg = el => { const c = el && el.closest && el.closest(".caja.pleg.cerrada"); if (c) { c.classList.remove("cerrada"); plegAbierta[tab] = c.dataset.pleg; } };
+const abrirPleg = el => {
+  if (tab === "tienda" && agrupada()) { const sec = el && el.closest && MT_IDS.find(id => el.closest("#" + id)); return sec ? abrirSec(sec) : cerrarSec(); }
+  const c = el && el.closest && el.closest(".caja.pleg.cerrada"); if (c) { c.classList.remove("cerrada"); plegAbierta[tab] = c.dataset.pleg; } };
+
+/* ---------- Mi tienda agrupada (función tienda_grupos) ----------
+   Arriba el logo y si está abierta; abajo las secciones en 5 grupos con un resumen de lo que hay puesto.
+   Cada sección sigue siendo la misma .caja de siempre; aquí solo se decide cuál se ve. El botón "atrás" del celular regresa a la lista. */
+const agrupada = () => tab === "tienda" && !!tienda && con17() && fOn("tienda_grupos");
+const mtSvg = (d, n = 22) => `<svg aria-hidden="true" width="${n}" height="${n}" viewBox="0 0 24 24">${d}</svg>`;
+const MT_ICO = {
+  tienda: '<path d="M4 9.5 5.5 4h13L20 9.5"/><path d="M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/><path d="M5.5 12.5V20h13v-7.5M10 20v-4.5h4V20"/>',
+  pin: '<path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  redes: '<circle cx="6" cy="12" r="2.5"/><circle cx="17.5" cy="6" r="2.5"/><circle cx="17.5" cy="18" r="2.5"/><path d="m8.2 10.9 7-3.7M8.2 13.1l7 3.7"/>',
+  moto: '<path d="M3 6h11v10H3zM14 9.5h3.8L21 13v3h-7z"/><circle cx="7.5" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/>',
+  pago: '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3.5"/>',
+  regalo: '<path d="M4 9h16v3.5H4zM5.5 12.5V20h13v-7.5M12 9v11M12 9S10.5 4 8 4.5 8 9 12 9zm0 0s1.5-5 4-4.5S16 9 12 9z"/>',
+  aviso: '<path d="M4 10v4h3l9 4.5v-13L7 10zM8 14.5V19h2.5v-3.2M19 10v4"/>',
+  estrella: '<path d="m12 4 2.4 5 5.6.7-4.1 3.8 1.1 5.5-5-2.7L7 19l1.1-5.5L4 9.7 9.6 9z"/>',
+  qr: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2.5v2.5M20 14v2.5M14 20h2.5M20 20v-.01"/>',
+  mesa: '<path d="M3 8h18M5.5 8v11M18.5 8v11M5.5 13h13"/>',
+  equipo: '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c0-3.3 2.4-5.5 5.5-5.5s5.5 2.2 5.5 5.5M15.5 5.8a3 3 0 0 1 0 5.4M17 13.9c2.1.7 3.5 2.6 3.5 5.1"/>',
+  funciones: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  privacidad: '<path d="M12 3.5 5 6v5.5c0 4.3 2.9 7.5 7 9 4.1-1.5 7-4.7 7-9V6z"/><path d="m9 12 2.2 2.2L15.2 10"/>',
+  bolsa: '<path d="M5.5 8h13l1 12h-15zM9 8a3 3 0 0 1 6 0"/>'
+};
+const listaY = xs => xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + (/^i/i.test(xs[xs.length - 1]) ? " e " : " y ") + xs[xs.length - 1];
+const mayus = x => x.charAt(0).toUpperCase() + x.slice(1);
+let MT_EQUIPO = null;   // { tid, n, inv } lo llena pintarEquipo
+// [id de la sección, ícono, nombre, resumen con lo que hay puesto (empieza con "!" si falta algo importante)]
+const MT_GRUPOS = [
+  ["Tu negocio", [
+    ["fTienda", "tienda", "Datos del negocio", t => { const h = t.horario || {}; return !t.whatsapp ? "!Falta tu WhatsApp" : (h.texto || {}).es || (h.abre && h.cierra ? `De ${h.abre} a ${h.cierra}` : "!Falta tu horario"); }],
+    ["ubiTienda", "pin", "Ubicación en el mapa", t => (t.ubicacion ? "Ubicación guardada" : "Aún no la marcas") + (API.dirOculta(t) ? " · oculta a clientes" : "")],
+    ["fRedes", "redes", "Redes sociales", t => { const n = { instagram: "Instagram", facebook: "Facebook", tiktok: "TikTok", didi: "DiDi Food", web: "Sitio web", mapa: "Google Maps" }; return listaY(Object.keys(n).filter(k => (t.redes || {})[k]).map(k => n[k])) || "Sin redes por ahora"; }]]],
+  ["Cómo vendes", [
+    ["fEntregas", "moto", "Formas de entrega", t => { if (t.pedidos_activos === false) return "No recibes pedidos por ahora"; const n = { domicilio: "domicilio", mesa: "mesa", recoger: "recoger" }; return mayus(listaY((t.entregas || ["domicilio"]).map(k => n[k]).filter(Boolean))); }],
+    ["fPago", "pago", "Formas de pago", t => { const m = (t.pago || {}).metodos, n = { efectivo: "efectivo", transferencia: "transferencia", tarjeta: "tarjeta", link: "link de pago" }; return mayus(listaY((Array.isArray(m) && m.length ? m : ["efectivo", "transferencia", "tarjeta"]).map(k => n[k]).filter(Boolean))); }],
+    ["fLealtad", "regalo", "Regalos y lealtad", t => t.registro_activo === false ? "Registro apagado" : t.regalo_bienvenida ? t.regalo_bienvenida + " de bienvenida" : "Sin regalo de bienvenida"]]],
+  ["Lo que ven tus clientes", [
+    ["fAviso", "aviso", "Aviso para tus clientes", t => t.aviso || "Sin aviso por ahora"],
+    ["fVitrina", "estrella", "Productos del encabezado", t => { const n = (t.vitrina || []).length; return n ? `${n} producto${n === 1 ? " elegido" : "s elegidos"}` : "Se eligen solos"; }]]],
+  ["Códigos QR", [
+    ["cajaQR", "qr", "QR de tu menú", () => "Descarga o imprime tu cartel"],
+    ["fMesas", "mesa", "QR por mesa", t => t.mesas > 0 ? `${t.mesas} mesa${t.mesas === 1 ? "" : "s"}` : "Sin mesas por ahora"]]],
+  ["Equipo y cuenta", [
+    ["cajaEquipo", "equipo", "Mi equipo", () => { const e = MT_EQUIPO; if (!e || e.tid !== tienda.id) return "Da acceso a tu cajero"; return [e.n ? `${e.n} persona${e.n === 1 ? "" : "s"} con acceso` : "", e.inv ? `${e.inv} invitaci${e.inv === 1 ? "ón pendiente" : "ones pendientes"}` : ""].filter(Boolean).join(" · ") || "Solo tú tienes acceso"; }],
+    ["cajaPlan", "funciones", "Funciones de tu tienda", () => { const n = API.FUNCIONES.filter(([k]) => fOn(k)).length, m = API.FUNCIONES.length - n; return `${n} encendida${n === 1 ? "" : "s"}` + (m ? ` · ${m} apagada${m === 1 ? "" : "s"}` : ""); }],
+    ["fPriv", "privacidad", "Aviso de privacidad", t => t.responsable_nombre || "!Faltan los datos del responsable"]]]
+];
+const MT_SECS = MT_GRUPOS.flatMap(g => g[1]), MT_IDS = MT_SECS.map(s => s[0]);
+const mtVisible = id => !(id === "fLealtad" && !fOn("regalos")) && !(id === "fMesas" && !fOn("mesas"));
+// ¿Está abierta ahorita? Mismas reglas que el menú (automático según horario, con horario por día y cierre después de medianoche)
+function estadoTienda(){
+  const t = tienda, h = t.horario || {};
+  if (t.apertura === "abierta") return ["Abierta ahora", "La abriste tú, sin importar el horario"];
+  if (t.apertura === "cerrada") return ["Cerrada ahora", "Ven tu menú, pero no pueden pedir"];
+  const rango = d => { const x = h.por_dia && h.por_dia[d] && h.por_dia[d].abre && h.por_dia[d].cierra ? h.por_dia[d] : h; return x.abre && x.cierra ? x : null; };
+  if (!Array.isArray(h.dias) || !h.dias.some(d => rango(d))) return ["Abierta ahora", "Sin horario puesto: siempre pueden pedir"];
+  const min = x => { const [a, b] = String(x).split(":"); return a * 60 + +b; };
+  let dia, m;
+  try { const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: t.zona_horaria || "America/Mexico_City", weekday: "short", hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(new Date()).map(x => [x.type, x.value]));
+    dia = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(p.weekday); m = (+p.hour % 24) * 60 + +p.minute; } catch (e) { const d = new Date(); dia = d.getDay(); m = d.getHours() * 60 + d.getMinutes(); }
+  const ay = (dia + 6) % 7, hoy = h.dias.includes(dia) && rango(dia), ayer = h.dias.includes(ay) && rango(ay);
+  if (ayer && min(ayer.cierra) <= min(ayer.abre) && m < min(ayer.cierra)) return ["Abierta ahora", `Según tu horario, cierra a las ${ayer.cierra}`];
+  if (hoy && m >= min(hoy.abre) && (min(hoy.cierra) <= min(hoy.abre) || m < min(hoy.cierra))) return ["Abierta ahora", `Según tu horario, cierra a las ${hoy.cierra}`];
+  if (hoy && m < min(hoy.abre)) return ["Cerrada ahora", `Según tu horario, hoy abre a las ${hoy.abre}`];
+  for (let i = 1; i <= 7; i++) { const d = (dia + i) % 7, x = h.dias.includes(d) && rango(d); if (x) return ["Cerrada ahora", `Según tu horario, abre ${i === 1 ? "mañana" : "el " + ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"][d]} a las ${x.abre}`]; }
+  return ["Cerrada ahora", "Según tu horario"];
+}
+let mtSec = null, mtY = 0;
+if (history.state && history.state.mt) history.replaceState(null, "");   // al recargar se empieza en la lista
+function pintarMT(){
+  const cu = document.getElementById("cuerpo"), ver = agrupada() && !!mtSec;
+  document.body.classList.toggle("mt-abierta", ver);
+  if (!cu || !agrupada() || !document.getElementById("mtLista")) return;
+  const foco = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.apertura : null;
+  const t = tienda, [tit, det] = estadoTienda(), ap = t.apertura || "auto", logo = (t.tema || {}).logo;
+  document.getElementById("mtLista").innerHTML = `<form class="mt-hero" id="fAbierto">
+      <div class="mt-id">${logo ? `<img src="${esc(logo)}" alt="Logo de ${esc(t.nombre)}">` : `<span class="mt-ini" aria-hidden="true">${esc(t.nombre.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase())}</span>`}<div><h2>${tit}</h2><p>${esc(det)}</p></div></div>
+      <div class="mt-seg" role="radiogroup" aria-label="Abrir y cerrar la tienda">${[["auto", "Automático"], ["abierta", "Abierta"], ["cerrada", "Cerrada"]].map(([v, n]) => `<label><input type="radio" name="apertura" data-apertura="${v}"${ap === v ? " checked" : ""}>${n}</label>`).join("")}</div>
+      <a class="mt-vermenu" href="${esc(urlMenu())}" target="_blank" rel="noopener">Ver mi menú como cliente</a></form>
+    ${MT_GRUPOS.map(([g, xs]) => { const vis = xs.filter(([id]) => mtVisible(id)); return vis.length ? `<section class="mt-g"><h2>${g}</h2><div class="mt-filas">${vis.map(([id, ico, n, sub]) => { const s = String(sub(t)), f = s[0] === "!"; return `<button type="button" class="mt-fila" data-mt="${id}"><span class="mt-ico">${mtSvg(MT_ICO[ico])}</span><span class="mt-t"><b>${n}</b><small${f ? ' class="falta"' : ""}>${esc(f ? s.slice(1) : s)}</small></span>${mtSvg('<path d="m9 6 6 6-6 6"/>', 20)}</button>`; }).join("")}</div></section>` : ""; }).join("")}
+    <label class="mt-sw"><span class="mt-t"><b>Pantalla agrupada</b><small>Apágala para volver a la lista anterior</small></span><input type="checkbox" role="switch" data-pref="tienda_grupos" checked></label>`;
+  if (foco) { const x = cu.querySelector(`[data-apertura="${foco}"]`); if (x) x.focus({ preventScroll: true }); }
+  cu.classList.add("mt");
+  if (ver) cu.dataset.sec = mtSec; else delete cu.dataset.sec;
+  cu.querySelectorAll(":scope > .caja").forEach(c => c.classList.toggle("mt-esta", ver && c.id === mtSec));
+  const cab = document.getElementById("mtCab"), liga = document.getElementById("mtVer"), sec = ver && MT_SECS.find(s => s[0] === mtSec);
+  cab.innerHTML = sec ? `<button type="button" data-mt-atras aria-label="Volver a Mi tienda">${mtSvg('<path d="m15 6-6 6 6 6"/>', 26)}</button><span><h2 tabindex="-1">${sec[2]}</h2>${["cajaQR", "ubiTienda", "cajaEquipo"].includes(mtSec) ? "" : "<small>Los cambios se guardan solos</small>"}</span>` : "";
+  const a = sec && cu.querySelector(`#${mtSec} > h2 > a`); liga.innerHTML = ""; liga.hidden = !a; if (a) { const b = a.cloneNode(true); b.className = ""; liga.append(b); }
+}
+function abrirSec(id){
+  if (mtSec === id || !mtVisible(id) || !document.getElementById(id)) return;
+  if (!mtSec) { mtY = scrollY; history.scrollRestoration = "manual"; history.pushState({ mt: id }, ""); } else history.replaceState({ mt: id }, "");
+  mtSec = id; pintarMT(); scrollTo(0, 0);
+  const h = document.querySelector("#mtCab h2"); if (h) h.focus({ preventScroll: true });
+  setTimeout(() => dispatchEvent(new Event("resize")), 30);   // el mapa toma su tamaño al verse
+}
+// Regresa a la lista. deAtras = ya lo hizo el botón "atrás" del celular o del navegador
+function cerrarSec(deAtras){
+  if (!mtSec) return;
+  const era = mtSec; mtSec = null;
+  if (!deAtras && history.state && history.state.mt) history.back();
+  pintarMT();
+  if (tab !== "tienda") return;
+  scrollTo(0, mtY); const f = document.querySelector(`[data-mt="${era}"]`); if (f) f.focus({ preventScroll: true });
+}
+addEventListener("popstate", e => {
+  if (e.state && e.state.mt) { if (agrupada() && !mtSec && document.getElementById(e.state.mt)) { mtSec = e.state.mt; pintarMT(); scrollTo(0, 0); dispatchEvent(new Event("resize")); } }
+  else cerrarSec(true);
+});
+document.addEventListener("click", e => { const b = e.target.closest("[data-mt],[data-mt-atras]"); if (!b) return; b.dataset.mt ? abrirSec(b.dataset.mt) : cerrarSec(); });
+function armarMT(){
+  const cu = document.getElementById("cuerpo");
+  cu.insertAdjacentHTML("afterbegin", `<div id="mtLista"></div><div class="mt-cab" id="mtCab"></div><div class="mt-ver" id="mtVer" hidden></div>`);
+  mtSwitches(cu); pintarMT();
+}
+// Los sí/no de las secciones se ven como interruptores (los días y permisos siguen siendo casillas)
+const mtSwitches = raiz => raiz.querySelectorAll(".switch.largo input[type=checkbox],.entregas input,.metodos input,.fun-t input").forEach(x => x.setAttribute("role", "switch"));
+function entregasMT(t, campo){
+  const sw = (attr, on, ico, n, d) => `<label><input type="checkbox" ${attr}${on ? " checked" : ""}>${ico ? `<span class="mt-ico">${mtSvg(MT_ICO[ico])}</span>` : ""}<span>${n}<small>${d}</small></span></label>`;
+  return `<form class="caja" id="fEntregas"><h2>Formas de entrega</h2>
+      <div class="entregas">${sw('data-bool="pedidos_activos"', t.pedidos_activos !== false, "bolsa", "Recibir pedidos", ((t.pedido_config || {}).directo ? "Te llegan directo a tu panel" : "Te llegan por WhatsApp"))}</div>
+      <h3 class="mt-sub">Cómo pueden pedir</h3>
+      <div class="entregas">${[["domicilio", "moto", "Envío a domicilio", "Pide dirección y forma de pago"], ["mesa", "mesa", "Estoy en mesa", "Pide el número de mesa"], ["recoger", "tienda", "Para recoger", "Pide quién pasa y a qué hora"]].map(([k, i, n, d]) => sw(`data-entrega="${k}"`, (t.entregas || ["domicilio"]).includes(k), i, n, d)).join("")}</div>
+      <h3 class="mt-sub">Costo de envío</h3>
+      ${cajaEnvio()}
+      <div class="grid" style="margin-top:12px">${campo("envio_nota", "Nota de envío (opcional, se muestra al elegir domicilio)", t.envio_nota, 'placeholder="Solo repartimos en Tepic centro"')}</div>
+      <h3 class="mt-sub">Más ajustes</h3>
+      <div class="entregas" style="margin-bottom:12px">${sw('data-bool="cuentas_activas"', t.cuentas_activas !== false, "", "Cuentas de clientes", "Entran con su celular y un PIN, y no vuelven a escribir sus datos")}</div>
+      <label>Mensaje cuando no recibes pedidos<textarea data-t="pedidos_aviso" maxlength="200" placeholder="Por ahora no recibimos pedidos en línea. Muestra esta lista en el mostrador.">${esc(t.pedidos_aviso || "")}</textarea></label></form>`;
+}
 
 function vistaTienda(){
   if (!paquetesListos && fOn("promos")) { cargarPaquetes().then(() => { if (tab === "tienda") vistaTienda(); }); }
@@ -2875,9 +3074,9 @@ function vistaTienda(){
       <p class="mute" id="ubiTEstado" role="status" style="margin:8px 0">${t.ubicacion ? "✓ Ubicación guardada. Mueve el mapa y guarda de nuevo si quieres cambiarla." : "Aún no has marcado tu ubicación."}</p>
       <div class="botones-qr"><button class="btn sec chico" id="ubiTGps" type="button">🎯 Estoy en mi negocio</button><button class="btn sec chico" id="ubiTBuscar" type="button">🔎 Buscar mi dirección</button>
         <button class="btn chico" id="ubiTGuardar" type="button">Guardar ubicación</button>${t.ubicacion ? `<button class="btn texto" id="ubiTQuitar" type="button">Quitar</button>` : ""}</div></div>
-    <form class="caja" id="fAbierto"><h2>Abrir y cerrar la tienda</h2>
+    ${agrupada() ? "" : `<form class="caja" id="fAbierto"><h2>Abrir y cerrar la tienda</h2>
       <div class="apertura">${[["auto","Automático (según horario)"],["abierta","Abierta ahora"],["cerrada","Cerrada ahora"]].map(([v, n]) => `<label><input type="radio" name="apertura" data-apertura="${v}"${(t.apertura || "auto") === v ? " checked" : ""}>${n}</label>`).join("")}</div>
-      <p class="mute" style="margin:0">Con la tienda cerrada, el cliente puede ver el menú pero no enviar pedidos, y ve un aviso amable con tu horario.</p></form>
+      <p class="mute" style="margin:0">Con la tienda cerrada, el cliente puede ver el menú pero no enviar pedidos, y ve un aviso amable con tu horario.</p></form>`}
     <form class="caja" id="fAviso"><h2>Aviso para tus clientes</h2>
       <label>Se muestra arriba del menú. Déjalo vacío para no mostrar nada.<textarea data-t="aviso" maxlength="160" placeholder="Hoy tenemos pan de elote recién horneado ☀️">${esc(t.aviso || "")}</textarea></label></form>
     <form class="caja" id="fRedes"><h2>Redes sociales</h2>
@@ -2896,7 +3095,7 @@ function vistaTienda(){
           + grupo("🎁 Paquetes y 2x1 activos", paqs.map(k => fila(k.id, (k.nombre || {}).es || "Paquete", ` <small class="mute">${$$p(k.precio)}</small>`)).join(""))
           + grupo(promo.length || paqs.length ? "🍽️ Productos" : "", resto.map(p => fila(p.id, p.nombre.es)).join(""));
         return out || `<span class="mute">Agrega fotos a tus productos para elegirlos.</span>`; })()}</form>
-    <form class="caja" id="fEntregas"><h2>Formas de entrega</h2>
+    ${agrupada() ? entregasMT(t, campo) : `<form class="caja" id="fEntregas"><h2>Formas de entrega</h2>
       <label class="switch largo" style="font-size:15px;color:var(--ink);margin-bottom:10px"><input type="checkbox" data-bool="pedidos_activos"${t.pedidos_activos !== false ? " checked" : ""}>Recibir pedidos por WhatsApp</label>
       <label class="switch largo" style="font-size:15px;color:var(--ink);margin-bottom:4px"><input type="checkbox" data-bool="cuentas_activas"${t.cuentas_activas !== false ? " checked" : ""}>Ofrecer cuentas a mis clientes (celular + PIN)</label>
       <p class="mute" style="margin:0 0 12px">Con cuenta, tu cliente no vuelve a escribir sus datos en ningún teléfono y tú ves en <b>Clientes</b> cuántas veces te pide y a dónde. Aunque lo apagues, el menú recuerda los datos en el teléfono del cliente.</p>
@@ -2904,7 +3103,7 @@ function vistaTienda(){
       <p class="mute" style="margin-top:0">Elige cómo pueden pedir tus clientes. El botón de WhatsApp pide los datos de la forma que el cliente escoja.</p>
       <div class="entregas">${[["domicilio","Envío a domicilio","Pide nombre, teléfono, dirección y forma de pago"],["mesa","Estoy en mesa","Pide el número de mesa"],["recoger","Para recoger","Pide quién pasa y a qué hora"]].map(([k, n, d]) => `<label><input type="checkbox" data-entrega="${k}"${(t.entregas || ["domicilio"]).includes(k) ? " checked" : ""}><span>${n}<small>${d}</small></span></label>`).join("")}</div>
       ${cajaEnvio()}
-      <div class="grid" style="margin-top:12px">${campo("envio_nota", "Nota de envío (opcional, se muestra al elegir domicilio)", t.envio_nota, 'placeholder="Solo repartimos en Tepic centro"')}</div></form>
+      <div class="grid" style="margin-top:12px">${campo("envio_nota", "Nota de envío (opcional, se muestra al elegir domicilio)", t.envio_nota, 'placeholder="Solo repartimos en Tepic centro"')}</div></form>`}
     ${cajaPagos()}
     <form class="caja" id="fLealtad"><h2>Regalos y lealtad</h2>
       <label class="switch largo" style="font-size:15px;color:var(--ink);margin-bottom:10px"><input type="checkbox" data-bool="registro_activo"${t.registro_activo !== false ? " checked" : ""}>Mostrar "Regístrate y llévate un regalo"</label><div class="grid">
@@ -2933,6 +3132,7 @@ function vistaTienda(){
   document.getElementById("imprimirCartel").onclick = async e => { localStorage.setItem("qr-bajado-" + tienda.id, "1"); const n = +document.getElementById("qrTam").value; const b = e.target; b.disabled = true;
     try { const url = (await cartelQR(null)).toDataURL("image/jpeg", .93); imprimirCarteles(Array(n).fill(url), n); } finally { b.disabled = false; } };
   pintarMesas(); mapaTienda(); document.getElementById("cuerpo").insertAdjacentHTML("beforeend", `<div class="caja" id="cajaEquipo"><h2>👥 Mi equipo</h2><p class="mute">Cargando…</p></div>`); pintarEquipo();
+  if (agrupada()) armarMT();
 
   const cuerpoT = document.getElementById("cuerpo");
   cuerpoT.onclick = null;
@@ -3023,7 +3223,7 @@ function vistaTienda(){
       else cambio[k] = v || null;
     } else return;
     const r = await sb.from("tiendas").update(cambio).eq("id", tienda.id).select().single();
-    if (ok(r)) { Object.assign(tienda, r.data); if (cambio.nombre) pintar(); }
+    if (ok(r)) { Object.assign(tienda, r.data); if (cambio.nombre) pintar(); else if (agrupada()) pintarMT(); }
   };
 }
 
@@ -3152,7 +3352,7 @@ async function mapaTienda(){
   };
   document.getElementById("ubiTBuscar").onclick = async () => {
     const q = (tienda.direccion || tienda.zona || "").trim();
-    if (!q) { toast("Primero escribe tu dirección completa en Datos del negocio", true); document.querySelector('[data-t="direccion"]')?.focus(); return; }
+    if (!q) { toast("Primero escribe tu dirección completa en Datos del negocio", true); const d = document.querySelector('[data-t="direccion"]'); abrirPleg(d); d?.focus(); return; }
     est.textContent = "Buscando " + q + "…";
     try { const r = await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=mx&accept-language=es&q=" + encodeURIComponent(q)); const d = await r.json();
       if (d && d[0]) { mapa.setView([+d[0].lat, +d[0].lon], 18); est.textContent = "Encontramos algo cerca. Mueve el mapa hasta que el pin quede en tu puerta y toca Guardar ubicación."; }
@@ -3894,6 +4094,12 @@ async function cargarPoint(){
   document.querySelectorAll("[data-mas=cobrar]").forEach(b => b.hidden = !pointCob());
 }
 const ptxt = v => String(v ?? "").replace(/[{}]/g, m => m === "{" ? "(" : ")").replace(/\s+/g, " ").trim();
+// Efectivo: con cuánto paga el cliente y su cambio (viene en el texto del pago: "Efectivo (pago con $500 · cambio $294)")
+function pagoConDe(p){
+  if (!fOn("pago_cambio") || (p.pago_metodo && p.pago_metodo !== "efectivo")) return null;
+  const m = /pago con \$?\s*([\d,]+(?:\.\d+)?)/i.exec(p.pago || ""), con = m ? Number(m[1].replace(/,/g, "")) : 0;
+  return con > 0 ? { con, cambio: Math.round((con - Number(p.total)) * 100) / 100 } : null;
+}
 function ticketPoint(p){
   const hora = new Date(p.creado || Date.now()).toLocaleString("es-MX", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
   const ANCHO = 32, raya = "-".repeat(ANCHO) + "{br}", L = [];
@@ -3932,6 +4138,8 @@ function ticketPoint(p){
   if (envio) L.push(fila("Envío", $$p(envio)));
   if (propina) L.push(fila("Propina", $$p(propina)));
   L.push(fila("TOTAL", $$p(p.total), true));
+  const pc = pagoConDe(p);
+  if (pc) { L.push(fila("Pago con", $$p(pc.con))); if (pc.cambio >= 0) L.push(fila("Cambio", $$p(pc.cambio), true)); }
   const metodo = sinEmoji(PAGO_NOM[p.pago_metodo]) || sinEmoji(p.pago);
   const pagado = p.pago_estado === "confirmado";
   L.push(raya, `{center}{b}${pagado ? "PAGADO" : "POR COBRAR"}{/b}${metodo ? " - " + ptxt(metodo) : ""}{/center}{br}`);
