@@ -320,6 +320,15 @@ body.solo-precios [data-borrar-p],body.solo-precios [data-borrar-c],body.solo-pr
 .sin-f-ia .ia-box,.sin-f-regalos #fLealtad,.sin-f-mesas #fMesas{display:none!important}
 .aviso-funciones{background:#fff7e0;border-color:#efd9a6}
 .plan-caja h2 .pill{font-size:12px}.plan-prueba{background:linear-gradient(135deg,#f3fbf7,#fffaf2)}.plan-gratis{background:#fff7e0;border-color:#efd9a6}
+.efx-dos{display:grid;gap:16px;align-items:start;grid-template-areas:"a" "p" "l"}.efx-a{grid-area:a}.efx-der{grid-area:p}.efx-izq{grid-area:l}.efx-dos>div>.caja:last-child{margin-bottom:0}
+@media(min-width:960px){.efx-dos{grid-template-columns:minmax(0,1fr) 320px;grid-template-areas:"a p" "l p"}.efx-der{position:sticky;top:16px}}
+.efx-lista{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.efx-t{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:14px;background:var(--soft);padding:5px 12px 5px 5px}.efx-t.sel{border-color:var(--vio)}
+.efx-ver{flex:1;display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;text-align:left;min-height:48px;font:inherit;color:inherit;cursor:pointer}.efx-ver canvas{width:48px;height:48px;border-radius:10px;background:#2b211c;flex:none}.efx-ver b{display:block;line-height:1.2}.efx-ver small{color:var(--mute);font-size:13px}
+.efx-t .switch input{width:24px;height:24px}
+.efx-cel{position:relative;height:420px;max-width:300px;margin:0 auto;border:7px solid #17120f;border-radius:30px;overflow:hidden;background:#f5eee8;color:#2b1f17;padding:18px 16px;display:flex;flex-direction:column;gap:14px;user-select:none;-webkit-user-select:none;touch-action:pan-y}.efx-cel.guirnalda{padding-top:56px}
+.efx-cel>b{font-size:18px}.efx-cel>span{border-bottom:1px solid #dccfc0;padding-bottom:10px;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.efx-cel canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.efx-flota{position:absolute;left:14px;right:14px;bottom:16px;height:52px;border:0;border-radius:16px;color:#fff;font:inherit;font-weight:700;cursor:pointer}
 .fun-lista{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
 .fun-t{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--soft);font-size:14px;color:var(--ink)}
 .fun-t input{width:22px;height:22px;min-height:0;accent-color:var(--vio);margin:1px 0 0}.fun-t b{display:block}.fun-t small{display:block;color:var(--mute);font-weight:400;overflow-wrap:anywhere}.fun-t.bloq{opacity:.7}.fun-t i{font-style:normal;color:#9a5b00;font-weight:700}
@@ -582,7 +591,7 @@ body.coc-grande .coc ul{font-size:21px}body.coc-grande .coc header b{font-size:3
 <body>
 <div id="app"></div>
 <div class="aviso-guardado" id="toast" role="status"></div>
-<script src="config.js"></script><script src="api.js"></script><script src="mascota.js"></script><script src="sitio.js"></script>
+<script src="config.js"></script><script src="api.js"></script><script src="mascota.js"></script><script src="sitio.js"></script><script src="efectos.js"></script>
 <script src="vendor/supabase.js"></script><script src="vendor/qrcode.js"></script><script src="estilos.js"></script><script src="guia.js"></script>
 <script>
 (async () => {
@@ -604,7 +613,7 @@ let tiendas = [], tienda = null, cats = [], plats = [], grupos = [], paquetes = 
 const GRUPOS_TAB = [
   ["hoy", "🛒 Pedidos", [["pedidos", "Pedidos", "lista"], ["pedidos", "Tomar pedido", "tomar"], ["pedidos", "Cocina", "cocina"], ["caja", "Caja · regalos"]]],
   ["ventas", "📈 Ventas", [["pedidos", "Corte de ventas", "corte"], ["pedidos", "Buscar pedidos", "buscar"], ["clientes", "Clientes"], ["opiniones", "Opiniones"], ["stats", "Estadísticas"]]],
-  ["config", "⚙️ Configuración", [["ajustes", "Ver todo"], ["menu", "Menú y precios"], ["opciones", "Opciones"], ["promos", "Promociones"], ["cupones", "Cupones"], ["tienda", "Mi tienda"], ["pedidos", "Pedidos y avisos", "config"], ["diseno", "Diseño"], ["sitio", "Mi sitio"], ["mascota", "Mascota"], ["costos", "Costos"], ["publicar", "Publicar y QR"], ["historial", "Historial"]]]
+  ["config", "⚙️ Configuración", [["ajustes", "Ver todo"], ["menu", "Menú y precios"], ["opciones", "Opciones"], ["promos", "Promociones"], ["cupones", "Cupones"], ["tienda", "Mi tienda"], ["pedidos", "Pedidos y avisos", "config"], ["diseno", "Diseño"], ["sitio", "Mi sitio"], ["mascota", "Mascota"], ["efectos", "Efectos de tienda"], ["costos", "Costos"], ["publicar", "Publicar y QR"], ["historial", "Historial"]]]
 ];
 const TAB_FUNCION = { promos: "promos", cupones: "promos", caja: "regalos", pedidos: "seguimiento", opiniones: "opiniones", stats: "stats", costos: "costos" };
 const fOn = k => API.fOn(tienda, k);
@@ -617,9 +626,11 @@ const esDueno = () => soySuper || !tienda || tienda._rol !== "caja";
 const puedo = k => esDueno() || (tienda._permisos || []).includes(k);
 const TAB_PERMISO = { menu: ["precios", "productos"], opciones: ["productos"], promos: ["promos"], cupones: ["promos"], pedidos: ["pedidos", "corte", "pedidos_config_ver", "pedidos_config"], caja: ["caja"], clientes: ["clientes"], opiniones: ["opiniones"], stats: ["stats"] };
 const tabPermitido = k => esDueno() || (TAB_PERMISO[k] || []).some(puedo);
-const tabVisible = k => tabPermitido(k) && (!TAB_FUNCION[k] || fOn(TAB_FUNCION[k]) || (k === "opiniones" && API.funEstado(tienda, "opiniones") === "pref")) && (!["pedidos", "opiniones"].includes(k) || conPedidos()) && (k !== "costos" || con17()) && (k !== "cupones" || conPedidos()) && (k !== "mascota" || mascotaVisible()) && (k !== "sitio" || sitioVisible());
+const tabVisible = k => tabPermitido(k) && (!TAB_FUNCION[k] || fOn(TAB_FUNCION[k]) || (k === "opiniones" && API.funEstado(tienda, "opiniones") === "pref")) && (!["pedidos", "opiniones"].includes(k) || conPedidos()) && (k !== "costos" || con17()) && (k !== "cupones" || conPedidos()) && (k !== "mascota" || mascotaVisible()) && (k !== "sitio" || sitioVisible()) && (k !== "efectos" || efectosVisible());
 // "Mascota e historia": se ve si existe la migración 19 y la plataforma no apagó las dos funciones (si el dueño las apagó, ahí mismo las prende)
 const sitioVisible = () => !!tienda && "historia" in tienda && !!window.SITIO && !["super", "plan"].includes(API.funEstado(tienda, "mascota"));
+// "Efectos de tienda": se ve aunque estén apagados (ahí se prenden), menos si la plataforma o el plan no los incluyen
+const efectosVisible = () => con17() && !!window.EFECTOS && !["super", "plan"].includes(API.funEstado(tienda, "efectos"));
 const mascotaVisible = () => !!tienda && "mascota" in tienda && ["mascota", "hechos"].some(k => !["super", "plan"].includes(API.funEstado(tienda, k)));
 // ¿Se ve esta sección? ¿Es la que está abierta? (las de Pedidos dependen también del modo y de los permisos)
 const entVisible = ([k, , m]) => k === "ajustes" ? GRUPOS_TAB[2][2].some(e => e[0] !== "ajustes" && entVisible(e)) : tabVisible(k) && (!m || modosPed().some(([x]) => x === m));
@@ -631,7 +642,7 @@ let avisoPedidos = 0;
 /* Configuración → Todo: tarjetas con todo lo que se ajusta, para encontrarlo sin deslizar la barra */
 const AJUSTES = [
   ["Tu menú", [["menu", "🍽️", "Menú y precios", "Productos, precios, fotos y agotados"], ["opciones", "🎛️", "Opciones", "Sabores, tamaños, leches y extras"], ["promos", "🏷️", "Promociones", "Descuentos, combos, 2x1 y paquetes"], ["cupones", "🎟️", "Cupones", "Códigos de descuento"], ["costos", "🧮", "Costos", "Cuánto te cuesta y cuánto ganas"]]],
-  ["Tu tienda", [["tienda", "🏪", "Mi tienda", "Datos, horario, entregas, envío y pagos"], ["pedidos:config", "📦", "Pedidos y avisos", "Cómo recibes pedidos, pasos y mensajes"], ["diseno", "🎨", "Diseño", "Colores, letras y estilo del menú"], ["sitio", "🌐", "Mi sitio", "Tu página con historia y fotos"], ["mascota", "🐾", "Mascota", "Personaje, frases y premio"]]],
+  ["Tu tienda", [["tienda", "🏪", "Mi tienda", "Datos, horario, entregas, envío y pagos"], ["pedidos:config", "📦", "Pedidos y avisos", "Cómo recibes pedidos, pasos y mensajes"], ["diseno", "🎨", "Diseño", "Colores, letras y estilo del menú"], ["sitio", "🌐", "Mi sitio", "Tu página con historia y fotos"], ["mascota", "🐾", "Mascota", "Personaje, frases y premio"], ["efectos", "🎉", "Efectos de tienda", "Nieve, globos y más según la fecha"]]],
   ["Compartir y revisar", [["publicar", "📲", "Publicar y QR", "Tu link, QR y cartel para imprimir"], ["historial", "🕘", "Historial", "Quién cambió qué y cuándo"]]]
 ];
 function vistaAjustes(){
@@ -857,7 +868,7 @@ function pintar(){
   const sel = document.getElementById("selTienda");
   if (sel) sel.onchange = async () => { sel.disabled = true; tienda = tiendas.find(t => t.id === sel.value); localStorage.setItem("panel-tienda", tienda.id); pedAntes = null; avisoPedidos = 0; costosDatos = null; await cargarMenu(); pintar(); revisarPedidos(); };
   const cu = document.getElementById("cuerpo"); cu.oninput = null;
-  ({ menu: vistaMenu, opciones: vistaOpciones, promos: vistaPromos, cupones: vistaCupones, diseno: vistaDiseno, tienda: vistaTienda, caja: vistaCaja, clientes: vistaClientes, publicar: vistaPublicar, stats: vistaEstadisticas, historial: vistaHistorial, pedidos: vistaPedidos, ajustes: vistaAjustes, opiniones: vistaOpiniones, costos: vistaCostos, mascota: vistaMascota, sitio: vistaSitio })[tab]();
+  ({ menu: vistaMenu, opciones: vistaOpciones, promos: vistaPromos, cupones: vistaCupones, diseno: vistaDiseno, tienda: vistaTienda, caja: vistaCaja, clientes: vistaClientes, publicar: vistaPublicar, stats: vistaEstadisticas, historial: vistaHistorial, pedidos: vistaPedidos, ajustes: vistaAjustes, opiniones: vistaOpiniones, costos: vistaCostos, mascota: vistaMascota, sitio: vistaSitio, efectos: vistaEfectos })[tab]();
   guiaDe(tab, false);
   avisoPrueba();
 }
@@ -954,6 +965,7 @@ const OPCIONES = [
   ["Mi sitio (página web)", "mi sitio pagina web nosotros historia plantilla diseno secciones galeria resenas preguntas", "sitio", ".st-plantillas"],
   ["Armar mi sitio de ejemplo", "armar sitio ejemplo giro sugerencias rapido", "sitio", ".st-armar"],
   ["Juego ¡Atrápame! y cupón sorpresa", "juego atrapame cupon sorpresa descuento premio mascota jugar", "mascota", "#msJuego"],
+  ["Efectos de tienda", "efectos temporada nieve navidad corazones san valentin papel picado muertos halloween globos burbujas confeti animacion decoracion adornos", "efectos", "#efxOn"],
   ["Historial de cambios", "historial cambios quien movimientos", "historial", "#hDias"],
   ["Reportar un problema", "problema error falla reportar contacto soporte ayuda", "_contacto", "problema"],
   ["Pedir una mejora", "mejora idea sugerencia pedir funcion", "_contacto", "mejora"],
@@ -961,7 +973,7 @@ const OPCIONES = [
   ["Ver la guía de esta sección", "ayuda guia tutorial como funciona", "_ayuda", ""],
   ["Cerrar sesión", "salir cerrar sesion logout", "_salir", ""]
 ];
-const NOMBRE_TAB = { ajustes: "Configuración", sitio: "Mi sitio", mascota: "Mascota", costos: "Costos", pedidos: "Pedidos", opiniones: "Opiniones", menu: "Menú y precios", opciones: "Opciones", promos: "Promociones", diseno: "Diseño", tienda: "Mi tienda", caja: "Caja · regalos", clientes: "Clientes", publicar: "Publicar", stats: "Estadísticas", historial: "Historial", _contacto: "Contacto", _ayuda: "Ayuda", _salir: "Cuenta" };
+const NOMBRE_TAB = { ajustes: "Configuración", sitio: "Mi sitio", mascota: "Mascota", efectos: "Efectos de tienda", costos: "Costos", pedidos: "Pedidos", opiniones: "Opiniones", menu: "Menú y precios", opciones: "Opciones", promos: "Promociones", diseno: "Diseño", tienda: "Mi tienda", caja: "Caja · regalos", clientes: "Clientes", publicar: "Publicar", stats: "Estadísticas", historial: "Historial", _contacto: "Contacto", _ayuda: "Ayuda", _salir: "Cuenta" };
 const sinAcentos = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 function buscarOpciones(q){
   const ps = sinAcentos(q).split(/[^a-z0-9ñ]+/).filter(w => w.length > 1 && !["de", "la", "el", "los", "las", "en", "mi", "mis", "por", "para", "con", "un", "una", "y", "del", "al", "como"].includes(w));
@@ -1196,6 +1208,12 @@ const GUIAS = {
     { titulo: "Estadísticas", texto: "Cuánta gente ve tu menú, qué agregan más y a qué horas." },
     { sel: "#dias", titulo: "Periodo", texto: "Cambia entre los últimos 7, 30 o 90 días." },
     { sel: ".kpis", titulo: "Resumen", texto: "Visitas, pedidos enviados por WhatsApp y registros en el periodo." }
+  ],
+  efectos: [
+    { titulo: "Efectos de tienda 🎉", texto: "Nieve, corazones, papel picado, globos… adornan tu menú según la fecha. Tus clientes juegan con ellos y los pueden quitar cuando quieran." },
+    { sel: "#efxOn", titulo: "Prenderlos", texto: "Empiezan apagados. Con esta palomita aparecen en tu menú." },
+    { sel: "#efxModo", titulo: "Cuál sale", texto: "Automático cambia solo con la fecha. También puedes dejar siempre el mismo." },
+    { sel: "#efxCel", titulo: "Pruébalos", texto: "Toca un efecto de la lista y juega con él aquí antes de prenderlo." }
   ],
   historial: [
     { titulo: "Historial", texto: "Todo lo que se ha cambiado en tu tienda: quién, qué y cuándo." },
@@ -2142,6 +2160,72 @@ function vistaSitio(){
   cuerpo.querySelectorAll("details.st-bloque").forEach(d => d.addEventListener("toggle", () => { if (d.open) ST.abierto = +d.dataset.i; else if (ST.abierto === +d.dataset.i) ST.abierto = null; }));
 }
 
+/* ---------- Efectos de tienda (efectos.js) ----------
+   Todo vive en tiendas.preferencias.efectos y se guarda solo. Empieza apagado: cada tienda lo prende. */
+let tEfx = null, EFX_VER = null, efxMotor = null;
+function guardarEfectos(cambio){
+  const t = tienda; t.preferencias = { ...(t.preferencias || {}), efectos: { ...((t.preferencias || {}).efectos || {}), ...cambio } };
+  clearTimeout(tEfx); tEfx = setTimeout(async () => {
+    const r = await sb.from("tiendas").update({ preferencias: t.preferencias }).eq("id", t.id).select("preferencias").single();
+    toast(r.error ? "No se guardó: " + r.error.message : "Guardado ✓", !!r.error);
+  }, 600);
+}
+function vistaEfectos(){
+  const cuerpo = document.getElementById("cuerpo"); cuerpo.onclick = cuerpo.onchange = cuerpo.oninput = null;
+  const cf = EFECTOS.config(tienda), FX = EFECTOS.FX, hoy = EFECTOS.elegir(tienda), jugarSuper = !(tienda.funciones && tienda.funciones.efx_jugar === false);
+  const textos = [(tienda.preferencias || {}).giro, tienda.nombre, ...cats.map(c => c.nombre && c.nombre.es), ...plats.map(p => p.nombre && p.nombre.es)];
+  const op = (v, n, sel) => `<option value="${v}"${sel ? " selected" : ""}>${esc(n)}</option>`, deG = g => EFECTOS.CLAVES.filter(k => FX[k].g === g);
+  const ver = FX[EFX_VER] ? EFX_VER : hoy;
+  const tarjeta = k => { const f = FX[k], hayG = EFECTOS.grupoOn(tienda, f.g);
+    return `<div class="efx-t${k === ver ? " sel" : ""}" data-t="${k}"><button type="button" class="efx-ver" data-ver="${k}" aria-label="Ver ${esc(f.n)}"><canvas data-mini="${k}" width="96" height="96" aria-hidden="true"></canvas><span><b>${esc(f.n)}</b><small>${esc(f.d)}</small></span></button>
+      <label class="switch" title="Permitir este efecto"><input type="checkbox" data-efx="${k}" aria-label="Permitir ${esc(f.n)}"${hayG && !cf.no.includes(k) ? " checked" : ""}${hayG ? "" : " disabled"}></label></div>`; };
+  const grupo = (g, tit, sub) => `<div class="caja"><h2>${tit}</h2><p class="mute" style="margin-top:0">${EFECTOS.grupoOn(tienda, g) ? sub : "🔒 Apagados por la plataforma."}</p><div class="efx-lista">${deG(g).map(tarjeta).join("")}</div></div>`;
+  cuerpo.innerHTML = `<div class="efx-dos"><div class="efx-a">
+      <div class="caja"><h2>🎉 Efectos de tienda</h2>
+        <p class="mute" style="margin-top:0">Adornan tu menú según la fecha. Tus clientes pueden jugar con ellos y quitarlos con un botón. Nunca bloquean los botones ni salen mientras llenan su pedido.</p>
+        <div class="fun-lista"><label class="fun-t"><input type="checkbox" id="efxOn"${cf.on ? " checked" : ""}><span><b>Mostrar efectos en mi menú</b><small>${cf.on ? (hoy ? `Hoy sale: ${FX[hoy].e} ${esc(FX[hoy].n)}` : "Hoy no sale ninguno") : "Apagado: tus clientes no ven ninguno"}</small></span></label>
+          <label class="fun-t${jugarSuper ? "" : " bloq"}"><input type="checkbox" id="efxJugar"${cf.jugar ? " checked" : ""}${jugarSuper ? "" : " disabled"}><span><b>Jugar con el dedo</b><small>${jugarSuper ? "Mover la nieve del suelo, tronar globos y burbujas, lanzar fuegos artificiales" : "🔒 Apagado por la plataforma"}</small></span></label></div>
+        <div class="grid" style="margin-top:12px"><label>Qué efecto sale<select id="efxModo">${op("auto", "Automático según la fecha", cf.modo === "auto")}${op("uno", "Siempre el que yo elija", cf.modo === "uno")}</select></label>
+          ${cf.modo === "uno" ? `<label>Efecto<select id="efxUno">${EFECTOS.CLAVES.filter(k => EFECTOS.grupoOn(tienda, FX[k].g)).map(k => op(k, FX[k].n, k === cf.uno)).join("")}</select></label>`
+            : `<label>Cuando no hay temporada<select id="efxFuera">${op("", "Ningún efecto", !cf.fuera)}${deG("d").map(k => op(k, FX[k].n, k === cf.fuera)).join("")}</select></label>`}
+          <label>Cantidad<select id="efxCant">${op(.5, "Poquito", cf.cant === .5)}${op(1, "Normal", cf.cant === 1)}${op(1.8, "Mucho", cf.cant === 1.8)}</select></label></div></div></div>
+    <div class="efx-izq">
+      ${grupo("t", "🗓️ De temporada", "Cada uno sale solo en sus fechas. Apaga los que no quieras. Toca uno para verlo.")}
+      ${grupo("d", "🫧 Divertidos", "Para cualquier día: elígelos en “Cuando no hay temporada” o como efecto fijo.")}
+    </div><div class="efx-der"><div class="caja"><h2>Pruébalo</h2><p class="mute" id="efxNom" style="margin-top:0"></p>
+      <div class="efx-cel" id="efxCel"><b>${esc(tienda.nombre)}</b>${plats.slice(0, 5).map(p => `<span>${esc((p.nombre && p.nombre.es) || "")}</span>`).join("") || "<span>Tu menú</span>"}<button type="button" class="efx-flota" id="efxFlota" style="background:${/^#[0-9a-f]{6}$/i.test((tienda.tema || {}).principal || "") ? tienda.tema.principal : "#1f5a57"}">Ver mi pedido</button><canvas id="efxCv" aria-hidden="true"></canvas></div></div></div></div>`;
+  cuerpo.querySelectorAll("[data-mini]").forEach(c => EFECTOS.miniatura(c, c.dataset.mini, textos));
+  const cv = document.getElementById("efxCv"), cel = document.getElementById("efxCel"), fl = document.getElementById("efxFlota");
+  if (efxMotor) efxMotor.quitar();
+  const mo = efxMotor = EFECTOS.motor(cv, { cant: cf.cant, jugar: cf.jugar, textos, claro: true, barra: () => ({ x: fl.offsetLeft, y: fl.offsetTop, w: fl.offsetWidth }), arriba: () => 0 });
+  EFECTOS.escuchar(cel, cv, mo);
+  const mostrar = k => {
+    mo.poner(k); if (k && FX[k].solo) setTimeout(() => mo.demo(), 150);
+    document.getElementById("efxNom").textContent = !k ? "Hoy no sale ninguno. Toca un efecto de la lista para verlo." : FX[k].n + ". " + (!cf.jugar ? "" : k === "nieve" ? "Mueve con el dedo la nieve que se junta sobre el botón." : k === "anio" ? "Toca para lanzar uno." : FX[k].truena ? "Tócalos para tronarlos." : FX[k].sigue ? "Siguen a tu dedo." : k === "luces" ? "Pasa el dedo por los focos." : k === "confe" ? "Toca “Ver mi pedido” para repetirlo." : k === "toque" ? "Toca donde quieras." : "Muévelos con el dedo.");
+    cel.classList.toggle("guirnalda", !!(k && FX[k].arriba)); cuerpo.querySelectorAll(".efx-t").forEach(x => x.classList.toggle("sel", x.dataset.t === k));
+  };
+  mostrar(ver);
+  const otra = () => { const y = scrollY; vistaEfectos(); scrollTo(0, y); };
+  cuerpo.onclick = e => {
+    if (e.target.closest("#efxFlota")) return mo.agregado();
+    const b = e.target.closest("[data-ver]"); if (!b) return; EFX_VER = b.dataset.ver;
+    // Con "Siempre el que yo elija", tocarlo también lo elige
+    if (cf.modo === "uno" && EFECTOS.grupoOn(tienda, FX[EFX_VER].g)) { guardarEfectos({ uno: EFX_VER, no: cf.no.filter(x => x !== EFX_VER) }); return otra(); }
+    mostrar(EFX_VER); if (cel.getBoundingClientRect().bottom < 120 || cel.getBoundingClientRect().top > innerHeight - 160) cel.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
+  cuerpo.onchange = e => {
+    const el = e.target;
+    if (el.dataset.efx) guardarEfectos({ no: el.checked ? cf.no.filter(x => x !== el.dataset.efx) : [...cf.no, el.dataset.efx] });
+    else if (el.id === "efxOn") guardarEfectos({ on: el.checked });
+    else if (el.id === "efxJugar") guardarEfectos({ jugar: el.checked });
+    else if (el.id === "efxModo") { EFX_VER = null; guardarEfectos({ modo: el.value, ...(el.value === "uno" ? { uno: hoy || cf.uno } : {}) }); }
+    else if (el.id === "efxUno") { EFX_VER = null; guardarEfectos({ uno: el.value, no: cf.no.filter(x => x !== el.value) }); }
+    else if (el.id === "efxFuera") { EFX_VER = el.value || null; guardarEfectos({ fuera: el.value, no: cf.no.filter(x => x !== el.value) }); }
+    else if (el.id === "efxCant") guardarEfectos({ cant: +el.value });
+    else return;
+    otra();
+  };
+}
 // Estadísticas de los mensajes de la mascota (migración 24)
 const MSC_ETQ = { saludo: "👋 Saludo", cumple: "🎂 Cumpleaños", pedido: "📦 Pedido en curso", calificar: "⭐ Calificar", frase: "✍️ Tus frases", repetir: "🔁 ¿Lo de siempre?", vencer: "⏰ Cupón por vencer",
   cierre: "🕘 Aviso de cierre", pista: "🤫 Pista del cupón", lealtad: "💳 Lealtad", promo: "🏷️ Promociones", rec: "👍 Recomendación", reto: "🎮 Reto", empujon: "💡 Empujón en el carrito", pregunta: "❓ Preguntas rápidas", guia: "🧭 Guía del primer pedido", otro: "Otros" };
@@ -2693,7 +2777,7 @@ async function pintarEquipo(){
 }
 
 function cajaPlan(){
-  const pi = API.planInfo(tienda), off = ((tienda.preferencias || {}).off || []);
+  const pi = API.planInfo(tienda);
   const etiqueta = k => ({ super: "🔒 Desactivada por la plataforma", plan: "🔒 Plan de Pago" })[API.funEstado(tienda, k)] || "";
   // Sin campaña de venta (súper panel) no se habla de planes: solo las funciones
   const cab = API.cobro() ? `<h2>Tu plan: ${esc(pi.nombre)}${pi.tipo === "prueba" && pi.dias != null ? ` <span class="pill">${Math.max(0, pi.dias)} día${pi.dias === 1 ? "" : "s"} de prueba</span>` : ""}</h2>
@@ -2703,9 +2787,10 @@ function cajaPlan(){
   return `<div class="caja plan-caja${API.cobro() ? " plan-" + pi.tipo : ""}" id="cajaPlan">${cab}
     <p class="mute" style="margin:0 0 8px;font-size:13px">Prende solo lo que vas a usar. Lo que apagues desaparece de tu panel y de tu menú, y lo puedes volver a prender cuando quieras.</p>
     <div class="fun-lista">${API.FUNCIONES.map(([k, n, d]) => { const e = API.funEstado(tienda, k), bloq = e === "super" || e === "plan";
-      return `<label class="fun-t${bloq ? " bloq" : ""}"><input type="checkbox" data-pref="${k}"${!off.includes(k) ? " checked" : ""}${bloq ? " disabled" : ""}><span><b>${esc(n)}</b><small>${esc(d)}${bloq ? ` · <i>${etiqueta(k)}</i>` : ""}</small></span></label>`; }).join("")}</div></div>`;
+      return `<label class="fun-t${bloq ? " bloq" : ""}"><input type="checkbox" data-pref="${k}"${API.prefOn(tienda, k) ? " checked" : ""}${bloq ? " disabled" : ""}><span><b>${esc(n)}</b><small>${esc(d)}${bloq ? ` · <i>${etiqueta(k)}</i>` : ""}</small></span></label>`; }).join("")}</div></div>`;
 }
 async function guardarPref(k, on){
+  if (k === "efectos") { guardarEfectos({ on }); const y = scrollY; pintar(); return scrollTo(0, y); }
   const off = new Set(((tienda.preferencias || {}).off || [])); on ? off.delete(k) : off.add(k);
   const r = await sb.from("tiendas").update({ preferencias: { ...(tienda.preferencias || {}), off: [...off] } }).eq("id", tienda.id).select().single();
   if (r.error) return toast("No se guardó: " + r.error.message, true);

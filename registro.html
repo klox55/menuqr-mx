@@ -705,7 +705,7 @@ function pasoPedidos(){
 function pasoFunciones(){
   // El dueño elige qué usar. Lo que apague se guarda en tiendas.preferencias.off y lo puede prender después en Mi tienda.
   const off = ((tienda.preferencias || {}).off) || [];
-  const lista = API.FUNCIONES.filter(([k]) => API.funEstado(tienda, k) !== "super");
+  const lista = API.FUNCIONES.filter(([k]) => k !== "efectos" && API.funEstado(tienda, k) !== "super");   // los efectos se prenden y configuran en el panel
   marco(`<h1>¿Qué quieres usar?</h1><p class="intro">Deja prendido lo que te sirva. Lo que apagues no se ve en tu menú ni en tu panel, y lo puedes prender cuando quieras desde <b>Mi tienda</b>.</p>
     <div class="opciones-e">${lista.map(([k, n, d]) => `<label><input type="checkbox" data-fun="${k}"${off.includes(k) ? "" : " checked"}><span>${esc(n)}<small>${esc(d)}</small></span></label>`).join("")}
       <label><input type="checkbox" id="fIngles"${API.soloEspanol(tienda) ? "" : " checked"}><span>🇺🇸 Mostrar el menú también en inglés<small>Tus clientes pueden cambiar el menú a inglés con un botón. Si lo apagas, todo queda solo en español y no tienes que llenar nada en inglés.</small></span></label></div>
