@@ -5,6 +5,14 @@ Para una entrega nueva: sube `VERSION` en `api.js`, actualiza `NOVEDADES` y agre
 
 Formato: **mayor.menor.parche** — mayor = cambio grande de la plataforma, menor = funciones nuevas, parche = correcciones.
 
+## 1.11.0 — diciembre 2026
+- **Efectos de tienda** (Configuración → Efectos de tienda): 12 efectos de temporada que salen solos en sus fechas (luces, nieve, fuegos artificiales, corazones, jacarandas, globos, flores, lluvia, papel picado, hojas, fantasmas y cempasúchil) y 6 divertidos (antojos según lo que vende la tienda, burbujas, vapor de café, luciérnagas, confeti al agregar y estrellitas al tocar). Empieza apagado: cada tienda lo prende.
+- Los efectos son interactivos: la nieve se junta sobre "Ver mi pedido" (o en el piso) y se mueve con el dedo, los globos, burbujas, corazones y fantasmas se truenan, los fuegos artificiales se lanzan al tocar, las hojas y flores se barren y las luciérnagas siguen al dedo. Mover la nieve del botón no abre el pedido; un toque normal sí.
+- El cliente los quita o regresa con un botón arriba del menú; se recuerda en su teléfono hasta que cambie el efecto. Con una hoja abierta (producto o pedido) se pausan. Si su teléfono pide menos movimiento, empiezan quitados.
+- El dueño elige automático por fecha o uno fijo, qué sale fuera de temporada, la cantidad, si se puede jugar y qué efectos permite, con una vista de prueba. Se guarda en `tiendas.preferencias.efectos`; no necesita migración.
+- Súper panel: "🎉 Efectos de tienda" en las funciones de cada tienda y en "todas las tiendas", más tres partes: de temporada (`efx_temporada`), divertidos (`efx_divertidos`) y jugar (`efx_jugar`).
+- `efectos.js` solo se descarga en el menú si la tienda tiene los efectos prendidos.
+
 ## 1.10.0 — diciembre 2026
 - **Cobrar en la terminal Point** desde el panel (API Orders de Mercado Pago, la terminal debe estar en modo PDV): botón 💳 Cobrar en cada pedido y después de Tomar pedido, que manda el total a la terminal, espera el pago y, cuando se aprueba, marca el pedido como pagado con tarjeta. También 💳 Cobrar (arriba en computadora, en el menú ☰ en celular y en la caja de la terminal) para cobrar un monto libre con concepto opcional. Se puede cancelar el cobro mientras la terminal no lo cobre. El monto de un pedido lo toma la función de la base, no del navegador. Cambia la función `imprimir-point`.
 - Al cambiar el modo de la terminal, el panel muestra el modo que confirmó Mercado Pago.

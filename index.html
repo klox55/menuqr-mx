@@ -2569,8 +2569,11 @@ function mensaje(){
   if (SEGUIR && PEDIDOS) r.push("", "📦 Seguimiento del pedido: " + linkSeguir());
   return r.join("\n");
 }
+let nAntes = null;   // para avisar cuando el cliente agrega algo (confeti y nieve de efectos.js)
 function pedidoUI(){
   const {n, s} = cuentas(), t = T[lang];
+  if (nAntes !== null && n > nAntes) document.dispatchEvent(new CustomEvent("menuqr:agregado"));
+  nAntes = n;
   const ce = costoEnvio(), f = t.f, falta = faltaGratis(n, s);
   const dp = descPremio(s), en = lang === "en";
   const pm = propinaMonto();
@@ -3086,6 +3089,12 @@ PG.ofrecer(); window.PG_ACTIVA = PG.activa; window.PG_INICIAR = PG.iniciar;
 }
 miPedido();
 cargarCartera();
+// Efectos de tienda (nieve, globos…): solo se descargan si la tienda los prendió y ya que el menú se ve. Si fallan, el menú sigue igual.
+if (FON("efectos")) {
+  const sc = document.createElement("script"); sc.src = "efectos.js";
+  sc.onload = () => { try { EFECTOS.montar({ tienda: TI, slug: SLUG, lang: () => lang, textos: [(TI.preferencias || {}).giro, TI.nombre, ...DATA.categorias.flatMap(c => [c.nombre && c.nombre.es, ...(c.platillos || []).map(p => p.nombre && p.nombre.es)])] }); } catch (e) { console.warn("Efectos", e); } };
+  document.head.appendChild(sc);
+}
 { const qc = new URLSearchParams(location.search).get("cupon"); if (qc && CUPONES_ON) aplicarCodigo(qc, true); }   // link con cupón: queda guardado y elegido
 // Al abrir el menú: pone al día el estado de los pedidos de este teléfono (el botón flotante se va cuando ya se entregaron)
 if (SEGUIR && MisPedidos.locales().length) MisPedidos.cargar(CTA && CTA.token && CUENTAS_ON ? CTA.token : null).then(miPedido);
