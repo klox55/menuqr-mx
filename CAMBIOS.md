@@ -7,7 +7,6 @@ Formato: **mayor.menor.parche** — mayor = cambio grande de la plataforma, meno
 
 ## 2.1.1 — 31 de diciembre de 2026
 - Panel en 5 áreas en celular: la barra de abajo ya no tapa "Tienes cambios sin guardar" (Mi sitio, Mascota), ni los botones Guardar de Diseño.
-- La mascota saluda bien de 5 a 12 de la mañana: decía solo "mañana" en vez de "¡Buenos días!".
 
 ## 2.1.0 — Vender mejor
 Necesita la migración 41 (antes de publicar). Sin ella, el sitio sigue como en 2.0.0. Cada función tiene su switch en Funciones (dueño) y en el súper panel; al apagarla no se borra nada.
