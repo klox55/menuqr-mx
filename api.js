@@ -138,6 +138,25 @@ body.cab-color .hero .vit span{color:#1d1d1f}`; document.head.appendChild(e); }
   // Con una promoción, el mismo descuento se aplica a cada tamaño (en pesos cerrados; el más barato queda exacto)
   const presOferta = (precio, base, oferta) => oferta == null || !(base > 0) ? Number(precio) : Number(precio) === Number(base) ? Number(oferta) : Math.round(Number(precio) * oferta / base);
 
+  /* platillos.extra (migración 41): lo que un producto tiene además de nombre, precio y foto. Aquí se lee ya revisado.
+     variantes: [{ id, nombre, ops: [{ id, nombre, hex?, on }] }] · fotos: [url] · cant: { modo, ops, min, max } · cotizar · anticipo (%) */
+  const extraP = p => {
+    const e = p && p.extra && typeof p.extra === "object" ? p.extra : {}, ent = v => { v = Math.floor(Number(v)); return v > 0 && v < 1000 ? v : null; }, c = e.cant || {};
+    const cant = { modo: ["sugeridas", "limites", "una"].includes(c.modo) ? c.modo : "normal", ops: [...new Set((Array.isArray(c.ops) ? c.ops : []).map(ent).filter(Boolean))].sort((a, b) => a - b).slice(0, 8), min: ent(c.min), max: ent(c.max) };
+    if (cant.modo === "sugeridas" && !cant.ops.length || cant.modo === "limites" && !cant.min && !cant.max) cant.modo = "normal";
+    const pct = ent(e.anticipo);
+    return { cant, cotizar: e.cotizar === true, anticipo: pct && pct <= 100 ? pct : null,
+      fotos: (Array.isArray(e.fotos) ? e.fotos : []).filter(f => typeof f === "string" && /^(https:\/\/|img\/|data:image\/)/.test(f)).slice(0, 5),
+      variantes: (Array.isArray(e.variantes) ? e.variantes : []).filter(v => v && v.nombre && Array.isArray(v.ops) && v.ops.length).slice(0, 3) };
+  };
+  // Colores por su nombre, para pintar el botón. Si no se reconoce, sale solo el texto.
+  const COLORES = { rojo: "#d32f2f", vino: "#7b1e3a", guinda: "#7b1e3a", rosa: "#f48fb1", fucsia: "#d81b60", naranja: "#f57c00", coral: "#ff7f6a", durazno: "#ffbe98", amarillo: "#fdd835", dorado: "#c9a227", oro: "#c9a227", mostaza: "#d4a017", verde: "#2e7d32", menta: "#98e0c4", olivo: "#6b7232", azul: "#1e64c8", marino: "#17305c", celeste: "#81c7f5", turquesa: "#1fb5ad", morado: "#7b3fa0", lila: "#c3a6e0", lavanda: "#b9a7e0", negro: "#1c1c1e", blanco: "#ffffff", gris: "#8e8e93", plata: "#c0c0c5", plateado: "#c0c0c5", cafe: "#6f4a2f", chocolate: "#4e2f1c", beige: "#e3d3b5", crema: "#f5ecd7", hueso: "#efe8d8" };
+  const colorDe = n => { const ps = String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().split(/[^a-z]+/).filter(Boolean); const k = [...ps].reverse().find(w => COLORES[w]); return k ? COLORES[k] : null; };
+  // El día de hoy en la zona horaria de la tienda, "2027-02-14"
+  const hoyDe = t => { try { return new Intl.DateTimeFormat("en-CA", { timeZone: (t && t.zona_horaria) || "America/Mexico_City" }).format(new Date()); } catch (e) { return new Date().toISOString().slice(0, 10); } };
+  // Temporadas (tiendas.temporadas): "antes", "activa" o "termino" según sus fechas
+  const estadoTemp = (x, hoy) => x.on === false ? "apagada" : x.desde && hoy < x.desde ? "antes" : x.hasta && hoy > x.hasta ? "termino" : "activa";
+
   // Funciones que el súper admin puede prender o apagar por tienda (tiendas.funciones). Lo que no aparece está prendido.
   const FUNCIONES = [
     ["pedidos", "🛒 Pedidos por WhatsApp", "El menú deja armar y enviar pedidos"],
@@ -155,6 +174,19 @@ body.cab-color .hero .vit span{color:#1d1d1f}`; document.head.appendChild(e); }
     ["hechos", "☕ ¿De qué está hecho?", "Animación con las capas de bebidas, hamburguesas, pizzas o tacos"],
     ["presentaciones", "📏 Tamaños con su precio", "Un producto con varios tamaños y el precio completo de cada uno. Apagado, cada tamaño sale como un producto aparte"],
     ["juntar", "🧩 Juntar repetidos", "Si un producto viene varias veces con distinto tamaño, el lector y el panel te preguntan si lo juntas en uno. Nada se junta solo"],
+    ["variantes", "👕 Tallas y colores", "El cliente toca un botón: Chica, Mediana, Rojo, Azul. Apagado, el producto se vende sin preguntarlo"],
+    ["quedan", "🔢 Cuántos quedan", "Escribes cuántos tienes, baja con cada pedido y en cero dice Vendido. Apagado, no se cuentan"],
+    ["por_hoy", "⏸️ Se acabó por hoy", "Un botón en cada producto que lo apaga hasta mañana y regresa solo"],
+    ["fotos", "📷 Varias fotos por producto", "Hasta 6 fotos que el cliente desliza. Apagado, se ve solo la primera"],
+    ["link_producto", "🔗 Link de cada producto", "Un botón para compartir un solo producto por WhatsApp"],
+    ["cantidad", "🧮 Cantidad a la medida", "Botones de 6, 12 y 24, un mínimo o máximo, o una sola pieza. Apagado, todos usan − y +"],
+    ["cotizar", "💬 Producto a cotizar", "En vez de precio dice Pide tu precio, y el cliente escribe qué necesita"],
+    ["regalo", "🎁 Es para regalo", "El cliente pone quién lo recibe y una dedicatoria. El ticket del regalo sale sin precios"],
+    ["secciones", "🚪 Portada por secciones", "Puertas grandes al entrar, como Bebidas o Café en grano. Apagado, se ve todo junto"],
+    ["temporadas", "🗓️ Temporadas", "Productos que salen solo en sus fechas, con fecha límite y tope de pedidos por día"],
+    ["anticipo", "💰 Anticipo en encargos", "Pide una parte antes de empezar. El cliente sube su comprobante y tú lo confirmas"],
+    ["repetir", "🔁 Volver a pedir", "Un botón en Mis pedidos que revisa precios y disponibles antes de agregar"],
+    ["duplicar", "📄 Duplicar producto", "Copias uno parecido y solo cambias el nombre, el precio y la foto"],
     ["estilo_rapido", "🎨 Estilo rápido y fondos", "Tres estilos listos con los colores de tu lista, y fondos con textura, dibujos o tu foto. Apagado, el menú vuelve a su fondo liso"],
     ["juego_espera", "🎮 El juego espera a tu primer pedido", "En tiendas nuevas la mascota saluda desde el inicio, y su juego con premio aparece después del primer pedido. Apagado, sale desde el principio"],
     ["panel5", "🧭 Panel en 5 áreas", "Inicio, Pedidos, Catálogo, Clientes y Mi negocio, con un solo siguiente paso en Inicio. Apagado, el panel queda en 3 grupos como antes"],
@@ -179,7 +211,7 @@ body.cab-color .hero .vit span{color:#1d1d1f}`; document.head.appendChild(e); }
   const PARTES_EFECTOS = [
     ["efx_temporada", "🗓️ Efectos de temporada", "Nieve, corazones, papel picado, cempasúchil…"], ["efx_divertidos", "🫧 Efectos divertidos", "Burbujas, antojos, luciérnagas, confeti…"],
     ["efx_jugar", "👆 Jugar con los efectos", "El cliente mueve la nieve con el dedo, truena globos…"]];
-  const PLAN_GRATIS_INCLUYE = ["pedidos", "pago_cambio", "tienda_grupos", "presentaciones", "juntar", "panel5", "por_completar", "prueba"], LIMITE_GRATIS = 30;
+  const PLAN_GRATIS_INCLUYE = ["pedidos", "pago_cambio", "tienda_grupos", "presentaciones", "juntar", "panel5", "por_completar", "prueba", "variantes", "quedan", "por_hoy", "cantidad", "cotizar", "link_producto", "repetir", "duplicar"], LIMITE_GRATIS = 30;
   // Campaña de venta: mientras el súper admin no la prenda, nadie ve planes ni cobros y todos tienen todo incluido
   let COBRO = false;
   const listoCobro = listo ? rpc("plataforma_cobro", {}).then(v => { COBRO = v === true; }).catch(() => {}) : Promise.resolve();
@@ -198,7 +230,7 @@ body.cab-color .hero .vit span{color:#1d1d1f}`; document.head.appendChild(e); }
   // Por qué una función está apagada: "super" (la apagó el súper admin), "plan" (no la incluye su plan), "pref" (la apagó el dueño)
   // Lo que decidió el dueño. Todo empieza prendido menos los efectos de tienda, que cada quien prende (preferencias.efectos.on)
   // y los cambios grandes de acomodo (NACEN_OFF): una tienda que ya existía los prende cuando quiera (preferencias.on)
-  const NACEN_OFF = ["panel5"];
+  const NACEN_OFF = ["panel5", "link_producto", "regalo", "repetir"];
   // Negocios que no son de comida: se dice "catálogo" y "Preparación" en vez de "menú" y "Cocina"
   const noComida = t => ["flores", "ropa", "regalos", "productos"].includes(((t && t.preferencias) || {}).giro);
   const prefOn = (t, k) => {
@@ -240,7 +272,7 @@ body.cab-color .hero .vit span{color:#1d1d1f}`; document.head.appendChild(e); }
   };
   const pasosPedido = (cfg, modo) => ordenPasos(cfg, modo).filter(k => pasoOn(cfg, k));
   // Versión de la plataforma: súbela en cada entrega y anota los cambios en CAMBIOS.md (y aquí lo más visible).
-  const VERSION = "2.0.0";
-  const NOVEDADES = ["Tamaños con su precio: un solo producto con 250 g, 500 g o 1 kg, y cada uno con su precio completo", "¿El mismo producto varias veces? El panel y el lector de fotos te ofrecen juntarlo en uno, y lo puedes volver a separar", "Estilo rápido: tres diseños con los colores de tu lista, y fondos con textura, dibujos o tu foto", "Panel en 5 áreas: Inicio te dice qué sigue. Préndelo en Mi tienda → Funciones", "Pedido de prueba: mira cómo te llega un pedido y cómo lo sigue tu cliente, sin que cuente en tus ventas", "Mi tienda ordenada en 5 grupos: ves de un vistazo si estás abierto y qué tienes puesto, y cada opción se abre en su propia pantalla", "Pago con y cambio: si el cliente paga en efectivo, el menú revisa que le alcance y tu pedido dice cuánto cambio llevar", "Prende o apaga por separado los cobros y los tickets de tu terminal Point en Funciones", "Efectos de tienda: nieve, corazones, papel picado y más en tu menú según la fecha. Tus clientes juegan con ellos y los pueden quitar. Préndelos en Configuración → Efectos de tienda", "Nuevo estilo de menú Vitrina: un producto grande y los demás de dos en dos, con tus colores", "Imprime el ticket de cada pedido en tu terminal Mercado Pago Point"];
-  return { VERSION, NOVEDADES, listo, slug, rpc, tema, vitrina, VITRINA_DEF, esc, presDe, presOferta, DIBUJOS, mosaico, fondoDe, luzDe, FUENTES: Object.keys(FUENTES), FUNCIONES, NACEN_OFF, noComida, PARTES_MASCOTA, PARTES_EFECTOS, cobro, listoCobro, fOn, prefOn, soloEspanol, funEstado, dirOculta, planGratis, planInfo, LIMITE_GRATIS, PASOS_BASE, NOMBRE_PASO, pasoOn, nombrePaso, emojiPaso, extrasPedido, ordenPasos, pasosPedido };
+  const VERSION = "2.1.0";
+  const NOVEDADES = ["Tallas y colores: tu cliente toca Chica, Mediana, Rojo o Azul", "Cuántos quedan: escribe que tienes 5, baja con cada venta y al llegar a cero dice Vendido", "Se acabó por hoy: un botón que apaga el producto y mañana regresa solo", "Varias fotos por producto y un link de cada uno para mandarlo por WhatsApp", "Cantidad a la medida: botones de 6, 12 y 24, un mínimo de 10 o una sola pieza", "Producto a cotizar: el cliente escribe qué necesita y tú le pones precio", "Es para regalo: quién lo recibe, dedicatoria y un ticket sin precios", "Portada por secciones: puertas grandes para entrar a cada parte de tu catálogo", "Temporadas con fecha límite y tope de pedidos por día, y anticipo en encargos", "Duplicar producto y botón Volver a pedir", "Tamaños con su precio: un solo producto con 250 g, 500 g o 1 kg, y cada uno con su precio completo", "¿El mismo producto varias veces? El panel y el lector de fotos te ofrecen juntarlo en uno, y lo puedes volver a separar", "Estilo rápido: tres diseños con los colores de tu lista, y fondos con textura, dibujos o tu foto", "Panel en 5 áreas: Inicio te dice qué sigue. Préndelo en Mi tienda → Funciones", "Pedido de prueba: mira cómo te llega un pedido y cómo lo sigue tu cliente, sin que cuente en tus ventas", "Mi tienda ordenada en 5 grupos: ves de un vistazo si estás abierto y qué tienes puesto, y cada opción se abre en su propia pantalla", "Pago con y cambio: si el cliente paga en efectivo, el menú revisa que le alcance y tu pedido dice cuánto cambio llevar", "Prende o apaga por separado los cobros y los tickets de tu terminal Point en Funciones", "Efectos de tienda: nieve, corazones, papel picado y más en tu menú según la fecha. Tus clientes juegan con ellos y los pueden quitar. Préndelos en Configuración → Efectos de tienda", "Nuevo estilo de menú Vitrina: un producto grande y los demás de dos en dos, con tus colores", "Imprime el ticket de cada pedido en tu terminal Mercado Pago Point"];
+  return { VERSION, NOVEDADES, listo, slug, rpc, tema, vitrina, VITRINA_DEF, esc, presDe, presOferta, extraP, colorDe, hoyDe, estadoTemp, DIBUJOS, mosaico, fondoDe, luzDe, FUENTES: Object.keys(FUENTES), FUNCIONES, NACEN_OFF, noComida, PARTES_MASCOTA, PARTES_EFECTOS, cobro, listoCobro, fOn, prefOn, soloEspanol, funEstado, dirOculta, planGratis, planInfo, LIMITE_GRATIS, PASOS_BASE, NOMBRE_PASO, pasoOn, nombrePaso, emojiPaso, extrasPedido, ordenPasos, pasosPedido };
 })();

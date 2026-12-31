@@ -232,12 +232,13 @@ function pintar(){
   const opinion = P.opiniones && !P.prueba && !P.encuesta && !enviada && P.estado !== "cancelado" && (P.estado === "entregado" || Date.now() - new Date(P.creado) > 2 * 36e5);
   const conPid = (P.items || []).map((x, i) => ({ ...x, i })).filter(x => x.pid);
   const wa = t.whatsapp ? "https://wa.me/" + t.whatsapp + "?text=" + encodeURIComponent("Hola " + t.nombre + ", te escribo sobre mi pedido #" + (P.prueba ? "PRUEBA" : P.numero ?? P.id) + ".") : "";
+  const pideOk = seccionPrecio(t, wa);   // primero el precio; el pago sale cuando el cliente lo acepta
   app.innerHTML = `<header class="cab">${tm.logo ? `<img src="${esc(tm.logo)}" alt="${esc(t.nombre)}">` : ""}<h1>${esc(t.nombre)}</h1><p class="mute" style="margin:2px 0 0">Pedido #${(P.prueba ? "PRUEBA" : P.numero ?? P.id)} · ${hora(P.creado)}</p></header>${P.prueba ? `<p class="caja" style="text-align:center;border:1px dashed #d9953c;background:#fff7e0;margin:0 0 12px;padding:10px 14px">🧪 <b>PRUEBA.</b> Así ve tu cliente su pedido. No es una compra real.</p>` : ""}
     <section class="caja estado" aria-live="polite"><span class="ico">${e[0]}</span><h2>${e[1]}</h2><p>${e[2]}</p>
       ${P.programado ? `<p class="programado">📅 Pedido programado para <b>${new Date(P.programado).toLocaleString("es-MX", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" })}</b></p>` : ""}
       ${P.estado === "cancelado" ? "" : `<div class="pasos" style="--cols:${pasos.length}">${pasos.map(([k, n], i) => `<span class="${i <= idx ? "hecho" : ""}${i === idx ? " ahora" : ""}"><i>${i < idx || (i === idx && k === "entregado") ? "✓" : i + 1}</i><b>${API.esc(n)}</b></span>`).join("")}</div>`}
       ${cajaAvisos()}</section>
-    ${P.pago_estado ? seccionPago(t) : ""}
+    ${pideOk}${P.pago_estado && !(P.por_cotizar || (pideOk && P.chat && P.pago_estado === "por_confirmar")) ? seccionPago(t) : ""}
     ${opinion ? seccionOpinion(conPid) : ""}
     ${P.encuesta || enviada ? `<section class="caja gracias" id="opinion"><b>${"★".repeat((P.encuesta && P.encuesta.estrellas) || resp.estrellas)}</b><p>¡Gracias por tu opinión! Nos ayuda mucho a mejorar. 💛</p></section>` : ""}
     ${P.chat ? `<section class="caja"><h2>💬 Escríbele a ${esc(t.nombre)}</h2>
@@ -247,11 +248,16 @@ function pintar(){
       ${wa ? `<p class="mute" style="text-align:center;margin:6px 0 0">¿Prefieres WhatsApp? <a href="${esc(wa)}" style="color:var(--top);font-weight:700">Escríbeles por WhatsApp</a></p>` : ""}</section>`
       : wa ? `<section class="caja" style="text-align:center"><a class="btn ancho" href="${esc(wa)}">💬 Escribir por WhatsApp</a></section>` : ""}
     <section class="caja"><details${(P.items || []).length <= 3 ? " open" : ""}><summary>🧾 Tu pedido (${(P.items || []).reduce((s, x) => s + (x.cant || 1), 0)} artículos)</summary>
-      <ul class="items" style="margin-top:10px">${(P.items || []).map(x => `<li><span><b>${x.cant || 1} ×</b> ${esc(x.nombre)}${x.opciones ? `<small>${esc(x.opciones)}</small>` : ""}</span><span>${x.precio != null ? dinero(x.precio * (x.cant || 1)) : ""}</span></li>`).join("")}</ul>
-      ${P.envio ? `<p class="mute" style="text-align:right;margin:8px 0 0">Envío ${dinero(P.envio)}</p>` : ""}${Number(P.propina) ? `<p class="mute" style="text-align:right;margin:4px 0 0">Propina ${dinero(P.propina)} · ¡gracias!</p>` : ""}${P.cupon ? `<p class="mute" style="text-align:right;margin:4px 0 0">${String(P.cupon).startsWith("🎁") ? esc(P.cupon) + " · regalo incluido" : "🏷️ Cupón " + esc(P.cupon) + (Number(P.descuento) ? " · −" + dinero(P.descuento) : "")}</p>` : ""}<div class="total"><span>Total</span><span>${dinero(P.total)}</span></div>${P.pago ? `<p class="mute" style="margin:6px 0 0">💳 ${esc(P.pago)}</p>` : ""}</details></section>
+      <ul class="items" style="margin-top:10px">${(P.items || []).map(x => `<li><span><b>${x.cant || 1} ×</b> ${esc(x.nombre)}${x.opciones ? `<small>${esc(x.opciones)}</small>` : ""}${x.nota ? `<small>“${esc(x.nota)}”</small>` : ""}</span><span>${x.precio != null ? dinero(x.precio * (x.cant || 1)) : x.cot ? "Por cotizar" : ""}</span></li>`).join("")}</ul>
+      ${P.envio ? `<p class="mute" style="text-align:right;margin:8px 0 0">Envío ${dinero(P.envio)}</p>` : ""}${Number(P.propina) ? `<p class="mute" style="text-align:right;margin:4px 0 0">Propina ${dinero(P.propina)} · ¡gracias!</p>` : ""}${P.cupon ? `<p class="mute" style="text-align:right;margin:4px 0 0">${String(P.cupon).startsWith("🎁") ? esc(P.cupon) + " · regalo incluido" : "🏷️ Cupón " + esc(P.cupon) + (Number(P.descuento) ? " · −" + dinero(P.descuento) : "")}</p>` : ""}<div class="total"><span>Total</span><span>${P.por_cotizar ? (Number(P.total) ? dinero(P.total) + " + lo que falta" : "Por cotizar") : dinero(P.total)}</span></div>${P.regalo ? `<p class="mute" style="margin:6px 0 0">🎁 Es regalo para <b>${esc(P.regalo.para || "")}</b>. Va sin precios.${P.regalo.nota ? `<br>“${esc(P.regalo.nota)}”` : ""}</p>` : ""}${P.pago ? `<p class="mute" style="margin:6px 0 0">💳 ${esc(P.pago)}</p>` : ""}</details></section>
     <p class="pie"><a href="/${esc(t.slug)}">← Volver al menú de ${esc(t.nombre)}</a></p>`;
   const ch = $("chat"); if (ch) ch.scrollTop = ch.scrollHeight;
   const f = $("fChat"); if (f) f.onsubmit = enviarMsj;
+  app.querySelectorAll("[data-precio]").forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    try { await API.rpc("pedido_escribir", { p_codigo: COD, p_texto: b.dataset.precio }); await cargar(); pintar(); }
+    catch (x) { b.disabled = false; $("ePrecio").textContent = "No se pudo mandar. Revisa tu conexión e intenta de nuevo."; }
+  });
   acomodarPasos();
   if (opinion) activarOpinion(conPid);
   const fa = $("compArchivo"); if (fa) fa.onchange = () => subirComprobante(fa.files[0]);
@@ -280,17 +286,31 @@ function estrellas(clave, chica){ const v = clave.startsWith("p") ? (resp.produc
   return `<div class="estrellas${chica ? " chica" : ""}" role="radiogroup" aria-label="Calificación">${[1, 2, 3, 4, 5].map(n => `<button type="button" role="radio" aria-checked="${v === n}" aria-label="${n} estrella${n === 1 ? "" : "s"}" data-est="${clave}" data-v="${n}" class="${n <= v ? "on" : ""}">★</button>`).join("")}</div>`; }
 // Pago por transferencia o link: el cliente sube su captura aquí o la manda por WhatsApp
 const dinero2 = n => n == null ? "" : "$" + Number(n).toLocaleString("es-MX", { minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: 2 });
+// Producto a cotizar: primero espera el precio; cuando la tienda lo pone, el cliente lo acepta o dice que no
+const resPrecio = () => [`✅ Acepto el precio de ${dinero2(P.total)}`, `No, gracias. Por ahora no lo quiero (${dinero2(P.total)})`];
+function seccionPrecio(t, wa){
+  if (P.estado === "cancelado" || P.estado === "entregado" || !(P.items || []).some(x => x.cot)) return "";
+  if (P.por_cotizar) return `<section class="caja pago"><h2>💬 Falta el precio</h2><p class="mute" style="margin:0">${esc(t.nombre)} revisa lo que pediste y te pone el precio aquí mismo. Todavía no tienes que pagar nada.</p></section>`;
+  const [si, no] = resPrecio(), ya = (P.mensajes || []).filter(m => m.de === "cliente" && (m.texto === si || m.texto === no)).pop();
+  if (ya) return ya.texto === si ? "" : `<section class="caja pago"><p class="mute" style="margin:0">Le dijiste a ${esc(t.nombre)} que por ahora no. Si cambias de opinión, escríbele.</p></section>`;
+  const dir = x => wa.replace(/text=.*/, "text=" + encodeURIComponent(x + " · Pedido #" + (P.prueba ? "PRUEBA" : P.numero ?? P.id)));
+  if (!P.chat && !wa) return "";
+  return `<section class="caja pago"><h2>💬 Tu precio: ${dinero2(P.total)}</h2><p class="mute">${P.anticipo ? `Para empezar piden un anticipo de <b>${dinero2(P.anticipo)}</b>. ` : ""}¿Te parece bien?</p>
+    ${P.chat ? `<button type="button" class="btn ancho" data-precio="${esc(si)}">✅ Acepto el precio</button><button type="button" class="btn sec ancho" style="margin-top:8px" data-precio="${esc(no)}">No, gracias</button>`
+      : `<a class="btn ancho" href="${esc(dir(si))}">✅ Acepto el precio</a><a class="btn sec ancho" style="margin-top:8px" href="${esc(dir(no))}">No, gracias</a>`}<p class="error" id="ePrecio" role="alert"></p></section>`;
+}
 let subiendo = false;
 function seccionPago(t){
-  const pi = P.pago_info || {}, est = P.pago_estado, link = P.pago_metodo === "link";
+  const pi = P.pago_info || {}, est = P.pago_estado, ant = Number(P.anticipo) || 0, link = P.pago_metodo === "link" || (ant > 0 && P.pago_metodo !== "transferencia" && !!pi.link && !(pi.clabe || pi.cuenta || pi.tarjeta)), resta = Math.max(0, Number(P.total) - ant);
   const fila = (n, v) => v ? `<div class="pg-fila"><small>${n}</small><b>${esc(v)}</b><button type="button" class="pg-copiar" data-copiar="${esc(v)}">Copiar</button></div>` : "";
-  const waComp = t.whatsapp ? "https://wa.me/" + t.whatsapp + "?text=" + encodeURIComponent("Hola " + t.nombre + ", te mando el comprobante de pago de mi pedido #" + (P.prueba ? "PRUEBA" : P.numero ?? P.id) + ".") : "";
+  const waComp = t.whatsapp ? "https://wa.me/" + t.whatsapp + "?text=" + encodeURIComponent("Hola " + t.nombre + ", te mando el comprobante de " + (ant ? "mi anticipo" : "pago") + " de mi pedido #" + (P.prueba ? "PRUEBA" : P.numero ?? P.id) + ".") : "";
+  if (est === "confirmado" && ant) return `<section class="caja pago ok"><h2>✅ Anticipo confirmado</h2><p class="mute">${esc(t.nombre)} ya recibió tu anticipo de ${dinero2(ant)}. ${resta ? `Al recibir tu pedido pagas ${dinero2(resta)}.` : "Ya está todo pagado."} ¡Gracias!</p></section>`;
   if (est === "confirmado") return `<section class="caja pago ok"><h2>✅ Pago confirmado</h2><p class="mute">${esc(t.nombre)} ya confirmó tu pago. ¡Gracias!</p></section>`;
-  return `<section class="caja pago" id="pago"><h2>💳 ${est === "en_revision" ? "Comprobante enviado" : est === "rechazado" ? "Manda otro comprobante" : "Falta tu comprobante de pago"}</h2>
-    <p class="mute">${est === "en_revision" ? "La tienda lo está revisando. Te avisamos aquí en cuanto lo confirme." : est === "rechazado" ? "La tienda no pudo confirmar tu pago. Revisa el chat y sube una nueva captura." : "Para que la tienda acepte tu pedido, " + (link ? "paga con el link y" : "haz la transferencia y") + " sube la captura del comprobante."}</p>
+  return `<section class="caja pago" id="pago"><h2>💳 ${est === "en_revision" ? "Comprobante enviado" : est === "rechazado" ? "Manda otro comprobante" : ant ? `Aparta con ${dinero2(ant)}` : "Falta tu comprobante de pago"}</h2>
+    <p class="mute">${est === "en_revision" ? "La tienda lo está revisando. Te avisamos aquí en cuanto lo confirme." : est === "rechazado" ? "La tienda no pudo confirmar tu pago. Revisa el chat y sube una nueva captura." : (ant ? "Este pedido se empieza con un anticipo. Para apartarlo, " : "Para que la tienda acepte tu pedido, ") + (link ? "paga con el link y" : "haz la transferencia y") + " sube la captura del comprobante."}</p>
     ${est !== "en_revision" ? `${link && pi.link ? `<a class="btn sec ancho" href="${esc(pi.link)}" target="_blank" rel="noopener" style="margin-bottom:10px">Pagar con el link ↗</a>` : ""}
       ${!link ? fila("Banco", pi.banco) + fila("Titular", pi.titular) + fila("CLABE", pi.clabe) + fila("Cuenta", pi.cuenta) + fila("Tarjeta", pi.tarjeta) : ""}
-      ${P.total != null ? `<div class="pg-fila"><small>Total a pagar</small><b>${dinero2(P.total)}</b></div>` : ""}
+      ${ant ? `<div class="pg-fila"><small>Anticipo a pagar</small><b>${dinero2(ant)}</b></div>${resta ? `<p class="mute" style="margin:6px 0 10px">El resto (${dinero2(resta)}) lo pagas al recibir tu pedido.</p>` : ""}` : P.total != null ? `<div class="pg-fila"><small>Total a pagar</small><b>${dinero2(P.total)}</b></div>` : ""}
       ${P.comprobantes !== false ? `<label class="btn ancho subir"><input type="file" id="compArchivo" accept="image/*" hidden>📷 Subir captura del comprobante</label>` : ""}
       ${waComp ? `<p class="mute" style="text-align:center;margin:10px 0 0">¿Prefieres? <a href="${esc(waComp)}" target="_blank" rel="noopener">Mándalo por WhatsApp</a></p>` : ""}` : `<p class="mute">Si te equivocaste de imagen, escríbele a la tienda en el chat.</p>`}
     <p class="err" id="compErr" role="alert"></p></section>`;
