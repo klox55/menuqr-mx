@@ -1,0 +1,86 @@
+# Copia de seguridad diaria de la base de datos de Supabase y de las fotos.
+#
+# Necesita dos "secrets" en GitHub (Settings > Secrets and variables > Actions):
+#   SUPABASE_DB_URL     Cadena de conexión "Session pooler" de Supabase (con la contraseña).
+#   RESPALDO_PASSWORD   Contraseña con la que se cifra la copia. Guárdala en un lugar seguro:
+#                       sin ella no se puede abrir el respaldo.
+#
+# El repositorio es público, por eso la copia se cifra antes de subirla.
+# Cada copia queda en la pestaña Actions durante 30 días.
+
+name: Respaldo diario
+
+on:
+  schedule:
+    - cron: "0 9 * * *" # 3:00 a. m. hora del centro de México
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: respaldo-diario
+  cancel-in-progress: false
+
+jobs:
+  respaldo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      RESPALDO_PASSWORD: ${{ secrets.RESPALDO_PASSWORD }}
+      PROYECTO: rikegvkuwhxeomkusxgk
+    steps:
+      - name: Revisar que existan las claves
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$RESPALDO_PASSWORD" ]; then
+            echo "::error::Faltan los secrets SUPABASE_DB_URL o RESPALDO_PASSWORD"
+            exit 1
+          fi
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Copiar la base de datos
+        run: |
+          FECHA=$(date -u +%Y-%m-%d)
+          echo "FECHA=$FECHA" >> "$GITHUB_ENV"
+          mkdir -p "respaldo-$FECHA"
+          cd "respaldo-$FECHA"
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f roles.sql --role-only
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f esquema.sql
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f datos.sql --data-only --use-copy
+          ls -la
+
+      - name: Copiar las fotos
+        run: |
+          cd "respaldo-$FECHA"
+          mkdir -p fotos
+          psql "$SUPABASE_DB_URL" -At -F $'\t' \
+            -c "select o.bucket_id, o.name from storage.objects o join storage.buckets b on b.id = o.bucket_id where b.public and o.name not like '%/.emptyFolderPlaceholder'" \
+            > fotos/lista.tsv
+          while IFS=$'\t' read -r bucket nombre; do
+            [ -z "$nombre" ] && continue
+            mkdir -p "fotos/$bucket/$(dirname "$nombre")"
+            ruta=$(python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1]))' "$nombre")
+            curl -fsS --retry 3 -o "fotos/$bucket/$nombre" \
+              "https://$PROYECTO.supabase.co/storage/v1/object/public/$bucket/$ruta" \
+              || echo "No se pudo bajar $bucket/$nombre"
+          done < fotos/lista.tsv
+          echo "Fotos copiadas: $(find fotos -type f ! -name lista.tsv | wc -l)"
+
+      - name: Comprimir y cifrar
+        run: |
+          tar -czf "respaldo-$FECHA.tar.gz" "respaldo-$FECHA"
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$RESPALDO_PASSWORD" \
+            --symmetric --cipher-algo AES256 -o "respaldo-$FECHA.tar.gz.gpg" "respaldo-$FECHA.tar.gz"
+          rm -rf "respaldo-$FECHA" "respaldo-$FECHA.tar.gz"
+          ls -la
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: respaldo-${{ env.FECHA }}
+          path: respaldo-${{ env.FECHA }}.tar.gz.gpg
+          retention-days: 30
+          if-no-files-found: error
