@@ -69,6 +69,49 @@ window.API = (() => {
     // Estilo del menú (clásico, cuadrícula, fotos grandes, lista compacta, carta elegante)
     const b = document.body;
     if (b) { ESTILOS.forEach(e => b.classList.remove("estilo-" + e)); if (ESTILOS.includes(tm.estilo) && tm.estilo !== "clasico") b.classList.add("estilo-" + tm.estilo); }
+    ponerFondo(tm, !!(t && t.id) && funEstado(t, "estilo_rapido") !== "on");
+  }
+  /* Fondo del menú y encabezado con color (tema.fondo_tipo, fondo_dibujo, fondo_fuerza, fondo_foto, cabecera).
+     Todo es opcional: sin estos datos, o con la función apagada, el menú se ve liso como siempre. */
+  const DIBUJOS = {
+    cafe: ["☕ Café", '<ellipse cx="20" cy="20" rx="9" ry="13" transform="rotate(35 20 20)"/><path d="M26 10c-7 5-3 13-12 20"/>', '<path d="M8 34C8 16 20 8 34 8c0 16-8 26-26 26zM8 34 25 17M14 28h8M19 23h8"/>'],
+    comida: ["🍴 Comida", '<path d="M14 6v10a5 5 0 0 0 5 5v15M19 6v10M24 6v10a5 5 0 0 1-5 5"/>', '<path d="M6 26a14 13 0 0 1 28 0zM6 31h28M12 20l2-2M19 17l2 1M26 20l2 1"/>'],
+    postres: ["🧁 Postres", '<path d="M10 20h20l-3 15H13zM10 20c-4-6 2-9 4-8 1-7 11-7 12 0 3-1 8 2 4 8M17 21l1 13M23 21l-1 13"/>', '<circle cx="20" cy="20" r="13"/><circle cx="20" cy="20" r="4.5"/><path d="M12 14l2 2M27 13l-2 2M29 24l-3-1M14 28l2-2"/>'],
+    flores: ["🌷 Flores", '<path d="M20 38V22M20 32c-7 0-9-5-9-8 6 0 9 3 9 8zM20 30c7 0 9-5 9-8-6 0-9 3-9 8zM13 7l3.5 4L20 5l3.5 6L27 7v8a7 7 0 0 1-14 0z"/>', '<circle cx="20" cy="20" r="4"/><path d="M20 16c-6-10 6-10 0 0M24 20c10-6 10 6 0 0M20 24c6 10-6 10 0 0M16 20c-10 6-10-6 0 0"/>'],
+    ropa: ["👕 Ropa", '<path d="M14 7l-9 6 4 7 4-2v17h14V18l4 2 4-7-9-6c-2 4-10 4-12 0z"/>', '<path d="M20 13c0-3 4-3 4-6s-6-4-7 0M20 13 5 25c-2 2 0 4 2 4h26c2 0 4-2 2-4z"/>'],
+    regalos: ["🎁 Regalos", '<path d="M7 17h26v7H7zM10 24h20v11H10zM20 17v18M20 17c-9 0-10-9-5-9 4 0 5 9 5 9zM20 17c9 0 10-9 5-9-4 0-5 9-5 9z"/>', '<path d="M20 6l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z"/>'],
+    general: ["✨ General", '<path d="M20 8c1 8 4 11 12 12-8 1-11 4-12 12-1-8-4-11-12-12 8-1 11-4 12-12z"/>', '<circle cx="20" cy="20" r="7"/><circle cx="20" cy="20" r="1.5"/>']
+  };
+  const svgUrl = s => `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
+  function mosaico(tipo, cual, color){
+    if (tipo === "textura") return [svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28"><path d="M-7 7 7-7M0 28 28 0M21 35 35 21" stroke="${color}" stroke-width="1.6"/></svg>`), "28px"];
+    const [, a, b] = DIBUJOS[cual] || DIBUJOS.general, g = (d, x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r} 20 20)">${d}</g>`;
+    return [svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="190" height="190"><g fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${g(a, 12, 10, -12)}${g(b, 112, 26, 14)}${g(b, 38, 106, -20)}${g(a, 132, 122, 22)}</g></svg>`), "190px"];
+  }
+  const luzDe = h => { const n = i => parseInt(h.slice(i, i + 2), 16); return /^#[0-9a-f]{6}$/i.test(h || "") ? (0.299 * n(1) + 0.587 * n(3) + 0.114 * n(5)) / 255 : 1; };
+  // { imagen, tamano, opacidad } del fondo elegido, o null si es liso. "sobre" es para el encabezado de color.
+  function fondoDe(tm){
+    const tipo = tm && tm.fondo_tipo, f = Math.max(0, Math.min(100, Number(tm && tm.fondo_fuerza != null ? tm.fondo_fuerza : 45)));
+    if (tipo === "foto" && /^(https?:|data:image|blob:)/.test(tm.fondo_foto || "")) return { imagen: `url("${String(tm.fondo_foto).replace(/["\\\n]/g, "")}")`, tamano: "cover", opacidad: (.05 + f * .003).toFixed(3) };
+    if (tipo !== "textura" && tipo !== "dibujos") return null;
+    const fondo = tm.estilo === "vitrina" ? tm.vt_fondo || "#111418" : tm.fondo || "#f7f1e6", color = luzDe(fondo) < .45 ? tm.acento || "#ffffff" : tm.principal || "#1f5a57";
+    const [imagen, tamano] = mosaico(tipo, tm.fondo_dibujo, color); return { imagen, tamano, opacidad: ((tipo === "textura" ? .04 : .06) + f * (tipo === "textura" ? .0018 : .0026)).toFixed(3) };
+  }
+  function ponerFondo(tm, apagado){
+    const b = document.body, s = document.documentElement.style; if (!b) return;
+    const fd = apagado ? null : fondoDe(tm), cab = !apagado && tm.cabecera === "color" && tm.estilo !== "vitrina";
+    b.classList.toggle("con-fondo", !!fd); b.classList.toggle("cab-color", cab);
+    if ((fd || cab) && !document.getElementById("css-fondo")) { const e = document.createElement("style"); e.id = "css-fondo";
+      e.textContent = `body.con-fondo::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--fd-img) center top/var(--fd-tam);opacity:var(--fd-op)}
+body.con-fondo .hero:not(.x){background:none}
+body.cab-color .hero:not(.x){background:linear-gradient(160deg,color-mix(in srgb,var(--cab) 88%,white),var(--cab) 45%,color-mix(in srgb,var(--cab) 82%,black));border:0;border-radius:0 0 26px 26px;--ink:var(--cab-tx);--cafe:var(--cab-tx);--mute:var(--cab-su);--line:var(--cab-li);--papel:var(--cab-ch);--soft:var(--cab-ch);color:var(--cab-tx)}
+body.cab-color .hero::before{content:"";position:absolute;inset:0;pointer-events:none;background:var(--cab-img) center/150px;opacity:.13}
+body.cab-color .hero .wrap{position:relative}
+body.cab-color .hero .lang button[aria-pressed=true],body.cab-color .hero .regalo{background:var(--cab-tx);color:var(--cab)}
+body.cab-color .hero .vit span{color:#1d1d1f}`; document.head.appendChild(e); }
+    if (fd) { s.setProperty("--fd-img", fd.imagen); s.setProperty("--fd-tam", fd.tamano); s.setProperty("--fd-op", fd.opacidad); }
+    if (cab) { const c = /^#[0-9a-f]{6}$/i.test(tm.principal || "") ? tm.principal : "#1f5a57", osc = luzDe(c) < .6, tx = osc ? "#ffffff" : "#1d1a16", a = (x, o) => osc ? `rgba(255,255,255,${x})` : `rgba(0,0,0,${o})`;
+      Object.entries({ "--cab": c, "--cab-tx": tx, "--cab-su": a(.8, .66), "--cab-li": a(.28, .18), "--cab-ch": a(.14, .07), "--cab-img": tm.fondo_tipo === "liso" || !tm.fondo_tipo ? "none" : mosaico("dibujos", tm.fondo_dibujo, tx)[0] }).forEach(([k, v]) => s.setProperty(k, v)); }
   }
   const ESTILOS = ["clasico", "cuadricula", "fotos", "lista", "carta", "grupos", "historias", "abajo", "vitrina"];
   // Colores del estilo Vitrina. Lo que va sobre el fondo (nombre de la tienda, títulos, botones de grupo) se calcula claro u oscuro según el fondo.
@@ -86,6 +129,15 @@ window.API = (() => {
 
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+  // Tamaños de un producto (platillos.presentaciones, migración 38): solo los que hay, con su precio completo.
+  // Devuelve null si el producto tiene un solo precio, como siempre.
+  const presDe = (q, todas) => {
+    const L = q && Array.isArray(q.lista) ? q.lista.filter(x => x && x.id && x.nombre && x.nombre.es && Number(x.precio) >= 0 && (todas || x.on !== false)) : [];
+    return q && Array.isArray(q.lista) && q.lista.length ? { nombre: q.nombre && q.nombre.es ? q.nombre : { es: "Tamaño", en: "Size" }, lista: L } : null;
+  };
+  // Con una promoción, el mismo descuento se aplica a cada tamaño (en pesos cerrados; el más barato queda exacto)
+  const presOferta = (precio, base, oferta) => oferta == null || !(base > 0) ? Number(precio) : Number(precio) === Number(base) ? Number(oferta) : Math.round(Number(precio) * oferta / base);
+
   // Funciones que el súper admin puede prender o apagar por tienda (tiendas.funciones). Lo que no aparece está prendido.
   const FUNCIONES = [
     ["pedidos", "🛒 Pedidos por WhatsApp", "El menú deja armar y enviar pedidos"],
@@ -101,6 +153,13 @@ window.API = (() => {
     ["costos", "🧮 Calculadora de costos", "Costo de cada producto con sus insumos y precio sugerido"],
     ["mascota", "🐾 Mascota y Mi sitio", "Un personaje que saluda, recomienda y juega en el menú, y la página web de la tienda"],
     ["hechos", "☕ ¿De qué está hecho?", "Animación con las capas de bebidas, hamburguesas, pizzas o tacos"],
+    ["presentaciones", "📏 Tamaños con su precio", "Un producto con varios tamaños y el precio completo de cada uno. Apagado, cada tamaño sale como un producto aparte"],
+    ["juntar", "🧩 Juntar repetidos", "Si un producto viene varias veces con distinto tamaño, el lector y el panel te preguntan si lo juntas en uno. Nada se junta solo"],
+    ["estilo_rapido", "🎨 Estilo rápido y fondos", "Tres estilos listos con los colores de tu lista, y fondos con textura, dibujos o tu foto. Apagado, el menú vuelve a su fondo liso"],
+    ["juego_espera", "🎮 El juego espera a tu primer pedido", "En tiendas nuevas la mascota saluda desde el inicio, y su juego con premio aparece después del primer pedido. Apagado, sale desde el principio"],
+    ["panel5", "🧭 Panel en 5 áreas", "Inicio, Pedidos, Catálogo, Clientes y Mi negocio, con un solo siguiente paso en Inicio. Apagado, el panel queda en 3 grupos como antes"],
+    ["por_completar", "✅ Lista Para completar", "En Inicio, lo que le falta a tu tienda y cuánto llevas. Apagada, Inicio solo muestra el siguiente paso"],
+    ["prueba", "🧪 Pedido de prueba", "Haz un pedido de mentira para ver cómo te llega y cómo lo sigue tu cliente. Dice PRUEBA y no cuenta en tus ventas"],
     ["efectos", "🎉 Efectos de tienda", "Nieve, corazones, papel picado, globos… en el menú según la fecha. Empieza apagado: cada tienda lo prende"],
     ["point_cobro", "💳 Cobros en la terminal Point", "Cobrar pedidos o un monto libre en la terminal Mercado Pago Point desde el panel"],
     ["point_imprimir", "🖨️ Tickets en la terminal Point", "Imprimir el ticket de cada pedido en la terminal Mercado Pago Point"],
@@ -120,7 +179,7 @@ window.API = (() => {
   const PARTES_EFECTOS = [
     ["efx_temporada", "🗓️ Efectos de temporada", "Nieve, corazones, papel picado, cempasúchil…"], ["efx_divertidos", "🫧 Efectos divertidos", "Burbujas, antojos, luciérnagas, confeti…"],
     ["efx_jugar", "👆 Jugar con los efectos", "El cliente mueve la nieve con el dedo, truena globos…"]];
-  const PLAN_GRATIS_INCLUYE = ["pedidos", "pago_cambio", "tienda_grupos"], LIMITE_GRATIS = 30;
+  const PLAN_GRATIS_INCLUYE = ["pedidos", "pago_cambio", "tienda_grupos", "presentaciones", "juntar", "panel5", "por_completar", "prueba"], LIMITE_GRATIS = 30;
   // Campaña de venta: mientras el súper admin no la prenda, nadie ve planes ni cobros y todos tienen todo incluido
   let COBRO = false;
   const listoCobro = listo ? rpc("plataforma_cobro", {}).then(v => { COBRO = v === true; }).catch(() => {}) : Promise.resolve();
@@ -138,8 +197,13 @@ window.API = (() => {
   };
   // Por qué una función está apagada: "super" (la apagó el súper admin), "plan" (no la incluye su plan), "pref" (la apagó el dueño)
   // Lo que decidió el dueño. Todo empieza prendido menos los efectos de tienda, que cada quien prende (preferencias.efectos.on)
+  // y los cambios grandes de acomodo (NACEN_OFF): una tienda que ya existía los prende cuando quiera (preferencias.on)
+  const NACEN_OFF = ["panel5"];
+  // Negocios que no son de comida: se dice "catálogo" y "Preparación" en vez de "menú" y "Cocina"
+  const noComida = t => ["flores", "ropa", "regalos", "productos"].includes(((t && t.preferencias) || {}).giro);
   const prefOn = (t, k) => {
     const p = (t && t.preferencias) || {};
+    if (NACEN_OFF.includes(k)) return Array.isArray(p.on) && p.on.includes(k);
     return k === "efectos" ? !!(p.efectos && p.efectos.on === true) : !(Array.isArray(p.off) && p.off.includes(k));
   };
   const funEstado = (t, k) => {
@@ -176,7 +240,7 @@ window.API = (() => {
   };
   const pasosPedido = (cfg, modo) => ordenPasos(cfg, modo).filter(k => pasoOn(cfg, k));
   // Versión de la plataforma: súbela en cada entrega y anota los cambios en CAMBIOS.md (y aquí lo más visible).
-  const VERSION = "1.12.1";
-  const NOVEDADES = ["Mi tienda ordenada en 5 grupos: ves de un vistazo si estás abierto y qué tienes puesto, y cada opción se abre en su propia pantalla", "Pago con y cambio: si el cliente paga en efectivo, el menú revisa que le alcance y tu pedido dice cuánto cambio llevar", "Prende o apaga por separado los cobros y los tickets de tu terminal Point en Funciones", "Efectos de tienda: nieve, corazones, papel picado y más en tu menú según la fecha. Tus clientes juegan con ellos y los pueden quitar. Préndelos en Configuración → Efectos de tienda", "Nuevo estilo de menú Vitrina: un producto grande y los demás de dos en dos, con tus colores", "Imprime el ticket de cada pedido en tu terminal Mercado Pago Point"];
-  return { VERSION, NOVEDADES, listo, slug, rpc, tema, vitrina, VITRINA_DEF, esc, FUENTES: Object.keys(FUENTES), FUNCIONES, PARTES_MASCOTA, PARTES_EFECTOS, cobro, listoCobro, fOn, prefOn, soloEspanol, funEstado, dirOculta, planGratis, planInfo, LIMITE_GRATIS, PASOS_BASE, NOMBRE_PASO, pasoOn, nombrePaso, emojiPaso, extrasPedido, ordenPasos, pasosPedido };
+  const VERSION = "2.0.0";
+  const NOVEDADES = ["Tamaños con su precio: un solo producto con 250 g, 500 g o 1 kg, y cada uno con su precio completo", "¿El mismo producto varias veces? El panel y el lector de fotos te ofrecen juntarlo en uno, y lo puedes volver a separar", "Estilo rápido: tres diseños con los colores de tu lista, y fondos con textura, dibujos o tu foto", "Panel en 5 áreas: Inicio te dice qué sigue. Préndelo en Mi tienda → Funciones", "Pedido de prueba: mira cómo te llega un pedido y cómo lo sigue tu cliente, sin que cuente en tus ventas", "Mi tienda ordenada en 5 grupos: ves de un vistazo si estás abierto y qué tienes puesto, y cada opción se abre en su propia pantalla", "Pago con y cambio: si el cliente paga en efectivo, el menú revisa que le alcance y tu pedido dice cuánto cambio llevar", "Prende o apaga por separado los cobros y los tickets de tu terminal Point en Funciones", "Efectos de tienda: nieve, corazones, papel picado y más en tu menú según la fecha. Tus clientes juegan con ellos y los pueden quitar. Préndelos en Configuración → Efectos de tienda", "Nuevo estilo de menú Vitrina: un producto grande y los demás de dos en dos, con tus colores", "Imprime el ticket de cada pedido en tu terminal Mercado Pago Point"];
+  return { VERSION, NOVEDADES, listo, slug, rpc, tema, vitrina, VITRINA_DEF, esc, presDe, presOferta, DIBUJOS, mosaico, fondoDe, luzDe, FUENTES: Object.keys(FUENTES), FUNCIONES, NACEN_OFF, noComida, PARTES_MASCOTA, PARTES_EFECTOS, cobro, listoCobro, fOn, prefOn, soloEspanol, funEstado, dirOculta, planGratis, planInfo, LIMITE_GRATIS, PASOS_BASE, NOMBRE_PASO, pasoOn, nombrePaso, emojiPaso, extrasPedido, ordenPasos, pasosPedido };
 })();

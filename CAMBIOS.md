@@ -5,6 +5,19 @@ Para una entrega nueva: sube `VERSION` en `api.js`, actualiza `NOVEDADES` y agre
 
 Formato: **mayor.menor.parche** — mayor = cambio grande de la plataforma, menor = funciones nuevas, parche = correcciones.
 
+## 2.0.0 — Empezar fácil
+Necesita las migraciones 38, 39 y 40 (en ese orden). Las tiendas que ya existen no cambian solas: lo nuevo se les ofrece y ellas lo prenden.
+- **Tamaños con su precio** (`presentaciones`): un producto con varios tamaños y el precio completo de cada uno. En el menú sale "desde $80" y botones con el precio. Apagado, cada tamaño sale como un producto aparte; no se borra nada.
+- **Juntar repetidos** (`juntar`): el lector de fotos y el panel detectan el mismo producto con distinto tamaño y preguntan si se junta. Los originales quedan ocultos y se pueden volver a separar.
+- **Estilo rápido y fondos** (`estilo_rapido`): tres estilos con los colores de la lista del negocio, fondo con textura, dibujos o foto, y encabezado con color.
+- **Registro de 3 pasos** (súper panel → Tiendas nuevas): negocio, productos y revisar. Giros generales (comida, postres, flores, ropa, regalos y más) con ejemplos que dicen "Ejemplo" y no se publican hasta cambiarlos. Apagado, vuelve el registro de 9 pantallas.
+- **Panel en 5 áreas** (`panel5`): Inicio, Pedidos, Catálogo, Clientes y Mi negocio, con barra abajo en celular. Inicio muestra un solo siguiente paso (los pedidos pendientes van primero) y la lista **Para completar** (`por_completar`). Nace prendido en tiendas nuevas y apagado en las demás, que ven un aviso para probarlo.
+- **Pedido de prueba** (`prueba`): pasa por Pedidos, Cocina y seguimiento, siempre dice PRUEBA y se puede repetir. No usa número de pedido ni cuenta en ventas, corte, clientes, cupones, encuestas ni periodo gratis; no sale a repartidor ni a la terminal Point.
+- **El juego espera al primer pedido** (`juego_espera`): en tiendas nuevas la mascota saluda, pero su juego sale después del primer pedido real.
+- **Avance de cada tienda** en el súper panel: publicó, compartió, primer pedido y si sigue activa a las 4 semanas.
+- Negocios que no son de comida: "catálogo" en vez de "menú" y "Preparación" en vez de "Cocina".
+- Correcciones: cumpleaños sin fecha dice "Sin fecha" (antes "null undefined"); al crear una pregunta se elige si es obligatoria; el costo de envío ya no nace en $25, cada negocio escribe el suyo.
+
 ## 1.12.1 — diciembre 2026
 - Publicar y QR en celular: el botón "Compartir imagen y mensaje" ya no se sale de la tarjeta ni ensancha la página. Si los botones no caben juntos, se acomodan uno debajo del otro.
 - Estadísticas ya no se sale de lado en celulares muy angostos (320 px).

@@ -558,7 +558,7 @@ window.MASCOTA = (() => {
       jugueteo: superOn(T, "msc_jugueteo") && m.jugar !== false,
       sonido: superOn(T, "msc_sonido") && m.sonido === true,
       ocultar: superOn(T, "msc_ocultar") && m.ocultar !== false,
-      juego: superOn(T, "msc_juego") && m.juego !== false,
+      juego: superOn(T, "msc_juego") && m.juego !== false && !((T.preferencias || {}).juego_espera && superOn(T, "juego_espera") && !((T.preferencias.off || []).includes("juego_espera"))),   // en tiendas nuevas espera a su primer pedido
       premio: superOn(T, "msc_premio") && p.on === true ? pct : null,
       pista: superOn(T, "msc_pista") && superOn(T, "msc_premio") && p.on === true && p.pista !== false,
       pistaTxt: typeof p.pista_txt === "string" ? p.pista_txt.trim().slice(0, 160) : "",
