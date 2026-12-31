@@ -183,6 +183,9 @@ body.cab-color .hero .vit span{color:#1d1d1f}`; document.head.appendChild(e); }
     ["cotizar", "💬 Producto a cotizar", "En vez de precio dice Pide tu precio, y el cliente escribe qué necesita"],
     ["regalo", "🎁 Es para regalo", "El cliente pone quién lo recibe y una dedicatoria. El ticket del regalo sale sin precios"],
     ["secciones", "🚪 Portada por secciones", "Puertas grandes al entrar, como Bebidas o Café en grano. Apagado, se ve todo junto"],
+    ["mascota_secc", "🗣️ La mascota comenta en cada sección", "Al entrar por una puerta de tu portada dice la frase que tú escribas, una vez por visita. Solo si la mascota está prendida"],
+    ["resumen", "📬 Resumen de la semana", "Al abrir el panel: visitas, pedidos, cancelados, lo más visto y un consejo"],
+    ["regresan", "💛 Clientes que regresan", "En Clientes, quién ya te compró varias veces, con un botón para mandarle un gracias o un cupón si aceptó promociones"],
     ["temporadas", "🗓️ Temporadas", "Productos que salen solo en sus fechas, con fecha límite y tope de pedidos por día"],
     ["anticipo", "💰 Anticipo en encargos", "Pide una parte antes de empezar. El cliente sube su comprobante y tú lo confirmas"],
     ["repetir", "🔁 Volver a pedir", "Un botón en Mis pedidos que revisa precios y disponibles antes de agregar"],
@@ -211,7 +214,7 @@ body.cab-color .hero .vit span{color:#1d1d1f}`; document.head.appendChild(e); }
   const PARTES_EFECTOS = [
     ["efx_temporada", "🗓️ Efectos de temporada", "Nieve, corazones, papel picado, cempasúchil…"], ["efx_divertidos", "🫧 Efectos divertidos", "Burbujas, antojos, luciérnagas, confeti…"],
     ["efx_jugar", "👆 Jugar con los efectos", "El cliente mueve la nieve con el dedo, truena globos…"]];
-  const PLAN_GRATIS_INCLUYE = ["pedidos", "pago_cambio", "tienda_grupos", "presentaciones", "juntar", "panel5", "por_completar", "prueba", "variantes", "quedan", "por_hoy", "cantidad", "cotizar", "link_producto", "repetir", "duplicar"], LIMITE_GRATIS = 30;
+  const PLAN_GRATIS_INCLUYE = ["pedidos", "pago_cambio", "tienda_grupos", "presentaciones", "juntar", "panel5", "por_completar", "prueba", "variantes", "quedan", "por_hoy", "cantidad", "cotizar", "link_producto", "repetir", "duplicar", "resumen"], LIMITE_GRATIS = 30;
   // Campaña de venta: mientras el súper admin no la prenda, nadie ve planes ni cobros y todos tienen todo incluido
   let COBRO = false;
   const listoCobro = listo ? rpc("plataforma_cobro", {}).then(v => { COBRO = v === true; }).catch(() => {}) : Promise.resolve();
@@ -230,7 +233,7 @@ body.cab-color .hero .vit span{color:#1d1d1f}`; document.head.appendChild(e); }
   // Por qué una función está apagada: "super" (la apagó el súper admin), "plan" (no la incluye su plan), "pref" (la apagó el dueño)
   // Lo que decidió el dueño. Todo empieza prendido menos los efectos de tienda, que cada quien prende (preferencias.efectos.on)
   // y los cambios grandes de acomodo (NACEN_OFF): una tienda que ya existía los prende cuando quiera (preferencias.on)
-  const NACEN_OFF = ["panel5", "link_producto", "regalo", "repetir"];
+  const NACEN_OFF = ["panel5", "link_producto", "regalo", "repetir", "resumen", "regresan"];
   // Negocios que no son de comida: se dice "catálogo" y "Preparación" en vez de "menú" y "Cocina"
   const noComida = t => ["flores", "ropa", "regalos", "productos"].includes(((t && t.preferencias) || {}).giro);
   const prefOn = (t, k) => {
@@ -272,7 +275,7 @@ body.cab-color .hero .vit span{color:#1d1d1f}`; document.head.appendChild(e); }
   };
   const pasosPedido = (cfg, modo) => ordenPasos(cfg, modo).filter(k => pasoOn(cfg, k));
   // Versión de la plataforma: súbela en cada entrega y anota los cambios en CAMBIOS.md (y aquí lo más visible).
-  const VERSION = "2.1.0";
-  const NOVEDADES = ["Tallas y colores: tu cliente toca Chica, Mediana, Rojo o Azul", "Cuántos quedan: escribe que tienes 5, baja con cada venta y al llegar a cero dice Vendido", "Se acabó por hoy: un botón que apaga el producto y mañana regresa solo", "Varias fotos por producto y un link de cada uno para mandarlo por WhatsApp", "Cantidad a la medida: botones de 6, 12 y 24, un mínimo de 10 o una sola pieza", "Producto a cotizar: el cliente escribe qué necesita y tú le pones precio", "Es para regalo: quién lo recibe, dedicatoria y un ticket sin precios", "Portada por secciones: puertas grandes para entrar a cada parte de tu catálogo", "Temporadas con fecha límite y tope de pedidos por día, y anticipo en encargos", "Duplicar producto y botón Volver a pedir", "Tamaños con su precio: un solo producto con 250 g, 500 g o 1 kg, y cada uno con su precio completo", "¿El mismo producto varias veces? El panel y el lector de fotos te ofrecen juntarlo en uno, y lo puedes volver a separar", "Estilo rápido: tres diseños con los colores de tu lista, y fondos con textura, dibujos o tu foto", "Panel en 5 áreas: Inicio te dice qué sigue. Préndelo en Mi tienda → Funciones", "Pedido de prueba: mira cómo te llega un pedido y cómo lo sigue tu cliente, sin que cuente en tus ventas", "Mi tienda ordenada en 5 grupos: ves de un vistazo si estás abierto y qué tienes puesto, y cada opción se abre en su propia pantalla", "Pago con y cambio: si el cliente paga en efectivo, el menú revisa que le alcance y tu pedido dice cuánto cambio llevar", "Prende o apaga por separado los cobros y los tickets de tu terminal Point en Funciones", "Efectos de tienda: nieve, corazones, papel picado y más en tu menú según la fecha. Tus clientes juegan con ellos y los pueden quitar. Préndelos en Configuración → Efectos de tienda", "Nuevo estilo de menú Vitrina: un producto grande y los demás de dos en dos, con tus colores", "Imprime el ticket de cada pedido en tu terminal Mercado Pago Point"];
+  const VERSION = "2.2.0";
+  const NOVEDADES = ["Resumen de la semana: visitas, pedidos, cancelados, lo más visto y un consejo al abrir tu panel", "Clientes que regresan: ve quién ya te compró varias veces y mándale un gracias o un cupón", "La mascota comenta en cada sección de tu portada con la frase que tú escribas", "En el celular, los botones de guardar ya no quedan tapados por la barra de abajo"];
   return { VERSION, NOVEDADES, listo, slug, rpc, tema, vitrina, VITRINA_DEF, esc, presDe, presOferta, extraP, colorDe, hoyDe, estadoTemp, DIBUJOS, mosaico, fondoDe, luzDe, FUENTES: Object.keys(FUENTES), FUNCIONES, NACEN_OFF, noComida, PARTES_MASCOTA, PARTES_EFECTOS, cobro, listoCobro, fOn, prefOn, soloEspanol, funEstado, dirOculta, planGratis, planInfo, LIMITE_GRATIS, PASOS_BASE, NOMBRE_PASO, pasoOn, nombrePaso, emojiPaso, extrasPedido, ordenPasos, pasosPedido };
 })();

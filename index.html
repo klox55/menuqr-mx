@@ -1428,7 +1428,7 @@ let SEC = SECS.length ? null : "todo";   // null = portada, "todo" o el id de la
 function entrarSec(id, atras){
   if (!SECS.length) return; const s = id === "portada" ? null : id;
   if (!atras) { try { history[SEC === null && s ? "pushState" : "replaceState"]({ sec: s }, ""); } catch (e) {} }
-  SEC = s; HS_PAG = 0; if (q) { q = ""; $("buscar").value = ""; } menu();
+  SEC = s; HS_PAG = 0; { const x = !atras && s && secDe(s); document.dispatchEvent(new CustomEvent("menuqr:seccion", { detail: x && x.masc && FON("mascota_secc") ? { id: x.id, txt: String(x.masc).slice(0, 90) } : {} })); } if (q) { q = ""; $("buscar").value = ""; } menu();
   const y = document.querySelector(".bar").getBoundingClientRect(); if (y.top < 0 || s) window.scrollTo({ top: Math.max(0, $("menu").getBoundingClientRect().top + window.scrollY - y.height - 12), behavior: "auto" });
 }
 addEventListener("popstate", e => { if (SECS.length && !document.querySelector(".hoja.ver")) entrarSec((e.state && e.state.sec) || "portada", true); });

@@ -323,7 +323,8 @@ body.solo-precios [data-borrar-p],body.solo-precios [data-borrar-c],body.solo-pr
   .barra5 button{position:relative;border:0;background:none;color:var(--mute);font:600 12px/1.2 Figtree,system-ui,sans-serif;display:grid;justify-items:center;gap:3px;padding:7px 0;min-height:56px;border-radius:12px;white-space:nowrap}
   .barra5 svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.barra5 button[aria-pressed=true]{color:var(--vio);background:var(--soft);font-weight:800}
   .barra5 .cuenta-tab{position:absolute;top:2px;left:calc(50% + 6px);margin:0}
-  body.p5 .aviso-accion{bottom:calc(84px + env(safe-area-inset-bottom))}body.p5 .tp-barra{bottom:calc(80px + env(safe-area-inset-bottom))}
+  body.p5 .aviso-accion{bottom:calc(84px + env(safe-area-inset-bottom))}body.p5 .tp-barra,body.p5 .st-guardar{bottom:calc(80px + env(safe-area-inset-bottom))}body.p5 .acciones-d{bottom:calc(66px + env(safe-area-inset-bottom))}
+  body.p5.coc-grande .tp-barra,body.p5.coc-grande .st-guardar{bottom:18px}
   body.p5 header.top .tabs[data-gm="inicio"]{display:none}body.p5 header.top .tabs-caja:has([data-gm="inicio"]){display:none}
   header.top .tabs[data-gm="catalogo"] [data-g]:not([data-g="catalogo"]),header.top .tabs[data-gm="gente"] [data-g]:not([data-g="gente"]){display:none}
 }
@@ -662,7 +663,9 @@ body.coc-grande .coc ul{font-size:21px}body.coc-grande .coc header b{font-size:3
 .tp-barra{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;border:0;border-radius:99px;background:var(--vio);color:#fff;font:inherit;font-weight:700;padding:14px 18px;box-shadow:0 8px 24px rgba(0,0,0,.2);cursor:pointer}
 @media (min-width:901px){.tp-barra{display:none}}.tp-barra.oculta{display:none}
 .coc-prog,.ped-prog{margin:0;background:#eef6ff;color:#1d4e89;border-radius:10px;padding:6px 10px;font-weight:600}
-.aviso-prueba{display:flex;gap:10px;align-items:flex-start;background:#fff7e6;border:1px solid #f5c26b;color:#5c3b00;border-radius:12px;padding:10px 12px;margin:0 0 14px;font-size:14px}.aviso-prueba span{flex:1}.aviso-prueba button{background:none;border:0;font-size:16px;cursor:pointer;color:inherit;min-width:32px;min-height:32px}.aviso-21{background:var(--card,#fff);border:1px solid var(--line);border-radius:14px;padding:10px 14px 14px;margin:0 0 14px;display:grid;gap:10px}.aviso-21 header{display:flex;justify-content:space-between;align-items:center}.aviso-21 header button{background:none;border:0;font-size:16px;min-width:44px;min-height:44px;margin-right:-12px;cursor:pointer;color:inherit}.aviso-21 label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}.aviso-21 input{width:22px;height:22px;flex:none;margin:2px 0 0}.aviso-21 small{display:block;color:var(--mute);line-height:1.35}.prueba-avance{margin:8px 0 4px}.prueba-avance>span{display:block;height:10px;background:var(--line);border-radius:5px;overflow:hidden}.prueba-avance i{display:block;height:100%;background:var(--ok,#1a7f37)}
+.aviso-prueba{display:flex;gap:10px;align-items:flex-start;background:#fff7e6;border:1px solid #f5c26b;color:#5c3b00;border-radius:12px;padding:10px 12px;margin:0 0 14px;font-size:14px}.aviso-prueba span{flex:1}.aviso-prueba button{background:none;border:0;font-size:16px;cursor:pointer;color:inherit;min-width:32px;min-height:32px}.sem5 header{display:flex;align-items:center;gap:10px}.sem5 h2{margin:0;flex:1}.sem5 header small{color:var(--mute);font-size:14px}.sem5 header button{background:none;border:0;font-size:16px;min-width:44px;min-height:44px;margin:-8px -12px -8px 0;cursor:pointer;color:inherit}.sem-n{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.sem-n span{background:var(--soft);border-radius:12px;padding:10px;font-size:14px;color:var(--mute);line-height:1.3}.sem-n b{display:block;color:var(--ink);font-size:22px;font-variant-numeric:tabular-nums}.sem-n small{display:block;font-size:13px}.sem5 p{margin:0 0 10px}.sem-c{font-weight:600}
+.rg{list-style:none;margin:0;padding:0}.rg li{border-top:1px solid var(--line);padding:12px 0}.rg-c{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}.rg-c>span:first-child{flex:1 1 190px;min-width:0}.rg-c small{display:block;color:var(--mute);font-size:14px;line-height:1.35;overflow-wrap:anywhere}.rg-b{display:flex;gap:6px;flex-wrap:wrap}.rg-m{display:grid;gap:10px;background:var(--soft);border-radius:14px;padding:12px;margin-top:10px}.rg-m p{margin:0}.rg-m .btn{text-decoration:none}
+.aviso-21{background:var(--card,#fff);border:1px solid var(--line);border-radius:14px;padding:10px 14px 14px;margin:0 0 14px;display:grid;gap:10px}.aviso-21 header{display:flex;justify-content:space-between;align-items:center}.aviso-21 header button{background:none;border:0;font-size:16px;min-width:44px;min-height:44px;margin-right:-12px;cursor:pointer;color:inherit}.aviso-21 label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}.aviso-21 input{width:22px;height:22px;flex:none;margin:2px 0 0}.aviso-21 small{display:block;color:var(--mute);line-height:1.35}.prueba-avance{margin:8px 0 4px}.prueba-avance>span{display:block;height:10px;background:var(--line);border-radius:5px;overflow:hidden}.prueba-avance i{display:block;height:100%;background:var(--ok,#1a7f37)}
 .coc-luego summary{cursor:pointer}
 .turno-pleg{margin-top:12px}.turno-pleg>summary{cursor:pointer;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;font-size:16px}.turno-pleg>summary .mute{font-size:14px}
 .turno-pleg .turno{border:0;box-shadow:none;padding:8px 0 0;margin:0;background:none}.turno-pleg .turno>h2{display:none}
@@ -971,7 +974,7 @@ function pintar(){
   const cu = document.getElementById("cuerpo"); cu.oninput = null;
   ({ inicio: vistaInicio, menu: vistaMenu, opciones: vistaOpciones, promos: vistaPromos, cupones: vistaCupones, diseno: vistaDiseno, tienda: vistaTienda, caja: vistaCaja, clientes: vistaClientes, publicar: vistaPublicar, stats: vistaEstadisticas, historial: vistaHistorial, pedidos: vistaPedidos, ajustes: vistaAjustes, opiniones: vistaOpiniones, costos: vistaCostos, mascota: vistaMascota, sitio: vistaSitio, efectos: vistaEfectos })[tab]();
   guiaDe(tab, false);
-  avisoPrueba(); avisoPanel5(); avisoNuevo21();
+  avisoPrueba(); avisoPanel5(); avisoNuevo21(); avisoSemana();
 }
 
 /* ---------- Inicio (panel en 5 áreas): un solo siguiente paso y, abajo, lo que falta ---------- */
@@ -1001,6 +1004,7 @@ function pasosInicio(){
 const palMenu = () => API.noComida(tienda) ? "catálogo" : "menú";
 async function vistaInicio(){
   const cu = document.getElementById("cuerpo"), t = tienda; cu.onchange = cu.onclick = cu.oninput = null;
+  let sem = SEMANA && SEMANA.tid === t.id && fOn("resumen") ? SEMANA.d : null;
   const dibuja = (ped, hoy) => {
     const L = pasosInicio(), falta = L.filter(x => !x[0]), n = ped ? ped.nuevos : 0, pagos = ped ? ped.pagos || 0 : 0, msj = ped ? ped.sin_leer : 0;
     const urge = n === 1 && (ped.lista[0] || {}).prueba ? ["🧪", "Avanza tu pedido de prueba", "Ábrelo, acéptalo y mira lo que ve tu cliente.", "Abrir", "_pedidos"]
@@ -1011,6 +1015,7 @@ async function vistaInicio(){
     cu.innerHTML = `<section class="caja sig5${urge ? " urge" : ""}">${s ? `<small>${urge ? "Lo primero" : "Tu siguiente paso"}</small><h2><span aria-hidden="true">${s[0]}</span> ${s[1]}</h2><p>${s[2]}</p><button type="button" class="btn" data-in="${s[4]}">${s[3]}</button>`
         : `<small>Todo al día</small><h2><span aria-hidden="true">🎉</span> Tu tienda está completa</h2><p>Comparte tu ${palMenu()} hoy para recibir más pedidos.</p><button type="button" class="btn" data-in="_compartir">Compartir</button>`}</section>
       ${hoy ? `<div class="hoy5"><span><b>${hoy.pedidos}</b> pedido${+hoy.pedidos === 1 ? "" : "s"} hoy</span><span><b>${$$p(hoy.ventas || 0)}</b> vendidos</span></div>` : ""}
+      ${sem && !semanaVista(sem) ? cajaSemana(sem) : ""}
       <div class="atajos5">${[["_tomar", "➕", "Tomar pedido"], ["menu", "✏️", "Cambiar precios"], ["_compartir", "📲", "Compartir"], ["_ver", "👀", `Ver mi ${palMenu()}`]].filter(([k]) => k !== "_tomar" || (tabVisible("pedidos") && puedo("pedidos"))).map(([k, e, n]) => `<button type="button" data-in="${k}"><span aria-hidden="true">${e}</span>${n}</button>`).join("")}</div>
       ${fOn("por_completar") && resto.length ? `<section class="caja falta5"><h2>Para completar <span class="mute">${L.length - falta.length} de ${L.length}</span></h2><div class="guia-barra"><i style="width:${Math.round((L.length - falta.length) / L.length * 100)}%"></i></div>
         ${resto.map(x => `<button type="button" data-in="${x[5]}"><span aria-hidden="true">${x[1]}</span><span><b>${x[2]}</b><small>${x[3]}</small></span><i aria-hidden="true">›</i></button>`).join("")}</section>` : ""}
@@ -1019,8 +1024,8 @@ async function vistaInicio(){
   };
   dibuja(vistaInicio.ped && vistaInicio.ped.tid === t.id ? vistaInicio.ped.d : null, vistaInicio.hoy && vistaInicio.hoy.tid === t.id ? vistaInicio.hoy.d : null);
   cu.onclick = e => { const b = e.target.closest("[data-in]"); if (b) irInicio(b.dataset.in, b); };
-  if (!tabVisible("pedidos")) return;
-  const h = diaTienda(), [a, b] = await Promise.all([sb.rpc("tienda_pedidos", { p_tienda: t.id, p_filtro: "pendientes", p_limite: 1 }), sb.rpc("tienda_corte", { p_tienda: t.id, p_desde: h, p_hasta: h, p_solo_entregados: false })]);
+  if (!tabVisible("pedidos")) { sem = await datosSemana(); if (tab === "inicio" && t === tienda) dibuja(null, null); return; }
+  const h = diaTienda(), [a, b] = await Promise.all([sb.rpc("tienda_pedidos", { p_tienda: t.id, p_filtro: "pendientes", p_limite: 1 }), sb.rpc("tienda_corte", { p_tienda: t.id, p_desde: h, p_hasta: h, p_solo_entregados: false }), datosSemana().then(d => { sem = d; })]);
   vistaInicio.ped = { tid: t.id, d: a.error ? null : a.data }; vistaInicio.hoy = { tid: t.id, d: b.error || !b.data ? null : b.data };
   if (tab !== "inicio" || t !== tienda) return;
   if (a.data) marcarPedidos(a.data.nuevos + a.data.sin_leer + (a.data.pagos || 0));
@@ -1040,6 +1045,48 @@ async function compartirMenu(){
   if (navigator.share) { try { await navigator.share({ title: tienda.nombre, text, url }); } catch (x) { return; } }
   else window.open("https://wa.me/?text=" + encodeURIComponent(text + " " + url), "_blank", "noopener");
   await marcaPref("compartio"); if (tab === "inicio") vistaInicio();
+}
+/* ---------- Resumen de la semana (migración 42): la última semana completa, con un solo consejo ---------- */
+let SEMANA = null;
+async function datosSemana(){
+  if (!fOn("resumen") || !esDueno()) return null;
+  if (SEMANA && SEMANA.tid === tienda.id && Date.now() - SEMANA.t < 6e5) return SEMANA.d;
+  const tid = tienda.id, r = await sb.rpc("tienda_resumen_semanal", { p_tienda: tid });
+  SEMANA = { tid, t: Date.now(), d: r.error ? null : r.data }; return SEMANA.d;
+}
+const claveSem = () => "semana-vista-" + tienda.id;
+const semanaVista = d => localStorage.getItem(claveSem()) === d.desde;
+// Un solo consejo, el que más ayuda. Con pocos datos se dice, en vez de inventar.
+function consejoSemana(d){
+  const v = d.visto, nom = v && v.nombre, menu = palMenu(), buenos = d.pedidos - d.cancelados;
+  if (d.cancelados >= 2 && d.cancelados / d.pedidos >= .2) return [`Se cancelaron ${d.cancelados} de ${d.pedidos} pedidos. Revisa por qué: si algo se acabó, márcalo antes de que lo pidan.`, "Ver cancelados", "_cancelados"];
+  if (d.visitas < 15) return [`${d.completa ? "Todavía hay pocas visitas para darte un consejo seguro." : "Tu tienda es nueva y hay pocos datos."} Lo que más ayuda ahora es compartir tu ${menu}.`, "Compartir", "_compartir"];
+  if (v && v.personas >= 5 && !v.oferta && fOn("promos")) return [`${nom} es lo que más vieron${buenos ? "" : ", pero nadie pidió"}: ponlo en promoción esta semana.`, "Hacer promoción", "promos"];
+  if (d.visitas_antes >= 15 && d.visitas < d.visitas_antes * .7) return [`Esta semana te visitaron menos que la anterior. Comparte tu ${menu} en tus grupos.`, "Compartir", "_compartir"];
+  if (v && v.personas >= 5) return [`${nom} es lo que más vieron. Compártelo con su foto en tus estados de WhatsApp.`, "Hacer publicación", "publicar"];
+  return [`Comparte tu ${menu} para que más gente te conozca.`, "Compartir", "_compartir"];
+}
+function cajaSemana(d, fija){
+  if (!d) return "";
+  const f = x => new Date(x + "T12:00:00").toLocaleDateString("es-MX", { day: "numeric", month: "short" }), [txt, bt, ir] = consejoSemana(d), dif = (a, b) => !d.completa || !(a || b) ? "" : a === b ? "igual que antes" : a > b ? `${a - b} más` : `${b - a} menos`;
+  const k = (n, t, s) => `<span><b>${n}</b>${t}${s ? `<small>${s}</small>` : ""}</span>`;
+  return `<section class="caja sem5" data-semana><header><h2>📬 Tu semana</h2><small>${f(d.desde)} al ${f(d.hasta)}</small>${fija ? "" : `<button type="button" data-sem-x aria-label="Cerrar hasta la próxima semana">✕</button>`}</header>
+    <div class="sem-n">${k(d.visitas, `visita${d.visitas === 1 ? "" : "s"}`, dif(d.visitas, d.visitas_antes))}${k(d.pedidos, `pedido${d.pedidos === 1 ? "" : "s"}`, dif(d.pedidos, d.pedidos_antes))}${k(d.cancelados, `cancelado${d.cancelados === 1 ? "" : "s"}`)}</div>
+    ${d.visto ? `<p>👀 Lo más visto: <b>${esc(d.visto.nombre)}</b> <span class="mute">(${d.visto.personas} persona${d.visto.personas === 1 ? "" : "s"})</span></p>` : ""}
+    <p class="sem-c">💡 ${esc(txt)}</p><button type="button" class="btn sec" data-sem-ir="${ir}">${bt}</button></section>`;
+}
+document.addEventListener("click", e => {
+  if (e.target.closest("[data-sem-x]")) { if (SEMANA && SEMANA.d) localStorage.setItem(claveSem(), SEMANA.d.desde); e.target.closest("[data-semana]").remove(); return; }
+  const b = e.target.closest("[data-sem-ir]"); if (!b) return;
+  if (b.dataset.semIr === "_cancelados") { BP = { texto: "", desde: SEMANA.d.desde, hasta: SEMANA.d.hasta, estado: "cancelado", modo: "", pago: "", rango: "" }; abrirEnt(["pedidos", "", "buscar"]); return pintar(); }
+  irInicio(b.dataset.semIr, b);
+});
+// En el panel de 3 grupos no hay Inicio: sale arriba de Pedidos, si no hay otro aviso
+async function avisoSemana(){
+  if (panel5() || tab !== "pedidos" || modoPed !== "lista" || !fOn("resumen") || !esDueno()) return;
+  const tid = tienda.id, d = await datosSemana(), cu = document.getElementById("avisoPrueba");
+  if (!d || !cu || tienda.id !== tid || tab !== "pedidos" || modoPed !== "lista" || semanaVista(d) || cu.querySelector("[data-semana],.aviso-p5,.aviso-21")) return;
+  cu.insertAdjacentHTML("beforeend", cajaSemana(d));
 }
 /* Pedido de prueba (migración 40): entra como uno real, dice PRUEBA y no cuenta en nada */
 async function pedidoPrueba(b){
@@ -1078,13 +1125,14 @@ function textoPrueba(d, pi){
   return `Llevas <b>${d.pedidos} de tus ${d.limite} pedidos gratis</b>${Number(d.ventas) ? ` · ~${$$p(Math.round(d.ventas))} en ventas por tu menú` : ""}. `
     + `${faltan ? `Te quedan ${faltan} pedido${faltan === 1 ? "" : "s"}${dias != null ? ` o ${dias} día${dias === 1 ? "" : "s"}` : ""}, lo que pase primero.` : ""}`;
 }
-// 2.1.0: tres funciones que cambian lo que ve el cliente; una tienda que ya existía las prende si quiere
+// Funciones que nacen apagadas en una tienda que ya existía (2.1 y 2.2): las prende si quiere
 function avisoNuevo21(){
-  const k = "nuevo21-no-" + (tienda && tienda.id), cu = document.getElementById("avisoPrueba"), FS = ["link_producto", "repetir", "regalo"];
+  const k = "nuevo22-no-" + (tienda && tienda.id), cu = document.getElementById("avisoPrueba"), FS = ["resumen", "regresan", ...(localStorage.getItem("nuevo21-no-" + (tienda && tienda.id)) ? [] : ["link_producto", "repetir", "regalo"])];
   if (!cu || !esDueno() || !("preferencias" in tienda) || localStorage.getItem(k) || cu.querySelector(".aviso-p5")) return;   // un aviso a la vez
+  if (tab !== "inicio" && tab !== "pedidos" && avisoNuevo21.visto !== tienda.id) return;
   const L = API.FUNCIONES.filter(([f]) => FS.includes(f) && (f !== "regalo" || con41()) && ["on", "pref"].includes(API.funEstado(tienda, f)));
-  if (!L.length || L.every(([f]) => fOn(f)) && !avisoNuevo21.visto) return;
-  const d = document.createElement("div"); d.className = "aviso-21"; avisoNuevo21.visto = true;
+  if (!L.length || L.every(([f]) => fOn(f)) && avisoNuevo21.visto !== tienda.id) return;
+  const d = document.createElement("div"); d.className = "aviso-21"; avisoNuevo21.visto = tienda.id;
   d.innerHTML = `<header><b>🆕 Nuevo para tu tienda</b><button type="button" aria-label="Cerrar">✕</button></header>${L.map(([f, n, x]) => `<label><input type="checkbox" data-pref="${f}"${fOn(f) ? " checked" : ""}><span><b>${esc(n)}</b><small>${esc(x)}</small></span></label>`).join("")}`;
   d.querySelector("button").onclick = () => { localStorage.setItem(k, "1"); d.remove(); };
   cu.appendChild(d);
@@ -1157,6 +1205,9 @@ const OPCIONES = [
   ["Portada por secciones", "portada secciones puertas dividir bebidas grano catalogo", "menu", "#cajaSecciones"],
   ["Temporadas", "temporada san valentin navidad madres fechas tope pedidos por dia limite", "menu", "#cajaTemporadas"],
   ["Es para regalo", "regalo dedicatoria tarjeta quien recibe ticket sin precio", "tienda", '#cajaPlan [data-pref="regalo"]'],
+  ["Resumen de la semana", "resumen semana semanal consejo visitas cancelados reporte", "tienda", '#cajaPlan [data-pref="resumen"]'],
+  ["Clientes que regresan", "clientes frecuentes regresan repiten gracias cupon mensaje fieles", "clientes", "#cajaRegresan"],
+  ["Frase de la mascota en cada sección", "mascota comenta frase seccion puerta portada globito", "menu", "#cajaSecciones"],
   ["Volver a pedir", "volver repetir pedido otra vez mis pedidos", "tienda", '#cajaPlan [data-pref="repetir"]'],
   ["Envío gratis", "envio gratis monto articulos minimo", "tienda", ".envio-conf"],
   ["Formas de pago", "pago efectivo tarjeta terminal", "tienda", "#fPago"],
@@ -1867,6 +1918,10 @@ document.addEventListener("change", e => {
 /* ---------- Portada por secciones y Temporadas (tiendas.secciones y tiendas.temporadas, migración 41) ---------- */
 let SC_AB = "", TE_AB = "";   // cuál está abierta
 const secs = () => ((tienda.secciones || {}).lista || []), temps = () => (Array.isArray(tienda.temporadas) ? tienda.temporadas : []);
+// Ideas para la frase de la mascota: ninguna promete algo que la tienda no haya dicho
+const FRASES_MSC = { cafe: ["¿Calor? Busca algo bien frío 🧊", "¿Frío? Aquí hay algo calientito ☕"], comida: ["¿Con hambre? Llegaste al lugar correcto 😋", "¿Vienen varios? Pide para compartir"], postres: ["Siempre hay lugar para algo dulce 🍰", "¿Es para celebrar? ¡Felicidades! 🎉"],
+  flores: ["¿Para quién son? Escoge con calma 💐", "Un detalle dice mucho 🌷"], ropa: ["Revisa tu talla antes de agregar 👕", "¿Ya viste los colores?"], regalos: ["¿Buscas un detalle? Estás en el lugar correcto 🎁", "¿Es sorpresa? Yo no digo nada 🤫"], general: ["Toca la foto para verla en grande 👀", "¿Dudas? Escríbenos antes de pedir 💬"] };
+const frasesMsc = s => (FRASES_MSC[s.dibujo] || []).concat(s.dibujo === "general" ? [] : FRASES_MSC.general).slice(0, 3).filter(x => x !== s.masc);
 const VENDE = [["comida", "Comida preparada"], ["productos", "Productos"], ["encargo", "Por encargo"]];
 const opcCats = (sel, d) => `<div class="vm-ops">${cats.map(c => `<button type="button" class="vm-op${sel.includes(c.id) ? " si" : ""}" ${d}="${c.id}" aria-pressed="${sel.includes(c.id)}">${sel.includes(c.id) ? "✓ " : ""}${esc(c.nombre.es)}</button>`).join("")}</div>`;
 const dibujoSvg = k => `<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${(API.DIBUJOS[k] || API.DIBUJOS.general)[1]}</g></svg>`;
@@ -1878,6 +1933,7 @@ function cajaSecciones(){
     ${L.map((s, i) => { const ab = SC_AB === s.id; return `<div class="sc-f${ab ? " ab" : ""}" data-sc="${esc(s.id)}"><div class="sc-cab"><span class="sc-ico">${s.foto ? `<img src="${esc(s.foto)}" alt="">` : dibujoSvg(s.dibujo)}</span><span><b>${esc(s.nombre)}</b><small class="mute">${esc((s.cats || []).map(c => (cats.find(x => x.id === c) || { nombre: { es: "" } }).nombre.es).filter(Boolean).join(", ") || "Sin categorías todavía")}</small></span>
         <button type="button" class="btn sec chico" data-sc-mueve="-1" ${i ? "" : "disabled"} aria-label="Subir ${esc(s.nombre)}">↑</button><button type="button" class="btn sec chico" data-sc-mueve="1" ${i < L.length - 1 ? "" : "disabled"} aria-label="Bajar ${esc(s.nombre)}">↓</button><button type="button" class="btn ${ab ? "" : "sec "}chico" data-sc-abre>${ab ? "Listo" : "Editar"}</button></div>
       ${ab ? `<div class="sc-c"><label>Nombre de la puerta<input data-sc-k="nombre" maxlength="30" value="${esc(s.nombre)}"></label><label>Frase corta <span class="mute">(opcional)</span><input data-sc-k="sub" maxlength="50" value="${esc(s.sub || "")}" placeholder="Calientes y frías"></label>
+        ${fOn("mascota_secc") && fOn("mascota") ? `<div><label>🗣️ Qué dice tu mascota al entrar <span class="mute">(opcional)</span><input data-sc-k="masc" maxlength="90" value="${esc(s.masc || "")}" placeholder="Escribe una frase corta"></label><div class="vm-ops">${frasesMsc(s).map(x => `<button type="button" class="vm-op" data-sc-masc="${esc(x)}">${esc(x)}</button>`).join("")}</div>${(tienda.mascota || {}).flotante === false ? `<small class="mute">Tu mascota no está flotando en el menú. Préndela en Mascota para que se vea.</small>` : ""}</div>` : ""}
         <div><b>¿Qué categorías van aquí?</b>${opcCats(s.cats || [], "data-sc-cat")}</div>
         <div><b>¿Cómo se vende?</b><div class="vm-ops">${VENDE.map(([k, n]) => `<button type="button" class="vm-op${(s.vende || "productos") === k ? " si" : ""}" data-sc-vende="${k}" aria-pressed="${(s.vende || "productos") === k}">${n}</button>`).join("")}</div>${s.vende === "encargo" ? `<small class="mute">Al pedir, tu cliente elige el día de entrega.</small>` : ""}</div>
         <div><b>Dibujo de la puerta</b><div class="sc-dib">${Object.keys(API.DIBUJOS).map(k => `<button type="button" data-sc-dibujo="${k}" aria-pressed="${!s.foto && s.dibujo === k}" aria-label="${esc(API.DIBUJOS[k][0])}">${dibujoSvg(k)}</button>`).join("")}</div></div>
@@ -1917,6 +1973,7 @@ function botonOrden(b){
   if ("scAbre" in d) { SC_AB = SC_AB === sid ? "" : sid; document.getElementById("cajaSecciones").outerHTML = cajaSecciones(); return; }
   if (d.scMueve) return guardarSecs(x => { const i = x.lista.findIndex(s => s.id === sid), j = i + +d.scMueve; [x.lista[i], x.lista[j]] = [x.lista[j], x.lista[i]]; });
   if (d.scCat) return guardarSecs(x => { x.lista.forEach(s => { s.cats = s.id === sid ? alterna(s.cats || [], d.scCat) : (s.cats || []).filter(c => c !== d.scCat); }); });   // cada categoría va en una sola puerta
+  if (d.scMasc) return S(s => { s.masc = d.scMasc; });
   if (d.scVende) return S(s => { s.vende = d.scVende; });
   if (d.scDibujo) return S(s => { s.dibujo = d.scDibujo; delete s.foto; });
   if ("scQuita" in d) { if (confirm("¿Quitar esta puerta? Sus productos no se borran.")) guardarSecs(x => { x.lista = x.lista.filter(s => s.id !== sid); }); return; }
@@ -3020,7 +3077,8 @@ async function vistaEstadisticas(){
   const horas = Array.from({ length: 24 }, (_, h) => ({ hora: h, ...(d.por_hora.find(x => x.hora === h) || { visitas: 0, pedidos: 0 }) })).filter(x => x.hora >= 6 && x.hora <= 23);
   const mejorHora = d.por_hora.length ? d.por_hora.reduce((a, b) => b.visitas > a.visitas ? b : a) : null;
   const nombresModo = { domicilio: "A domicilio", mesa: "En mesa", recoger: "Para recoger", otro: "Otro" };
-  cuerpo.innerHTML = `<div class="caja"><h2>Estadísticas <select id="dias" style="width:auto">${[7, 30, 90].map(n => `<option value="${n}"${n === diasEst ? " selected" : ""}>Últimos ${n} días</option>`).join("")}</select></h2>
+  const sem = await datosSemana(); if (tab !== "stats") return;
+  cuerpo.innerHTML = cajaSemana(sem, true) + `<div class="caja"><h2>Estadísticas <select id="dias" style="width:auto">${[7, 30, 90].map(n => `<option value="${n}"${n === diasEst ? " selected" : ""}>Últimos ${n} días</option>`).join("")}</select></h2>
       <p class="mute" style="margin:0">Se cuentan de forma anónima desde que se publicó esta versión. "Pedidos" son los que el cliente abrió en WhatsApp listos para enviar.</p></div>
     <div class="kpis">
       <div class="kpi"><b>${$$(d.visitas)}</b><span>visitas al menú</span></div>
@@ -3917,6 +3975,47 @@ async function vistaCaja(){
   setTimeout(() => txt.focus(), 50);
 }
 
+/* ---------- Clientes que regresan (migración 42): quién ya compró varias veces, y un gracias o un cupón por WhatsApp ---------- */
+let REG = null, REG_AB = null;   // REG_AB = { cel, tipo, cup }
+const haceDias = f => { const n = Math.floor((Date.now() - new Date(f)) / 864e5); return n < 1 ? "hoy" : n === 1 ? "ayer" : `hace ${n} días`; };
+const cuponesVivos = () => (CUPS || []).filter(c => estadoCupon(c)[0] === "Activo");
+const msjRegresa = (c, cup) => (cup
+  ? `¡Hola {nombre}! Gracias por pedirnos otra vez en ${tienda.nombre} 💛 Te mandamos {cupon}. Ábrelo aquí y ya queda puesto: {link}`
+  : `¡Hola {nombre}! Gracias por pedirnos otra vez en ${tienda.nombre} 💛 Nos da mucho gusto tenerte de regreso.`);
+const llenaRegresa = (txt, c, cup) => txt.replace(/\{nombre\}/gi, (c.nombre || "").split(" ")[0]).replace(/\{cupon\}/gi, cup ? `${textoCupon(cup)}${cup.minimo ? ` en compras desde $${(+cup.minimo).toLocaleString("es-MX")}` : ""} con el código ${cup.codigo}${cup.hasta ? `, válido hasta el ${fechaCup(cup.hasta)}` : ""}` : "").replace(/\{link\}/gi, cup ? urlMenu() + "?cupon=" + encodeURIComponent(cup.codigo) : urlMenu());
+function cajaRegresan(){
+  if (!REG || REG.tid !== tienda.id) return "";
+  const L = REG.L, si = L.filter(c => c.acepta).length, conCup = fOn("promos") && puedo("promos");
+  const fila = c => { const ab = REG_AB && REG_AB.cel === c.celular ? REG_AB : null, v = cuponesVivos(), cup = ab && ab.tipo === "cupon" ? v.find(x => x.id === ab.cup) || v[0] : null;
+    return `<li><div class="rg-c"><span><b>${esc(c.nombre)}</b><small>${c.pedidos} pedidos · último ${haceDias(c.ultimo)}${c.favorito ? ` · pide ${esc(c.favorito)}` : ""}</small>${c.escrito_en ? `<small>✉️ Le escribiste ${haceDias(c.escrito_en)}</small>` : ""}</span>
+      ${c.acepta ? `<span class="rg-b"><button type="button" class="btn sec chico" data-rg="gracias" data-cel="${esc(c.celular)}">💛 Gracias</button>${conCup ? `<button type="button" class="btn sec chico" data-rg="cupon" data-cel="${esc(c.celular)}">🏷️ Cupón</button>` : ""}</span>` : `<small class="mute">No ha aceptado promociones</small>`}</div>
+      ${!ab ? "" : ab.tipo === "cupon" && !v.length ? `<div class="rg-m"><p>No tienes cupones activos. Puedes crear uno de <b>10% de descuento</b>, una vez por cliente y válido 30 días. El código es <b>GRACIAS10</b>.</p><div class="est-btns"><button type="button" class="btn chico" data-rg-crea>Crear y usarlo</button><button type="button" class="btn sec chico" data-rg-cups>Hacer otro cupón</button></div></div>`
+        : `<div class="rg-m">${cup ? `<label>Cupón<select data-rg-cup>${v.map(x => `<option value="${esc(x.id)}"${x === cup ? " selected" : ""}>${esc(x.codigo)} · ${esc(textoCupon(x))}</option>`).join("")}</select></label>` : ""}<label>Mensaje<textarea rows="4" maxlength="500" data-rg-txt>${esc(llenaRegresa(msjRegresa(c, cup), c, cup))}</textarea></label>
+          <div class="est-btns"><a class="btn chico" data-rg-wa href="#" target="_blank" rel="noopener">📲 Abrir WhatsApp</a><button type="button" class="btn sec chico" data-rg-x>Cerrar</button></div></div>`}</li>`; };
+  return `<div class="caja" id="cajaRegresan"><h2>💛 Clientes que regresan</h2><p class="mute" style="margin-top:0">${L.length ? `${L.length === 1 ? "Una persona te compró" : `${L.length} personas te compraron`} 2 veces o más en los últimos 6 meses.${si < L.length ? " Solo puedes escribirle a quien aceptó promociones al registrarse." : ""}` : "Aquí saldrá quien te compre 2 veces o más. Todavía no hay nadie."}</p>
+    ${L.length ? `<ul class="rg">${(REG.todo ? L : L.slice(0, 8)).map(fila).join("")}</ul>${L.length > 8 && !REG.todo ? `<button type="button" class="btn-link" data-rg-todo>Ver los ${L.length}</button>` : ""}` : ""}</div>`;
+}
+const pintaRegresan = () => { const el = document.getElementById("cajaRegresan"); if (el) { el.outerHTML = cajaRegresan(); activaRegresan(); } };
+async function traeCupones(){ if (CUPS && CUPS._t === tienda.id) return; const r = await sb.rpc("tienda_codigos", { p_tienda: tienda.id }); CUPS = r.data || []; CUPS._t = tienda.id; }
+function activaRegresan(){
+  const el = document.getElementById("cajaRegresan"); if (!el) return;
+  const c = REG_AB && REG.L.find(x => x.celular === REG_AB.cel), txt = el.querySelector("[data-rg-txt]"), wa = el.querySelector("[data-rg-wa]");
+  const liga = () => { if (wa) wa.href = waCliente(c.celular, txt.value); }; liga(); if (txt) txt.oninput = liga;
+  const sc = el.querySelector("[data-rg-cup]"); if (sc) sc.onchange = () => { REG_AB.cup = sc.value; pintaRegresan(); };
+  if (wa) wa.onclick = async () => { const tipo = REG_AB.tipo; const r = await sb.rpc("tienda_cliente_escrito", { p_tienda: tienda.id, p_celular: c.celular, p_tipo: tipo }); if (!r.error && r.data) c.escrito_en = new Date().toISOString(); REG_AB = null; pintaRegresan(); };
+  el.onclick = async e => {
+    const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+    if (d.rg) { if (REG_AB && REG_AB.cel === d.cel && REG_AB.tipo === d.rg) { REG_AB = null; return pintaRegresan(); }
+      if (d.rg === "cupon") { b.disabled = true; await traeCupones(); } REG_AB = { cel: d.cel, tipo: d.rg }; return pintaRegresan(); }
+    if ("rgX" in d) { REG_AB = null; return pintaRegresan(); }
+    if ("rgTodo" in d) { REG.todo = true; return pintaRegresan(); }
+    if ("rgCups" in d) { cupEdit = { tipo: "pct", activo: true }; tab = "cupones"; pintar(); return scrollTo(0, 0); }
+    if ("rgCrea" in d) { b.disabled = true; const h = new Date(Date.now() + 30 * 864e5), hasta = new Date(h - h.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+      const viejo = (CUPS || []).find(x => x.codigo === "GRACIAS10"), r = await sb.rpc("tienda_codigo_guardar", { p_tienda: tienda.id, p_id: viejo ? viejo.id : null, p_datos: { codigo: "GRACIAS10", tipo: "pct", valor: "10", minimo: "", desde: "", hasta, limite_total: "", limite_cliente: "1", descripcion: "Gracias por regresar", solo_cuenta: false, activo: true } });
+      if (r.error) { b.disabled = false; return toast(r.error.message, true); }
+      CUPS = null; await traeCupones(); const n = CUPS.find(x => x.codigo === "GRACIAS10"); if (n && REG_AB) REG_AB.cup = n.id; toast("Cupón creado ✓"); pintaRegresan(); }
+  };
+}
 /* ---------- Clientes ---------- */
 // Clientes que piden por el menú (con cuenta) y teléfonos anónimos que repiten. SQL 15.
 function bloquePedidosClientes(rp, dias, cel){
@@ -3942,14 +4041,16 @@ async function vistaClientes(){
   cuerpo.onchange = cuerpo.onclick = null;
   cuerpo.innerHTML = `<p class="mute">Cargando…</p>`;
   const diasCli = +(localStorage.getItem("dias-clientes") || 90);
+  REG_AB = null;
   const [{ data, error }, rp] = await Promise.all([
     sb.from("clientes").select("nombre, celular, cumple_dia, cumple_mes, acepta_promos, creado").eq("tienda_id", tienda.id).order("creado", { ascending: false }),
-    sb.rpc("clientes_pedidos", { p_tienda: tienda.id, p_dias: diasCli })]);
+    sb.rpc("clientes_pedidos", { p_tienda: tienda.id, p_dias: diasCli }),
+    fOn("regresan") ? sb.rpc("tienda_regresan", { p_tienda: tienda.id }).then(r => { REG = r.error ? null : { tid: tienda.id, L: r.data || [] }; }) : (REG = null)]);
   if (error) { cuerpo.innerHTML = `<p class="err">${esc(error.message)}</p>`; return; }
   const hoy = new Date(), mes = hoy.getMonth() + 1;
   const meses = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
   const cel = c => c.slice(2).replace(/(\d{3})(\d{3})(\d{4})/, "$1 $2 $3");
-  cuerpo.innerHTML = bloquePedidosClientes(rp, diasCli, cel) + `<h2 style="margin:22px 0 8px">Programa de regalos</h2><div class="kpis">
+  cuerpo.innerHTML = cajaRegresan() + bloquePedidosClientes(rp, diasCli, cel) + `<h2 style="margin:22px 0 8px">Programa de regalos</h2><div class="kpis">
       <div class="kpi"><b>${data.length}</b><span>clientes registrados</span></div>
       <div class="kpi"><b>${data.filter(c => c.acepta_promos).length}</b><span>aceptan promociones</span></div>
       <div class="kpi"><b>${data.filter(c => c.cumple_mes === mes).length}</b><span>cumplen años este mes</span></div></div>
@@ -3961,6 +4062,7 @@ async function vistaClientes(){
       ${data.map(c => `<tr><td>${esc(c.nombre)}</td><td>${cel(c.celular)}</td><td>${c.cumple_dia && c.cumple_mes ? `${c.cumple_dia} ${meses[c.cumple_mes - 1]}` : `<span class="mute">Sin fecha</span>`}</td><td>${c.acepta_promos ? `<span class="pill si">Sí</span>` : `<span class="pill">No</span>`}</td><td>${new Date(c.creado).toLocaleDateString("es-MX")}</td><td>${c.acepta_promos ? `<a class="wa-btn" data-wa="${esc(c.celular)}" data-nom="${esc(c.nombre)}" href="#" target="_blank" rel="noopener">WhatsApp</a>` : ""}</td></tr>`).join("")}
     </tbody></table></div>` : `<p class="mute">Aún no hay clientes registrados. Comparte tu QR para empezar.</p>`}
     <p class="mute">Estos datos son personales: úsalos solo para lo que dice tu aviso de privacidad y manda promociones solo a quien aceptó.</p></div>`;
+  activaRegresan();
   const selD = document.getElementById("diasCli"); if (selD) selD.onchange = () => { localStorage.setItem("dias-clientes", selD.value); vistaClientes(); };
   const csvP = document.getElementById("csvPed"); if (csvP) csvP.onclick = () => {
     const L = rp.data.lista, filas = [["Nombre","Celular","Pedidos","Total","Primer pedido","Ultimo pedido","Colonia","Ubicacion"], ...L.map(c => [c.nombre, c.celular, c.pedidos, c.total ?? "", String(c.primero).slice(0, 10), String(c.ultimo).slice(0, 10), c.colonia || "", c.ubi ? `https://www.google.com/maps/search/?api=1&query=${c.ubi.lat},${c.ubi.lng}` : ""])];
