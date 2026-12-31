@@ -50,6 +50,11 @@ header.cab h1{font-size:22px;color:var(--cafe);margin-top:6px}
 .burbuja small{font-size:11px;color:var(--mute)}
 .burbuja.tienda{align-self:flex-start;background:#fff;border-bottom-left-radius:4px}
 .burbuja.cliente{align-self:flex-end;background:color-mix(in srgb,var(--top) 14%,#fff);border-bottom-right-radius:4px}
+.sol h2{font-size:18px}.sol .fila2{display:grid;gap:8px;margin-top:10px}.sol .fila2>*{width:100%}
+.sol .ops{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.sol .ops button{min-height:46px;padding:8px 14px;border-radius:99px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:15px}
+.sol .ops button[aria-pressed=true]{border-color:var(--top);background:color-mix(in srgb,var(--top) 12%,#fff);color:var(--top)}
+.sol label{display:grid;gap:4px;font-size:14px;color:var(--mute);margin:8px 0}.sol .btn.rojo{background:var(--mal)}.sol .btn.texto{background:none;color:var(--mute);text-decoration:underline;font-weight:600}
+.sol .error:empty{display:none}.sol.espera{border-color:#efd9a6;background:#fffaf0}
 .vacio{margin:auto;text-align:center;color:var(--mute);font-size:14px;padding:12px}
 form.enviar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
 textarea,input[type=text]{width:100%;border:1px solid var(--line);background:#fff;border-radius:14px;padding:11px 14px;font-size:16px;min-height:48px;resize:none}
@@ -141,7 +146,7 @@ const dinero = n => n == null ? "" : "$" + Number(n).toLocaleString("es-MX", { m
 const hora = d => { const x = new Date(d), h = new Date(); return x.toDateString() === h.toDateString() ? x.toLocaleTimeString("es-MX", { hour: "numeric", minute: "2-digit" }) : x.toLocaleString("es-MX", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }); };
 if (!/^[A-Za-z0-9]{16,32}$/.test(COD) || !API.listo) { app.innerHTML = `<div class="caja" style="margin-top:40px;text-align:center"><h2>No encontramos tu pedido</h2><p class="mute">Revisa que el link esté completo.</p></div>`; return; }
 
-let P = null, borrador = "", resp = { estrellas: 0, sabor: 0, tiempo: 0, atencion: 0, productos: {} }, enviada = false;
+let P = null, pideQ = null, pideD = {}, borrador = "", resp = { estrellas: 0, sabor: 0, tiempo: 0, atencion: 0, productos: {} }, enviada = false;
 async function cargar(){
   try { P = await API.rpc("pedido_ver", { p_codigo: COD }); } catch (e) { P = P || { error: e.message }; }
   if (P && !P.error && P.id) {   // este pedido queda en "Mis pedidos" de este teléfono (aunque se abra desde el link de WhatsApp)
@@ -238,9 +243,10 @@ function pintar(){
       ${P.programado ? `<p class="programado">📅 Pedido programado para <b>${new Date(P.programado).toLocaleString("es-MX", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" })}</b></p>` : ""}
       ${P.estado === "cancelado" ? "" : `<div class="pasos" style="--cols:${pasos.length}">${pasos.map(([k, n], i) => `<span class="${i <= idx ? "hecho" : ""}${i === idx ? " ahora" : ""}"><i>${i < idx || (i === idx && k === "entregado") ? "✓" : i + 1}</i><b>${API.esc(n)}</b></span>`).join("")}</div>`}
       ${cajaAvisos()}</section>
-    ${pideOk}${P.pago_estado && !(P.por_cotizar || (pideOk && P.chat && P.pago_estado === "por_confirmar")) ? seccionPago(t) : ""}
+    ${seccionDevolucion(t)}${seccionEspera(t, wa)}${pideOk}${P.pago_estado && P.estado !== "cancelado" && !(P.por_cotizar || (pideOk && P.chat && P.pago_estado === "por_confirmar")) ? seccionPago(t) : ""}
     ${opinion ? seccionOpinion(conPid) : ""}
     ${P.encuesta || enviada ? `<section class="caja gracias" id="opinion"><b>${"★".repeat((P.encuesta && P.encuesta.estrellas) || resp.estrellas)}</b><p>¡Gracias por tu opinión! Nos ayuda mucho a mejorar. 💛</p></section>` : ""}
+    ${seccionPide(t, wa)}
     ${P.chat ? `<section class="caja"><h2>💬 Escríbele a ${esc(t.nombre)}</h2>
       <div class="chat" id="chat">${(P.mensajes || []).length ? P.mensajes.map(m => `<div class="burbuja ${m.de}"><span>${esc(m.texto).replace(/\n/g, "<br>").replace(/(https:\/\/[^\s<]+)/g, '<a href="$1">$1</a>')}</span><small>${m.de === "tienda" ? esc(t.nombre) + " · " : ""}${hora(m.creado)}</small></div>`).join("") : `<p class="vacio">¿Alguna duda o cambio? Escríbele aquí a la tienda; te responden en esta misma página.</p>`}</div>
       <form class="enviar" id="fChat"><textarea id="txt" rows="1" maxlength="1000" placeholder="Escribe tu mensaje…" aria-label="Mensaje para la tienda">${esc(borrador)}</textarea><button class="btn" type="submit">Enviar</button></form>
@@ -258,6 +264,7 @@ function pintar(){
     try { await API.rpc("pedido_escribir", { p_codigo: COD, p_texto: b.dataset.precio }); await cargar(); pintar(); }
     catch (x) { b.disabled = false; $("ePrecio").textContent = "No se pudo mandar. Revisa tu conexión e intenta de nuevo."; }
   });
+  activarPide();
   acomodarPasos();
   if (opinion) activarOpinion(conPid);
   const fa = $("compArchivo"); if (fa) fa.onchange = () => subirComprobante(fa.files[0]);
@@ -284,6 +291,76 @@ function acomodarPasos(){
 addEventListener("resize", acomodarPasos);
 function estrellas(clave, chica){ const v = clave.startsWith("p") ? (resp.productos[clave.slice(1)] || {}).estrellas || 0 : resp[clave];
   return `<div class="estrellas${chica ? " chica" : ""}" role="radiogroup" aria-label="Calificación">${[1, 2, 3, 4, 5].map(n => `<button type="button" role="radio" aria-checked="${v === n}" aria-label="${n} estrella${n === 1 ? "" : "s"}" data-est="${clave}" data-v="${n}" class="${n <= v ? "on" : ""}">★</button>`).join("")}</div>`; }
+// ---------- El cliente pide cancelar o cambiar su forma de pago (migración 43). La tienda decide, o se hace solo si ella lo configuró ----------
+const METODO = { efectivo: ["💵", "Efectivo"], transferencia: ["🏦", "Transferencia"], tarjeta: ["💳", "Tarjeta con terminal"], link: ["🔗", "Tarjeta en línea"] };
+const nMet = m => (METODO[m] || ["", "sin especificar"])[1];
+const ultSol = tipo => (P.solicitudes || []).filter(s => s.tipo === tipo).pop();
+const yaPago = () => ["confirmado", "en_revision"].includes(P.pago_estado);
+const montoPag = () => Number(P.anticipo) || Number(P.total) || 0;
+const faltaPag = () => Math.max(0, Number(P.total) - (P.pago_estado === "confirmado" ? Number(P.anticipo) || 0 : 0));
+const quedanSol = tipo => (P.solicitudes || []).filter(s => s.tipo === tipo).length < 3;
+function seccionDevolucion(t){
+  if (P.estado !== "cancelado" || !P.devolucion || P.devolucion === "no_aplica") return "";
+  return P.devolucion === "hecha" ? `<section class="caja pago ok"><h2>✅ Dinero devuelto</h2><p class="mute">${esc(t.nombre)} marcó que ya te devolvió ${dinero2(montoPag())}. Si no lo ves, escríbele.</p></section>`
+    : `<section class="caja sol espera"><h2>💸 Falta tu devolución</h2><p class="mute" style="margin:0">${P.pago_estado === "confirmado" ? `Ya habías pagado ${dinero2(montoPag())}.` : `Mandaste un comprobante de ${dinero2(montoPag())}.`} Ponte de acuerdo con ${esc(t.nombre)} para que te lo regrese. Aquí verás cuando lo marque como devuelto.</p></section>`;
+}
+// Lo que está esperando respuesta, y lo que contestó la tienda
+function seccionEspera(t, wa){
+  if (!pedidoVivo()) return "";
+  return ["cancelar", "pago"].map(tipo => { const s = ultSol(tipo); if (!s) return ""; const can = tipo === "cancelar";
+    if (s.estado === "pendiente") return `<section class="caja sol espera" data-espera="${tipo}"><h2>${can ? "✋ Pediste cancelar" : `💳 Pediste pagar con ${esc(nMet(s.metodo).toLowerCase())}`}</h2><p class="mute" style="margin:0">${can ? `${esc(t.nombre)} lo está revisando. Tu pedido sigue en pie hasta que te conteste.` : `Falta que ${esc(t.nombre)} lo acepte. Mientras, tu forma de pago sigue igual.`}</p>
+      <div class="fila2">${wa ? `<a class="btn sec" target="_blank" rel="noopener" href="${esc(wa.replace(/text=.*/, "text=" + encodeURIComponent(`Hola ${t.nombre}, ${can ? "quiero cancelar" : "quiero pagar con " + nMet(s.metodo).toLowerCase()} mi pedido #${P.prueba ? "PRUEBA" : P.numero ?? P.id}. ¿Me ayudan?`)))}">Avisar también por WhatsApp</a>` : ""}<button type="button" class="btn texto" data-retira="${tipo}">${can ? "Ya no quiero cancelar" : "Dejar mi pago como estaba"}</button></div><p class="error" role="alert"></p></section>`;
+    if (s.estado === "rechazada") return `<section class="caja sol"><h2>${can ? "Tu pedido sigue en pie" : "Tu forma de pago sigue igual"}</h2><p class="mute" style="margin:0">${s.respuesta ? `${esc(t.nombre)} te contestó: “${esc(s.respuesta)}”` : `${esc(t.nombre)} no pudo ${can ? "cancelarlo" : "hacer el cambio"}. Si tienes dudas, escríbele.`}</p></section>`;
+    if (s.estado === "aceptada" && !can && s.metodo === P.pago_metodo) return `<section class="caja pago ok"><h2>✅ Cambio de pago listo</h2><p class="mute" style="margin:0">Ahora pagas con ${esc(nMet(s.metodo).toLowerCase())}.</p></section>`;
+    return ""; }).join("");
+}
+const MOTIVOS = ["Me equivoqué al pedir", "Ya no lo necesito", "Va a tardar mucho", "Otro motivo"];
+function seccionPide(t, wa){
+  if (!pedidoVivo()) return "";
+  const pend = x => (ultSol(x) || {}).estado === "pendiente";
+  const can = P.deja_cancelar === "si" && !pend("cancelar") && quedanSol("cancelar"), pag = (P.deja_pago || []).length > 0 && !pend("pago") && !pend("cancelar") && quedanSol("pago");
+  const tarde = P.deja_cancelar === "tarde";
+  if (!can && !pag && !tarde) return "";
+  if (pideQ === "cancelar" && !can || pideQ === "pago" && !pag) pideQ = null;
+  if (pideQ === "cancelar") return `<section class="caja sol" id="pide"><h2>¿Por qué quieres cancelar?</h2>
+    <div class="ops">${MOTIVOS.map(m => `<button type="button" data-motivo="${esc(m)}" aria-pressed="${pideD.motivo === m}">${m}</button>`).join("")}</div>
+    ${pideD.motivo === "Otro motivo" ? `<label>Cuéntanos (opcional)<input type="text" id="pideOtro" maxlength="200" value="${esc(pideD.otro || "")}"></label>` : ""}
+    ${yaPago() ? `<p class="mute">💸 Ya ${P.pago_estado === "confirmado" ? "pagaste" : "mandaste un comprobante de"} ${dinero2(montoPag())}. Si se cancela, ${esc(t.nombre)} se pone de acuerdo contigo para devolvértelo.</p>` : ""}
+    <div class="fila2"><button type="button" class="btn rojo" data-manda="cancelar"${pideD.motivo ? "" : " disabled"}>${cancelaSolo() ? "Cancelar mi pedido" : "Pedir la cancelación"}</button><button type="button" class="btn sec" data-pide="">No, seguir con mi pedido</button></div><p class="error" role="alert"></p></section>`;
+  if (pideQ === "pago") return `<section class="caja sol" id="pide"><h2>¿Cómo prefieres pagar?</h2>${P.pago_metodo ? `<p class="mute" style="margin:0">Ahora: ${esc(nMet(P.pago_metodo).toLowerCase())}${Number(P.anticipo) > 0 ? ". El anticipo se paga igual; esto cambia lo que falta" : ""}.</p>` : ""}
+    <div class="ops">${P.deja_pago.map(m => `<button type="button" data-metodo="${m}" aria-pressed="${pideD.metodo === m}">${METODO[m][0]} ${METODO[m][1]}</button>`).join("")}</div>
+    ${pideD.metodo === "efectivo" && P.modo === "domicilio" ? `<label>¿Con cuánto pagas? (opcional, para llevarte cambio)<input type="text" id="pideCon" inputmode="decimal" maxlength="8" placeholder="$${Math.ceil(faltaPag() / 100) * 100 || 100}" value="${esc(pideD.con || "")}"></label>` : ""}
+    ${["transferencia", "link"].includes(pideD.metodo) && !(Number(P.anticipo) > 0) ? `<p class="mute">Cuando quede el cambio, aquí mismo te salen los datos para pagar y subir tu comprobante.</p>` : ""}
+    <div class="fila2"><button type="button" class="btn" data-manda="pago"${pideD.metodo ? "" : " disabled"}>${pagoSolo() ? "Cambiar mi pago" : "Pedir el cambio"}</button><button type="button" class="btn sec" data-pide="">Dejarlo como está</button></div><p class="error" role="alert"></p></section>`;
+  return `<section class="caja sol" id="pide"><h2>¿Necesitas cambiar algo?</h2><div class="fila2">${pag ? `<button type="button" class="btn sec" data-pide="pago">💳 Cambiar forma de pago</button>` : ""}${can ? `<button type="button" class="btn sec" data-pide="cancelar">✖️ Cancelar mi pedido</button>` : ""}</div>
+    ${tarde ? `<p class="mute" style="margin:10px 0 0">Tu pedido ya va avanzado y no se puede cancelar desde aquí. Si hay un problema, escríbele a la tienda.</p>` : ""}</section>`;
+}
+const reglaSol = () => (P.config && P.config.sol) || {};
+const cancelaSolo = () => reglaSol().cancela_solo === true && P.estado === "nuevo" && !yaPago();
+const pagoSolo = () => reglaSol().pago_solo === true && P.estado !== "en_camino";
+const ERR_SOL = { tarde: "Tu pedido ya avanzó y no se puede cancelar desde aquí. Escríbele a la tienda.", ya_pendiente: "Ya lo habías pedido. La tienda lo está revisando.", demasiadas: "Ya lo pediste varias veces. Mejor escríbele a la tienda.", pago_no: "Esa forma de pago ya no está disponible para este pedido.", con_menor: "Eso no alcanza para pagar tu pedido." };
+function activarPide(){
+  const err = (el, x) => { const e = el.closest("section").querySelector(".error"); if (e) e.textContent = x; };
+  const ver = () => { pintar(); const s = $("pide"); if (s) s.scrollIntoView({ block: "nearest", behavior: "smooth" }); };
+  app.querySelectorAll("[data-pide]").forEach(b => b.onclick = () => { pideQ = b.dataset.pide || null; pideD = {}; ver(); });
+  app.querySelectorAll("[data-motivo]").forEach(b => b.onclick = () => { pideD.motivo = b.dataset.motivo; ver(); });
+  app.querySelectorAll("[data-metodo]").forEach(b => b.onclick = () => { pideD.metodo = b.dataset.metodo; ver(); });
+  const o = $("pideOtro"), c = $("pideCon"); if (o) o.oninput = () => { pideD.otro = o.value; }; if (c) c.oninput = () => { pideD.con = c.value; };
+  app.querySelectorAll("[data-manda]").forEach(b => b.onclick = async () => {
+    const tipo = b.dataset.manda, con = String(pideD.con || "").replace(/[^\d.]/g, "");
+    if (tipo === "pago" && pideD.metodo === "efectivo" && con && Number(con) < faltaPag()) return err(b, `Tu pedido es de ${dinero2(faltaPag())}. Escribe una cantidad mayor o déjalo vacío.`);
+    b.disabled = true;
+    try {
+      await API.rpc("pedido_solicitar", { p_codigo: COD, p_tipo: tipo, p_datos: tipo === "cancelar" ? { motivo: pideD.motivo === "Otro motivo" ? (pideD.otro || "").trim() || pideD.motivo : pideD.motivo } : { metodo: pideD.metodo, ...(con && pideD.metodo === "efectivo" ? { con } : {}) } });
+      pideQ = null; pideD = {}; await cargar(); pintar(); scrollTo({ top: 0, behavior: "smooth" });
+    } catch (x) { const k = Object.keys(ERR_SOL).find(k => x.message.includes(k)); if (["tarde", "ya_pendiente", "pago_no"].includes(k)) await cargar(); b.disabled = false; err(b, ERR_SOL[k] || "No se pudo mandar. Revisa tu conexión e intenta de nuevo."); }
+  });
+  app.querySelectorAll("[data-retira]").forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    try { await API.rpc("pedido_solicitud_retirar", { p_codigo: COD, p_tipo: b.dataset.retira }); await cargar(); pintar(); }
+    catch (x) { b.disabled = false; err(b, "No se pudo. Revisa tu conexión e intenta de nuevo."); }
+  });
+}
 // Pago por transferencia o link: el cliente sube su captura aquí o la manda por WhatsApp
 const dinero2 = n => n == null ? "" : "$" + Number(n).toLocaleString("es-MX", { minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: 2 });
 // Producto a cotizar: primero espera el precio; cuando la tienda lo pone, el cliente lo acepta o dice que no
@@ -434,9 +511,9 @@ if (location.hash === "#opinion") setTimeout(() => $("opinion")?.scrollIntoView(
 setInterval(async () => {
   if (!P || P.error) return;
   if (document.visibilityState !== "visible" && !(avisarOn() && enCamino())) return;
-  if (document.activeElement && document.activeElement.closest && document.activeElement.closest("#opinion")) return;
-  const antes = JSON.stringify([P.estado, P.mensajes]), estAntes = P.estado; await cargar();
-  if (JSON.stringify([P.estado, P.mensajes]) !== antes) pintar();
+  if (document.activeElement && document.activeElement.closest && document.activeElement.closest("#opinion,#pide")) return;
+  const foto = () => JSON.stringify([P.estado, P.mensajes, P.solicitudes, P.devolucion, P.pago_estado, P.pago_metodo, P.deja_cancelar, P.deja_pago]), antes = foto(), estAntes = P.estado; await cargar();
+  if (foto() !== antes) pintar();
   if (P && !P.error && estAntes !== P.estado && !LISTOS.includes(estAntes) && ["listo", "en_camino"].includes(P.estado)) avisarListo();
 }, 10000);
 })();

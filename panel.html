@@ -286,6 +286,7 @@ header.top .tabs{flex-wrap:wrap;overflow:visible;width:100%;margin:0!important;p
 .pasos-ped span{display:grid;justify-items:center;gap:2px;font-size:20px;padding:8px 2px;border-radius:12px;background:var(--soft);opacity:.55;text-align:center}
 .pasos-ped span small{font-size:11.5px;font-weight:700;color:var(--mute)}
 .pasos-ped span.hecho{opacity:1;background:#e8f3ee}.pasos-ped span.ahora{box-shadow:0 0 0 2px var(--vio)}
+.sol-caja{border:2px solid #e0a526;background:#fffaf0;border-radius:14px;padding:12px;margin:10px 0;display:grid;gap:8px}.sol-caja.dev{border-color:#c62828;background:#fff5f4}.sol-caja h3{margin:0;font-size:17px}.sol-caja p{margin:0}.sol-caja textarea{width:100%}.sol-caja [data-sol-msj]>label{display:grid;gap:4px;margin-bottom:8px}.sol-n{background:#fbe3b0;color:#6b4300;border-radius:99px;padding:2px 9px;font-weight:700}.dev-l{border:1px solid #e9b8b1;background:#fff5f4;border-radius:12px;padding:10px 12px;margin:0 0 10px;display:grid;gap:6px}.dev-l button{justify-self:start}.coc-sol{background:#c62828;color:#fff;border-radius:10px;padding:8px 10px;font-weight:700;margin:6px 0}.coc-sol.pg{background:#fbe3b0;color:#6b4300}
 .ped-cancel{background:#f6d6cf;color:#8a2a1e;border-radius:12px;padding:8px 12px;font-weight:700}
 .ped-sec{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}.ped-sec h3{font:700 15px Figtree,system-ui,sans-serif;margin:0 0 8px;color:var(--cafe)}.ped-sec p{margin:4px 0}
 .ped-sec a{color:var(--vio);font-weight:600}
@@ -1009,6 +1010,7 @@ async function vistaInicio(){
     const L = pasosInicio(), falta = L.filter(x => !x[0]), n = ped ? ped.nuevos : 0, pagos = ped ? ped.pagos || 0 : 0, msj = ped ? ped.sin_leer : 0;
     const urge = n === 1 && (ped.lista[0] || {}).prueba ? ["🧪", "Avanza tu pedido de prueba", "Ábrelo, acéptalo y mira lo que ve tu cliente.", "Abrir", "_pedidos"]
       : n ? ["🛒", `Tienes ${n} pedido${n === 1 ? "" : "s"} por aceptar`, "Tu cliente está esperando tu respuesta.", "Ver pedidos", "_pedidos"]
+      : ped && ped.solicitudes ? ["✋", ped.solicitudes === 1 ? "Un cliente te pide un cambio" : `${ped.solicitudes} clientes te piden un cambio`, "Quiere cancelar o cambiar su forma de pago. Contéstale.", "Ver pedidos", "_pedidos"]
       : pagos ? ["💳", `Revisa ${pagos} pago${pagos === 1 ? "" : "s"}`, "Te mandaron su comprobante.", "Revisar", "_pedidos"]
       : msj ? ["💬", `${msj} mensaje${msj === 1 ? "" : "s"} sin leer`, "Un cliente te escribió sobre su pedido.", "Leer", "_pedidos"] : null;
     const s = urge || (falta[0] ? falta[0].slice(1) : null), resto = falta.filter(x => urge || x !== falta[0]);
@@ -1028,7 +1030,7 @@ async function vistaInicio(){
   const h = diaTienda(), [a, b] = await Promise.all([sb.rpc("tienda_pedidos", { p_tienda: t.id, p_filtro: "pendientes", p_limite: 1 }), sb.rpc("tienda_corte", { p_tienda: t.id, p_desde: h, p_hasta: h, p_solo_entregados: false }), datosSemana().then(d => { sem = d; })]);
   vistaInicio.ped = { tid: t.id, d: a.error ? null : a.data }; vistaInicio.hoy = { tid: t.id, d: b.error || !b.data ? null : b.data };
   if (tab !== "inicio" || t !== tienda) return;
-  if (a.data) marcarPedidos(a.data.nuevos + a.data.sin_leer + (a.data.pagos || 0));
+  if (a.data) marcarPedidos(sumaPed(a.data));
   dibuja(vistaInicio.ped.d, vistaInicio.hoy.d);
 }
 function irInicio(k, b){
@@ -1127,13 +1129,16 @@ function textoPrueba(d, pi){
 }
 // Funciones que nacen apagadas en una tienda que ya existía (2.1 y 2.2): las prende si quiere
 function avisoNuevo21(){
-  const k = "nuevo22-no-" + (tienda && tienda.id), cu = document.getElementById("avisoPrueba"), FS = ["resumen", "regresan", ...(localStorage.getItem("nuevo21-no-" + (tienda && tienda.id)) ? [] : ["link_producto", "repetir", "regalo"])];
+  const k = "nuevo23-no-" + (tienda && tienda.id), cu = document.getElementById("avisoPrueba"), FS = ["pide_cancelar", "pide_pago", ...(localStorage.getItem("nuevo22-no-" + (tienda && tienda.id)) ? [] : ["resumen", "regresan"]), ...(localStorage.getItem("nuevo21-no-" + (tienda && tienda.id)) ? [] : ["link_producto", "repetir", "regalo"])];
   if (!cu || !esDueno() || !("preferencias" in tienda) || localStorage.getItem(k) || cu.querySelector(".aviso-p5")) return;   // un aviso a la vez
   if (tab !== "inicio" && tab !== "pedidos" && avisoNuevo21.visto !== tienda.id) return;
   const L = API.FUNCIONES.filter(([f]) => FS.includes(f) && (f !== "regalo" || con41()) && ["on", "pref"].includes(API.funEstado(tienda, f)));
   if (!L.length || L.every(([f]) => fOn(f)) && avisoNuevo21.visto !== tienda.id) return;
+  // Primero lo de esta versión; lo anterior queda guardado en "Ver más" para no saturar
+  const nuevas = L.filter(([f]) => ["pide_cancelar", "pide_pago"].includes(f)), otras = L.filter(x => !nuevas.includes(x)), fila = X => X.map(([f, n, x]) => `<label><input type="checkbox" data-pref="${f}"${fOn(f) ? " checked" : ""}><span><b>${esc(n)}</b><small>${esc(x)}</small></span></label>`).join("");
   const d = document.createElement("div"); d.className = "aviso-21"; avisoNuevo21.visto = tienda.id;
-  d.innerHTML = `<header><b>🆕 Nuevo para tu tienda</b><button type="button" aria-label="Cerrar">✕</button></header>${L.map(([f, n, x]) => `<label><input type="checkbox" data-pref="${f}"${fOn(f) ? " checked" : ""}><span><b>${esc(n)}</b><small>${esc(x)}</small></span></label>`).join("")}`;
+  d.innerHTML = `<header><b>🆕 Nuevo para tu tienda</b><button type="button" aria-label="Cerrar">✕</button></header>${fila(nuevas.length ? nuevas : L)}${nuevas.length && otras.length ? `<details${avisoNuevo21.mas ? " open" : ""}><summary>Ver ${otras.length} más</summary><div style="display:grid;gap:10px;margin-top:10px">${fila(otras)}</div></details>` : ""}`;
+  { const m = d.querySelector("details"); if (m) m.ontoggle = () => { avisoNuevo21.mas = m.open; }; }
   d.querySelector("button").onclick = () => { localStorage.setItem(k, "1"); d.remove(); };
   cu.appendChild(d);
 }
@@ -4093,6 +4098,11 @@ const MSJ_PEDIDO = {
   en_camino: ["🛵 En camino", "{nombre}, tu pedido #{pedido} ya va en camino 🛵. Llega en unos minutos."],
   entregado: ["🎉 Entregado", "¡Gracias por tu compra, {nombre}! 💛 Esperamos que lo disfrutes."],
   cancelado: ["✖️ Cancelado", "{nombre}, lo sentimos: tuvimos que cancelar tu pedido #{pedido}. Escríbenos si tienes dudas."],
+  sol_cancela_si: ["✋ Aceptar la cancelación", "{nombre}, listo: cancelamos tu pedido #{pedido}. Cuando quieras, aquí estamos 💛"],
+  sol_cancela_no: ["✋ No aceptar la cancelación", "{nombre}, ya empezamos tu pedido #{pedido} y no lo podemos cancelar. Escríbenos si tienes dudas."],
+  sol_pago_si: ["💳 Aceptar el cambio de pago", "{nombre}, listo: ya cambiamos la forma de pago de tu pedido #{pedido}. Revísala aquí: {link}"],
+  sol_pago_no: ["💳 No aceptar el cambio de pago", "{nombre}, no podemos cambiar la forma de pago de tu pedido #{pedido}. Queda como estaba."],
+  sol_devuelto: ["💸 Dinero devuelto", "{nombre}, ya te devolvimos el dinero de tu pedido #{pedido}. Si no lo ves, escríbenos."],
   opinion: ["⭐ Pedir opinión", "{nombre}, ¿qué tal estuvo tu pedido? ⭐ Nos ayudas mucho calificándolo aquí, toma 30 segundos: {link}#opinion"],
   rapido1: ["💬 Respuesta rápida 1", "Tu pedido llega en unos 15 minutos 🛵"],
   rapido2: ["💬 Respuesta rápida 2", "¿Nos confirmas tu dirección, por favor? 🙏"],
@@ -4344,6 +4354,16 @@ async function guardarCfgPed(cambios){
   const r = await sb.rpc("tienda_pedidos_cfg", { p_tienda: tienda.id, p_config: cambios.pedido_config || null, p_mensajes: cambios.mensajes_pedido || null });
   if (!r.error && r.data) Object.assign(tienda, r.data); return r;
 }
+// Qué puede pedir el cliente desde su link: cada una con su switch, y sus reglas en pedido_config.sol
+function cfgSol(){
+  const s = cfgPed().sol || {}, sw = (k, n, d) => { const e = API.funEstado(tienda, k), bloq = e === "super" || e === "plan" || !esDueno(); return `<label class="fun"><input type="checkbox" data-pref="${k}"${API.prefOn(tienda, k) ? " checked" : ""}${bloq ? " disabled" : ""}><span><b>${n}</b><small>${d}${e === "super" ? " · 🔒 Apagado por la plataforma" : ""}</small></span></label>`; };
+  return `<div id="cfgSol"><h3 style="margin:16px 0 4px;font-size:15px">✋ Qué puede pedir tu cliente desde su link</h3>
+    ${sw("pide_cancelar", "Pedir que canceles su pedido", "Te llega aquí con su motivo y tú decides.")}
+    ${fOn("pide_cancelar") ? `<div class="sol-reglas" style="margin:0 0 10px 34px;display:grid;gap:8px"><label>Hasta cuándo puede pedirlo<select data-sol-r="cancela_hasta">${[["aceptar", "Solo antes de que lo aceptes"], ["preparar", "Antes de empezar a prepararlo"], ["listo", "Antes de que esté listo"]].map(([k, n]) => `<option value="${k}"${(s.cancela_hasta || "listo") === k ? " selected" : ""}>${n}</option>`).join("")}</select></label>
+      <label class="fun"><input type="checkbox" data-sol-r="cancela_solo"${s.cancela_solo ? " checked" : ""}><span><b>Si aún no lo aceptas, se cancela solo</b><small>Sin esperar tu respuesta. Si ya pagó o mandó comprobante, siempre te pregunta.</small></span></label></div>` : ""}
+    ${sw("pide_pago", "Pedir otra forma de pago", "Solo entre las que aceptas. Si ya pagó, no puede.")}
+    ${fOn("pide_pago") ? `<div class="sol-reglas" style="margin:0 0 10px 34px"><label class="fun"><input type="checkbox" data-sol-r="pago_solo"${s.pago_solo ? " checked" : ""}><span><b>Se cambia solo</b><small>Sin esperar tu respuesta. Si el pedido ya va en camino, siempre te pregunta.</small></span></label></div>` : ""}</div>`;
+}
 function vistaCfgPedidos(){
   const cuerpo = document.getElementById("cuerpo"); cuerpo.onchange = cuerpo.onclick = cuerpo.oninput = null; clearInterval(tPed);
   const edita = puedo("pedidos_config");
@@ -4358,6 +4378,7 @@ function vistaCfgPedidos(){
       <h3 style="margin:16px 0 4px;font-size:15px">🔥 Cuando avanzas un pedido en ${palCocina()}</h3>
       <p class="mute" style="margin:0 0 6px">Al tocar el botón grande de ${palCocina()} siempre le avisamos al cliente. Elige cómo:</p>
       <div class="aviso-coc">${[["chat", "💬 Mensaje en su link de seguimiento", "Le llega al chat de su pedido, con notificación si las activó."], ["wa", "📲 Por WhatsApp", "Se abre WhatsApp con el mensaje listo para enviar (y también queda en su chat). Si el pedido no trae teléfono, se manda solo al chat."], ["auto", "🔔 Solo el aviso automático", "Cambia el estado en su link y le llega la notificación si las activó, sin mensaje."]].map(([k, n, d]) => `<label class="fun"><input type="radio" name="avisoCoc" value="${k}"${(cfgPed().aviso_cocina || "chat") === k ? " checked" : ""}><span><b>${n}</b><small>${d}</small></span></label>`).join("")}</div>
+      ${cfgSol()}
       <h3 style="margin:16px 0 4px;font-size:15px">Pasos que ve tu cliente</h3>
       <p class="mute" style="margin:0 0 8px">Ordénalos con ▲▼, apaga los que no uses y cámbiales el nombre si quieres. "En camino" es para domicilio; "Listo" para recoger y mesa. También puedes crear tus propios pasos, como "Empacando" o "Horneando".</p>
       <div class="pasos-cfg" id="pasosLista">${ordenCfgPasos().map(k => k.startsWith("x_") ? filaExtra(API.extrasPedido(cfgPed()).find(x => x.id === k)) : filaPaso(k)).join("")}</div>
@@ -4365,7 +4386,7 @@ function vistaCfgPedidos(){
     </details>
     <details class="caja" id="msjPedidos"><summary><b>✏️ Mensajes de pedidos</b> <span class="mute">· los textos que se mandan en cada estado</span></summary>
       <p class="mute">Puedes usar <b>{nombre}</b>, <b>{pedido}</b>, <b>{total}</b>, <b>{tienda}</b> y <b>{link}</b> (el link donde el cliente sigue su pedido y te escribe). Se guardan solos.</p>
-      <div class="msj-edit">${Object.entries(MSJ_PEDIDO).filter(([k]) => !k.startsWith("rapido")).map(([k, [n]]) => `<label>${n}<textarea data-msj="${k}" maxlength="500" rows="2">${esc(textoMsj(k))}</textarea><button type="button" class="btn texto" data-restaurar="${k}"${textoMsj(k) === MSJ_PEDIDO[k][1] ? " hidden" : ""}>↺ Regresar al texto original</button></label>`).join("")}</div>
+      <div class="msj-edit">${Object.entries(MSJ_PEDIDO).filter(([k]) => !k.startsWith("rapido") && (!k.startsWith("sol_") || fOn(k.startsWith("sol_pago") ? "pide_pago" : "pide_cancelar"))).map(([k, [n]]) => `<label>${n}<textarea data-msj="${k}" maxlength="500" rows="2">${esc(textoMsj(k))}</textarea><button type="button" class="btn texto" data-restaurar="${k}"${textoMsj(k) === MSJ_PEDIDO[k][1] ? " hidden" : ""}>↺ Regresar al texto original</button></label>`).join("")}</div>
       <h3 style="margin:18px 0 4px;font-size:15px">💬 Mensajes de un toque del chat</h3>
       <p class="mute" style="margin:0 0 8px">Salen como botones en el chat de cada pedido. Crea los que más usas, apaga los que no uses ahorita.</p>
       <div class="rapidos-cfg" id="rapidosCfg">${rapidosPed().map(filaRapido).join("")}</div>
@@ -4381,6 +4402,7 @@ function vistaCfgPedidos(){
       nombre: d.querySelector("[data-x-nom]").value.trim().slice(0, 30) || "Nuevo estado", texto: d.querySelector("[data-x-txt]").value.trim().slice(0, 500), on: d.querySelector("[data-x-on]").checked })).slice(0, 8);
     c.rapidos = [...cuerpo.querySelectorAll("[data-rapido]")].map(d => ({ id: d.dataset.rapido, texto: d.querySelector("[data-r-txt]").value.trim().slice(0, 300), on: d.querySelector("[data-r-on]").checked })).filter(r => r.texto).slice(0, 15);
     c.orden = [...cuerpo.querySelectorAll("#pasosLista [data-k]")].map(d => d.dataset.k).filter(k => k !== "entregado");
+    { const s = { ...(cfgPed().sol || {}) }; cuerpo.querySelectorAll("[data-sol-r]").forEach(i => { s[i.dataset.solR] = i.type === "checkbox" ? i.checked : i.value; }); if (Object.keys(s).length) c.sol = s; }
     c.sin_pago = !cuerpo.querySelector('[data-rapido="pago"]') || undefined;
     const r = await guardarCfgPed({ pedido_config: c });
     if (r.error) return toast("No se guardó: " + (/pedido_config|estado_chk/.test(r.error.message) ? "falta correr la migración 17 en Supabase." : /tienda_pedidos_cfg|Could not find/.test(r.error.message) ? "falta correr la migración 20 en Supabase." : /sin_permiso/.test(r.error.message) ? "no tienes permiso para cambiar esto." : r.error.message), true);
@@ -4388,7 +4410,7 @@ function vistaCfgPedidos(){
   }
   ["cfgPedidos", "msjPedidos"].forEach(id => {
     const d = document.getElementById(id);
-    d.addEventListener("change", e => { if (e.target.matches("#pedDirecto,#pedTablero,[name=avisoCoc],[data-paso-on],[data-x-on],[data-r-on]")) { guardarCfg().then(() => { if (e.target.id === "pedDirecto" || e.target.id === "pedTablero") vistaPedidos(); }); } });
+    d.addEventListener("change", e => { if (e.target.matches("#pedDirecto,#pedTablero,[data-sol-r],[name=avisoCoc],[data-paso-on],[data-x-on],[data-r-on]")) { guardarCfg().then(() => { if (e.target.id === "pedDirecto" || e.target.id === "pedTablero") vistaPedidos(); }); } });
     d.addEventListener("input", e => { if (e.target.matches("[data-paso-nom],[data-x-nom],[data-x-emo],[data-x-txt],[data-r-txt]")) { e.stopPropagation(); clearTimeout(tC); tC = setTimeout(guardarCfg, 800); } });
     d.addEventListener("click", e => {
       const mv = e.target.closest("[data-subir],[data-bajar]");
@@ -4432,16 +4454,17 @@ async function vistaPedidos(){
   const { data, error } = await sb.rpc("tienda_pedidos", { p_tienda: tienda.id, p_filtro: filtroPed, p_limite: 150 });
   if (tab !== "pedidos" || modoPed !== "lista") return;   // si ya se cambió a Cocina o Buscar, no la pisa
   if (error) { cuerpo.innerHTML = `<div class="caja"><h2>Pedidos</h2><p class="err">${/tienda_pedidos|Could not find/.test(error.message) ? "Falta correr la migración 16 en Supabase." : esc(error.message)}</p></div>`; return; }
-  marcarPedidos(data.nuevos + data.sin_leer + (data.pagos || 0));
-  const L = data.lista || [];
+  marcarPedidos(sumaPed(data));
+  const L = data.lista || [], dev = data.devolver || [];
   cuerpo.innerHTML = `<div class="caja"><h2>Pedidos ${data.nuevos ? `<span class="pill nuevo-p">${data.nuevos} nuevo${data.nuevos === 1 ? "" : "s"}</span>` : ""}
       <span class="ped-tools"><select id="pedFiltro" aria-label="Qué pedidos ver">${[["pendientes", "Pendientes"], ["hoy", "De hoy"], ["entregados", "Entregados"], ["todos", "Todos (60 días)"]].map(([v, n]) => `<option value="${v}"${filtroPed === v ? " selected" : ""}>${n}</option>`).join("")}</select>
       <button type="button" class="btn sec chico" id="pedRecargar" title="Actualizar">🔄</button></span></h2>
     ${conPrueba() && !L.some(p => p.prueba) ? `<button type="button" class="btn-link" id="pedPrueba">🧪 Hacer un pedido de prueba</button>` : ""}
+    ${dev.length ? `<div class="dev-l"><b>💸 Falta devolver dinero de ${dev.length === 1 ? "un pedido cancelado" : `${dev.length} pedidos cancelados`}</b>${dev.map(d => `<button type="button" class="btn sec chico" data-ped="${d.id}">#${nPed(d)} · ${esc(d.nombre || "Cliente")} · ${$$p(d.monto)}</button>`).join("")}</div>` : ""}
     <div class="ped-lista" id="pedLista">${L.length ? L.map(p => `<button type="button" class="ped-item est-${p.estado}${p.sin_leer ? " con-msj" : ""}" data-ped="${p.id}">
         <span class="ped-top"><b>#${nPed(p)} · ${esc(p.cliente_nombre || "Cliente")}</b><span class="pill est est-${p.estado}">${emoEst(p.estado)} ${esc(nomEst(p.estado, p.modo))}</span></span>
         <span class="ped-sub">${MODO_PED[p.modo] || ""}${p.mesa ? " " + p.mesa : ""}${p.colonia ? " · " + esc(p.colonia) : ""} · ${p.piezas || 0} pza${p.piezas === 1 ? "" : "s"} · <b>${$$p(p.total)}</b></span>
-        <span class="ped-sub"><span>🕒 ${horaCorta(p.creado)}</span>${p.por_cotizar && p.estado !== "cancelado" ? `<span class="pago-n">💬 Ponle precio</span>` : ""}${p.es_regalo ? `<span>🎁 Regalo</span>` : ""}${p.pago_estado === "en_revision" ? `<span class="pago-n">💳 Revisar pago</span>` : p.pago_estado === "por_confirmar" && !p.por_cotizar ? `<span class="mute">💳 Pago pendiente</span>` : ""}${p.sin_leer ? `<span class="msj-n">💬 ${p.sin_leer} mensaje${p.sin_leer === 1 ? "" : "s"} nuevo${p.sin_leer === 1 ? "" : "s"}</span>` : ""}${p.estrellas ? `<span>${"⭐".repeat(p.estrellas)}</span>` : ""}</span></button>`).join("")
+        <span class="ped-sub">${(p.pide || []).map(x => `<span class="sol-n">${x === "cancelar" ? "✋ Quiere cancelar" : "💳 Quiere cambiar su pago"}</span>`).join("")}<span>🕒 ${horaCorta(p.creado)}</span>${p.por_cotizar && p.estado !== "cancelado" ? `<span class="pago-n">💬 Ponle precio</span>` : ""}${p.es_regalo ? `<span>🎁 Regalo</span>` : ""}${p.pago_estado === "en_revision" ? `<span class="pago-n">💳 Revisar pago</span>` : p.pago_estado === "por_confirmar" && !p.por_cotizar ? `<span class="mute">💳 Pago pendiente</span>` : ""}${p.sin_leer ? `<span class="msj-n">💬 ${p.sin_leer} mensaje${p.sin_leer === 1 ? "" : "s"} nuevo${p.sin_leer === 1 ? "" : "s"}</span>` : ""}${p.estrellas ? `<span>${"⭐".repeat(p.estrellas)}</span>` : ""}</span></button>`).join("")
       : `<p class="mute">${filtroPed === "pendientes" ? "No tienes pedidos pendientes. 🎉" : "No hay pedidos en este filtro."}</p>`}</div>
     <p class="mute" style="margin:12px 0 0;font-size:13px">${cfgPed().directo ? "Los clientes piden desde tu menú y llega directo aquí." : "Cada pedido que te mandan por WhatsApp aparece aquí."} Ábrelo para cambiar su estado; el cliente lo ve en su link de seguimiento.</p></div>
     <div id="avisosPush">${pintarAvisos.ultimo || ""}</div>
@@ -4453,6 +4476,7 @@ async function vistaPedidos(){
   cuerpo.onclick = e => { const b = e.target.closest("[data-ped]"); if (b) return abrirPedido(+b.dataset.ped); };
   tPed = setInterval(() => { if (tab !== "pedidos") return clearInterval(tPed); if (document.visibilityState === "visible" && !document.querySelector(".ped-fondo") && !cuerpo.contains(document.activeElement) ) vistaPedidos(); }, 30000);
 }
+const sumaPed = d => d.nuevos + d.sin_leer + (d.pagos || 0) + (d.solicitudes || 0);
 function marcarPedidos(n){
   avisoPedidos = n || 0;
   ["cuentaPed", "cuentaVentas"].forEach(id => { const e = document.getElementById(id); if (e) { e.hidden = !avisoPedidos; e.textContent = avisoPedidos || ""; } });
@@ -4462,9 +4486,9 @@ let pedAntes = null;
 async function revisarPedidos(){
   if (!tienda || !conPedidos() || !fOn("seguimiento")) return;
   const { data, error } = await sb.rpc("tienda_pedidos", { p_tienda: tienda.id, p_filtro: "pendientes", p_limite: 1 }); if (error || !data) return;
-  const n = data.nuevos + data.sin_leer + (data.pagos || 0); marcarPedidos(n);
-  if (pedAntes !== null && (data.nuevos > pedAntes.nuevos || data.sin_leer > pedAntes.sin_leer || (data.pagos || 0) > (pedAntes.pagos || 0))) {
-    sonar(); avisoAccion(data.nuevos > pedAntes.nuevos ? "🛒 ¡Llegó un pedido nuevo!" : (data.pagos || 0) > (pedAntes.pagos || 0) ? "💳 Te mandaron un comprobante de pago" : "💬 Un cliente te escribió", "Ver pedidos", () => { tab = "pedidos"; pintar(); });
+  const n = sumaPed(data), masSol = pedAntes && (data.solicitudes || 0) > (pedAntes.solicitudes || 0); marcarPedidos(n);
+  if (pedAntes !== null && (masSol || data.nuevos > pedAntes.nuevos || data.sin_leer > pedAntes.sin_leer || (data.pagos || 0) > (pedAntes.pagos || 0))) {
+    sonar(); avisoAccion(data.nuevos > pedAntes.nuevos ? "🛒 ¡Llegó un pedido nuevo!" : masSol ? "✋ Un cliente quiere cambiar o cancelar su pedido" : (data.pagos || 0) > (pedAntes.pagos || 0) ? "💳 Te mandaron un comprobante de pago" : "💬 Un cliente te escribió", "Ver pedidos", () => { tab = "pedidos"; pintar(); });
     if ("Notification" in window && Notification.permission === "granted" && document.visibilityState !== "visible" && !localStorage.getItem("push-" + tienda.id)) {   // con avisos push activos, el aviso ya llega por ahí
       try { const nt = new Notification(data.nuevos > pedAntes.nuevos ? "🛒 Pedido nuevo en " + tienda.nombre : "💬 Un cliente te escribió", { body: "Ábrelo en tu panel → Pedidos", tag: "pedidos-" + tienda.id }); nt.onclick = () => { focus(); tab = "pedidos"; pintar(); nt.close(); }; } catch (e) {}
     }
@@ -4918,6 +4942,7 @@ function tarjetaCocina(p){
   return `<article class="coc${min >= 25 ? " tarde" : min >= 15 ? " ojo" : ""} est-${p.estado}">
     <header><b>#${nPed(p)}</b><span>${MODO_PED[p.modo] || ""}${p.mesa ? " " + p.mesa : ""}</span><span class="coc-min">⏱ ${falta > 0 ? "en " + (falta >= 120 ? Math.round(falta / 60) + " h" : falta + " min") : min < 1 ? "ahorita" : min + " min"}</span></header>
     ${p.nombre ? `<p class="coc-nom">${esc(p.nombre)}</p>` : ""}${p.programado ? `<p class="coc-prog">📅 Para ${esc(progTxtP(p.programado))}</p>` : ""}
+    ${(p.pide || []).includes("cancelar") ? `<p class="coc-sol">✋ El cliente quiere cancelar. Ábrelo antes de seguir.</p>` : (p.pide || []).includes("pago") ? `<p class="coc-sol pg">💳 Quiere cambiar su pago</p>` : ""}
     <ul>${(p.items || []).map(x => `<li><b>${x.cant || 1} ×</b> ${esc(x.nombre)}${opcHTML(x.opciones)}${notaIt(x)}</li>`).join("")}</ul>
     ${p.es_regalo ? `<p class="coc-nota">🎁 Es regalo: no mandes nota con precios</p>` : ""}${p.notas ? `<p class="coc-nota">📝 ${esc(p.notas)}</p>` : ""}
     <footer>${sig ? `<button type="button" class="btn coc-sig" data-coc-sig="${p.id}|${sig}">${emoEst(sig)} ${esc(nomEst(sig, p.modo))}</button>` : ""}
@@ -4965,7 +4990,9 @@ async function vistaCocina(){
     if (b.dataset.cocVer) return abrirPedido(+b.dataset.cocVer);
     if (b.dataset.cocImp) return imprimirComanda(cocDatos.filter(p => p.id === +b.dataset.cocImp));
     if (b.dataset.cocPoint) return imprimirPoint(cocDatos.find(p => p.id === +b.dataset.cocPoint), b);
-    if (b.dataset.cocSig) { const [id, est] = b.dataset.cocSig.split("|"); b.disabled = true;
+    if (b.dataset.cocSig) { const [id, est] = b.dataset.cocSig.split("|");
+      if (((cocDatos.find(x => x.id === +id) || {}).pide || []).includes("cancelar") && !confirm("El cliente pidió cancelar este pedido. ¿Avanzarlo de todos modos?")) return;
+      b.disabled = true;
       // Siempre se le avisa al cliente: por WhatsApp, en su chat o solo con el aviso automático (Configuración de pedidos)
       const p = cocDatos.find(x => x.id === +id) || { id: +id }, como = cfgPed().aviso_cocina || "chat";
       const msj = como === "auto" ? null : llenarMsj(textoMsj(est), p) || null;
@@ -5127,6 +5154,23 @@ function cajaCotizar(p){
     <div class="est-btns">${p.tel ? `<button type="button" class="btn chico" data-cot-ok="wa">📲 Guardar y mandar por WhatsApp</button>` : ""}<button type="button" class="btn ${p.tel ? "sec " : ""}chico" data-cot-ok="chat">Guardar y avisar en su link</button></div>${fija ? `<small class="mute">El anticipo ya no cambia, porque tu cliente ya lo mandó.</small>` : ""}`;
   return porCotizar(p) ? `<div class="cot-caja"><b>💬 Ponle precio</b>${dentro}</div>` : `<details class="cot-caja"><summary>💬 Cambiar el precio</summary>${dentro}</details>`;
 }
+// Lo que pidió el cliente (migración 43): cancelar o cambiar su pago. La tienda contesta aquí
+const METODO_TXT = { efectivo: "efectivo", transferencia: "transferencia", tarjeta: "tarjeta con terminal", link: "tarjeta en línea" };
+const montoPag = p => Number(p.anticipo) || Number(p.total) || 0;
+function cajaSolicitudes(p){
+  const L = (p.solicitudes || []), pend = L.filter(s => s.estado === "pendiente"), hechas = L.filter(s => s.estado !== "pendiente"), edita = puedo("pedidos");
+  const pagado = ["confirmado", "en_revision"].includes(p.pago_estado);
+  const EST = { aceptada: "aceptada", rechazada: "no aceptada", retirada: "el cliente la quitó", cerrada: "ya no aplicó" };
+  return pend.map(s => { const can = s.tipo === "cancelar";
+    return `<section class="sol-caja" data-solc="${s.id}|${s.tipo}"><h3>${can ? "✋ Tu cliente quiere cancelar" : `💳 Quiere pagar con ${esc(METODO_TXT[s.metodo] || s.metodo)}`}</h3>
+      <p>${can ? (s.motivo ? `Motivo: <b>${esc(s.motivo)}</b>` : "No dijo por qué.") : `Antes: ${esc(METODO_TXT[s.antes] || "sin especificar")}.${s.paga_con ? ` Paga con <b>${$$p(s.paga_con)}</b>.` : ""}${["transferencia", "link"].includes(s.metodo) && !(Number(p.anticipo) > 0) ? " Si aceptas, se le pide su comprobante." : ""}`} <span class="mute">· ${horaCorta(s.creado)}</span></p>
+      ${can && pagado ? `<p>💸 ${p.pago_estado === "confirmado" ? "Ya pagó" : "Mandó un comprobante de"} <b>${$$p(montoPag(p))}</b>. Si lo cancelas, te queda anotado para devolvérselo.</p>` : ""}
+      ${edita ? `<div class="est-btns"><button type="button" class="btn chico${can ? " est-cancel" : ""}" data-sol="si">${can ? "Cancelar el pedido" : "Aceptar el cambio"}</button><button type="button" class="btn sec chico" data-sol="no">${can ? "No se puede cancelar" : "No se puede"}</button></div><div data-sol-msj hidden></div>` : `<p class="mute">Pídele a quien maneja los pedidos que le conteste.</p>`}</section>`; }).join("")
+    + (p.devolucion === "pendiente" ? `<section class="sol-caja dev" data-devc><h3>💸 Falta devolver ${$$p(montoPag(p))}</h3><p>${p.pago_estado === "confirmado" ? "El pedido se canceló y ya estaba pagado." : "El pedido se canceló y el cliente había mandado un comprobante. Revisa si te llegó el dinero."} Devuélvelo por tu banco o en persona y márcalo aquí.</p>
+      ${edita ? `<div class="est-btns"><button type="button" class="btn chico" data-dev="hecha">✅ Ya lo devolví</button><button type="button" class="btn sec chico" data-dev="no_aplica">No hay nada que devolver</button></div>` : ""}</section>`
+      : p.devolucion === "hecha" ? `<p class="mute">💸 Ya devolviste ${$$p(montoPag(p))}.</p>` : "")
+    + (hechas.length ? `<details class="ped-hist"><summary>✋ Lo que pidió tu cliente (${hechas.length})</summary><ol>${hechas.map(s => `<li><span class="h-ev">${s.tipo === "cancelar" ? `Cancelar${s.motivo ? `: ${esc(s.motivo)}` : ""}` : `Pagar con ${esc(METODO_TXT[s.metodo] || "")}`}</span><span class="h-t">${horaCorta(s.creado)} · ${EST[s.estado] || ""}</span></li>`).join("")}</ol></details>` : "");
+}
 async function abrirPedido(id){
   clearInterval(tDet);
   let fondo = document.querySelector(".ped-fondo");
@@ -5150,14 +5194,14 @@ async function abrirPedido(id){
     hoja.innerHTML = `<header class="ped-cab"><div><h2>Pedido #${nPed(p)}</h2><p class="mute" style="margin:2px 0 0">${horaCorta(p.creado)} · ${MODO_PED[p.modo] || ""}${p.mesa ? " " + p.mesa : ""}</p></div><button type="button" class="btn sec chico" data-comanda title="Imprimir comanda para la cocina">🖨️ Comanda</button>${pointImp() && !p.prueba ? `<button type="button" class="btn sec chico" data-point title="Imprimir el ticket en la terminal Mercado Pago Point">🖨️ Point</button>` : ""}${pointCob() && !p.prueba && (Number(p.anticipo) > 0 ? p.pago_estado === "confirmado" && restaDe(p) >= 1 : p.pago_estado !== "confirmado") && p.estado !== "cancelado" && Number(p.total) >= 1 ? `<button type="button" class="btn chico" data-cobrar title="Cobrar este pedido en la terminal Mercado Pago Point">💳 Cobrar</button>` : ""}<button type="button" class="cerrar-x" data-x aria-label="Cerrar">×</button></header>
       <div class="pasos-ped">${pasos.map((k, n) => `<span class="${n <= i ? "hecho" : ""}${k === p.estado ? " ahora" : ""}">${emoEst(k)}<small>${esc(nomEst(k, p.modo))}</small></span>`).join("")}</div>
       ${p.estado === "cancelado" ? `<p class="ped-cancel">✖️ Este pedido está cancelado</p>` : ""}
-      ${p.prueba ? `<p class="es-prueba">🧪 <b>Pedido de prueba.</b> Avánzalo paso a paso y toca <a href="${esc(linkPedido(p.codigo))}" target="_blank" rel="noopener">Ver lo que ve el cliente ↗</a>. No cuenta en ventas ni clientes.</p>` : ""}<section class="ped-sec"><h3>Cliente ${"con_cuenta" in p ? `<span class="pill ${p.con_cuenta ? "cta-si" : "cta-no"}">${p.con_cuenta ? "👤 Con cuenta" : "👻 Sin cuenta"}</span>` : ""}${p.num_pedido ? `<span class="pill cta-n" title="Pedidos de este cliente en tu tienda (por cuenta o celular)">${p.num_pedido === 1 ? "⭐ Primer pedido" : `${p.num_pedido}º pedido`}${p.pedidos_cliente > p.num_pedido ? ` de ${p.pedidos_cliente}` : ""}</span>` : ""}${p.avisos_cliente ? `<span class="pill cta-si" title="El cliente recibe una notificación cada vez que cambias el estado">🔔 Recibe avisos</span>` : ""}</h3><p><b>${esc(p.nombre || "Sin nombre")}</b>${p.tel ? ` · <a href="tel:${esc(p.tel)}">${esc(p.tel)}</a> · <a href="${esc(waCliente(p.tel, "Hola " + (p.nombre || "").split(" ")[0] + ", te escribo de " + tienda.nombre + " sobre tu pedido #" + nPed(p) + "."))}" target="_blank" rel="noopener">WhatsApp ↗</a>` : ""}</p>
+      ${p.prueba ? `<p class="es-prueba">🧪 <b>Pedido de prueba.</b> Avánzalo paso a paso y toca <a href="${esc(linkPedido(p.codigo))}" target="_blank" rel="noopener">Ver lo que ve el cliente ↗</a>. No cuenta en ventas ni clientes.</p>` : ""}${cajaSolicitudes(p)}<section class="ped-sec"><h3>Cliente ${"con_cuenta" in p ? `<span class="pill ${p.con_cuenta ? "cta-si" : "cta-no"}">${p.con_cuenta ? "👤 Con cuenta" : "👻 Sin cuenta"}</span>` : ""}${p.num_pedido ? `<span class="pill cta-n" title="Pedidos de este cliente en tu tienda (por cuenta o celular)">${p.num_pedido === 1 ? "⭐ Primer pedido" : `${p.num_pedido}º pedido`}${p.pedidos_cliente > p.num_pedido ? ` de ${p.pedidos_cliente}` : ""}</span>` : ""}${p.avisos_cliente ? `<span class="pill cta-si" title="El cliente recibe una notificación cada vez que cambias el estado">🔔 Recibe avisos</span>` : ""}</h3><p><b>${esc(p.nombre || "Sin nombre")}</b>${p.tel ? ` · <a href="tel:${esc(p.tel)}">${esc(p.tel)}</a> · <a href="${esc(waCliente(p.tel, "Hola " + (p.nombre || "").split(" ")[0] + ", te escribo de " + tienda.nombre + " sobre tu pedido #" + nPed(p) + "."))}" target="_blank" rel="noopener">WhatsApp ↗</a>` : ""}</p>
         ${dir ? `<p>📍 ${esc(dir)}${mapa ? ` · <a href="${esc(mapa)}" target="_blank" rel="noopener">Abrir mapa ↗</a>` : ""}</p>` : ""}${p.programado ? `<p class="ped-prog">📅 <b>Programado para ${esc(progTxtP(p.programado))}</b></p>` : ""}${p.pago ? `<p>💳 ${esc(p.pago)}</p>` : ""}${p.notas ? `<p>📝 ${esc(p.notas)}</p>` : ""}${p.cupon ? `<p>🏷️ Cupón <b>${esc(p.cupon)}</b>${Number(p.descuento) ? ` · −$${Number(p.descuento).toLocaleString("es-MX")}` : ""}</p>` : ""}</section>
       ${p.regalo ? `<section class="ped-sec"><h3>🎁 Es para regalo</h3><p><b>${esc(p.regalo.para || "Sin nombre")}</b>${p.regalo.tel ? ` · <a href="tel:${esc(p.regalo.tel)}">${esc(p.regalo.tel)}</a>` : ""}</p>${p.regalo.nota ? `<p>Dedicatoria: “${esc(p.regalo.nota)}”</p>` : ""}
         <button type="button" class="btn sec chico" data-regalo>🎁 Ticket de regalo</button> <small class="mute">Lleva la dedicatoria y los productos, sin precios.</small></section>` : ""}
       ${p.pago_estado && !(porCotizar(p) && !p.comprobante) ? `<section class="ped-sec pago-sec est-pago-${p.pago_estado}"><h3>💳 ${Number(p.anticipo) > 0 ? `Anticipo de ${$$p(p.anticipo)}` : "Pago"} ${Number(p.anticipo) > 0 && !["link", "tarjeta", "transferencia"].includes(p.pago_metodo) ? "" : p.pago_metodo === "link" ? "con link" : p.pago_metodo === "tarjeta" ? "con tarjeta" : "por transferencia"}</h3>
         <p class="pago-estado">${{ por_confirmar: "⏳ El cliente todavía no manda su comprobante.", en_revision: "👀 El cliente mandó su comprobante. Revísalo y confírmalo.", confirmado: Number(p.anticipo) > 0 ? `✅ Anticipo confirmado. ${restaDe(p) ? `Faltan <b>${$$p(restaDe(p))}</b> al entregar.` : "Ya está todo pagado."}` : "✅ Pago confirmado.", rechazado: "❌ Rechazaste el comprobante. Esperando uno nuevo." }[p.pago_estado]}</p>
         ${p.comprobante ? `<a class="comp-img" id="compLink" target="_blank" rel="noopener"><img id="compImg" alt="Comprobante de pago del pedido #${nPed(p)}"></a>` : `<p class="mute" style="font-size:13px">También te lo puede mandar por WhatsApp. Si ya lo recibiste por ahí, confírmalo aquí.</p>`}
-        ${p.pago_estado !== "confirmado" ? `<div class="est-btns"><button type="button" class="btn chico" data-pago="si">✅ Confirmar ${Number(p.anticipo) > 0 ? "anticipo" : "pago"}</button>${p.comprobante && p.pago_estado !== "rechazado" ? `<button type="button" class="btn sec chico" data-pago="no">❌ Rechazar</button>` : ""}</div>` : ""}</section>` : ""}
+        ${p.pago_estado !== "confirmado" && p.estado !== "cancelado" ? `<div class="est-btns"><button type="button" class="btn chico" data-pago="si">✅ Confirmar ${Number(p.anticipo) > 0 ? "anticipo" : "pago"}</button>${p.comprobante && p.pago_estado !== "rechazado" ? `<button type="button" class="btn sec chico" data-pago="no">❌ Rechazar</button>` : ""}</div>` : ""}</section>` : ""}
       <section class="ped-sec"><h3>Productos</h3><ul class="ped-items">${(p.items || []).map(x => `<li><span><b>${x.cant || 1} ×</b> ${esc(x.nombre)}${opcHTML(x.opciones)}${notaIt(x)}</span><span>${x.precio != null ? $$p(x.precio * (x.cant || 1)) : x.cot ? `<i class="mute">Por cotizar</i>` : ""}</span></li>`).join("")}</ul>${cajaCotizar(p)}
         <p class="ped-total">${p.envio ? `<span>Envío ${$$p(p.envio)}</span>` : ""}${Number(p.propina) ? `<span>Propina ${$$p(p.propina)}</span>` : ""}<b>Total ${porCotizar(p) ? (Number(p.total) ? $$p(p.total) + " + lo que falta por cotizar" : "por cotizar") : $$p(p.total)}</b>${anticipoPagado(p) ? `<span>Anticipo −${$$p(anticipoPagado(p))} · <b>Falta ${$$p(restaDe(p))}</b></span>` : ""}</p>
         ${p.modo === "domicilio" && puedo("pedidos") ? `<button type="button" class="btn sec chico" data-repartidor>🛵 Mandar al repartidor</button> <small class="mute">Le llega la dirección, el mapa y cuánto cobrar, y marca "Entregado" desde su celular, sin cuenta.</small>` : ""}</section>
@@ -5182,6 +5226,27 @@ async function abrirPedido(id){
       if (r.error) { b.disabled = false; return toast(r.error.message, true); }
       toast(ok ? (Number(p.anticipo) > 0 ? "Anticipo confirmado ✓" : "Pago confirmado ✓") : "Le pedimos otro comprobante"); if (await cargar()) pintarP();
     });
+    hoja.querySelectorAll("[data-solc]").forEach(c => { const [sid, tipo] = c.dataset.solc.split("|"), caja = c.querySelector("[data-sol-msj]");
+      c.querySelectorAll("[data-sol]").forEach(b => b.onclick = () => { const ok = b.dataset.sol === "si", wa = !!p.tel;
+        caja.hidden = false; caja.innerHTML = `<label><span>${ok ? (tipo === "cancelar" ? "Se cancela y le avisas:" : "Se cambia y le avisas:") : "Le contestas:"}</span><textarea rows="3" maxlength="1000">${esc(llenarMsj(textoMsj(`sol_${tipo === "cancelar" ? "cancela" : "pago"}_${ok ? "si" : "no"}`), p))}</textarea></label>
+          <div class="est-acc">${wa ? `<button type="button" class="btn${ok && tipo === "cancelar" ? " est-cancel" : ""}" data-sol-ok="wa">📲 ${ok ? "Aceptar" : "Contestar"} y mandar por WhatsApp</button>` : ""}<button type="button" class="btn sec" data-sol-ok="chat">${ok ? "Aceptar" : "Contestar"} y avisar en su link</button><button type="button" class="btn texto" data-sol-ok="no">Regresar</button></div>`;
+        caja.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        caja.querySelectorAll("[data-sol-ok]").forEach(x => x.onclick = async () => {
+          if (x.dataset.solOk === "no") { caja.hidden = true; caja.innerHTML = ""; return; }
+          const v = caja.querySelector("textarea").value.trim();
+          if (x.dataset.solOk === "wa") window.open(waCliente(p.tel, v), "_blank", "noopener");
+          caja.querySelectorAll("button").forEach(y => y.disabled = true);
+          const r = await sb.rpc("tienda_solicitud", { p_id: +sid, p_ok: ok, p_mensaje: v }), e = r.error ? (/sin_permiso/.test(r.error.message) ? "Tu cuenta no tiene permiso de pedidos." : r.error.message) : r.data.error === "ya_resuelta" ? "Esto ya se había contestado o tu cliente lo quitó." : r.data.error === "metodo_apagado" ? "Ya no aceptas esa forma de pago. Préndela en Mi tienda → Formas de pago, o contéstale que no se puede." : "";
+          if (e) { toast(e, true); if (r.error || r.data.error === "metodo_apagado") { caja.querySelectorAll("button").forEach(y => y.disabled = false); return; } }
+          else toast(!ok ? "Le contestaste ✓" : tipo === "cancelar" ? "Pedido cancelado ✓" : "Forma de pago cambiada ✓");
+          if (await cargar()) pintarP();
+        }); }); });
+    hoja.querySelectorAll("[data-dev]").forEach(b => b.onclick = async () => { const hecha = b.dataset.dev === "hecha";
+      if (!confirm(hecha ? `¿Ya le devolviste ${$$p(montoPag(p))}? Tu cliente lo verá en su link.` : "¿Seguro que no hay nada que devolver?")) return;
+      b.disabled = true;
+      const r = await sb.rpc("tienda_devolucion", { p_pedido: p.id, p_estado: b.dataset.dev, p_mensaje: hecha ? llenarMsj(textoMsj("sol_devuelto"), p) : null });
+      if (r.error) { b.disabled = false; return toast(r.error.message, true); }
+      toast("Anotado ✓"); if (await cargar()) pintarP(); });
     hoja.querySelector("[data-x]").onclick = cerrar;
     hoja.querySelector("[data-comanda]").onclick = () => imprimirComanda([p]);
     { const r = hoja.querySelector("[data-regalo]"); if (r) r.onclick = () => imprimirComanda([p], regaloHTML); }
@@ -5240,7 +5305,7 @@ async function abrirPedido(id){
     });
   }
   if (await cargar()) pintarP();
-  tDet = setInterval(async () => { if (!document.body.contains(fondo)) return clearInterval(tDet); if (document.visibilityState !== "visible" || hoja.querySelector("#estAviso:not([hidden])") || (document.activeElement && document.activeElement.matches("[data-cot]"))) return;
+  tDet = setInterval(async () => { if (!document.body.contains(fondo)) return clearInterval(tDet); if (document.visibilityState !== "visible" || hoja.querySelector("#estAviso:not([hidden]),[data-sol-msj]:not([hidden])") || (document.activeElement && document.activeElement.matches("[data-cot]"))) return;
     const antes = JSON.stringify(p.mensajes); if (await cargar() && JSON.stringify(p.mensajes) !== antes) pintarP(); }, 10000);
 }
 
