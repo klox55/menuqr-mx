@@ -123,6 +123,14 @@ window.CATALOGO = (() => {
 .ia-cargando{background:#fffaf2;border-radius:20px;padding:28px 24px;max-width:360px;text-align:center;display:grid;gap:10px;justify-items:center}
 .ia-cargando .rueda{width:42px;height:42px;border-radius:50%;border:4px solid #eadfcd;border-top-color:#1f5a57;animation:iaGira 1s linear infinite}
 @keyframes iaGira{to{transform:rotate(360deg)}}
+.mm{position:relative;overflow:hidden;border-radius:12px;width:112px;height:96px;flex:none;display:block;text-align:left}.mm-g{width:100%;height:270px;border-radius:16px;border:1px solid #eadfcd}
+.mm-f{position:absolute;inset:0;pointer-events:none}.mm-c{position:relative;display:grid;align-content:center;height:34px;padding:0 9px;border-radius:0 0 10px 10px;overflow:hidden}.mm-c b{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative}.mm-g .mm-c{height:84px;padding:0 18px;border-radius:0 0 20px 20px}.mm-g .mm-c b{font-size:24px}.mm-c small{font-size:13px;opacity:.85;position:relative}
+.mm-p{position:relative;display:grid;gap:5px;padding:7px 8px}.mm-p span{display:flex;align-items:center;justify-content:space-between;gap:4px;border:1px solid;border-radius:6px;padding:4px 5px}.mm-p b{font-size:7px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mm-p em{font-style:normal;border-radius:99px;width:14px;height:7px;flex:none}
+.mm-g .mm-p{grid-template-columns:1fr 1fr;gap:10px;padding:14px}.mm-g .mm-p span{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:0 0 9px;border-radius:12px;overflow:hidden;align-items:center}.mm-g .mm-p img,.mm-g .mm-s{grid-column:1/-1;width:100%;height:96px;object-fit:cover;display:block}.mm-g .mm-p b{font-size:13px;padding-left:9px}.mm-g .mm-p em{width:auto;height:auto;font-size:12px;font-weight:700;padding:3px 8px;margin-right:7px}
+.er-op{display:flex;gap:14px;align-items:center;width:100%;text-align:left;border:2px solid #eadfcd;background:#fff;border-radius:16px;padding:9px;margin:0 0 10px;font:inherit;color:inherit;cursor:pointer}.er-op[aria-pressed=true]{border-color:#1f5a57;box-shadow:0 0 0 1px #1f5a57}.er-op>span{display:grid;gap:3px}.er-op small{color:#7a6555}.er-c{display:flex;gap:6px;margin-top:4px}.er-c i{width:22px;height:22px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}.er-mas{border:0;background:none;color:#1f5a57;font:700 15px Figtree,system-ui,sans-serif;text-decoration:underline;padding:10px 0 14px;cursor:pointer}
+.er-prev{margin-bottom:12px}.fd-op{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}.fd-op button{border:0;background:none;font:600 13px Figtree,system-ui,sans-serif;color:inherit;padding:0;display:grid;gap:5px;cursor:pointer}.fd-op span{position:relative;height:56px;border-radius:12px;border:2px solid #eadfcd;overflow:hidden;display:grid;place-items:center;font-size:20px}.fd-op span i{position:absolute;inset:0}.fd-op span img{width:100%;height:100%;object-fit:cover}.fd-op [aria-pressed=true] span{border-color:#1f5a57;box-shadow:0 0 0 1px #1f5a57}
+.fd-dib{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.fd-dib button{border:1px solid #eadfcd;background:#fff;color:#3b2a1e;border-radius:99px;padding:7px 11px;font:600 13px Figtree,system-ui,sans-serif;cursor:pointer}.fd-dib [aria-pressed=true]{background:#1f5a57;color:#fff;border-color:#1f5a57}
+.fd-int{display:grid;gap:4px;font-weight:600;font-size:14px;margin-bottom:8px}.fd-int input{width:100%;accent-color:#1f5a57}.fd-cab{display:flex;flex-direction:row;gap:10px;align-items:center;font-weight:600;font-size:14px;margin:6px 0 12px}.fd-cab input{width:22px;height:22px;min-height:0;accent-color:#1f5a57}
 .ia-pres{display:grid;gap:6px}.ia-pres label{display:grid;gap:2px;font-size:13px;font-weight:600}.ia-prod:has(.ia-pres){grid-template-columns:28px minmax(0,1fr) 110px}
 .ia-preg{max-width:460px}.ia-preg .ia-pie{display:grid;justify-content:stretch}.ia-preg .ia-pie .si{order:-1}.ia-asi{color:#7a6555;font-size:14px;margin:6px 0}.ia-jun{display:grid;gap:2px;padding:9px 0;border-top:1px solid #eadfcd}.ia-jun span{color:#7a6555;font-size:14px}
 .ia-op{display:flex;flex-direction:row;gap:10px;align-items:center;border:1px solid #eadfcd;border-radius:12px;padding:10px 12px;margin-bottom:8px;font-weight:600;cursor:pointer}.ia-op input{width:22px;height:22px;min-height:0;accent-color:#1f5a57;flex:none}.ia-op small{display:block;color:#7a6555;font-weight:400}.ia-obl{background:#eef5f3}
@@ -188,6 +196,93 @@ window.CATALOGO = (() => {
       if (!r.ok || j.error) throw new Error(j.error || "Error " + r.status);
       return j;
     } finally { quitar(); }
+  }
+  /* ---------- Estilo rápido ----------
+     Tres estilos listos (el primero con los colores que vimos en su lista) y el fondo. Siempre es una sugerencia. */
+  const luz = c => { const [r, g, b] = hex(c); return (0.299 * r + 0.587 * g + 0.114 * b) / 255; };
+  const aHsl = ([r, g, b]) => { r /= 255; g /= 255; b /= 255; const M = Math.max(r, g, b), m = Math.min(r, g, b), l = (M + m) / 2, d = M - m; if (!d) return [0, 0, l];
+    return [((M === r ? (g - b) / d + (g < b ? 6 : 0) : M === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60), l > .5 ? d / (2 - M - m) : d / (M + m), l]; };
+  const deHsl = (h, s, l) => { const f = n => { const k = (n + h / 30) % 12; return Math.round(255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, "0"); }; return "#" + f(0) + f(8) + f(4); };
+  // Los colores que más se ven en la foto de su lista: { principal, acento, fondo } o null si casi no tiene color
+  async function coloresDeFoto(file){
+    try {
+      if (!file || !/^image\//.test(file.type)) return null;
+      const bmp = await createImageBitmap(file), c = document.createElement("canvas"); c.width = c.height = 72; const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(bmp, 0, 0, 72, 72);
+      const d = x.getImageData(0, 0, 72, 72).data, b = Array.from({ length: 24 }, () => [0, 0, 0, 0]); let claros = 0;
+      for (let i = 0; i < d.length; i += 4) { const [h, s, l] = aHsl([d[i], d[i + 1], d[i + 2]]); if (l > .8) claros++; if (s < .22 || l < .08 || l > .9) continue; const k = b[Math.floor(h / 15) % 24], p = s; k[0] += p; k[1] += h * p; k[2] += s * p; k[3] += l * p; }
+      const o = b.map(k => k[0] ? { p: k[0], h: k[1] / k[0], s: k[2] / k[0], l: k[3] / k[0] } : null).filter(Boolean).sort((a, z) => z.p - a.p);
+      if (!o.length || o[0].p < 25) return null;
+      const lejos = (a, z) => { const q = Math.abs(a.h - z.h); return Math.min(q, 360 - q) > 28; }, a = o[0], z = o.find(q => q !== a && lejos(a, q) && q.p > a.p * .08);
+      const principal = deHsl(a.h, Math.min(.75, Math.max(.35, a.s)), Math.min(.34, Math.max(.16, a.l)));
+      return { principal, acento: z ? deHsl(z.h, Math.min(.75, Math.max(.4, z.s)), .54) : deHsl((a.h + 35) % 360, .5, .56), fondo: deHsl(z ? z.h : a.h, .32, claros > 1800 ? .955 : .93) };
+    } catch (e) { return null; }
+  }
+  // Un tema completo a partir de 3 colores
+  const temaDe = ({ principal, acento, fondo }) => ({ principal, acento, fondo, papel: "#ffffff", texto: mezcla("#1d1a16", principal, .12), suave: mezcla("#6b655d", principal, .15), pie: mezcla(principal, "#000000", .15), linea: mezcla(fondo, principal, .12), fuente_titulos: "Lora", fuente_texto: "Figtree", ...pasteles({ principal, acento, fondo }) });
+  const GIRO_DIBUJO = { cafe: "cafe", hotdogs: "comida", tacos: "comida", pizza: "comida", comida: "comida", postres: "postres", flores: "flores", ropa: "ropa", regalos: "regalos" };
+  const GIRO_TEMA = { cafe: "AO Café", hotdogs: "Burgers", tacos: "Taquería", pizza: "Pizzería", comida: "Mexicano", postres: "Repostería", flores: "Fresco", ropa: "Minimal", regalos: "Lavanda" };
+  // Qué dibujo le queda, por su giro o por lo que dicen sus productos
+  function dibujoPara(giro, textos){
+    if (GIRO_DIBUJO[giro]) return GIRO_DIBUJO[giro]; const t = plano((textos || []).join(" "));
+    return /\b(flor(es)?|ramo|rosas?|tulipan|arreglos? floral)/.test(t) ? "flores" : /\b(playera|vestido|pantalon|blusa|falda|ropa|talla)/.test(t) ? "ropa" : /\b(regalo|peluche|globos?|detalles?)\b/.test(t) ? "regalos" : /\b(cafe|latte|capuchino|espresso)/.test(t) ? "cafe"
+      : /\b(pastel|galletas?|postre|cupcake|pan dulce)/.test(t) ? "postres" : /\b(tacos?|pizza|hamburguesas?|torta|hotdog|dogos?|platillo|comida|sushi|alitas)/.test(t) ? "comida" : "general";
+  }
+  function estilosListos(giro, colores3){
+    const tg = GIRO_TEMA[giro] || "AO Café", t = n => { const { para, ...c } = TEMAS[n]; return c; }, calido = tg === "Espresso" ? "Panadería" : "Espresso";
+    return [colores3 ? ["Como tu lista", "Con los colores que vimos en tu foto", temaDe(colores3)] : ["Para tu negocio", "Pensado para lo que vendes", t(tg)], ["Cálido", "Café tostado y canela", t(calido)], ["De noche", "Fondo oscuro con dorado", t("Noche")]];
+  }
+  // Vista previa chica de un menú con ese tema
+  function miniMenu(tm, nombre, lema, productos, grande){
+    const fd = API.fondoDe(tm), cab = tm.cabecera === "color", tx = API.luzDe(tm.principal) < .6 ? "#fff" : "#1d1a16", pat = cab && tm.fondo_tipo && tm.fondo_tipo !== "liso" ? API.mosaico("dibujos", tm.fondo_dibujo, tx)[0] : null;
+    const q = s => String(s).replace(/"/g, "'"), ps = (productos || []).slice(0, grande ? 4 : 2);
+    return `<div class="mm${grande ? " mm-g" : ""}" style="background:${tm.fondo};color:${tm.texto}">${fd ? `<i class="mm-f" style="background-image:${q(fd.imagen)};background-size:${fd.tamano === "cover" ? "cover" : grande ? "150px" : "70px"};opacity:${fd.opacidad}"></i>` : ""}
+      <div class="mm-c" style="background:${cab ? tm.principal : "transparent"};color:${cab ? tx : tm.texto}">${pat ? `<i class="mm-f" style="background-image:${q(pat)};background-size:${grande ? "120px" : "60px"};opacity:.16"></i>` : ""}<b style="font-family:'${tm.fuente_titulos}',Georgia,serif">${esc(nombre)}</b>${grande && lema ? `<small>${esc(lema)}</small>` : ""}</div>
+      <div class="mm-p">${ps.map(p => `<span style="background:${tm.papel};border-color:${tm.linea}">${grande ? (p.foto ? `<img src="${esc(p.foto)}" alt="">` : `<i class="mm-s" style="background:${tm.p1 || tm.fondo}"></i>`) : ""}<b>${esc(p.nombre)}</b><em style="background:${tm.principal};color:${API.luzDe(tm.principal) < .6 ? "#fff" : "#1d1a16"}">${grande ? p.precio : ""}</em></span>`).join("")}</div></div>`;
+  }
+  // El fondo: 4 botones, dibujo e intensidad. Lo usan Estilo rápido y Diseño.
+  function controlFondo(tm, conCab){
+    css(); const tipo = tm.fondo_tipo || "liso", f = tm.fondo_fuerza ?? 45;
+    const mu = k => { const x = API.fondoDe({ ...tm, fondo_tipo: k, fondo_fuerza: 90 }); return x && k !== "foto" ? `style="background-color:${tm.fondo || "#f7f1e6"}"><i style="background-image:${x.imagen.replace(/"/g, "'")};background-size:${k === "dibujos" ? "95px" : "20px"};opacity:.45"></i>` : `style="background:${tm.fondo || "#f7f1e6"}">${k === "foto" ? (tm.fondo_foto ? `<img src="${esc(tm.fondo_foto)}" alt="">` : "📷") : ""}`; };
+    return `<div class="fd-op" role="group" aria-label="Fondo">${[["liso", "Liso"], ["textura", "Textura"], ["dibujos", "Dibujos"], ["foto", "Tu foto"]].map(([k, n]) => `<button type="button" data-fd="${k}" aria-pressed="${tipo === k}"><span ${mu(k)}</span>${n}</button>`).join("")}</div>
+      <input type="file" accept="image/*" data-fd-foto hidden>
+      ${tipo === "foto" && tm.fondo_foto ? `<button type="button" class="btn sec chico" data-fd-otra>Cambiar foto</button>` : ""}
+      ${tipo === "dibujos" ? `<div class="fd-dib">${Object.entries(API.DIBUJOS).map(([k, d]) => `<button type="button" data-dib="${k}" aria-pressed="${(tm.fondo_dibujo || "general") === k}">${d[0]}</button>`).join("")}</div>` : ""}
+      ${tipo !== "liso" ? `<label class="fd-int">Intensidad<input type="range" min="0" max="100" step="5" data-fd-f value="${f}"></label>` : ""}
+      ${conCab ? `<label class="fd-cab"><input type="checkbox" data-fd-cab${tm.cabecera === "color" ? " checked" : ""}> Encabezado con tu color</label>` : ""}`;
+  }
+  // Conecta esos controles. "cambia(parcial)" recibe lo que cambió; "subir(file)" devuelve la dirección de la foto.
+  function activarFondo(caja, cambia, subir){
+    caja.addEventListener("click", e => { const b = e.target.closest("[data-fd],[data-dib],[data-fd-otra]"); if (!b) return; e.stopPropagation();
+      if (b.dataset.dib) return cambia({ fondo_dibujo: b.dataset.dib });
+      if ("fdOtra" in b.dataset || (b.dataset.fd === "foto" && !caja.dataset.foto)) return caja.querySelector("[data-fd-foto]").click();
+      cambia({ fondo_tipo: b.dataset.fd }); });
+    caja.addEventListener("input", e => { if ("fdF" in e.target.dataset) { e.stopPropagation(); cambia({ fondo_fuerza: +e.target.value }, true); } });
+    caja.addEventListener("change", async e => { const el = e.target;
+      if ("fdCab" in el.dataset) { e.stopPropagation(); return cambia({ cabecera: el.checked ? "color" : "" }); }
+      if (!("fdFoto" in el.dataset)) return; e.stopPropagation(); const f = el.files[0]; el.value = ""; if (!f) return; const u = await subir(f); if (u) { caja.dataset.foto = "1"; cambia({ fondo_tipo: "foto", fondo_foto: u }); } });
+  }
+  // La hoja de 2 pasos. Resuelve con el tema elegido, "mas" (ver todo en Diseño) o null.
+  function estiloRapido({ tienda, productos, subir }){
+    css(); cargarLetras();
+    return new Promise(resolve => {
+      const pf = tienda.preferencias || {}, dib = dibujoPara(pf.giro, [tienda.nombre, ...productos.flatMap(p => [p.nombre, p.categoria])]), listos = estilosListos(pf.giro, pf.colores_lista), { logo } = tienda.tema || {};
+      const conFoto = productos.filter(p => p.foto).length >= Math.max(2, productos.length / 2);
+      const arma = c => ({ ...(tienda.tema || {}), ...c, ...(logo ? { logo } : {}), estilo: (tienda.tema || {}).estilo || (conFoto ? "cuadricula" : "clasico"), cabecera: "color", fondo_tipo: "dibujos", fondo_dibujo: dib, fondo_fuerza: 45 });
+      const temas = listos.map(([, , c]) => arma(c)); let n = 0, paso = 1, tm = temas[0];
+      const f = document.createElement("div"); f.className = "ia-fondo"; document.body.appendChild(f);
+      const fin = v => { f.remove(); resolve(v); };
+      const previa = () => miniMenu(tm, tienda.nombre, (tienda.lema || {}).es, productos.length ? productos : [{ nombre: "Tu producto", precio: "$50" }, { nombre: "Otro más", precio: "$80" }], true);
+      const pintar = () => {
+        f.innerHTML = `<div class="ia-caja er" role="dialog" aria-modal="true" aria-labelledby="erT"><div class="ia-cab"><h2 id="erT">${paso === 1 ? "Elige un estilo" : "Elige el fondo"}</h2><p>${paso === 1 ? (pf.colores_lista ? "El primero usa los colores que vimos en tu lista. Es solo una idea." : "Lo puedes cambiar cuando quieras.") : "Así se ve tu menú. Nada cambia hasta que lo guardes."}</p></div>
+          <div class="ia-lista">${paso === 1 ? temas.map((t, i) => `<button type="button" class="er-op" data-er="${i}" aria-pressed="${i === n}">${miniMenu(t, tienda.nombre, "", productos)}<span><b>${listos[i][0]}</b><small>${listos[i][1]}</small><span class="er-c">${["principal", "acento", "fondo"].map(k => `<i style="background:${t[k]}"></i>`).join("")}</span></span></button>`).join("") + `<button type="button" class="er-mas" data-er-mas>Elegir mis colores y ver más estilos</button>`
+            : `<div class="er-prev">${previa()}</div><div class="er-fd" data-foto="${tm.fondo_foto ? 1 : ""}">${controlFondo(tm, true)}</div>`}</div>
+          <div class="ia-pie">${paso === 1 ? `<button type="button" class="no" data-er-no>Ahora no</button><button type="button" class="si" data-er-sig>Seguir</button>` : `<button type="button" class="no" data-er-atras>Atrás</button><button type="button" class="si" data-er-ok>Usar este estilo</button>`}</div></div>`;
+        if (paso === 2) activarFondo(f.querySelector(".er-fd"), (c, vivo) => { tm = { ...tm, ...c }; vivo ? f.querySelector(".er-prev").innerHTML = previa() : pintar(); }, subir);
+      };
+      f.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+        if (d.er) { n = +d.er; tm = temas[n]; pintar(); } else if ("erMas" in d) fin("mas"); else if ("erNo" in d) fin(null); else if ("erSig" in d) { paso = 2; pintar(); } else if ("erAtras" in d) { temas[n] = tm; paso = 1; pintar(); } else if ("erOk" in d) fin(tm); });
+      pintar();
+    });
   }
   /* ---------- Productos repetidos por tamaño ----------
      "Latte chico", "Latte grande" → "Latte" con 2 tamaños y su precio. Solo propone: el dueño decide. */
@@ -316,5 +411,5 @@ window.CATALOGO = (() => {
     });
   }
 
-  return { TEMAS, ESTILOS, colores, temaActual, galeriaTemas, galeriaEstilos, miniEstilo, cargarLetras, leerFoto, revisar, repetidos, preguntarJuntar, preguntarFalta, guardarGrupo, preguntar, presDeGrupo, nuevoId, pesos, css, mezcla, esPdf };
+  return { TEMAS, ESTILOS, colores, temaActual, galeriaTemas, galeriaEstilos, miniEstilo, cargarLetras, leerFoto, revisar, estiloRapido, coloresDeFoto, dibujoPara, controlFondo, activarFondo, repetidos, preguntarJuntar, preguntarFalta, guardarGrupo, preguntar, presDeGrupo, nuevoId, pesos, css, mezcla, esPdf };
 })();

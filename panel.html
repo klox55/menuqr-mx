@@ -52,7 +52,7 @@ textarea{min-height:64px;resize:vertical}
 .pres-f{display:grid;grid-template-columns:minmax(0,1fr) 104px auto auto;gap:8px;align-items:center}
 .pres-acc{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pres-acc label{display:flex;gap:6px;align-items:center;font-size:13px;margin-left:auto}.pres-acc label input{width:120px;min-height:38px}
 .plat .pres-f .switch{grid-row:auto}.pres-link.mute{color:var(--mute);font-weight:400;font-size:13px}@media(max-width:600px){.pres-f{grid-template-columns:minmax(0,1fr) 92px auto auto;gap:6px}.pres-f .switch{flex-direction:column;gap:2px;font-size:12px}.pres-f .btn{padding:6px 10px}}
-.jun-caja{border-color:var(--vio)}
+.jun-caja,.est-caja{border-color:var(--vio)}
 .plat .precio{position:relative}
 .plat .precio input{padding-left:22px;font-weight:700}
 .plat .precio::before{content:"$";position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--mute);font-weight:700}
@@ -998,6 +998,8 @@ const OPCIONES = [
   ["Formas de entrega", "entrega domicilio mesa recoger llevar", "tienda", "#fEntregas"],
   ["Costo de envío", "envio costo domicilio delivery precio reparto", "tienda", ".envio-conf"],
   ["Envío según la distancia", "envio distancia km kilometro zona reparto lejos", "tienda", ".envio-conf"],
+  ["Estilo rápido y fondo", "estilo rapido fondo textura dibujos encabezado colores", "diseno", "#dFondo"],
+  ["Tamaños con su precio", "tamaños presentaciones chico mediano grande precio kilo gramos talla", "menu", ".pres-link,.pres-ed"],
   ["Envío gratis", "envio gratis monto articulos minimo", "tienda", ".envio-conf"],
   ["Formas de pago", "pago efectivo tarjeta terminal", "tienda", "#fPago"],
   ["Transferencia y CLABE", "transferencia clabe banco cuenta deposito", "tienda", '[data-pago="clabe"]'],
@@ -1574,6 +1576,8 @@ async function agregarDesdeFoto(file, modo){
   catch (x) { toast(x.message || String(x), true); return; }
   const elegidos = await CATALOGO.revisar({ ...res, modo, juntar: fOn("presentaciones") && fOn("juntar") && conPres, categorias: cats.map(c => c.nombre.es).concat(cats.length ? [] : ["Bebidas", "Comida"]) });
   if (!elegidos || !elegidos.length) return;
+  // Los colores de su lista, como sugerencia para "Estilo rápido" (no cambian nada solos)
+  if (modo === "menu" && fOn("estilo_rapido") && sinEstilo()) CATALOGO.coloresDeFoto(file).then(async c => { if (!c) return; const r = await sb.from("tiendas").update({ preferencias: { ...(tienda.preferencias || {}), colores_lista: c } }).eq("id", tienda.id).select("preferencias").single(); if (!r.error) tienda.preferencias = r.data.preferencias; });
   const falta = fOn("juntar") ? await CATALOGO.preguntarFalta(elegidos, grupos.map(g => g.nombre.es)) : null;
   toast("Guardando…");
   try {
@@ -1611,7 +1615,7 @@ document.addEventListener("change", e => {
 
 function vistaMenu(){
   const cuerpo = document.getElementById("cuerpo"), ocultos = juntados();
-  cuerpo.innerHTML = guiaPrimerosPasos() + `<div class="caja"><h2>Tu menú <a class="btn sec chico" href="${esc(urlMenu())}" target="_blank" rel="noopener">Ver como cliente ↗</a></h2>
+  cuerpo.innerHTML = guiaPrimerosPasos() + cajaEstilo() + `<div class="caja"><h2>Tu menú <a class="btn sec chico" href="${esc(urlMenu())}" target="_blank" rel="noopener">Ver como cliente ↗</a></h2>
       <p class="mute" style="margin:0">Los cambios se guardan solos y se ven en el menú al instante. Desmarca "Disponible" para ocultar un producto agotado sin borrarlo.</p></div>
     ${cajaFotoIA()}${cajaJuntar()}<datalist id="presNombres"><option>Tamaño</option><option>Presentación</option><option>Talla</option><option>Peso</option></datalist>
     ${cats.map((c, i) => `<div class="caja" data-c="${c.id}">
@@ -2066,6 +2070,29 @@ async function cargarPaquetes(){
   paquetes = r.data || []; paquetesListos = true;
 }
 
+/* ---------- Estilo rápido (tres estilos listos y el fondo) ---------- */
+async function subirAMenu(file){
+  toast("Subiendo foto…");
+  try { const blob = await comprimir(file), ext = blob.type === "image/webp" ? "webp" : "jpg", ruta = `t/${tienda.id}/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    const { error } = await sb.storage.from("menu").upload(ruta, blob, { contentType: blob.type, cacheControl: "31536000", upsert: false }); if (error) throw error;
+    toast("Foto lista ✓"); return sb.storage.from("menu").getPublicUrl(ruta).data.publicUrl;
+  } catch (x) { toast("No se pudo subir la foto: " + (x.message || x), true); return null; }
+}
+// ¿Todavía tiene el diseño inicial? (nunca eligió estilo ni fondo)
+const sinEstilo = () => { const tm = tienda.tema || {}; return !tm.estilo && !tm.fondo_tipo; };
+const claveEstilo = () => "estilo-no-" + tienda.id;
+const ofreceEstilo = () => esDueno() && fOn("estilo_rapido") && !API.planGratis(tienda) && sinEstilo();
+const cajaEstilo = () => ofreceEstilo() && !localStorage.getItem(claveEstilo()) ? `<div class="caja est-caja"><h2>🎨 Dale estilo en un minuto</h2><p class="mute" style="margin:0 0 10px">Tu menú aún tiene el diseño inicial. Elige uno de tres estilos listos y su fondo.</p><button type="button" class="btn" data-estilo-ya>Ver mis opciones</button> <button type="button" class="btn texto" data-estilo-no>Ahora no</button></div>` : "";
+async function abrirEstiloRapido(){
+  const r = await CATALOGO.estiloRapido({ tienda, subir: subirAMenu, productos: plats.filter(p => p.disponible).sort((a, b) => !!b.foto - !!a.foto).slice(0, 12).map(p => ({ nombre: p.nombre.es, precio: $$p(p.precio), foto: p.foto, categoria: ((cats.find(c => c.id === p.categoria_id) || {}).nombre || {}).es })) });
+  if (r === "mas") { tab = "diseno"; return pintar(); }
+  if (!r) return;
+  const u = await sb.from("tiendas").update({ tema: r }).eq("id", tienda.id).select().single();
+  if (ok(u)) { Object.assign(tienda, u.data); pintar(); toast("Tu menú ya tiene su estilo ✓"); }
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-estilo-ya],[data-estilo-no]"); if (!b) return;
+  if ("estiloYa" in b.dataset) return abrirEstiloRapido(); localStorage.setItem(claveEstilo(), "1"); b.closest(".est-caja").remove(); });
+
 /* ---------- Diseño: colores, letras y tamaños con vista previa en vivo ---------- */
 const COLORES = [["principal","Color principal (botones, chips)","#1f5a57"],["acento","Acento (detalles, sellos)","#b98a5e"],["fondo","Fondo de la página","#f7f1e6"],
   ["papel","Fondo de tarjetas","#fffaf2"],["texto","Texto principal","#2b2118"],["suave","Texto secundario","#7a6a5c"],["pie","Títulos de sección y pie","#5a3a26"],["linea","Bordes y líneas","#eadfcd"],
@@ -2106,6 +2133,7 @@ function vistaDiseno(){
       <h3 class="sub">Tema de colores</h3>
       <p class="mute" style="margin:4px 0 10px">Toca un tema para probarlo. Tu logo y el estilo no cambian.</p>
       <div id="galTemas">${CATALOGO.galeriaTemas(CATALOGO.temaActual(borrador))}</div>
+      ${fOn("estilo_rapido") ? `<h3 class="sub">Fondo y encabezado</h3><div id="dFondo" data-foto="${borrador.fondo_foto ? 1 : ""}">${CATALOGO.controlFondo(borrador, true)}</div>` : ""}
       <details class="fino"><summary>🎨 Ajustar colores a mano</summary>
       <div class="colores">${COLORES.map(([k, n, d]) => `<label class="color"><input type="color" data-c="${k}" value="${esc(borrador[k] || d)}"><span>${n}</span></label>`).join("")}</div></details>
       <h3 class="sub">Letras</h3>
@@ -2126,6 +2154,7 @@ function vistaDiseno(){
   const pintarGalerias = () => { document.getElementById("galEstilos").innerHTML = CATALOGO.galeriaEstilos(borrador.estilo, borrador); document.getElementById("galTemas").innerHTML = CATALOGO.galeriaTemas(CATALOGO.temaActual(borrador)); };
   const enviar = () => ifr.contentWindow && ifr.contentWindow.postMessage({ tipo: "tema", tema: borrador }, location.origin);
   const sucio = () => { document.getElementById("sinGuardar").hidden = JSON.stringify(borrador) === JSON.stringify(tienda.tema || {}); };
+  { const df = document.getElementById("dFondo"); if (df) CATALOGO.activarFondo(df, (c, vivo) => { borrador = { ...borrador, ...c }; if (!vivo) df.innerHTML = CATALOGO.controlFondo(borrador, true); enviar(); sucio(); }, subirAMenu); }
   const escalar = () => { marco.style.maxWidth = ""; const a = +marco.dataset.ancho || 390, w = marco.clientWidth; const k = Math.min(1, w / a); ifr.style.width = a + "px"; ifr.style.height = (a > 500 ? 760 : 760) / k + "px"; ifr.style.transform = `scale(${k})`; marco.style.height = 760 + "px";
     // Celular más angosto que el recuadro: el recuadro se ajusta al celular y queda centrado (sin franja blanca a la derecha)
     marco.style.maxWidth = k === 1 ? a + 2 + "px" : ""; marco.style.marginInline = k === 1 ? "auto" : ""; };

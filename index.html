@@ -1208,7 +1208,9 @@ const DIB = {
   plato: c => disco("#f3e3d3",`<ellipse cx="40" cy="46" rx="30" ry="18" fill="#fff"/><ellipse cx="40" cy="45" rx="23" ry="12" fill="#f3e4d0"/><path d="M24 44l9-10 6 12zM36 40l10-8 4 12zM44 46l12-8 2 12z" fill="${c}"/>`),
   pastel: c => disco("#f6ecdc",`<path d="M14 46l40-18 12 18z" fill="#fff6e3"/><path d="M14 46h52v12H14z" fill="${c}"/>`)
 };
-const dibujo = p => (DIB[p.dibujo] || DIB.taza)(esc(p.color || "#c99a6b"));
+// Sin foto y fuera de comida: el dibujo de su giro (una flor, una playera…) en vez de una taza
+const DIB_GIRO = { flores: "flores", ropa: "ropa", regalos: "regalos", productos: "general" }[(TI.preferencias || {}).giro];
+const dibujo = p => DIB_GIRO ? `<svg viewBox="-14 -14 68 68" aria-hidden="true" style="background:color-mix(in srgb,var(--top) 9%,var(--soft))"><g fill="none" stroke="var(--top)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity=".75">${API.DIBUJOS[DIB_GIRO][1]}</g></svg>` : (DIB[p.dibujo] || DIB.taza)(esc(p.color || "#c99a6b"));
 const imagen = (p, lazy = true) => p.collage ? `<span class="collage n${p.collage.fotos.length}" role="img" aria-label="${esc(tx(p.nombre))}">${p.collage.fotos.map(f => `<img src="${esc(f)}" alt=""${lazy ? ' loading="lazy"' : ""}>`).join("")}${p.collage.sello ? `<span class="sello${lazy ? "" : " chico"}">${esc(p.collage.sello)}</span>` : ""}</span>`
   : p.foto ? `<img src="${esc(p.foto)}" alt="${esc(tx(p.nombre))}"${lazy ? ' loading="lazy"' : ""}>` : dibujo(p);
 
