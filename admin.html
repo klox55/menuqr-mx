@@ -102,7 +102,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--vio);box
 (async () => {
 const C = window.PLATAFORMA, esc = API.esc, app = document.getElementById("app");
 const sb = supabase.createClient(C.supabaseUrl, C.supabaseKey);
-let pagos = null, pruebaCfg = undefined; let yo = null, tiendas = [], miembros = [], resumen = {}, mensajes = [], orden = "recientes", inicio = null, recuperar = true, comentarios = null, filtroBuzon = "pendientes", supCli = undefined, diasSup = 30, supUne = undefined, diasUne = 30;
+let regCfg = null, avance = [], pagos = null, pruebaCfg = undefined; let yo = null, tiendas = [], miembros = [], resumen = {}, mensajes = [], orden = "recientes", inicio = null, recuperar = true, comentarios = null, filtroBuzon = "pendientes", supCli = undefined, diasSup = 30, supUne = undefined, diasUne = 30;
 const $ = id => document.getElementById(id);
 function toast(msg, mal){ const t = $("toast"); t.textContent = msg; t.classList.toggle("mal", !!mal); t.classList.add("ver"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("ver"), mal ? 5000 : 2000); }
 const generarClave = () => { const a = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"; const r = crypto.getRandomValues(new Uint32Array(12)); return [...r].map(n => a[n % a.length]).join(""); };
@@ -176,6 +176,7 @@ async function cargar(){
   resumen = Object.fromEntries((r.data || []).map(x => [x.id, x]));
   { const pg = await sb.from("pagos_plan").select("*").order("creado", { ascending: false }).limit(300); pagos = pg.error ? null : pg.data; }
   { const pr = await sb.rpc("plataforma_prueba"); pruebaCfg = pr.error ? null : pr.data; }
+  { const [c, a] = await Promise.all([sb.rpc("plataforma_registro"), sb.rpc("super_avance")]); regCfg = c.error ? null : c.data; avance = a.error ? [] : a.data || []; }
   await Promise.all([cargarSupCli(), cargarUnete()]);
 }
 async function cargarSupCli(){ const sc = await sb.rpc("super_clientes", { p_dias: diasSup }); supCli = sc.error ? null : sc.data; }
@@ -229,6 +230,23 @@ function vistaUnete(){
       <p class="mute" style="margin:6px 0">Ponle un nombre corto a cada lugar donde compartes la invitación (por ejemplo <b>facebook</b>, <b>volante</b> o <b>grupo-whatsapp</b>) y aquí verás cuántas tiendas trae cada una.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><label style="flex:1;min-width:180px">Nombre<input id="refNom" maxlength="30" placeholder="volante"></label><button class="btn sec chico" type="button" id="refCopiar">Copiar liga</button></div>
       <p class="mute" id="refUrl" style="margin:6px 0 0;word-break:break-all"></p></details></section>`;
+}
+/* Tiendas nuevas: cómo empiezan y hasta dónde llega cada una (migración 39) */
+const REG_SW = [["pasos3", "Registro de 3 pasos", "Negocio, productos y revisar. Apagado, vuelve el registro de 9 pantallas."],
+  ["ejemplos", "Ejemplos según lo que venden", "Productos de muestra que dicen Ejemplo y no se publican hasta cambiarlos."],
+  ["juego_espera", "El juego espera al primer pedido", "La mascota saluda desde el inicio; su juego sale después del primer pedido. Solo tiendas que se registren desde ahora."],
+  ["avance", "Avance de cada tienda", "La tabla de abajo: publicó, compartió, primer pedido y si sigue activa."]];
+function vistaNuevas(){
+  if (!regCfg) return `<section class="caja" id="nuevasSup"><h2>🌱 Tiendas nuevas</h2><p class="err">Falta correr la migración 39 en Supabase.</p></section>`;
+  const nom = Object.fromEntries(tiendas.map(t => [t.id, t.nombre])), L = avance.filter(a => nom[a.id]).sort((a, b) => new Date(b.creado) - new Date(a.creado)), si = v => v ? `<b style="color:var(--ok)">✓ Sí</b>` : `<span class="mute">Aún no</span>`;
+  const c = f => L.filter(f).length;
+  return `<section class="caja" id="nuevasSup"><h2>🌱 Tiendas nuevas</h2>
+    ${REG_SW.map(([k, n, d]) => `<label class="fun" style="margin:0 0 8px"><input type="checkbox" data-reg="${k}"${regCfg[k] !== false ? " checked" : ""}><span><b>${n}</b><small>${d}</small></span></label>`).join("")}
+    ${regCfg.avance === false ? "" : `<h3 style="margin:16px 0 6px">Avance de cada tienda</h3>
+    <div class="kpis"><div class="kpi"><b>${c(a => a.publico)} de ${L.length}</b><span>publicaron</span></div><div class="kpi"><b>${c(a => a.compartio)}</b><span>compartieron</span></div><div class="kpi"><b>${c(a => a.primer_pedido)}</b><span>con su primer pedido</span></div><div class="kpi"><b>${c(a => a.activa)}</b><span>activas después de 4 semanas</span></div></div>
+    <div class="tabla"><table><thead><tr><th>Tienda</th><th>Creada</th><th>Publicó</th><th>Compartió</th><th>Primer pedido</th><th>Activa a 4 semanas</th></tr></thead>
+      <tbody>${L.map(a => `<tr><td><a href="#t-${a.id}">${esc(nom[a.id])}</a></td><td>${fecha(a.creado)}</td><td>${si(a.publico)}</td><td>${si(a.compartio)}</td><td>${a.primer_pedido ? fecha(a.primer_pedido) : si(false)}</td><td>${a.activa == null ? `<span class="mute">Todavía no cumple 4 semanas</span>` : a.activa ? si(true) : `<b style="color:var(--mal,#b3362b)">No</b>`}</td></tr>`).join("")}</tbody></table></div>
+    <p class="mute" style="font-size:13px;margin:8px 0 0">Compartió: tocó Compartir, o su menú ya tuvo 3 visitas distintas. Activa: un pedido o 5 visitas en los últimos 14 días. Los pedidos de prueba no cuentan.</p>`}</section>`;
 }
 // Clientes con cuenta y pedidos de toda la plataforma (SQL 15)
 function vistaClientes(){
@@ -394,7 +412,7 @@ function pintar(){
     ${vistaInicio()}
     ${vistaBuzon()}
     ${vistaResumen()}
-    ${vistaUnete()}
+    ${vistaNuevas()}${vistaUnete()}
     ${vistaCobranza()}
     ${vistaClientes()}
     ${vistaMensajes()}
@@ -491,6 +509,10 @@ function pintar(){
     if (r.error) { e.target.checked = !on; return toast(/super_cobro|Could not find/.test(r.error.message) ? "Falta correr la migración 20 en Supabase." : r.error.message, true); }
     toast(on ? "Campaña de venta prendida ✓" : "Campaña de venta apagada ✓"); setTimeout(() => location.reload(), 700);
   };
+  document.querySelectorAll("[data-reg]").forEach(i => i.onchange = async () => {
+    i.disabled = true; const r = await sb.rpc("super_fijar_registro", { p_clave: i.dataset.reg, p_on: i.checked }); i.disabled = false;
+    if (r.error) { i.checked = !i.checked; return toast(r.error.message, true); }
+    regCfg = r.data; toast("Guardado ✓"); const y = scrollY; pintar(); scrollTo(0, y); });
   if ($("fPrueba")) $("fPrueba").onsubmit = async e => {
     e.preventDefault(); const f = e.target, on = f.on.checked, ped = +f.pedidos.value, dias = +f.dias.value;
     if (on !== !!(pruebaCfg || {}).on && !confirm(on ? `¿Prender el periodo gratis? Las tiendas nuevas tendrán todo incluido hasta ${ped} pedidos o ${dias} días, lo que pase primero.` : "¿Apagar el periodo gratis por pedidos? Las tiendas nuevas vuelven a la prueba normal por fecha.")) return;

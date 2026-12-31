@@ -156,6 +156,10 @@ body.cab-color .hero .vit span{color:#1d1d1f}`; document.head.appendChild(e); }
     ["presentaciones", "📏 Tamaños con su precio", "Un producto con varios tamaños y el precio completo de cada uno. Apagado, cada tamaño sale como un producto aparte"],
     ["juntar", "🧩 Juntar repetidos", "Si un producto viene varias veces con distinto tamaño, el lector y el panel te preguntan si lo juntas en uno. Nada se junta solo"],
     ["estilo_rapido", "🎨 Estilo rápido y fondos", "Tres estilos listos con los colores de tu lista, y fondos con textura, dibujos o tu foto. Apagado, el menú vuelve a su fondo liso"],
+    ["juego_espera", "🎮 El juego espera a tu primer pedido", "En tiendas nuevas la mascota saluda desde el inicio, y su juego con premio aparece después del primer pedido. Apagado, sale desde el principio"],
+    ["panel5", "🧭 Panel en 5 áreas", "Inicio, Pedidos, Catálogo, Clientes y Mi negocio, con un solo siguiente paso en Inicio. Apagado, el panel queda en 3 grupos como antes"],
+    ["por_completar", "✅ Lista Para completar", "En Inicio, lo que le falta a tu tienda y cuánto llevas. Apagada, Inicio solo muestra el siguiente paso"],
+    ["prueba", "🧪 Pedido de prueba", "Haz un pedido de mentira para ver cómo te llega y cómo lo sigue tu cliente. Dice PRUEBA y no cuenta en tus ventas"],
     ["efectos", "🎉 Efectos de tienda", "Nieve, corazones, papel picado, globos… en el menú según la fecha. Empieza apagado: cada tienda lo prende"],
     ["point_cobro", "💳 Cobros en la terminal Point", "Cobrar pedidos o un monto libre en la terminal Mercado Pago Point desde el panel"],
     ["point_imprimir", "🖨️ Tickets en la terminal Point", "Imprimir el ticket de cada pedido en la terminal Mercado Pago Point"],
@@ -175,7 +179,7 @@ body.cab-color .hero .vit span{color:#1d1d1f}`; document.head.appendChild(e); }
   const PARTES_EFECTOS = [
     ["efx_temporada", "🗓️ Efectos de temporada", "Nieve, corazones, papel picado, cempasúchil…"], ["efx_divertidos", "🫧 Efectos divertidos", "Burbujas, antojos, luciérnagas, confeti…"],
     ["efx_jugar", "👆 Jugar con los efectos", "El cliente mueve la nieve con el dedo, truena globos…"]];
-  const PLAN_GRATIS_INCLUYE = ["pedidos", "pago_cambio", "tienda_grupos", "presentaciones", "juntar"], LIMITE_GRATIS = 30;
+  const PLAN_GRATIS_INCLUYE = ["pedidos", "pago_cambio", "tienda_grupos", "presentaciones", "juntar", "panel5", "por_completar", "prueba"], LIMITE_GRATIS = 30;
   // Campaña de venta: mientras el súper admin no la prenda, nadie ve planes ni cobros y todos tienen todo incluido
   let COBRO = false;
   const listoCobro = listo ? rpc("plataforma_cobro", {}).then(v => { COBRO = v === true; }).catch(() => {}) : Promise.resolve();
@@ -193,8 +197,13 @@ body.cab-color .hero .vit span{color:#1d1d1f}`; document.head.appendChild(e); }
   };
   // Por qué una función está apagada: "super" (la apagó el súper admin), "plan" (no la incluye su plan), "pref" (la apagó el dueño)
   // Lo que decidió el dueño. Todo empieza prendido menos los efectos de tienda, que cada quien prende (preferencias.efectos.on)
+  // y los cambios grandes de acomodo (NACEN_OFF): una tienda que ya existía los prende cuando quiera (preferencias.on)
+  const NACEN_OFF = ["panel5"];
+  // Negocios que no son de comida: se dice "catálogo" y "Preparación" en vez de "menú" y "Cocina"
+  const noComida = t => ["flores", "ropa", "regalos", "productos"].includes(((t && t.preferencias) || {}).giro);
   const prefOn = (t, k) => {
     const p = (t && t.preferencias) || {};
+    if (NACEN_OFF.includes(k)) return Array.isArray(p.on) && p.on.includes(k);
     return k === "efectos" ? !!(p.efectos && p.efectos.on === true) : !(Array.isArray(p.off) && p.off.includes(k));
   };
   const funEstado = (t, k) => {
@@ -231,7 +240,7 @@ body.cab-color .hero .vit span{color:#1d1d1f}`; document.head.appendChild(e); }
   };
   const pasosPedido = (cfg, modo) => ordenPasos(cfg, modo).filter(k => pasoOn(cfg, k));
   // Versión de la plataforma: súbela en cada entrega y anota los cambios en CAMBIOS.md (y aquí lo más visible).
-  const VERSION = "1.12.1";
-  const NOVEDADES = ["Mi tienda ordenada en 5 grupos: ves de un vistazo si estás abierto y qué tienes puesto, y cada opción se abre en su propia pantalla", "Pago con y cambio: si el cliente paga en efectivo, el menú revisa que le alcance y tu pedido dice cuánto cambio llevar", "Prende o apaga por separado los cobros y los tickets de tu terminal Point en Funciones", "Efectos de tienda: nieve, corazones, papel picado y más en tu menú según la fecha. Tus clientes juegan con ellos y los pueden quitar. Préndelos en Configuración → Efectos de tienda", "Nuevo estilo de menú Vitrina: un producto grande y los demás de dos en dos, con tus colores", "Imprime el ticket de cada pedido en tu terminal Mercado Pago Point"];
-  return { VERSION, NOVEDADES, listo, slug, rpc, tema, vitrina, VITRINA_DEF, esc, presDe, presOferta, DIBUJOS, mosaico, fondoDe, luzDe, FUENTES: Object.keys(FUENTES), FUNCIONES, PARTES_MASCOTA, PARTES_EFECTOS, cobro, listoCobro, fOn, prefOn, soloEspanol, funEstado, dirOculta, planGratis, planInfo, LIMITE_GRATIS, PASOS_BASE, NOMBRE_PASO, pasoOn, nombrePaso, emojiPaso, extrasPedido, ordenPasos, pasosPedido };
+  const VERSION = "2.0.0";
+  const NOVEDADES = ["Tamaños con su precio: un solo producto con 250 g, 500 g o 1 kg, y cada uno con su precio completo", "¿El mismo producto varias veces? El panel y el lector de fotos te ofrecen juntarlo en uno, y lo puedes volver a separar", "Estilo rápido: tres diseños con los colores de tu lista, y fondos con textura, dibujos o tu foto", "Panel en 5 áreas: Inicio te dice qué sigue. Préndelo en Mi tienda → Funciones", "Pedido de prueba: mira cómo te llega un pedido y cómo lo sigue tu cliente, sin que cuente en tus ventas", "Mi tienda ordenada en 5 grupos: ves de un vistazo si estás abierto y qué tienes puesto, y cada opción se abre en su propia pantalla", "Pago con y cambio: si el cliente paga en efectivo, el menú revisa que le alcance y tu pedido dice cuánto cambio llevar", "Prende o apaga por separado los cobros y los tickets de tu terminal Point en Funciones", "Efectos de tienda: nieve, corazones, papel picado y más en tu menú según la fecha. Tus clientes juegan con ellos y los pueden quitar. Préndelos en Configuración → Efectos de tienda", "Nuevo estilo de menú Vitrina: un producto grande y los demás de dos en dos, con tus colores", "Imprime el ticket de cada pedido en tu terminal Mercado Pago Point"];
+  return { VERSION, NOVEDADES, listo, slug, rpc, tema, vitrina, VITRINA_DEF, esc, presDe, presOferta, DIBUJOS, mosaico, fondoDe, luzDe, FUENTES: Object.keys(FUENTES), FUNCIONES, NACEN_OFF, noComida, PARTES_MASCOTA, PARTES_EFECTOS, cobro, listoCobro, fOn, prefOn, soloEspanol, funEstado, dirOculta, planGratis, planInfo, LIMITE_GRATIS, PASOS_BASE, NOMBRE_PASO, pasoOn, nombrePaso, emojiPaso, extrasPedido, ordenPasos, pasosPedido };
 })();

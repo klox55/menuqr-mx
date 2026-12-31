@@ -149,6 +149,14 @@ main{padding-bottom:90px}
 .m-tipo{border:2px solid var(--line);background:var(--soft);border-radius:16px;padding:10px 6px;display:grid;justify-items:center;gap:4px;cursor:pointer;font:inherit;font-weight:700;font-size:13px;color:var(--ink)}
 .m-tipo .m-svg{width:64px;height:64px}
 .m-tipo[aria-checked=true]{border-color:var(--vio);background:var(--bg);box-shadow:0 0 0 3px rgba(31,90,87,.18)}
+.avance3{margin-bottom:14px}.avance3 p{margin:0 0 8px;color:var(--mute);font-size:15px}.avance3 p b{color:var(--ink)}.avance3 div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.avance3 i{height:8px;border-radius:99px;background:#dccdb7}.avance3 i.on{background:var(--vio)}
+.btn.ancho{width:100%;justify-content:center;text-align:center;display:flex;align-items:center;cursor:pointer}.giros.chicos .giro{padding:7px 12px;min-height:38px;font-size:14px}.slug3{margin-top:-6px;font-size:14px}.slug3 .prefijo{margin-top:6px}
+.lector3{border:2px solid var(--vio);border-radius:18px;padding:22px 18px;text-align:center;display:grid;gap:8px;margin:6px 0 14px}.lector3 .ico{font-size:52px;line-height:1}.lector3 h2,.sinlista h2{font-size:20px;margin:0}.lector3 p,.sinlista p{margin:0 0 6px;color:var(--mute)}.lector3.chico{padding:12px 14px;border-width:1px}.lector3.chico .ico,.lector3.chico p{display:none}
+.sinlista{border:1px solid var(--line);border-radius:18px;padding:18px;text-align:center;display:grid;gap:8px;margin:14px 0;background:var(--soft)}
+.prod.es-ej{border-style:dashed;background:#fff7e0}.ej-fila{grid-column:1/-1;display:flex;gap:10px;align-items:center;justify-content:space-between}.ej-pill{display:inline-block;background:#f5dfb8;color:#6e4214;border-radius:99px;padding:3px 10px;font:700 13px Figtree,system-ui,sans-serif}.prod .linea.una{grid-template-columns:1fr}
+.prod.p3 .linea2{grid-column:1/-1}@media(max-width:560px){.prod.p3 .linea{grid-template-columns:1fr}.prod.p3 .foto{align-self:start}}.tams{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.tams label{display:grid;gap:2px}
+.rv{border-top:1px solid var(--line)}.rv summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;cursor:pointer}.rv summary::-webkit-details-marker{display:none}.rv summary small{display:block;color:var(--mute);font-size:14px}.rv summary em{font-style:normal;font-weight:700;color:var(--vio);border:1.5px solid var(--vio);border-radius:99px;padding:7px 14px;flex:none;font-size:14px}.rv[open] summary em{opacity:.5}.rv-c{padding-bottom:16px}
+.envio3{border:2px solid #d9953c;border-radius:16px;padding:4px 16px 14px;margin:14px 0}
 .giros{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
 .giro{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:99px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;min-height:44px}
 .giro[aria-checked="true"]{background:var(--vio,#1f5a57);border-color:var(--vio,#1f5a57);color:#fff}
@@ -201,9 +209,27 @@ const GIROS = {
     opc: ["📏 Tamaño", "🥛 Tipo de leche", "🍯 Sabor"], cats: ["Cafés", "Pan y postres"],
     ejemplo: [["Americano", 40, "Cafés", ""], ["Capuchino", 55, "Cafés", ""], ["Latte", 58, "Cafés", ""], ["Pan de elote", 35, "Pan y postres", ""]] },
   postres: { nombre: "🍰 Postres y panadería", tema: "Repostería", mascota: "generico", abre: "10:00", cierra: "20:00", dias: [1, 2, 3, 4, 5, 6], entregas: ["recoger", "domicilio"],
-    opc: ["🍯 Sabor", "📏 Tamaño"], cats: ["Pasteles", "Galletas y pan"], ejemplo: [] },
+    opc: ["🍯 Sabor", "📏 Tamaño"], cats: ["Pasteles", "Galletas y pan"],
+    ejemplo: [["Pastel de tres leches", 280, "Pasteles", "", "", [["Chico", 280], ["Grande", 480]]], ["Rebanada de pastel", 55, "Pasteles", ""], ["Galletas de mantequilla", 60, "Galletas y pan", "", "Bolsa con 10"]] },
+  comida: { nombre: "🍲 Comida preparada", tema: "Mexicano", mascota: "generico", abre: "09:00", cierra: "18:00", dias: [1, 2, 3, 4, 5, 6], entregas: ["recoger", "domicilio"],
+    opc: ["🌶️ Salsas", "➕ Extras"], cats: ["Platillos", "Bebidas"], ejemplo: [["Comida corrida", 85, "Platillos", "", "Sopa, guisado, arroz y frijoles"], ["Enchiladas", 95, "Platillos", "tortilla*, salsa*, queso, crema, cebolla"], ["Agua fresca", 25, "Bebidas", "", "", [["Medio litro", 25], ["1 litro", 40]]]] },
+  flores: { nombre: "💐 Flores y arreglos", tema: "Fresco", mascota: "generico", abre: "09:00", cierra: "20:00", dias: [1, 2, 3, 4, 5, 6], entregas: ["recoger", "domicilio"],
+    opc: [], cats: ["Ramos", "Arreglos"], ejemplo: [["Ramo de rosas", 350, "Ramos", "", "Con papel y listón", [["12 rosas", 350], ["24 rosas", 620]]], ["Arreglo en base", 580, "Arreglos", "", "Flores de temporada"], ["Tarjeta con dedicatoria", 30, "Arreglos", ""]] },
+  ropa: { nombre: "👕 Ropa y accesorios", tema: "Minimal", mascota: "generico", abre: "10:00", cierra: "20:00", dias: [1, 2, 3, 4, 5, 6], entregas: ["recoger", "domicilio"],
+    opc: [], cats: ["Ropa", "Accesorios"], ejemplo: [["Playera básica", 180, "Ropa", "", "Algodón"], ["Vestido casual", 420, "Ropa", ""], ["Bolsa de mano", 350, "Accesorios", ""]] },
+  regalos: { nombre: "🎁 Regalos y detalles", tema: "Lavanda", mascota: "generico", abre: "10:00", cierra: "20:00", dias: [1, 2, 3, 4, 5, 6], entregas: ["recoger", "domicilio"],
+    opc: [], cats: ["Regalos", "Globos"], ejemplo: [["Caja sorpresa", 390, "Regalos", "", "Dulces, taza y globo"], ["Taza personalizada", 150, "Regalos", "", "Con el nombre o la foto que elijas"], ["Globo con helio", 60, "Globos", ""]] },
+  productos: { nombre: "📦 Otros productos", tema: "AO Café", mascota: "generico", abre: "10:00", cierra: "20:00", dias: [1, 2, 3, 4, 5, 6], entregas: ["recoger", "domicilio"], opc: [], cats: ["Productos"],
+    ejemplo: [["Producto de ejemplo", 100, "Productos", "", "Qué es y para qué sirve"], ["Producto en dos tamaños", 80, "Productos", "", "", [["Chico", 80], ["Grande", 140]]]] },
   otro: { nombre: "🍽️ Otro", tema: "AO Café", entregas: ["recoger", "domicilio"], opc: [], cats: [], ejemplo: [] }
 };
+// Registro de 3 pasos (súper panel → Registro). Apagado, vuelve el de 9 pantallas.
+const REG = Object.assign({ pasos3: true, ejemplos: true, juego_espera: true }, await sb.rpc("plataforma_registro").then(r => r.data || {}, () => ({})));
+const P3 = REG.pasos3 !== false, PASOS3 = ["Tu negocio", "Tus productos", "Revisa y publica"], EN3 = { 1: 0, 3: 1, 5: 2 };   // pantalla → paso
+// Lo que escribe con sus palabras → el giro que más se parece (colores, ejemplos y horario de arranque)
+const FRASES = [["cafe", "☕ Café"], ["tacos", "🌮 Tacos"], ["hotdogs", "🌭 Hamburguesas y hotdogs"], ["pizza", "🍕 Pizza"], ["comida", "🍲 Comida corrida"], ["postres", "🍰 Pasteles y postres"], ["flores", "💐 Flores y arreglos"], ["ropa", "👕 Ropa y accesorios"], ["regalos", "🎁 Regalos y detalles"]];
+const giroDeTexto = s => { const t = s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(), f = [["hotdogs", /hot ?dog|dogo|hamburgues/], ["tacos", /taco|birria|carnitas|taqueria/], ["pizza", /pizza/], ["flores", /flor|ramo|rosas|plantas/], ["postres", /pastel|postre|panad|pan dulce|galleta|reposter|cupcake|gelatina/],
+  ["cafe", /cafe|latte|espresso/], ["ropa", /ropa|vestido|playera|zapato|tenis|bolsas|accesorio|joyeria|blusa/], ["regalos", /regalo|globo|detalle|peluche|sorpresa/], ["comida", /comida|cocina|antojito|sushi|marisco|torta|pollo|alitas|desayuno|bebida|jugo|restaurant|cenaduria/]].find(x => x[1].test(t)); return f ? f[0] : "productos"; };
 let giro = (() => { const g = new URLSearchParams(location.search).get("giro") || localStorage.getItem("registro-giro") || ""; return GIROS[g] ? g : ""; })();
 const giroDe = () => GIROS[(tienda && tienda.preferencias && tienda.preferencias.giro) || giro] || null;
 const DIAS = ["D", "L", "M", "M", "J", "V", "S"], DIAS_LARGO = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"], DIAS_COMPLETO = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
@@ -253,6 +279,9 @@ async function subirFoto(file, max){
 }
 
 function marco(contenido){
+  if (P3 && !EQUIPO) { const i = EN3[paso];
+    app.innerHTML = `${i == null ? "" : `<div class="avance3" aria-label="Paso ${i + 1} de 3"><p>Paso ${i + 1} de 3 · <b>${PASOS3[i]}</b></p><div>${PASOS3.map((_, k) => `<i class="${k <= i ? "on" : ""}"></i>`).join("")}</div></div>`}<div class="caja">${contenido}</div>`;
+    window.scrollTo({ top: 0 }); return; }
   const pct = Math.round(paso / (PASOS.length - 1) * 100);
   app.innerHTML = `<div class="avance" aria-label="Paso ${paso + 1} de ${PASOS.length}"><div class="barra"><i style="width:${Math.max(6, pct)}%"></i></div>
     <div class="pasos">${PASOS.map((p, i) => `<span class="${i < paso ? "hecho" : i === paso ? "ahora" : ""}">${i < paso ? "✓ " : ""}${p}</span>`).join("")}</div></div>
@@ -346,14 +375,29 @@ function yaTieneTienda(lista){
 // Para ver en el súper panel en qué paso se va la gente (migración 29). Pasos que se brincan no se cuentan.
 const NOMBRE_V = [null, "negocio", "estilo", "productos", "opciones", "pedidos", "funciones", "historia", "listo"];
 const sinHistoria = () => !window.MASCOTA || !("mascota" in tienda) || !API.fOn(tienda, "mascota");
-function ir(n){ paso = n; guardarAvance();
+function ir(n){ if (P3) n = { 2: 3, 4: 5, 6: 8, 7: 8 }[n] ?? n; paso = n; guardarAvance();
   if (V && !EQUIPO && NOMBRE_V[n] && !(n === 1 && tienda) && !(n === 7 && sinHistoria())) V.paso(NOMBRE_V[n]);
   [pasoCuenta, pasoNegocio, pasoEstilo, pasoProductos, pasoOpciones, pasoPedidos, pasoFunciones, pasoHistoria, pasoListo][n](); }
 
 /* ---------- Paso 1: negocio ---------- */
 function pasoNegocio(){
   if (tienda) return ir(2);   // ya creada: no se vuelve a crear
-  marco(`<h1>Tu negocio</h1><p class="intro">Estos datos aparecen arriba de tu menú. Podrás cambiarlos cuando quieras.</p>
+  const como = new Set(giro && !["flores", "ropa", "regalos", "productos", "otro"].includes(giro) ? ["comida"] : giro ? ["productos"] : []);
+  marco(P3 ? `<h1>Crea tu tienda</h1>
+    <form id="fNeg" class="campos" novalidate>
+      <label>¿Qué vendes?<input id="nVende" maxlength="60" placeholder="Escríbelo con tus palabras" value="${esc(giro && GIROS[giro] && giro !== "otro" ? GIROS[giro].nombre.replace(/^\S+\s/, "") : "")}" autocomplete="off"></label>
+      <div class="giros chicos" role="group" aria-label="Ideas">${FRASES.map(([k, n]) => `<button type="button" class="giro" data-frase="${k}">${n}</button>`).join("")}</div>
+      <div><b style="display:block;margin-bottom:8px">¿Cómo vendes? <small style="font-weight:400;color:var(--mute)">Marca una o varias</small></b>
+        <div class="opciones-e">${[["comida", "🍳 Comida preparada", "Se cocina o prepara al momento"], ["productos", "📦 Productos", "Con tamaños, colores o sabores"], ["encargo", "🗓️ Por encargo", "Para una fecha o con dedicatoria"]].map(([k, n, d]) => `<label><input type="checkbox" data-como="${k}"${como.has(k) ? " checked" : ""}><span>${n}<small>${d}</small></span></label>`).join("")}</div></div>
+      <label>Nombre del negocio<input id="nNombre" required maxlength="60" placeholder="Mi negocio" autocomplete="organization"></label>
+      <div class="slug3"><span class="url-prev" id="nSlugMsg"></span> <button type="button" class="btn texto chico" id="slugCambia" hidden>Cambiar</button>
+        <div class="prefijo" id="slugCaja" hidden><span>/</span><input id="nSlug" maxlength="40" placeholder="mi-negocio" autocapitalize="off" spellcheck="false" aria-label="Dirección de tu tienda"></div></div>
+      <label>WhatsApp para pedidos<div class="prefijo"><span>+52</span><input id="nWa" inputmode="numeric" maxlength="14" placeholder="10 dígitos" autocomplete="tel-national"></div>
+        <small><a id="waProbar" target="_blank" rel="noopener" hidden>Probar que este número tiene WhatsApp ↗</a></small></label>
+      <input id="nZona" type="hidden" value=""><span id="waEjNom" hidden></span>
+      <p class="err" id="nErr"></p>
+      <button class="btn ancho" type="submit" id="nBtn">Seguir →</button>
+    </form>` : `<h1>Tu negocio</h1><p class="intro">Estos datos aparecen arriba de tu menú. Podrás cambiarlos cuando quieras.</p>
     <form id="fNeg" class="campos" novalidate>
       <div><b style="display:block;margin-bottom:8px">¿Qué vendes?</b><div class="giros" role="radiogroup" aria-label="Qué vendes">${Object.entries(GIROS).map(([k, g]) => `<button type="button" role="radio" class="giro" data-giro="${k}" aria-checked="${giro === k}">${g.nombre}</button>`).join("")}</div>
         <small style="color:var(--mute)">Con esto te dejamos listos los colores, la mascota, tu horario y un menú de ejemplo. Todo se cambia después.</small></div>
@@ -404,7 +448,13 @@ Pago: Efectivo (pago con $200)</pre>
   app.querySelectorAll("[data-giro]").forEach(b => b.onclick = () => { giro = b.dataset.giro; localStorage.setItem("registro-giro", giro);
     app.querySelectorAll("[data-giro]").forEach(x => x.setAttribute("aria-checked", x === b));
     $("nNombre").placeholder = { hotdogs: "Dogos El Güero", tacos: "Tacos Don Beto", pizza: "Pizzas La Nona", cafe: "Café La Esquina", postres: "Pastelería Dulce Ana" }[giro] || "Mi negocio"; });
-  $("nNombre").oninput = () => { if (!$("nSlug").dataset.tocado) { $("nSlug").value = slugDe($("nNombre").value); revisar(); } };
+  if (P3) {
+    const marcaComo = g => { const c = ["flores", "ropa", "regalos", "productos"].includes(g) ? "productos" : "comida"; if (!app.querySelector("[data-como]:checked")) app.querySelector(`[data-como="${c}"]`).checked = true; };
+    app.querySelectorAll("[data-frase]").forEach(b => b.onclick = () => { $("nVende").value = b.textContent.replace(/^\S+\s/, ""); marcaComo(b.dataset.frase); });
+    $("nVende").onchange = () => { if ($("nVende").value.trim()) marcaComo(giroDeTexto($("nVende").value)); };
+    $("slugCambia").onclick = () => { $("slugCaja").hidden = false; $("slugCambia").hidden = true; $("nSlug").focus(); };
+  }
+  $("nNombre").oninput = () => { if (P3) $("slugCambia").hidden = !$("slugCaja").hidden || !$("nNombre").value.trim(); if (!$("nSlug").dataset.tocado) { $("nSlug").value = slugDe($("nNombre").value); revisar(); } };
   $("nSlug").oninput = () => { $("nSlug").dataset.tocado = 1; revisar(); };
   $("nSlug").onblur = () => { $("nSlug").value = slugDe($("nSlug").value); revisar(); };
   $("fNeg").onsubmit = async e => {
@@ -414,6 +464,9 @@ Pago: Efectivo (pago con $200)</pre>
     if (slug.length < 3) return err.textContent = "La dirección debe tener al menos 3 letras.";
     if (wa && !/^\d{10}$/.test(wa)) return err.textContent = "El WhatsApp debe tener 10 dígitos.";
     if (!wa) return err.textContent = "Escribe tu WhatsApp: ahí te llegarán los pedidos.";
+    if (P3) { const v = $("nVende").value.trim(); if (!v) { $("nVende").focus(); return err.textContent = "Escribe qué vendes."; }
+      const c = [...app.querySelectorAll("[data-como]:checked")].map(x => x.dataset.como); giro = giroDeTexto(v); if (giro === "productos" && c.includes("comida") && !c.includes("productos")) giro = "comida";
+      pasoNegocio.extra = { vende: v, como: c, solo_es: true, on: ["panel5"], ...(REG.juego_espera !== false ? { juego_espera: true } : {}) }; }
     if (!giro) return err.textContent = "Elige qué vendes (arriba). Si no está, toca \"Otro\".";
     btn.disabled = true; btn.textContent = "Creando…";
     try {
@@ -423,11 +476,11 @@ Pago: Efectivo (pago con $200)</pre>
       let r = await sb.from("tiendas").select("*").eq("id", data.id).single(); if (r.error) throw r.error;
       tienda = r.data;
       { const G = GIROS[giro], hora = h => { const [a, m] = h.split(":").map(Number); return (a % 12 || 12) + (m ? ":" + String(m).padStart(2, "0") : "") + (a < 12 ? " am" : " pm"); };
-        const cambio = { preferencias: { ...(tienda.preferencias || {}), giro }, entregas: G.entregas };
+        const cambio = { preferencias: { ...(tienda.preferencias || {}), giro, ...(pasoNegocio.extra || {}) }, entregas: G.entregas, envio: {} };   // el costo de envío lo escribe cada negocio
         if (G.abre) cambio.horario = { ...(tienda.horario || {}), abre: G.abre, cierra: G.cierra, dias: G.dias, texto: { es: (G.dias.length === 7 ? "Todos los días" : "Lun a Sáb") + ` · ${hora(G.abre)} a ${hora(G.cierra)}` } };
         if (G.mascota && "mascota" in tienda) cambio.mascota = { ...(tienda.mascota || {}), tipo: G.mascota };
         const u = await sb.from("tiendas").update(cambio).eq("id", tienda.id).select().single(); if (!u.error) tienda = u.data; }
-      toast("¡Tienda creada! ✓"); ir(2);
+      if (!P3) toast("¡Tienda creada! ✓"); ir(2);
     } catch (x) { err.textContent = msgError(x); btn.disabled = false; btn.textContent = "Crear mi tienda →"; }
   };
 }
@@ -470,6 +523,7 @@ async function cargarProductos(){
   cats = c.data || []; plats = p.data || [];
 }
 function pasoProductos(){
+  if (P3) return pasoProductos3();
   if (!nuevos.length) nuevos = plats.length ? [{}] : [{}, {}, {}];
   const nombresCat = () => [...new Set([...cats.map(c => c.nombre.es), ...(pasoProductos.extra || [])])];
   if (!pasoProductos.extra) pasoProductos.extra = cats.length ? [] : ((giroDe() || {}).cats || []).length ? [...giroDe().cats] : ["Bebidas", "Comida"];
@@ -556,6 +610,83 @@ function pasoProductos(){
   dibujar();
 }
 
+/* ---------- Productos en el registro de 3 pasos ----------
+   Lo primero es la foto de su lista. Si no tiene, escribe uno o empieza con ejemplos (dicen "Ejemplo" y no se publican hasta cambiarlos). */
+let gruposPend = [];
+async function pasoProductos3(){
+  if (pasoProductos3.pres == null) pasoProductos3.pres = !(await sb.from("platillos").select("presentaciones").limit(1)).error;
+  const G = giroDe() || GIROS.productos, precioDeTxt = v => Number(String(v ?? "").replace(/[$,\s]/g, ""));
+  if (!pasoProductos.extra) pasoProductos.extra = cats.length ? [] : G.cats.length ? [...G.cats] : ["Productos"];
+  const nombresCat = () => [...new Set([...cats.map(c => c.nombre.es), ...pasoProductos.extra])];
+  const dibujar = () => {
+    const lista = nombresCat(), hay = nuevos.length || plats.length;
+    marco(`<h1>Tus productos</h1>
+      <div class="lector3${hay ? " chico" : ""}"><span class="ico" aria-hidden="true">📷</span><h2>Foto o PDF de tu lista</h2><p>Llenamos nombres, tamaños y precios. Tú solo revisas.</p>
+        <label class="btn ancho">${hay ? "Subir otra hoja" : "Subir mi lista"}<input type="file" accept="image/*,application/pdf,.pdf" data-ia-modo="menu" hidden></label></div>
+      ${hay ? "" : `<div class="sinlista"><h2>¿No tienes lista?</h2><p>Escribe uno y agrega los demás después.</p><button class="btn sec ancho" type="button" data-uno>Escribir un producto</button>${REG.ejemplos !== false && G.ejemplo.length ? `<button class="btn texto" type="button" id="ejemplo">Empezar con ejemplos</button>` : ""}</div>`}
+      ${plats.map(p => `<div class="prod guardado"><span class="foto">${p.foto ? `<img src="${esc(p.foto)}" alt="">` : "✓"}</span><span><b>${esc(p.nombre.es)}</b></span><b>$${Number(p.precio)}</b></div>`).join("")}
+      ${nuevos.some(n => n.ej) ? `<div class="ayuda"><span>Los que dicen <b>Ejemplo</b> no se publican. Cambia su nombre o precio, o toca <b>Sí lo vendo</b>.</span></div>` : ""}
+      <div id="nuevos">${nuevos.map((n, i) => `<div class="prod p3${n.ej ? " es-ej" : ""}" data-i="${i}">
+        <label class="foto" aria-label="Foto del producto">${n.foto ? `<img src="${esc(n.foto)}" alt="">` : "📷"}<input type="file" accept="image/*" data-foto></label>
+        <div class="linea${n.pres ? " una" : ""}"><input data-k="nombre" maxlength="80" placeholder="Nombre" value="${esc(n.nombre || "")}">${n.pres ? "" : `<input data-k="precio" inputmode="decimal" placeholder="$ Precio" value="${esc(n.precio ?? "")}">`}</div>
+        ${n.pres ? `<div class="tams">${n.pres.lista.map((x, j) => `<label><small>${esc(x.nombre.es)}</small><input data-tam="${j}" inputmode="decimal" value="${x.precio || ""}" placeholder="$"></label>`).join("")}</div>` : ""}
+        <div class="linea2"><select data-k="cat" aria-label="Categoría">${lista.map(c => `<option${(n.cat || lista[0]) === c ? " selected" : ""}>${esc(c)}</option>`).join("")}<option value="+">+ Nueva categoría…</option></select><button type="button" class="quitar" data-quitar>Quitar</button></div>
+        <input data-k="desc" maxlength="160" placeholder="Descripción corta (opcional)" value="${esc(n.desc || "")}" style="grid-column:1/-1">
+        ${n.ej ? `<div class="ej-fila"><span class="ej-pill">Ejemplo</span><button type="button" class="btn sec chico" data-silo>Sí lo vendo</button></div>` : ""}</div>`).join("")}</div>
+      ${hay ? `<button class="btn sec chico" type="button" data-uno>+ Otro producto</button>` : ""}
+      ${gruposPend.length ? `<p class="intro" style="margin-top:12px">✓ Tu cliente también elige: <b>${gruposPend.map(g => esc(g.nombre)).join(", ")}</b></p>` : ""}
+      <p class="err" id="pErr"></p>${hay ? `<button class="btn ancho" type="button" id="pBtn">Seguir →</button>` : ""}`);
+    const leer = () => app.querySelectorAll("#nuevos .prod").forEach(el => { const n = nuevos[+el.dataset.i]; el.querySelectorAll("[data-k]").forEach(x => { if (x.value !== "+") n[x.dataset.k] = x.value; }); el.querySelectorAll("[data-tam]").forEach(x => n.pres.lista[+x.dataset.tam].precio = precioDeTxt(x.value) || 0); });
+    const conEj = n => { n.ej = false; };
+    app.querySelectorAll("#nuevos .prod").forEach(el => el.addEventListener("input", e => { const n = nuevos[+el.dataset.i]; if (n.ej && (["nombre", "precio"].includes(e.target.dataset.k) || e.target.dataset.tam)) { conEj(n); el.classList.remove("es-ej"); el.querySelector(".ej-fila").remove(); } }));
+    app.querySelectorAll("[data-silo]").forEach(b => b.onclick = () => { leer(); conEj(nuevos[+b.closest(".prod").dataset.i]); dibujar.y(); });
+    app.querySelectorAll("[data-k=cat]").forEach(s => s.onchange = () => { if (s.value !== "+") return; const v = (prompt("Nombre de la categoría") || "").trim().slice(0, 40); leer(); if (v) { if (!nombresCat().includes(v)) pasoProductos.extra.push(v); nuevos[+s.closest(".prod").dataset.i].cat = v; } dibujar.y(); });
+    app.querySelectorAll("[data-uno]").forEach(b => b.onclick = () => { leer(); nuevos.push({}); dibujar(); const u = app.querySelectorAll("#nuevos .prod"), x = u[u.length - 1].querySelector("[data-k=nombre]"); x.scrollIntoView({ block: "center" }); x.focus(); });
+    if ($("ejemplo")) $("ejemplo").onclick = () => { nuevos = G.ejemplo.map(([nombre, precio, cat, lleva, desc, tams]) => ({ ej: true, nombre, precio: String(precio), cat, lleva, desc: desc || "", ...(tams && pasoProductos3.pres ? { pres: CATALOGO.presDeGrupo({ etiqueta: "Tamaño", miembros: tams.map(([tam, precio]) => ({ tam, precio })) }) } : {}) })); dibujar(); };
+    app.querySelectorAll("[data-quitar]").forEach(b => b.onclick = () => { leer(); nuevos.splice(+b.closest(".prod").dataset.i, 1); dibujar.y(); });
+    app.querySelectorAll("[data-foto]").forEach(inp => inp.onchange = async () => { const f = inp.files[0]; if (!f) return; leer(); const n = nuevos[+inp.closest(".prod").dataset.i]; toast("Subiendo foto…");
+      try { n.foto = await subirFoto(f); toast("Foto lista ✓"); dibujar.y(); } catch (x) { toast("No se pudo subir: " + msgError(x), true); } });
+    app.querySelector("[data-ia-modo]").onchange = async e => {
+      const f = e.target.files[0]; e.target.value = ""; if (!f) return; leer(); let res;
+      try { res = await CATALOGO.leerFoto({ sb, tiendaId: tienda.id, file: f, modo: "menu", categorias: cats.map(c => c.nombre.es) }); } catch (x) { return toast(x.message || String(x), true); }
+      const elegidos = await CATALOGO.revisar({ ...res, modo: "menu", juntar: pasoProductos3.pres, categorias: nombresCat() }); if (!elegidos || !elegidos.length) return;
+      const falta = await CATALOGO.preguntarFalta(elegidos, gruposPend.map(g => g.nombre));
+      const listos = elegidos.map(p => ({ nombre: p.nombre, precio: p.precio ? String(p.precio) : "", desc: p.descripcion.slice(0, 160), cat: p.categoria, pres: p.presentaciones || null, en: { nombre: p.nombre_en, desc: p.descripcion_en } }));
+      if (falta) gruposPend.push({ ...falta, de: falta.cuales.map(i => listos[i]) });
+      nuevos = nuevos.filter(n => !n.ej && ((n.nombre || "").trim() || n.foto)).concat(listos);
+      pasoProductos.extra = [...new Set([...pasoProductos.extra, ...listos.map(n => n.cat)])].filter(c => nuevos.some(n => n.cat === c));
+      CATALOGO.coloresDeFoto(f).then(async c => { if (!c) return; const r = await sb.from("tiendas").update({ preferencias: { ...(tienda.preferencias || {}), colores_lista: c } }).eq("id", tienda.id).select().single(); if (!r.error) tienda = r.data; });
+      dibujar(); toast(`${listos.length} producto${listos.length === 1 ? "" : "s"} listo${listos.length === 1 ? "" : "s"}, revísalo${listos.length === 1 ? "" : "s"} ✓`);
+    };
+    if ($("pBtn")) $("pBtn").onclick = async () => {
+      leer(); const err = $("pErr"), btn = $("pBtn"); err.textContent = "";
+      const listos = nuevos.filter(n => (n.nombre || "").trim() || String(n.precio || "").trim());
+      for (const n of listos) {
+        if (!(n.nombre || "").trim()) return err.textContent = "A un producto le falta el nombre.";
+        if (n.pres) { const mal = n.pres.lista.find(x => !(x.precio > 0)); if (mal) return err.textContent = `Escribe el precio de "${n.nombre}" ${mal.nombre.es}.`; n.valor = Math.min(...n.pres.lista.map(x => x.precio)); continue; }
+        const v = precioDeTxt(n.precio); if (!(v >= 0) || String(n.precio || "").trim() === "") return err.textContent = `Escribe el precio de "${n.nombre}".`; n.valor = v;
+      }
+      if (!listos.some(n => !n.ej) && !plats.some(p => p.disponible)) return err.textContent = listos.length ? "Cambia al menos un ejemplo por algo que sí vendes, o toca \"Sí lo vendo\"." : "Agrega al menos un producto con su precio.";
+      btn.disabled = true; btn.textContent = "Guardando…";
+      try {
+        const catN = n => n.cat || nombresCat()[0], usadas = [...new Set(listos.map(catN))].filter(n => !cats.some(c => c.nombre.es === n));
+        if (usadas.length) { const r = await sb.from("categorias").insert(usadas.map((n, i) => ({ tienda_id: tienda.id, nombre: { es: n }, orden: cats.length + i }))).select(); if (r.error) throw r.error; cats = cats.concat(r.data); }
+        if (listos.length) {
+          const r = await sb.from("platillos").insert(listos.map((n, i) => ({ tienda_id: tienda.id, categoria_id: cats.find(c => c.nombre.es === catN(n)).id,
+            nombre: n.en && n.en.nombre ? { es: n.nombre.trim(), en: n.en.nombre } : { es: n.nombre.trim() }, descripcion: n.en && n.en.desc ? { es: (n.desc || "").trim(), en: n.en.desc } : { es: (n.desc || "").trim() },
+            precio: n.valor, ...(pasoProductos3.pres ? { presentaciones: n.pres || null } : {}), foto: n.foto || null, disponible: !n.ej, etiquetas: n.ej ? ["ejemplo"] : [], orden: plats.length + i }))).select();
+          if (r.error) throw r.error; plats = plats.concat(r.data); const ids = new Map(listos.map((n, i) => [n, r.data[i].id])); nuevos = [];
+          await Promise.all(listos.map(n => n.lleva ? sb.rpc("tienda_ingredientes", { p_tienda: tienda.id, p_platillo: ids.get(n), p_lista: n.lleva.split(",").map(x => x.trim()).filter(Boolean).map(x => x.endsWith("*") ? { n: x.slice(0, -1).trim(), fijo: true } : { n: x }) }).then(() => {}, () => {}) : null));
+          for (const g of gruposPend) { const pids = g.de.map(n => ids.get(n)).filter(Boolean); if (pids.length) await CATALOGO.guardarGrupo(sb, tienda.id, g, pids, 0); } gruposPend = [];
+        }
+        nuevos = []; pasoProductos.extra = []; ir(5);
+      } catch (x) { err.textContent = msgError(x); btn.disabled = false; btn.textContent = "Seguir →"; }
+    };
+  };
+  dibujar.y = () => { const y = scrollY; dibujar(); scrollTo(0, y); };
+  dibujar();
+}
+
 /* ---------- Paso 4: opciones (tamaños, sabores, extras) ---------- */
 const PLANT_OPC = {
   "📏 Tamaño": { tipo: "obligatorio", ops: [["Chico", 0], ["Mediano", 10], ["Grande", 20]] },
@@ -636,7 +767,7 @@ function pasoPedidos(){
     <h3 style="font-size:17px;margin-bottom:8px">¿Cómo pueden pedir tus clientes?</h3>
     <div class="opciones-e">${[["domicilio","Envío a domicilio","Te piden nombre, teléfono, dirección y forma de pago"],["mesa","En mesa","Te dicen su número de mesa"],["recoger","Para recoger","Te dicen quién pasa y a qué hora"]].map(([k, n, d]) => `<label><input type="checkbox" data-ent="${k}"${ent.includes(k) ? " checked" : ""}><span>${n}<small>${d}</small></span></label>`).join("")}</div>
     <div id="envioReg"${ent.includes("domicilio") ? "" : " hidden"}><h3 style="font-size:17px;margin:20px 0 8px">Costo de envío a domicilio</h3>
-      <div class="fila2"><label>Costo de envío ($)<input type="number" id="eCosto" min="0" step="1" inputmode="decimal" value="${esc((tienda.envio || {}).costo ?? 25)}"></label>
+      <div class="fila2"><label>Costo de envío ($)<input type="number" id="eCosto" min="0" step="1" inputmode="decimal" value="${esc((tienda.envio || {}).costo ?? "")}" placeholder="Escribe tu costo"></label>
       <label>Envío gratis desde ($, opcional)<input type="number" id="eGratis" min="0" step="1" inputmode="decimal" value="${esc((tienda.envio || {}).gratis === "monto" ? tienda.envio.desde_monto : "")}" placeholder="Ej. 300"></label></div>
       <small style="color:var(--mute)">También puedes poner envío gratis por número de artículos desde tu panel.</small></div>
     <h3 style="font-size:17px;margin:20px 0 8px">¿Cómo te pueden pagar?</h3>
@@ -661,7 +792,8 @@ function pasoPedidos(){
     if (d) app.querySelectorAll("[data-hon]").forEach(c => { const i = +c.dataset.hon; c.checked = dias.includes(i); c.closest(".h-fila").classList.toggle("cerrado", !c.checked); });
     else { dias = [...app.querySelectorAll("[data-hon]")].filter(c => c.checked).map(c => +c.dataset.hon).sort(); app.querySelectorAll("[data-dia]").forEach(b => b.setAttribute("aria-pressed", dias.includes(+b.dataset.dia))); } });
   app.querySelectorAll("[data-hon]").forEach(c => c.onchange = () => c.closest(".h-fila").classList.toggle("cerrado", !c.checked));
-  $("atras").onclick = () => ir(4);
+  $("atras").onclick = () => ir(P3 ? 3 : 4);
+  if (P3) revisa3();
   $("hBtn").onclick = async () => {
     const entregas = [...app.querySelectorAll("[data-ent]")].filter(x => x.checked).map(x => x.dataset.ent), err = $("hErr");
     if (!entregas.length) return err.textContent = "Elige al menos una forma de entrega.";
@@ -673,6 +805,7 @@ function pasoPedidos(){
     if (!dias.length) return err.textContent = "Elige al menos un día.";
     const metodos = [...app.querySelectorAll("[data-met]")].filter(x => x.checked).map(x => x.dataset.met);
     if (!metodos.length) return err.textContent = "Elige al menos una forma de pago.";
+    if (entregas.includes("domicilio") && $("eCosto").value.trim() === "") { $("eCosto").focus(); return err.textContent = "Escribe cuánto cobras de envío. Si no cobras, pon 0."; }
     const costo = Math.max(0, Number($("eCosto").value) || 0), gratis = Math.max(0, Number($("eGratis").value) || 0);
     const envio = { ...(tienda.envio || {}), costo, ...(gratis ? { gratis: "monto", desde_monto: gratis } : (tienda.envio || {}).gratis === "monto" ? { gratis: "no" } : {}) };
     const pago = { ...(tienda.pago || {}), metodos: [...new Set([...metodos, ...((((tienda.pago || {}).metodos) || []).filter(m => m === "link"))])] };
@@ -695,17 +828,35 @@ function pasoPedidos(){
         if (u && u.k === k && [1,2,3,4,5,6,0].indexOf(d) === [1,2,3,4,5,6,0].indexOf(u.fin) + 1) u.fin = d; else tramos.push({ k, ini: d, fin: d }); });
       horario.texto = { es: tramos.map(t => (t.ini === t.fin ? DIAS_LARGO[t.ini] : `${DIAS_LARGO[t.ini]} a ${DIAS_LARGO[t.fin]}`) + " " + t.k).join(" · ") };
     }
-    const r = await sb.from("tiendas").update({ entregas, envio, pago, horario }).eq("id", tienda.id).select().single();
+    const r = await sb.from("tiendas").update({ entregas, envio, pago, horario, ...(P3 ? { preferencias: { ...(tienda.preferencias || {}), publicada: new Date().toISOString() } } : {}) }).eq("id", tienda.id).select().single();
     if (r.error) { err.textContent = msgError(r.error); $("hBtn").disabled = false; return; }
-    tienda = r.data; ir(6);
+    tienda = r.data; if (P3) pasoListo.nuevo = true; ir(6);
   };
+}
+
+// "Revisa y publica": las mismas preguntas, ya contestadas. Cada renglón se abre solo si toca Cambiar.
+function revisa3(){
+  const caja = app.querySelector(".caja"), h3 = [...caja.querySelectorAll(":scope > h3")], ent = { domicilio: "A domicilio", mesa: "En mesa", recoger: "Para recoger" }, met = { efectivo: "Efectivo", transferencia: "Transferencia", tarjeta: "Tarjeta" };
+  caja.querySelector("h1").textContent = "Revisa y publica"; caja.querySelector(".intro").textContent = "Ya lo llenamos según lo que vendes. Cambia lo que no sea así.";
+  const hora = v => { const [H, M] = String(v || "").split(":").map(Number); return `${H % 12 || 12}${M ? ":" + String(M).padStart(2, "0") : ""} ${H < 12 ? "am" : "pm"}`; };
+  const res = { Entrega: () => [...app.querySelectorAll("[data-ent]:checked")].map(x => ent[x.dataset.ent]).join(" y ") || "Elige una", Pagos: () => [...app.querySelectorAll("[data-met]:checked")].map(x => met[x.dataset.met]).join(", ") || "Elige una",
+    Horario: () => { if (!$("hDia").hidden) return "Distinto por día"; const d = [1, 2, 3, 4, 5, 6, 0].filter(i => app.querySelector(`[data-dia="${i}"]`).getAttribute("aria-pressed") === "true"), seg = d.length > 2 && d.every((x, i) => !i || (d[i - 1] + 1) % 7 === x);
+      return `${d.length === 7 ? "Todos los días" : seg ? `${DIAS_LARGO[d[0]]} a ${DIAS_LARGO[d[d.length - 1]]}` : d.map(i => DIAS_LARGO[i]).join(", ") || "Sin días"} · ${hora($("hAbre").value)} a ${hora($("hCierra").value)}`; } };
+  const envio = $("envioReg"), fin = $("hErr"), marcos = {};
+  [["Entrega", h3[0]], ["Pagos", h3[1]], ["Horario", h3[2]]].forEach(([n, h]) => { const d = document.createElement("details"); d.className = "rv"; d.innerHTML = `<summary><span><b>${n}</b><small></small></span><em>Cambiar</em></summary><div class="rv-c"></div>`; const c = d.lastChild; let x = h.nextElementSibling; h.remove();
+    while (x && x.tagName !== "H3" && x !== envio && x !== fin) { const s = x.nextElementSibling; c.appendChild(x); x = s; } marcos[n] = d; });
+  ["Horario", "Entrega", "Pagos"].forEach(n => caja.insertBefore(marcos[n], fin));
+  $("eCosto").addEventListener("input", () => { $("hErr").textContent = ""; });
+  envio.classList.add("envio3"); envio.querySelector("h3").innerHTML = `¿Cuánto cobras de envío? <span class="ej-pill">Confírmalo</span>`; envio.querySelector("small").textContent = "Si no cobras, pon 0."; caja.insertBefore(envio, fin);
+  const pinta = () => Object.entries(marcos).forEach(([n, d]) => d.querySelector("summary small").textContent = res[n]()); pinta(); caja.addEventListener("input", pinta); caja.addEventListener("change", pinta); caja.addEventListener("click", () => setTimeout(pinta, 0));
+  $("hBtn").textContent = "Publicar mi tienda"; $("hBtn").classList.add("ancho"); const nota = document.createElement("p"); nota.className = "intro"; nota.style.cssText = "text-align:center;margin:12px 0 0"; nota.textContent = "Colores, logo y mascota: después, en tu panel."; caja.appendChild(nota);
 }
 
 /* ---------- Paso 6: funciones que quiere usar ---------- */
 function pasoFunciones(){
   // El dueño elige qué usar. Lo que apague se guarda en tiendas.preferencias.off y lo puede prender después en Mi tienda.
   const off = ((tienda.preferencias || {}).off) || [];
-  const lista = API.FUNCIONES.filter(([k]) => k !== "efectos" && API.funEstado(tienda, k) !== "super");   // los efectos se prenden y configuran en el panel
+  const lista = API.FUNCIONES.filter(([k]) => k !== "efectos" && !API.NACEN_OFF.includes(k) && API.funEstado(tienda, k) !== "super");   // los efectos se prenden y configuran en el panel
   marco(`<h1>¿Qué quieres usar?</h1><p class="intro">Deja prendido lo que te sirva. Lo que apagues no se ve en tu menú ni en tu panel, y lo puedes prender cuando quieras desde <b>Mi tienda</b>.</p>
     <div class="opciones-e">${lista.map(([k, n, d]) => `<label><input type="checkbox" data-fun="${k}"${off.includes(k) ? "" : " checked"}><span>${esc(n)}<small>${esc(d)}</small></span></label>`).join("")}
       <label><input type="checkbox" id="fIngles"${API.soloEspanol(tienda) ? "" : " checked"}><span>🇺🇸 Mostrar el menú también en inglés<small>Tus clientes pueden cambiar el menú a inglés con un botón. Si lo apagas, todo queda solo en español y no tienes que llenar nada en inglés.</small></span></label></div>
@@ -758,8 +909,18 @@ function pasoHistoria(){
 }
 
 /* ---------- Paso 8: listo ---------- */
+const marcaCompartio = () => { if ((tienda.preferencias || {}).compartio) return; tienda.preferencias = { ...(tienda.preferencias || {}), compartio: new Date().toISOString() }; sb.from("tiendas").update({ preferencias: tienda.preferencias }).eq("id", tienda.id).then(() => {}, () => {}); };
 function pasoListo(){
   const url = urlMenu(tienda.slug);
+  if (P3) {
+    marco(`<div class="listo"><div class="grande">🎉</div><h1>¡Tu tienda ya está en línea!</h1><div class="enlace"><code>${esc(url)}</code><button class="btn sec chico" type="button" id="copiar">Copiar</button></div>
+      <a class="btn ancho" data-comp href="https://wa.me/?text=${encodeURIComponent(`¡Ya puedes ver lo que vendemos y pedir por aquí! ${url}`)}" target="_blank" rel="noopener">Compartir por WhatsApp</a>
+      <div class="nav-pasos" style="justify-content:center"><a class="btn sec" href="${esc(url)}" target="_blank" rel="noopener">Ver mi tienda ↗</a><button class="btn sec" type="button" id="bajarQr">⬇ Descargar QR</button></div>
+      <canvas id="qrListo" width="440" height="440" hidden></canvas>
+      <div class="sinlista"><h2>Lo que sigue</h2><p>Haz un pedido de prueba para ver cómo te llega, y dale estilo a tu tienda. Todo está en tu panel.</p><a class="btn sec ancho" href="panel.html" id="alPanel">Ir a mi panel →</a></div>
+      <p class="intro" style="margin-top:14px">Entras a tu panel con <b id="miCorreo"></b> y tu contraseña. <a id="waPanel" target="_blank" rel="noopener">Mandarme la dirección a mi WhatsApp</a><button hidden id="copiarPanel"></button></p></div>`);
+    app.querySelector("[data-comp]").addEventListener("click", marcaCompartio); $("copiar").addEventListener("click", marcaCompartio); $("bajarQr").addEventListener("click", marcaCompartio);
+  } else
   marco(`<div class="listo"><div class="grande">🎉</div><h1>¡Tu menú ya está en línea!</h1>
     <p class="intro" style="margin-top:6px">Compártelo con tus clientes y pega el QR en tus mesas y mostrador.</p>
     <div class="enlace"><code>${esc(url)}</code><button class="btn sec chico" type="button" id="copiar">Copiar</button></div>

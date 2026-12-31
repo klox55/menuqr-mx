@@ -907,6 +907,7 @@ if (!DATA || DATA.error) {
   return;
 }
 const TI = DATA.tienda, TM = TI.tema || {};
+const NO_COMIDA = !!(API.noComida && API.noComida(TI));
 // La mascota y "¿De qué está hecho?" (100 KB) solo se descargan si la tienda los tiene prendidos
 if (("mascota" in TI && API.fOn(TI, "mascota")) || ("historia" in TI && API.fOn(TI, "hechos")) || new URLSearchParams(location.search).has("vista"))
   await new Promise(r => { const sc = document.createElement("script"); sc.src = "mascota.js"; sc.onload = sc.onerror = r; document.head.appendChild(sc); });
@@ -1010,9 +1011,11 @@ document.title = N.nombre + " · Menú";
   if (col(fondoBarra)) document.querySelector('meta[name="theme-color"]')?.setAttribute("content", fondoBarra);
   if (TM.logo && /^(https:\/\/|data:image\/|[^:]+$)/i.test(TM.logo)) document.querySelectorAll('link[rel="icon"]').forEach((l, i) => { if (i) l.remove(); else { l.href = TM.logo; l.removeAttribute("type"); } });
   const ds = (typeof TI.lema === "string" ? TI.lema : (TI.lema && TI.lema.es)) || "";
-  document.querySelector('meta[name="description"]')?.setAttribute("content", (ds ? ds + " · " : "") + "Mira el menú de " + N.nombre + " y pide por WhatsApp.");
+  document.querySelector('meta[name="description"]')?.setAttribute("content", (ds ? ds + " · " : "") + "Mira el " + (NO_COMIDA ? "catálogo" : "menú") + " de " + N.nombre + " y pide por WhatsApp.");
 }
 
+// Florerías, ropa, regalos y otros negocios que no son de comida: se dice "catálogo" (no cambia lo que escribió la tienda)
+const enCat = o => { if (NO_COMIDA) for (const k in o) { const v = o[k]; if (typeof v === "string") o[k] = v.replace(/menú/g, "catálogo").replace(/Menú/g, "Catálogo"); else if (v && typeof v === "object") enCat(v); } return o; };
 const T = {
   es:{buscar:"Buscar en el menú…",ver:"Ver mi pedido",tu:"Tu pedido",total:"Total",agregar:"Agregar",elegir:"Elegir",quitar:"Quitar",
       abierto:"Abierto ahora",cerrado:"Cerrado ahora",nada:"No encontramos ese producto.",cTit:"Ahorita estamos cerrados",cTxt:"Gracias por visitarnos. Puedes ver el menú y armar tu pedido; envíalo cuando estemos abiertos.",cHoras:"Nuestro horario",cOk:"Ver el menú",cEnviar:"Estamos cerrados en este momento. Te esperamos en nuestro horario.",oferta:"Oferta",paquete:"Paquete",hasta:f=>`Hasta el ${f}`,incluye:"Incluye",
@@ -1071,6 +1074,7 @@ const T = {
          llegar:"Get directions",hora:"Pick-up time",pronto:"As soon as possible",notas:"Notes",notasPh:"No ice, less sugar, doorbell broken…",opc:"optional"},
       eFalta:"Fill in the highlighted fields to send your order.",tel10:"The phone number must have 10 digits."}
 };
+enCat(T.es);
 const $ = id => document.getElementById(id);
 const esc = API.esc;
 const dinero = n => "$" + Number(n).toLocaleString("es-MX", { maximumFractionDigits: 2 });
@@ -1344,7 +1348,7 @@ function menu(){
   const cats = M.categorias.map(c => ({...c, ps: c.platillos.filter(p => !b || (tx(p.nombre)+" "+tx(p.desc)).toLowerCase().includes(b))})).filter(c => c.ps.length);
   $("chips").innerHTML = cats.map((c,i) => `<button class="chip${i?"":" on"}" type="button" data-ir="${esc(c.id)}">${esc(tx(c.nombre))}</button>`).join("");
   if (document.body.matches(".estilo-historias,.estilo-abajo") && cats.length) { $("menu").innerHTML = menuHistorias(cats); armarHistorias(); return; }
-  if (document.body.classList.contains("estilo-grupos")) { $("menu").innerHTML = cats.length ? menuGrupos(cats) : `<p class="vacio">${b ? t.nada : (lang === "en" ? "The menu is coming soon." : "Muy pronto verás aquí nuestro menú.")}</p>`; espia(); return; }
+  if (document.body.classList.contains("estilo-grupos")) { $("menu").innerHTML = cats.length ? menuGrupos(cats) : `<p class="vacio">${b ? t.nada : (lang === "en" ? "The menu is coming soon." : "Muy pronto verás aquí nuestro " + (NO_COMIDA ? "catálogo" : "menú") + ".")}</p>`; espia(); return; }
   const vitrina = document.body.classList.contains("estilo-vitrina");
   $("menu").innerHTML = cats.length ? cats.map(c => { const dest = vitrina ? destacadoDe(c.ps) : null; return `<section class="cat" id="cat-${esc(c.id)}" data-cat="${esc(c.id)}"><h2>${esc(tx(c.nombre))}</h2><div class="lista">${(dest ? [dest, ...c.ps.filter(x => x !== dest)] : c.ps).map(p => `
     <article class="item${p === dest ? " destacado" : ""}">
@@ -1354,7 +1358,7 @@ function menu(){
         ${p.paquete ? `<ul class="incluye">${p.items.map(i => `<li>${i.cantidad} × ${esc(tx(i.nombre))}</li>`).join("")}</ul>` : ""}
         ${(() => { const tg = [...(p.paquete ? [`<span class="tag paquete">${t.paquete}</span>`] : []), ...(p.oferta != null ? [`<span class="tag oferta">${t.oferta} −${Math.round(100 - 100 * p.oferta / p.precio)}%</span>`] : []), ...(p.etiquetas || []).map(g => `<span class="tag ${esc(g)}">${esc(g.charAt(0).toUpperCase() + g.slice(1))}</span>`)]; return tg.length ? `<div class="tags">${tg.join("")}</div>` : ""; })()}
         <div class="item-pie"><span>${precioHTML(p)}${(p.oferta != null && p.oferta_hasta) || (p.paquete && p.hasta) ? `<span class="hasta">${t.hasta(fechaCorta(p.oferta_hasta || p.hasta))}</span>` : ""}</span><span data-ctl="${esc(p.id)}">${control(p)}</span></div></div>
-    </article>`).join("")}</div></section>`; }).join("") : `<p class="vacio">${b ? t.nada : (lang === "en" ? "The menu is coming soon." : "Muy pronto verás aquí nuestro menú.")}</p>`;
+    </article>`).join("")}</div></section>`; }).join("") : `<p class="vacio">${b ? t.nada : (lang === "en" ? "The menu is coming soon." : "Muy pronto verás aquí nuestro " + (NO_COMIDA ? "catálogo" : "menú") + ".")}</p>`;
   espia();
 }
 // Estilo Vitrina: el producto grande de cada grupo es el que tiene la etiqueta "estrella" (o "favorito"); si no hay, el primero con foto
@@ -2249,6 +2253,7 @@ const CT = {
          espera:t=>`For security, the account is paused after several attempts. Try again in ${t}. Meanwhile, you can order without an account.`,
          esperaPin:t=>`Wrong PIN. For security, the account was paused. Try again in ${t}.`}}
 };
+enCat(CT.es);
 const CUENTAS_ON = API.listo && !VISTA && TI.cuentas_activas !== false && FON("cuentas");
 const celBonito = c => String(c || "").replace(/^52/, "").replace(/(\d{3})(\d{3})(\d{4})/, "$1 $2 $3");
 function barraCuenta(){
@@ -2580,7 +2585,7 @@ function confirmarPedido(r){
     <div class="ok-link">${esc(link)}</div>
     <a class="btn pri" href="${esc(link)}">${en ? "Track my order" : "Ver mi pedido"}</a>
     <button type="button" class="btn sec" data-ok-copiar>${en ? "Copy link" : "Copiar link"}</button>
-    <button type="button" class="btn sec" data-ok-cerrar>${en ? "Back to menu" : "Volver al menú"}</button></div>`;
+    <button type="button" class="btn sec" data-ok-cerrar>${en ? "Back to menu" : NO_COMIDA ? "Volver al catálogo" : "Volver al menú"}</button></div>`;
   document.body.appendChild(d); document.body.style.overflow = "hidden";
   const cerrar = () => { d.remove(); document.body.style.overflow = ""; };
   d.querySelector("[data-ok-cerrar]").onclick = cerrar;
@@ -2798,6 +2803,7 @@ const R = {
       pinYa:"Your 4-digit PIN",yaCuenta:"That number already has an account. Enter your PIN to sign in and get your gift.",conCuenta:(n,c)=>`👤 With your account: <b>${n}</b> · ${c}`,
       olvide:"🔑 Forgot your PIN?",canjeado:"You already redeemed your welcome gift. Here's your card to collect visits."}
 };
+enCat(R.es);
 const urlAviso = "aviso.html?t=" + encodeURIComponent(SLUG);
 const urlTarjeta = c => "tarjeta.html?c=" + encodeURIComponent(c);
 let miTarjeta = store.get(clave + "-tarjeta", null);
