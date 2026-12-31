@@ -53,21 +53,22 @@ function pintar(){
   if (P.error) return nada("Sin conexión", "Revisa tu internet y vuelve a abrir el link.");
   const t = P.tienda || {}; API.tema({ tema: t.tema || {} }); document.title = "Entrega #" + (P.numero ?? P.id) + " · " + t.nombre;
   const mapa = P.lat && P.lng ? `https://www.google.com/maps/dir/?api=1&destination=${P.lat},${P.lng}` : P.direccion ? "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(P.direccion) : "";
-  const tel = String(P.tel || "").replace(/\D/g, ""), wa = tel ? "https://wa.me/" + (tel.length === 10 ? "52" + tel : tel) + "?text=" + encodeURIComponent(`Hola ${(P.nombre || "").split(" ")[0]}, soy el repartidor de ${t.nombre}. Voy en camino con tu pedido #${P.id} 🛵`) : "";
-  const pagado = P.pago_estado === "confirmado" || (P.pago && !/efectivo/i.test(P.pago) && !/tarjeta/i.test(P.pago));
+  const g = P.regalo || null, ant = Number(P.anticipo) || 0, dado = ant && P.pago_estado === "confirmado" ? ant : 0, cobra = Math.max(0, Number(P.total) - dado);
+  const tel = String((g && g.tel) || P.tel || "").replace(/\D/g, ""), wa = tel ? "https://wa.me/" + (tel.length === 10 ? "52" + tel : tel) + "?text=" + encodeURIComponent(g && g.tel ? `Hola${g.para ? " " + g.para.split(" ")[0] : ""}, soy el repartidor de ${t.nombre}. Te llevo una sorpresa 🎁` : `Hola ${(P.nombre || "").split(" ")[0]}, soy el repartidor de ${t.nombre}. Voy en camino con tu pedido #${P.numero ?? P.id} 🛵`) : "";
+  const pagado = ant ? cobra === 0 : P.pago_estado === "confirmado" || (P.pago && !/efectivo/i.test(P.pago) && !/tarjeta/i.test(P.pago));
   const fin = P.estado === "entregado" || P.estado === "cancelado";
   app.innerHTML = `<header><h1>🛵 Entrega #${P.numero ?? P.id}</h1><p>${esc(t.nombre)}</p></header>
     ${fin ? `<div class="caja estado">${P.estado === "entregado" ? "✅ Entregado. ¡Gracias!" : "✖️ Este pedido se canceló"}</div>` : ""}
     <section class="caja">${P.programado ? `<p class="prog">📅 Para ${new Date(P.programado).toLocaleString("es-MX", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</p>` : ""}
-      <h2>${esc(P.nombre || "Cliente")}</h2><p class="dir">📍 ${esc(P.direccion || "Sin dirección")}</p>${P.referencia ? `<p class="mute">${esc(P.referencia)}</p>` : ""}${P.notas ? `<p class="mute">📝 ${esc(P.notas)}</p>` : ""}
+      ${g ? `<p class="prog">🎁 Es regalo. No menciones el precio.</p>` : ""}<h2>${esc((g && g.para) || P.nombre || "Cliente")}</h2>${g ? `<p class="mute">Lo pidió ${esc(P.nombre || "")}${P.tel ? ` · <a href="tel:${esc(P.tel)}">${esc(P.tel)}</a>` : ""}</p>` : ""}<p class="dir">📍 ${esc(P.direccion || "Sin dirección")}</p>${P.referencia ? `<p class="mute">${esc(P.referencia)}</p>` : ""}${P.notas ? `<p class="mute">📝 ${esc(P.notas)}</p>` : ""}
       <div class="btns">${mapa ? `<a class="btn" href="${esc(mapa)}" target="_blank" rel="noopener">🗺️ Abrir en el mapa</a>` : ""}
-        ${tel ? `<a class="btn sec" href="tel:${esc(tel)}">📞 Llamar</a>` : ""}${wa ? `<a class="btn sec" href="${esc(wa)}" target="_blank" rel="noopener">💬 WhatsApp al cliente</a>` : ""}</div></section>
-    <section class="caja"><h2>${pagado ? "✅ Ya está pagado" : "💵 Cobrar"}</h2>${pagado ? `<p class="mute">${esc(P.pago || "")}</p>` : `<p class="cobrar">${dinero(P.total)}</p><p class="mute">${esc(P.pago || "Efectivo")}</p>`}</section>
+        ${tel ? `<a class="btn sec" href="tel:${esc(tel)}">📞 Llamar</a>` : ""}${wa ? `<a class="btn sec" href="${esc(wa)}" target="_blank" rel="noopener">💬 WhatsApp${g && g.tel ? "" : " al cliente"}</a>` : ""}</div></section>
+    <section class="caja"><h2>${pagado ? "✅ Ya está pagado" : "💵 Cobrar"}</h2>${pagado ? `<p class="mute">${esc(P.pago || "")}</p>` : `<p class="cobrar">${dinero(cobra)}</p><p class="mute">${dado ? `Ya dio ${dinero(dado)} de anticipo · ` : ""}${esc(P.pago || "Efectivo")}</p>`}</section>
     <section class="caja"><h2>Productos</h2><ul>${(P.items || []).map(x => `<li><b>${x.cant || 1} ×</b> ${esc(x.nombre)}${x.opciones ? `<small>${esc(x.opciones)}</small>` : ""}</li>`).join("")}</ul></section>
     ${fin ? "" : `<div class="btns">${P.estado !== "en_camino" ? `<button type="button" class="btn" data-e="en_camino">🛵 Ya voy en camino</button>` : ""}<button type="button" class="btn ok" data-e="entregado">✅ Entregado</button></div>
     <p class="mute" style="text-align:center">El cliente lo ve al momento en su link de seguimiento.</p>`}`;
   app.querySelectorAll("[data-e]").forEach(b => b.onclick = async () => {
-    if (b.dataset.e === "entregado" && !confirm("¿Ya lo entregaste" + (pagado ? "" : " y cobraste " + dinero(P.total)) + "?")) return;
+    if (b.dataset.e === "entregado" && !confirm("¿Ya lo entregaste" + (pagado ? "" : " y cobraste " + dinero(cobra)) + "?")) return;
     b.disabled = true;
     try { await API.rpc("entrega_marcar", { p_codigo: C, p_clave: K, p_estado: b.dataset.e }); await cargar(); pintar(); }
     catch (e) { b.disabled = false; alert("No se pudo guardar. Revisa tu internet e intenta de nuevo."); }

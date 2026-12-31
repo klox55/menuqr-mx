@@ -235,7 +235,8 @@ function vistaUnete(){
 const REG_SW = [["pasos3", "Registro de 3 pasos", "Negocio, productos y revisar. Apagado, vuelve el registro de 9 pantallas."],
   ["ejemplos", "Ejemplos según lo que venden", "Productos de muestra que dicen Ejemplo y no se publican hasta cambiarlos."],
   ["juego_espera", "El juego espera al primer pedido", "La mascota saluda desde el inicio; su juego sale después del primer pedido. Solo tiendas que se registren desde ahora."],
-  ["avance", "Avance de cada tienda", "La tabla de abajo: publicó, compartió, primer pedido y si sigue activa."]];
+  ["avance", "Avance de cada tienda", "La tabla de abajo: publicó, compartió, primer pedido y si sigue activa."],
+  ["demo", "Página de venta que se prueba", "En la página Únete, quien visita arma un pedido de ejemplo (comida, florería o ropa) y ve cómo le llega al negocio. Apagado, queda la página de siempre."]];
 function vistaNuevas(){
   if (!regCfg) return `<section class="caja" id="nuevasSup"><h2>🌱 Tiendas nuevas</h2><p class="err">Falta correr la migración 39 en Supabase.</p></section>`;
   const nom = Object.fromEntries(tiendas.map(t => [t.id, t.nombre])), L = avance.filter(a => nom[a.id]).sort((a, b) => new Date(b.creado) - new Date(a.creado)), si = v => v ? `<b style="color:var(--ok)">✓ Sí</b>` : `<span class="mute">Aún no</span>`;

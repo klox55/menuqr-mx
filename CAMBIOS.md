@@ -5,6 +5,20 @@ Para una entrega nueva: sube `VERSION` en `api.js`, actualiza `NOVEDADES` y agre
 
 Formato: **mayor.menor.parche** — mayor = cambio grande de la plataforma, menor = funciones nuevas, parche = correcciones.
 
+## 2.1.0 — Vender mejor
+Necesita la migración 41 (antes de publicar). Sin ella, el sitio sigue como en 2.0.0. Cada función tiene su switch en Funciones (dueño) y en el súper panel; al apagarla no se borra nada.
+- **Cómo se vende**, dentro de cada producto: tallas y colores (`variantes`), cuántos quedan (`quedan`), varias fotos (`fotos`), cantidad a la medida (`cantidad`), producto a cotizar (`cotizar`) y anticipo (`anticipo`).
+- **Cuántos quedan**: baja con cada pedido y dice "Vendido" al llegar a 0; si se cancela, regresa. Los pedidos de prueba no cuentan.
+- **Producto a cotizar**: el cliente escribe qué necesita, la tienda pone el precio en el pedido y el cliente lo acepta en su link.
+- **Anticipo en encargos**: el cliente sube el comprobante del anticipo, la tienda lo confirma y el pedido dice cuánto falta (también en comanda, ticket Point, repartidor y cobro con terminal). Lo que falta se cobra como monto libre; el pedido no se marca solo.
+- **Es para regalo** (`regalo`): quién recibe, su celular y dedicatoria. Ticket de regalo sin precios; el repartidor ve a quién se entrega.
+- **Se acabó por hoy** (`por_hoy`) y **Duplicar** (`duplicar`) en cada producto.
+- **Portada por secciones** (`secciones`): puertas de entrada ("En grano", "Bebidas"…) con dibujo o foto y comentario de la mascota.
+- **Temporadas** (`temporadas`): categorías que salen solo en sus fechas, con fecha límite y tope de pedidos por día.
+- **Volver a pedir** (`repetir`): revisa precios y existencias antes de agregar. **Link de un producto** (`link_producto`), con su foto, nombre y precio al compartirlo.
+- `link_producto`, `regalo` y `repetir` nacen apagadas en las tiendas que ya existen, que ven una tarjeta "Nuevo para tu tienda" para prenderlas.
+- **Página de venta que se prueba** (súper panel → Tiendas nuevas): en Únete, quien visita arma un pedido de comida, florería o ropa y ve cómo le llega al negocio.
+
 ## 2.0.0 — Empezar fácil
 Necesita las migraciones 38, 39 y 40 (en ese orden). Las tiendas que ya existen no cambian solas: lo nuevo se les ofrece y ellas lo prenden.
 - **Tamaños con su precio** (`presentaciones`): un producto con varios tamaños y el precio completo de cada uno. En el menú sale "desde $80" y botones con el precio. Apagado, cada tamaño sale como un producto aparte; no se borra nada.

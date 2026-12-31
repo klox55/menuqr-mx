@@ -43,18 +43,28 @@ export default async (req: Request, context: Context) => {
     const l = String(t.tema?.logo || "").trim();
     const propio = !!l && !/^data:/i.test(l) && (/^https:\/\//i.test(l) || !/^[a-z]+:/i.test(l));
     const logo = propio ? new URL(l, url.origin + "/").href : url.origin + "/img/og-menuqr.jpg";
-    const link = url.origin + (url.pathname === "/" ? "/" + slug : url.pathname);
-    const meta = `<title>${esc(nombre)} · Menú</title>
-<meta name="description" content="${esc(desc)}">
+    // Link de un solo producto (?p=…, migración 41): su foto, su nombre y su precio. Sin la migración o apagado, sale la vista de la tienda
+    const pid = url.searchParams.get("p") || "";
+    let prod: Record<string, unknown> | null = null;
+    if (/^[0-9a-f-]{36}$/i.test(pid)) try { prod = await supabase("/rest/v1/rpc/producto_vista_previa", { p_slug: slug, p_id: pid }); } catch (_e) { /* vista de la tienda */ }
+    const pNom = prod ? texto(prod.nombre) : "", pFoto = prod ? String(prod.foto || "").trim() : "";
+    const pPre = prod && prod.precio != null ? (prod.desde ? "Desde $" : "$") + Number(prod.precio).toLocaleString("es-MX") : "";
+    const conFoto = !!pFoto && !/^data:/i.test(pFoto) && (/^https:\/\//i.test(pFoto) || !/^[a-z]+:/i.test(pFoto));
+    const titulo = pNom ? [pNom, pPre].filter(Boolean).join(" · ") : nombre + " · Menú";
+    const sobre = pNom ? [texto(prod!.desc), "Pídelo en " + nombre].filter(Boolean).join(" · ") : desc;
+    const imagen = pNom && conFoto ? new URL(pFoto, url.origin + "/").href : logo;
+    const link = url.origin + (url.pathname === "/" ? "/" + slug : url.pathname) + (pNom ? "?p=" + pid : "");
+    const meta = `<title>${esc(titulo)}</title>
+<meta name="description" content="${esc(sobre)}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(nombre)}">
-<meta property="og:title" content="${esc(nombre)} · Menú">
-<meta property="og:description" content="${esc(desc)}">
+<meta property="og:title" content="${esc(titulo)}">
+<meta property="og:description" content="${esc(sobre)}">
 <meta property="og:url" content="${esc(link)}">
-<meta property="og:image" content="${esc(logo)}">
-<meta property="og:image:alt" content="Logo de ${esc(nombre)}">
+<meta property="og:image" content="${esc(imagen)}">
+<meta property="og:image:alt" content="${pNom && conFoto ? esc(pNom) : "Logo de " + esc(nombre)}">
 <meta property="og:locale" content="es_MX">
-<meta name="twitter:card" content="${propio ? "summary" : "summary_large_image"}">`;
+<meta name="twitter:card" content="${propio && !(pNom && conFoto) ? "summary" : "summary_large_image"}">`;
     const res = await context.next();
     if (!(res.headers.get("content-type") || "").includes("text/html")) return res;
     let html = await res.text();
