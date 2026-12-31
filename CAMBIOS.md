@@ -5,6 +5,15 @@ Para una entrega nueva: sube `VERSION` en `api.js`, actualiza `NOVEDADES` y agre
 
 Formato: **mayor.menor.parche** — mayor = cambio grande de la plataforma, menor = funciones nuevas, parche = correcciones.
 
+## 2.3.0 — El cliente pide cambios
+Necesita la migración 43 (antes de publicar). Sin ella, el cliente no ve los botones y lo demás funciona igual. Cada función tiene su switch en Funciones, en Configuración de pedidos y en el súper panel.
+- **Pedir la cancelación** (`pide_cancelar`): desde el link del pedido, con motivo. La tienda acepta o contesta que no se puede. Se configura hasta qué paso se puede pedir y si se cancela solo cuando aún no se acepta.
+- **Devolución**: si se cancela un pedido pagado (o con comprobante), queda "Falta devolver $X" en Pedidos hasta que se marca. El cliente lo ve en su link. La plataforma no mueve dinero.
+- **Pedir otra forma de pago** (`pide_pago`): entre las que acepta la tienda, si todavía no paga. Con transferencia o link se vuelve a pedir el comprobante; en efectivo a domicilio puede decir con cuánto paga. Puede hacerse solo.
+- Avisos en Inicio, en la lista de Pedidos y en Cocina. El cliente puede quitar su solicitud. Máximo 3 de cada tipo por pedido.
+- Al cancelar regresan las existencias y el cupón, como antes. Un pedido cancelado ya no pide comprobante.
+- Las dos nacen apagadas en las tiendas que ya existen, que las ven en "Nuevo para tu tienda".
+
 ## 2.2.0 — Que regresen
 Usa la migración 42. Sin ella, el resumen y los clientes que regresan no salen; lo demás funciona igual. Cada función tiene su switch en Funciones (dueño) y en el súper panel; al apagarla no se borra nada.
 - **La mascota comenta en cada sección** (`mascota_secc`): al entrar a una puerta de la portada dice la frase que escribió la tienda, una vez por sección en cada visita. Solo si la mascota está prendida.
