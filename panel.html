@@ -4328,7 +4328,7 @@ async function vistaPedidos(){
   const cuerpo = document.getElementById("cuerpo"); cuerpo.onchange = cuerpo.onclick = cuerpo.oninput = null; clearInterval(tPed);
   if (!cuerpo.querySelector("#pedLista")) cuerpo.innerHTML = `<p class="mute">Cargando pedidos…</p>`;
   const { data, error } = await sb.rpc("tienda_pedidos", { p_tienda: tienda.id, p_filtro: filtroPed, p_limite: 150 });
-  if (tab !== "pedidos") return;
+  if (tab !== "pedidos" || modoPed !== "lista") return;   // si ya se cambió a Cocina o Buscar, no la pisa
   if (error) { cuerpo.innerHTML = `<div class="caja"><h2>Pedidos</h2><p class="err">${/tienda_pedidos|Could not find/.test(error.message) ? "Falta correr la migración 16 en Supabase." : esc(error.message)}</p></div>`; return; }
   marcarPedidos(data.nuevos + data.sin_leer + (data.pagos || 0));
   const L = data.lista || [];
