@@ -86,6 +86,15 @@ window.API = (() => {
 
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+  // Tamaños de un producto (platillos.presentaciones, migración 38): solo los que hay, con su precio completo.
+  // Devuelve null si el producto tiene un solo precio, como siempre.
+  const presDe = (q, todas) => {
+    const L = q && Array.isArray(q.lista) ? q.lista.filter(x => x && x.id && x.nombre && x.nombre.es && Number(x.precio) >= 0 && (todas || x.on !== false)) : [];
+    return q && Array.isArray(q.lista) && q.lista.length ? { nombre: q.nombre && q.nombre.es ? q.nombre : { es: "Tamaño", en: "Size" }, lista: L } : null;
+  };
+  // Con una promoción, el mismo descuento se aplica a cada tamaño (en pesos cerrados; el más barato queda exacto)
+  const presOferta = (precio, base, oferta) => oferta == null || !(base > 0) ? Number(precio) : Number(precio) === Number(base) ? Number(oferta) : Math.round(Number(precio) * oferta / base);
+
   // Funciones que el súper admin puede prender o apagar por tienda (tiendas.funciones). Lo que no aparece está prendido.
   const FUNCIONES = [
     ["pedidos", "🛒 Pedidos por WhatsApp", "El menú deja armar y enviar pedidos"],
@@ -101,6 +110,8 @@ window.API = (() => {
     ["costos", "🧮 Calculadora de costos", "Costo de cada producto con sus insumos y precio sugerido"],
     ["mascota", "🐾 Mascota y Mi sitio", "Un personaje que saluda, recomienda y juega en el menú, y la página web de la tienda"],
     ["hechos", "☕ ¿De qué está hecho?", "Animación con las capas de bebidas, hamburguesas, pizzas o tacos"],
+    ["presentaciones", "📏 Tamaños con su precio", "Un producto con varios tamaños y el precio completo de cada uno. Apagado, cada tamaño sale como un producto aparte"],
+    ["juntar", "🧩 Juntar repetidos", "Si un producto viene varias veces con distinto tamaño, el lector y el panel te preguntan si lo juntas en uno. Nada se junta solo"],
     ["efectos", "🎉 Efectos de tienda", "Nieve, corazones, papel picado, globos… en el menú según la fecha. Empieza apagado: cada tienda lo prende"],
     ["point_cobro", "💳 Cobros en la terminal Point", "Cobrar pedidos o un monto libre en la terminal Mercado Pago Point desde el panel"],
     ["point_imprimir", "🖨️ Tickets en la terminal Point", "Imprimir el ticket de cada pedido en la terminal Mercado Pago Point"],
@@ -120,7 +131,7 @@ window.API = (() => {
   const PARTES_EFECTOS = [
     ["efx_temporada", "🗓️ Efectos de temporada", "Nieve, corazones, papel picado, cempasúchil…"], ["efx_divertidos", "🫧 Efectos divertidos", "Burbujas, antojos, luciérnagas, confeti…"],
     ["efx_jugar", "👆 Jugar con los efectos", "El cliente mueve la nieve con el dedo, truena globos…"]];
-  const PLAN_GRATIS_INCLUYE = ["pedidos", "pago_cambio", "tienda_grupos"], LIMITE_GRATIS = 30;
+  const PLAN_GRATIS_INCLUYE = ["pedidos", "pago_cambio", "tienda_grupos", "presentaciones", "juntar"], LIMITE_GRATIS = 30;
   // Campaña de venta: mientras el súper admin no la prenda, nadie ve planes ni cobros y todos tienen todo incluido
   let COBRO = false;
   const listoCobro = listo ? rpc("plataforma_cobro", {}).then(v => { COBRO = v === true; }).catch(() => {}) : Promise.resolve();
@@ -178,5 +189,5 @@ window.API = (() => {
   // Versión de la plataforma: súbela en cada entrega y anota los cambios en CAMBIOS.md (y aquí lo más visible).
   const VERSION = "1.12.1";
   const NOVEDADES = ["Mi tienda ordenada en 5 grupos: ves de un vistazo si estás abierto y qué tienes puesto, y cada opción se abre en su propia pantalla", "Pago con y cambio: si el cliente paga en efectivo, el menú revisa que le alcance y tu pedido dice cuánto cambio llevar", "Prende o apaga por separado los cobros y los tickets de tu terminal Point en Funciones", "Efectos de tienda: nieve, corazones, papel picado y más en tu menú según la fecha. Tus clientes juegan con ellos y los pueden quitar. Préndelos en Configuración → Efectos de tienda", "Nuevo estilo de menú Vitrina: un producto grande y los demás de dos en dos, con tus colores", "Imprime el ticket de cada pedido en tu terminal Mercado Pago Point"];
-  return { VERSION, NOVEDADES, listo, slug, rpc, tema, vitrina, VITRINA_DEF, esc, FUENTES: Object.keys(FUENTES), FUNCIONES, PARTES_MASCOTA, PARTES_EFECTOS, cobro, listoCobro, fOn, prefOn, soloEspanol, funEstado, dirOculta, planGratis, planInfo, LIMITE_GRATIS, PASOS_BASE, NOMBRE_PASO, pasoOn, nombrePaso, emojiPaso, extrasPedido, ordenPasos, pasosPedido };
+  return { VERSION, NOVEDADES, listo, slug, rpc, tema, vitrina, VITRINA_DEF, esc, presDe, presOferta, FUENTES: Object.keys(FUENTES), FUNCIONES, PARTES_MASCOTA, PARTES_EFECTOS, cobro, listoCobro, fOn, prefOn, soloEspanol, funEstado, dirOculta, planGratis, planInfo, LIMITE_GRATIS, PASOS_BASE, NOMBRE_PASO, pasoOn, nombrePaso, emojiPaso, extrasPedido, ordenPasos, pasosPedido };
 })();

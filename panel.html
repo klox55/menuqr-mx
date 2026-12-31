@@ -46,6 +46,13 @@ textarea{min-height:64px;resize:vertical}
 .btn.chico{min-height:36px;padding:6px 12px;font-size:14px}
 .plat{display:grid;grid-template-columns:minmax(0,1fr) 110px auto auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .plat .nom{display:grid;gap:6px}
+.pres-desde{white-space:nowrap}.pres-link{grid-column:1/-1;justify-self:start;margin:0;color:var(--vio);font-weight:600;text-decoration:none}
+.pres-ed{grid-column:1/-1;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--soft);display:grid;gap:8px}
+.pres-cab{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}.pres-cab .mute{font-size:13px}
+.pres-f{display:grid;grid-template-columns:minmax(0,1fr) 104px auto auto;gap:8px;align-items:center}
+.pres-acc{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pres-acc label{display:flex;gap:6px;align-items:center;font-size:13px;margin-left:auto}.pres-acc label input{width:120px;min-height:38px}
+.plat .pres-f .switch{grid-row:auto}.pres-link.mute{color:var(--mute);font-weight:400;font-size:13px}@media(max-width:600px){.pres-f{grid-template-columns:minmax(0,1fr) 92px auto auto;gap:6px}.pres-f .switch{flex-direction:column;gap:2px;font-size:12px}.pres-f .btn{padding:6px 10px}}
+.jun-caja{border-color:var(--vio)}
 .plat .precio{position:relative}
 .plat .precio input{padding-left:22px;font-weight:700}
 .plat .precio::before{content:"$";position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--mute);font-weight:700}
@@ -763,7 +770,7 @@ document.addEventListener("input", e => { const t = e.target; if (t.matches && t
 function arribaDelTeclado(t){ const vv = window.visualViewport; t.style.marginTop = vv && matchMedia("(max-width:700px)").matches ? Math.max(0, vv.offsetTop) + "px" : ""; }
 if (window.visualViewport) ["scroll", "resize"].forEach(ev => visualViewport.addEventListener(ev, () => arribaDelTeclado(document.getElementById("toast"))));
 function toast(msg, mal){ const t = document.getElementById("toast"); arribaDelTeclado(t); t.textContent = msg; t.classList.toggle("mal", !!mal); t.classList.add("ver"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("ver"), mal ? 4000 : 1600); }
-const ok = ({ error }) => { if (error) { toast(/preparacion|categorias.*foto|'foto' column/i.test(error.message) ? "Falta correr la migración 31 en Supabase." : "No se guardó: " + error.message, true); return false; } toast("Guardado ✓"); return true; };
+const ok = ({ error }) => { if (error) { toast(/presentaciones/i.test(error.message) && /column|schema/i.test(error.message) ? "Falta correr la migración 38 en Supabase." : /preparacion|categorias.*foto|'foto' column/i.test(error.message) ? "Falta correr la migración 31 en Supabase." : "No se guardó: " + error.message, true); return false; } toast("Guardado ✓"); return true; };
 
 /* ---------- Sesión ---------- */
 function pantallaLogin(msg){
@@ -1305,7 +1312,7 @@ async function guiaDe(t, forzar){
 const H_TABLAS = { platillos: ["🍽️", "el producto"], categorias: ["🗂️", "la categoría"], grupos_opciones: ["🎛️", "el grupo de opciones"], opciones: ["🔘", "la opción"],
   paquetes: ["🎁", "la promoción"], tiendas: ["🏪", "los datos de la tienda"], miembros: ["🔑", "el acceso de"], clientes: ["👤", "el cliente"], cupones: ["🎟️", "el cupón"], visitas: ["☕", "una visita de"] };
 const H_FILTROS = { todo: null, menu: ["platillos", "categorias"], opciones: ["grupos_opciones", "opciones"], promos: ["paquetes"], tienda: ["tiendas", "miembros"], clientes: ["clientes", "cupones", "visitas"] };
-const H_CAMPOS = { nombre: "Nombre", precio: "Precio", precio_oferta: "Precio de oferta", disponible: "Disponible", foto: "Foto", descripcion: "Descripción", categoria_id: "Categoría",
+const H_CAMPOS = { nombre: "Nombre", precio: "Precio", presentaciones: "Tamaños", precio_oferta: "Precio de oferta", disponible: "Disponible", foto: "Foto", descripcion: "Descripción", categoria_id: "Categoría",
   etiquetas: "Etiquetas", oferta_modo: "Modo de oferta", oferta_desde: "Oferta desde", oferta_hasta: "Oferta hasta", oferta_dias: "Días de oferta", minimo: "Mínimo", maximo: "Máximo", exclusiva: "Exclusiva",
   slug: "Dirección del menú", whatsapp: "WhatsApp", zona: "Zona", lema: "Frase corta", horario: "Horario", tema: "Diseño", aviso: "Aviso", apertura: "Abierto/cerrado", redes: "Redes sociales",
   entregas: "Formas de entrega", envio_nota: "Nota de envío", regalo_bienvenida: "Regalo de bienvenida", regalo_cumple: "Regalo de cumpleaños", visitas_para_cortesia: "Visitas para cortesía", cortesia: "Cortesía",
@@ -1425,12 +1432,94 @@ async function guardarIngredientes(fp){
   tienda.ingredientes = { ...(tienda.ingredientes || {}) }; if ((r.data || []).length) tienda.ingredientes[pid] = r.data; else delete tienda.ingredientes[pid];
   toast("Guardado ✓");
 }
+/* Tamaños con su precio completo (migración 38). platillos.precio lo mantiene la base: el del tamaño más barato que haya. */
+const presP = p => fOn("presentaciones") ? API.presDe(p.presentaciones, true) : null;
+const guardadosDe = p => ((p.presentaciones || {}).antes || {}).ids || [];   // productos que se juntaron en este (siguen guardados, ocultos)
+const juntados = () => new Set(plats.flatMap(p => presP(p) ? guardadosDe(p) : []));
+function editorPres(p){
+  const q = presP(p);
+  if (!q) return `<p class="mute pres-link">📏 Tiene ${p.presentaciones.lista.length} tamaños y cada uno sale como producto aparte. Para juntarlos o cambiar sus precios, prende <b>Tamaños con su precio</b> en Mi tienda → Funciones.</p>`;
+  return `<div class="pres-ed" data-pres><div class="pres-cab"><b>📏 ${esc(q.nombre.es)}</b><span class="mute">El precio completo de cada uno</span></div>
+    ${q.lista.map((x, i) => `<div class="pres-f" data-pi="${i}"><input data-pk="nombre" maxlength="40" value="${esc(x.nombre.es)}" placeholder="Ej. Grande" aria-label="Tamaño ${i + 1}">
+      <span class="precio"><input data-pk="precio" type="number" min="0" step="0.5" inputmode="decimal" value="${Number(x.precio)}" aria-label="Precio de ${esc(x.nombre.es)}"></span>
+      <label class="switch"><input type="checkbox" data-pk="on"${x.on !== false ? " checked" : ""}>Hay</label>
+      <button type="button" class="btn peligro chico" data-pres-quita="${i}" aria-label="Quitar ${esc(x.nombre.es)}">✕</button></div>`).join("")}
+    <div class="pres-acc"><button type="button" class="btn sec chico" data-pres-mas>+ Agregar tamaño</button>
+      ${guardadosDe(p).length ? `<button type="button" class="btn texto chico" data-pres-separa>Volver a separar</button>` : `<button type="button" class="btn texto chico" data-pres-uno>Dejar un solo precio</button>`}
+      <label class="mute">Se llama <input data-pres-nombre maxlength="30" value="${esc(q.nombre.es)}" aria-label="Cómo se llama esta elección" list="presNombres"></label></div></div>`;
+}
+async function guardarPres(p, q, extra = {}){
+  const r = await sb.from("platillos").update({ presentaciones: q, ...extra }).eq("id", p.id).select().single();
+  if (!ok(r)) return false; Object.assign(p, r.data); return true;
+}
+const repintaP = p => { const el = document.querySelector(`#cuerpo [data-p="${p.id}"]`); if (el) { const ab = el.querySelector("details") && el.querySelector("details").open; el.outerHTML = filaPlatillo(p); if (ab) document.querySelector(`#cuerpo [data-p="${p.id}"] details`).open = true; } };
+async function cambioPres(p, el){   // un campo del editor de tamaños cambió
+  const q = { ...p.presentaciones, lista: p.presentaciones.lista.map(x => ({ ...x })) };
+  if ("presNombre" in el.dataset) q.nombre = { es: el.value.trim() || "Tamaño" };
+  else { const fila = +el.closest("[data-pi]").dataset.pi, vis = API.presDe(p.presentaciones, true).lista[fila], x = q.lista.find(y => y.id === vis.id), k = el.dataset.pk;
+    if (k === "nombre") { if (!el.value.trim()) { toast("Escribe el nombre del tamaño", true); el.value = x.nombre.es; return; } x.nombre = { es: el.value.trim() }; }
+    else if (k === "precio") { const v = Number(el.value); if (!(v >= 0) || el.value === "") { toast("Escribe un precio válido", true); el.value = x.precio; return; } x.precio = v; }
+    else x.on = el.checked; }
+  if (await guardarPres(p, q)) { const d = document.querySelector(`#cuerpo [data-p="${p.id}"] .pres-desde`); if (d) d.textContent = "desde " + $$p(p.precio); }
+}
+async function botonPres(p, b){
+  const q = p.presentaciones ? { ...p.presentaciones, lista: p.presentaciones.lista.map(x => ({ ...x })) } : null;
+  if ("presEmpieza" in b.dataset) { const pr = Number(p.precio) || 0;
+    if (await guardarPres(p, { nombre: { es: "Tamaño", en: "Size" }, lista: [["Chico", pr], ["Grande", pr]].map(([n, v]) => ({ id: CATALOGO.nuevoId(), nombre: { es: n }, precio: v, on: true })) })) { repintaP(p); const i = document.querySelector(`[data-p="${p.id}"] [data-pk]`); i.focus(); i.select(); } }
+  else if ("presMas" in b.dataset) { if (q.lista.length >= 12) return toast("Máximo 12 tamaños por producto", true);
+    q.lista.push({ id: CATALOGO.nuevoId(), nombre: { es: "Otro" }, precio: Number((q.lista[q.lista.length - 1] || p).precio) || 0, on: true });
+    if (await guardarPres(p, q)) { repintaP(p); const is = document.querySelectorAll(`[data-p="${p.id}"] [data-pk=nombre]`), i = is[is.length - 1]; i.focus(); i.select(); } }
+  else if ("presQuita" in b.dataset) { const vis = API.presDe(q, true).lista[+b.dataset.presQuita];
+    if (q.lista.length === 1) return toast("Es el único tamaño. Usa \"Dejar un solo precio\"", true);
+    if (!confirm(`¿Quitar el tamaño "${vis.nombre.es}"?`)) return; q.lista = q.lista.filter(x => x.id !== vis.id); if (await guardarPres(p, q)) repintaP(p); }
+  else if ("presUno" in b.dataset) { if (!confirm(`¿Dejar "${p.nombre.es}" con un solo precio (${$$p(p.precio)})? Se quitan sus tamaños.`)) return; if (await guardarPres(p, null)) repintaP(p); }
+  else if ("presSepara" in b.dataset) { const a = q.antes; if (!confirm(`¿Separar "${p.nombre.es}"? Vuelven a salir los ${a.ids.length + 1} productos como estaban antes de juntarlos.`)) return;
+    if (!await guardarPres(p, null, { nombre: a.nombre, precio: a.precio, descripcion: a.descripcion || p.descripcion })) return;
+    const r = await sb.from("platillos").update({ disponible: true }).in("id", a.ids).select(); if (ok(r)) (r.data || []).forEach(x => Object.assign(plats.find(y => y.id === x.id) || {}, x)); vistaMenu(); }
+}
+/* Juntar productos que ya existen: propone, el dueño revisa y confirma. Los originales quedan guardados y ocultos. */
+const claveJuntar = () => "juntar-no-" + tienda.id;
+function paraJuntar(){
+  if (!fOn("presentaciones") || !fOn("juntar") || !puedo("productos") || !plats.length || !("presentaciones" in plats[0])) return [];
+  const vivos = plats.filter(p => p.disponible && !p.presentaciones && p.precio_oferta == null), nomC = Object.fromEntries(cats.map(c => [c.id, c.id]));
+  return CATALOGO.repetidos(vivos.map(p => ({ nombre: p.nombre.es, precio: p.precio, categoria: nomC[p.categoria_id], descripcion: (p.descripcion || {}).es || "" }))).map(g => ({ ...g, ps: g.miembros.map(m => vivos[m.i]) }));
+}
+function cajaJuntar(){
+  const gs = paraJuntar(); if (!gs.length) return ""; const n = gs.reduce((a, g) => a + g.ps.length, 0);
+  if (localStorage.getItem(claveJuntar()) === String(n)) return "";
+  return `<div class="caja jun-caja"><h2>🧩 ${n} productos se pueden ver como ${gs.length}</h2><p class="mute" style="margin:0 0 10px">Son iguales y solo cambia el tamaño, por ejemplo <b>${esc(gs[0].nombre)}</b>. Tu cliente elige el producto y luego el tamaño. Tú revisas antes.</p>
+    <button type="button" class="btn" data-juntar>Ver cómo quedaría</button> <button type="button" class="btn texto" data-juntar-no="${n}">Ahora no</button></div>`;
+}
+async function juntarAhora(){
+  if (!paquetesListos) await cargarPaquetes();
+  const enPaq = new Set(paquetes.flatMap(k => k.paquete_items.map(i => i.platillo_id))), todosG = paraJuntar(), gs = todosG.filter(g => !g.ps.some(p => enPaq.has(p.id)));
+  if (!gs.length) return toast("Esos productos están en un paquete de Promociones. Quítalos de ahí para poder juntarlos", true);
+  const r = await CATALOGO.preguntar({ titulo: "Juntar por tamaño", texto: "Desmarca los que quieras dejar como están.",
+    html: gs.map((g, i) => `<label class="ia-op"><input type="checkbox" value="${i}" checked><span><b>${esc(g.nombre)}</b><small>${g.miembros.map(m => esc(m.tam) + " " + $$p(m.precio)).join(" · ")}</small></span></label>`).join("")
+      + (todosG.length > gs.length ? `<p class="ia-asi">${todosG.length - gs.length} no se muestra${todosG.length - gs.length === 1 ? "" : "n"} porque está${todosG.length - gs.length === 1 ? "" : "n"} en un paquete.</p>` : "") + `<p class="ia-asi">Los productos de ahora se guardan ocultos, por si quieres regresar.</p>`,
+    botones: [["no", "Cancelar"], ["si", "Juntar", "si"]] });
+  if (r.k !== "si") return;
+  const elegidos = [...r.caja.querySelectorAll("input:checked")].map(x => gs[+x.value]); if (!elegidos.length) return;
+  toast("Juntando…"); let hechos = 0;
+  for (const g of elegidos) {
+    const p0 = g.ps.slice().sort((a, b) => (a.orden || 0) - (b.orden || 0))[0], otros = g.ps.filter(p => p !== p0), foto = p0.foto || (otros.find(p => p.foto) || {}).foto || null;
+    const q = { ...CATALOGO.presDeGrupo(g), antes: { nombre: p0.nombre, precio: Number(p0.precio), descripcion: p0.descripcion, ids: otros.map(p => p.id) } };
+    if (!await guardarPres(p0, q, { nombre: { es: g.nombre }, descripcion: { ...(p0.descripcion || {}), es: g.descripcion }, foto })) break;
+    const faltan = grupos.filter(x => x.platillo_grupos.some(y => otros.some(p => p.id === y.platillo_id)) && !x.platillo_grupos.some(y => y.platillo_id === p0.id));   // las preguntas de los otros también
+    if (faltan.length) { const l = await sb.from("platillo_grupos").insert(faltan.map(x => ({ platillo_id: p0.id, grupo_id: x.id, orden: x.orden || 0 }))); if (!l.error) faltan.forEach(x => x.platillo_grupos.push({ platillo_id: p0.id, orden: x.orden || 0 })); }
+    const u = await sb.from("platillos").update({ disponible: false }).in("id", otros.map(p => p.id)).select();
+    if (!ok(u)) break; (u.data || []).forEach(x => Object.assign(plats.find(y => y.id === x.id) || {}, x)); hechos++;
+  }
+  vistaMenu(); if (hechos) toast(hechos === 1 ? "Listo: 1 producto con sus tamaños ✓" : `Listo: ${hechos} productos con sus tamaños ✓`);
+}
 function filaPlatillo(p){
+  const conP = !!API.presDe(p.presentaciones, true);
   return `<div class="plat${p.disponible ? "" : " agotado"}" data-p="${p.id}">
     <div class="nom"><input data-f="nombre.es" value="${esc(p.nombre.es)}" aria-label="Nombre del platillo">${(() => { const gs = grupos.filter(g => g.platillo_grupos.some(x => x.platillo_id === p.id)); return gs.length ? `<div class="chips-g">${gs.map(g => `<span>${esc(g.nombre.es)}</span>`).join("")}</div>` : ""; })()}</div>
-    <div class="precio"><input data-f="precio" type="number" min="0" step="0.5" inputmode="decimal" value="${Number(p.precio)}" aria-label="Precio de ${esc(p.nombre.es)}"></div>
+    ${conP ? `<b class="pres-desde">desde ${$$p(p.precio)}</b>` : `<div class="precio"><input data-f="precio" type="number" min="0" step="0.5" inputmode="decimal" value="${Number(p.precio)}" aria-label="Precio de ${esc(p.nombre.es)}"></div>`}
     <label class="switch"><input type="checkbox" data-f="disponible"${p.disponible ? " checked" : ""}>Disponible</label>
     <button class="btn peligro chico borrar" data-borrar-p="${p.id}" type="button" aria-label="Borrar ${esc(p.nombre.es)}">Borrar</button>
+    ${conP ? editorPres(p) : fOn("presentaciones") && "presentaciones" in p && puedo("productos") ? `<button type="button" class="btn-link pres-link" data-pres-empieza>📏 ¿Tiene varios tamaños?</button>` : ""}
     <details><summary>Más detalles</summary><div class="grid">
       <label>Descripción<textarea data-f="descripcion.es">${esc(p.descripcion.es || "")}</textarea></label>
       ${API.soloEspanol(tienda) ? "" : `<label>Nombre en inglés<input data-f="nombre.en" value="${esc(p.nombre.en || "")}"></label>
@@ -1451,7 +1540,7 @@ function guiaPrimerosPasos(){
   const tm = tienda.tema || {}, conFoto = plats.filter(p => p.foto).length;
   const pasos = [
     [!!tm.logo, "Sube tu logo", "En <b>Mi tienda</b>, sección Logo.", "tienda"],
-    [plats.length >= 3, "Agrega al menos 3 productos", `Llevas ${plats.length}. Usa ✨ "Foto de tu menú impreso" o "+ Agregar platillo".`, "menu"],
+    [plats.length >= 3, "Agrega al menos 3 productos", `Llevas ${plats.length}. Usa ✨ "Foto de tu menú impreso" o "+ Agregar producto".`, "menu"],
     [plats.length > 0 && conFoto >= Math.ceil(plats.length / 2), "Pon foto a tus productos", `${conFoto} de ${plats.length} tienen foto. Abre "Más detalles" y toca 📷.`, "menu"],
     [grupos.length > 0, "Sabores, tamaños o extras", "En <b>Opciones</b> crea grupos como \"Tipo de leche\" y asígnalos.", "opciones"],
     ...(["hotdogs", "tacos", "pizza"].includes((tienda.preferencias || {}).giro) ? [[Object.keys(tienda.ingredientes || {}).length > 0, "Escribe qué lleva cada producto", "En <b>Menú y precios → Más detalles</b>, \"¿Qué lleva?\". Así tu cliente quita la cebolla con un toque.", "menu"]] : []),
@@ -1479,11 +1568,13 @@ async function agregarDesdeFoto(file, modo){
   const pdf = CATALOGO.esPdf(file);
   if (!file || !(/^image\//.test(file.type) || pdf)) { toast("Elige una foto o un PDF", true); return; }
   if (pdf) modo = "menu";
+  const conPres = !(await sb.from("platillos").select("presentaciones").limit(1)).error;   // ¿ya está la migración 38?
   let res;
   try { res = await CATALOGO.leerFoto({ sb, tiendaId: tienda.id, file, modo, categorias: cats.map(c => c.nombre.es) }); }
   catch (x) { toast(x.message || String(x), true); return; }
-  const elegidos = await CATALOGO.revisar({ ...res, modo, categorias: cats.map(c => c.nombre.es).concat(cats.length ? [] : ["Bebidas", "Comida"]) });
+  const elegidos = await CATALOGO.revisar({ ...res, modo, juntar: fOn("presentaciones") && fOn("juntar") && conPres, categorias: cats.map(c => c.nombre.es).concat(cats.length ? [] : ["Bebidas", "Comida"]) });
   if (!elegidos || !elegidos.length) return;
+  const falta = fOn("juntar") ? await CATALOGO.preguntarFalta(elegidos, grupos.map(g => g.nombre.es)) : null;
   toast("Guardando…");
   try {
     // Categorías nuevas
@@ -1501,9 +1592,11 @@ async function agregarDesdeFoto(file, modo){
     const filas = elegidos.map((p, i) => { const c = catDe(p.categoria);
       return { tienda_id: tienda.id, categoria_id: c.id, nombre: p.nombre_en ? { es: p.nombre, en: p.nombre_en } : { es: p.nombre },
         descripcion: p.descripcion_en ? { es: p.descripcion, en: p.descripcion_en } : { es: p.descripcion }, precio: Number(p.precio) || 0,
-        foto, disponible: true, dibujo: "plato", orden: plats.filter(x => x.categoria_id === c.id).length + i }; });
+        ...(conPres ? { presentaciones: p.presentaciones || null } : {}), foto, disponible: true, dibujo: "plato", orden: plats.filter(x => x.categoria_id === c.id).length + i }; });
     const r = await sb.from("platillos").insert(filas).select(); if (r.error) throw r.error;
-    plats = plats.concat(r.data); vistaMenu();
+    plats = plats.concat(r.data);
+    if (falta) try { grupos.push(await CATALOGO.guardarGrupo(sb, tienda.id, falta, falta.cuales.map(i => r.data[i].id), grupos.length)); } catch (x) { toast("No se agregó " + falta.nombre.toLowerCase() + ": " + (x.message || x), true); }
+    vistaMenu();
     toast(r.data.length === 1 ? "Producto agregado ✓" : `${r.data.length} productos agregados ✓`);
     const sinPrecio = r.data.filter(p => !Number(p.precio)).length;
     if (sinPrecio) setTimeout(() => toast(`${sinPrecio} quedaron en $0: escribe su precio`, true), 1800);
@@ -1517,10 +1610,10 @@ document.addEventListener("change", e => {
 }, true);
 
 function vistaMenu(){
-  const cuerpo = document.getElementById("cuerpo");
+  const cuerpo = document.getElementById("cuerpo"), ocultos = juntados();
   cuerpo.innerHTML = guiaPrimerosPasos() + `<div class="caja"><h2>Tu menú <a class="btn sec chico" href="${esc(urlMenu())}" target="_blank" rel="noopener">Ver como cliente ↗</a></h2>
-      <p class="mute" style="margin:0">Los cambios se guardan solos y se ven en el menú al instante. Desmarca "Disponible" para ocultar un platillo agotado sin borrarlo.</p></div>
-    ${cajaFotoIA()}
+      <p class="mute" style="margin:0">Los cambios se guardan solos y se ven en el menú al instante. Desmarca "Disponible" para ocultar un producto agotado sin borrarlo.</p></div>
+    ${cajaFotoIA()}${cajaJuntar()}<datalist id="presNombres"><option>Tamaño</option><option>Presentación</option><option>Talla</option><option>Peso</option></datalist>
     ${cats.map((c, i) => `<div class="caja" data-c="${c.id}">
       <div class="cat-cab"><input data-cf="nombre.es" value="${esc(c.nombre.es)}" aria-label="Nombre de la categoría">
         <button class="btn sec chico" data-mover="${c.id}" data-dir="-1" type="button" ${i ? "" : "disabled"} aria-label="Subir categoría">↑</button>
@@ -1529,14 +1622,15 @@ function vistaMenu(){
       ${["grupos", "historias", "abajo"].includes((tienda.tema || {}).estilo) ? `<details class="cat-foto"><summary>Foto del grupo <span class="mute">(opcional)</span></summary>
         <p class="mute" style="margin:6px 0">${["historias", "abajo"].includes((tienda.tema || {}).estilo) ? "En el estilo \"Historias\" es la foto de la página de este grupo (abajo de la lista, arriba o de fondo, se acomoda sola). Usa una foto vertical o cuadrada." : "En el estilo \"Por grupos\" se ve junto a la lista."} Si no pones una, usamos la foto del primer producto que tenga.</p>
         ${campoFoto("Foto del grupo", 'data-cf="foto"', c.foto)}</details>` : ""}
-      ${plats.filter(p => p.categoria_id === c.id).map(filaPlatillo).join("")}
-      <div style="padding-top:12px"><button class="btn sec chico" data-nuevo-p="${c.id}" type="button">+ Agregar platillo</button></div>
+      ${plats.filter(p => p.categoria_id === c.id && !(!p.disponible && ocultos.has(p.id))).map(filaPlatillo).join("")}
+      <div style="padding-top:12px"><button class="btn sec chico" data-nuevo-p="${c.id}" type="button">+ Agregar producto</button></div>
     </div>`).join("")}
     <button class="btn" id="nuevaCat" type="button">+ Agregar categoría</button>`;
 
   cuerpo.onchange = async e => {
     const el = e.target, fp = el.closest("[data-p]"), f = el.dataset.f, cf = el.dataset.cf;
     if (fp && el.dataset.ing) return guardarIngredientes(fp);
+    if (fp && el.closest("[data-pres]")) return cambioPres(plats.find(x => x.id === fp.dataset.p), el);
     if (fp && f) {
       const p = plats.find(x => x.id === fp.dataset.p); let cambio = {};
       if (f === "precio") { const v = Number(el.value); if (!(v >= 0) || el.value === "") { toast("Escribe un precio válido", true); el.value = p.precio; return; } cambio.precio = v; }
@@ -1562,17 +1656,20 @@ function vistaMenu(){
     const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.ir) { tab = b.dataset.ir; pintar(); return; }
     if (b.id === "ocultarGuia") { localStorage.setItem("guia-oculta-" + tienda.id, "1"); b.closest(".guia").remove(); return; }
+    { const pp = b.closest("[data-p]"); if (pp && Object.keys(b.dataset).some(k => /^pres[A-Z]/.test(k))) return botonPres(plats.find(x => x.id === pp.dataset.p), b); }
+    if ("juntar" in b.dataset) return juntarAhora();
+    if (b.dataset.juntarNo) { localStorage.setItem(claveJuntar(), b.dataset.juntarNo); b.closest(".jun-caja").remove(); return; }
     if (b.dataset.nuevoP) {
       const cid = b.dataset.nuevoP, orden = plats.filter(p => p.categoria_id === cid).length;
-      const r = await sb.from("platillos").insert({ tienda_id: tienda.id, categoria_id: cid, nombre: { es: "Nuevo platillo" }, precio: 0, orden, dibujo: "plato" }).select().single();
+      const r = await sb.from("platillos").insert({ tienda_id: tienda.id, categoria_id: cid, nombre: { es: "Nuevo producto" }, precio: 0, orden, dibujo: "plato" }).select().single();
       if (ok(r)) { plats.push(r.data); vistaMenu(); const i = document.querySelector(`[data-p="${r.data.id}"] input`); i.focus(); i.select(); }
     } else if (b.dataset.borrarP) {
       const p = plats.find(x => x.id === b.dataset.borrarP);
-      if (!confirm(`¿Borrar "${p.nombre.es}" del menú?`)) return;
+      if (!confirm(`¿Borrar "${p.nombre.es}" del menú?${guardadosDe(p).length ? " También sus tamaños. Los productos que juntaste quedan ocultos en esta lista." : ""}`)) return;
       if (ok(await sb.from("platillos").delete().eq("id", p.id))) { plats = plats.filter(x => x !== p); vistaMenu(); }
     } else if (b.dataset.borrarC) {
       const c = cats.find(x => x.id === b.dataset.borrarC), n = plats.filter(p => p.categoria_id === c.id).length;
-      if (!confirm(n ? `¿Borrar "${c.nombre.es}" y sus ${n} platillos?` : `¿Borrar "${c.nombre.es}"?`)) return;
+      if (!confirm(n ? `¿Borrar "${c.nombre.es}" y sus ${n} productos?` : `¿Borrar "${c.nombre.es}"?`)) return;
       if (ok(await sb.from("categorias").delete().eq("id", c.id))) { cats = cats.filter(x => x !== c); plats = plats.filter(p => p.categoria_id !== c.id); vistaMenu(); }
     } else if (b.dataset.mover) {
       const i = cats.findIndex(x => x.id === b.dataset.mover), j = i + Number(b.dataset.dir);
@@ -1739,7 +1836,9 @@ function vistaOpciones(){
     if (b.dataset.todosCat) { const cats2 = b.closest("[data-cat]"); const cajas = [...cats2.querySelectorAll("[data-liga]")].filter(x => !x.checked && !x.closest("label").hidden);
       for (const x of cajas) { x.checked = true; x.dispatchEvent(new Event("change", { bubbles: true })); await new Promise(r => setTimeout(r, 60)); } return; }
     if (b.id === "nuevoG") {
-      const r = await sb.from("grupos_opciones").insert({ tienda_id: tienda.id, nombre: { es: "Nuevo grupo" }, minimo: 0, maximo: 1, orden: grupos.length }).select().single();
+      const q = await CATALOGO.preguntar({ titulo: "¿Tu cliente tiene que elegir?", texto: "Lo puedes cambiar después.", html: `<div class="ia-jun"><b>Obligatoria</b><span>No puede agregar el producto sin contestar. Por ejemplo: molienda, tipo de leche o color.</span></div><div class="ia-jun"><b>Opcional</b><span>Puede decir "No, gracias". Por ejemplo: extras o salsas.</span></div>`, botones: [["1", "Obligatoria", "si"], ["0", "Opcional"], ["x", "Cancelar"]] });
+      if (q.k === "x") return;
+      const r = await sb.from("grupos_opciones").insert({ tienda_id: tienda.id, nombre: { es: "Nuevo grupo" }, minimo: +q.k, maximo: 1, orden: grupos.length }).select().single();
       if (ok(r)) { grupos.push({ ...r.data, opciones: [], platillo_grupos: [] }); OP.abiertos.add(r.data.id); OP.busca = ""; vistaOpciones(); const i = document.querySelector(`[data-g="${r.data.id}"] [data-gf=nombre]`); i.scrollIntoView({ block: "center" }); i.focus(); i.select(); }
     } else if (b.dataset.nuevaO) {
       const g = G(b.dataset.nuevaO);
@@ -3498,7 +3597,7 @@ async function vistaClientes(){
       <p class="mute" style="margin-bottom:0">Toca <b>WhatsApp</b> junto a cada cliente: se abre tu WhatsApp con el mensaje listo y tú lo envías. Solo aparece en quienes aceptaron recibir promociones.</p></div>
     <div class="caja"><h2>Clientes <button class="btn sec chico" id="csv" type="button"${data.length ? "" : " disabled"}>Descargar Excel (CSV)</button></h2>
     ${data.length ? `<div class="tabla"><table><thead><tr><th>Nombre</th><th>Celular</th><th>Cumpleaños</th><th>Promos</th><th>Registro</th><th></th></tr></thead><tbody>
-      ${data.map(c => `<tr><td>${esc(c.nombre)}</td><td>${cel(c.celular)}</td><td>${c.cumple_dia} ${meses[c.cumple_mes - 1]}</td><td>${c.acepta_promos ? `<span class="pill si">Sí</span>` : `<span class="pill">No</span>`}</td><td>${new Date(c.creado).toLocaleDateString("es-MX")}</td><td>${c.acepta_promos ? `<a class="wa-btn" data-wa="${esc(c.celular)}" data-nom="${esc(c.nombre)}" href="#" target="_blank" rel="noopener">WhatsApp</a>` : ""}</td></tr>`).join("")}
+      ${data.map(c => `<tr><td>${esc(c.nombre)}</td><td>${cel(c.celular)}</td><td>${c.cumple_dia && c.cumple_mes ? `${c.cumple_dia} ${meses[c.cumple_mes - 1]}` : `<span class="mute">Sin fecha</span>`}</td><td>${c.acepta_promos ? `<span class="pill si">Sí</span>` : `<span class="pill">No</span>`}</td><td>${new Date(c.creado).toLocaleDateString("es-MX")}</td><td>${c.acepta_promos ? `<a class="wa-btn" data-wa="${esc(c.celular)}" data-nom="${esc(c.nombre)}" href="#" target="_blank" rel="noopener">WhatsApp</a>` : ""}</td></tr>`).join("")}
     </tbody></table></div>` : `<p class="mute">Aún no hay clientes registrados. Comparte tu QR para empezar.</p>`}
     <p class="mute">Estos datos son personales: úsalos solo para lo que dice tu aviso de privacidad y manda promociones solo a quien aceptó.</p></div>`;
   const selD = document.getElementById("diasCli"); if (selD) selD.onchange = () => { localStorage.setItem("dias-clientes", selD.value); vistaClientes(); };
@@ -3512,7 +3611,7 @@ async function vistaClientes(){
   promo.oninput = () => { localStorage.setItem("promo-" + tienda.id, promo.value); enlaces(); }; enlaces();
   const b = document.getElementById("csv");
   if (b) b.onclick = () => {
-    const filas = [["Nombre","Celular","Dia","Mes","Acepta promociones","Registro"], ...data.map(c => [c.nombre, c.celular, c.cumple_dia, c.cumple_mes, c.acepta_promos ? "Si" : "No", c.creado.slice(0, 10)])];
+    const filas = [["Nombre","Celular","Dia","Mes","Acepta promociones","Registro"], ...data.map(c => [c.nombre, c.celular, c.cumple_dia || "Sin fecha", c.cumple_mes || "Sin fecha", c.acepta_promos ? "Si" : "No", c.creado.slice(0, 10)])];
     const csv = "﻿" + filas.map(f => f.map(v => `"${String(v).replace(/^([=+\-@])/, "'$1").replace(/"/g, '""')}"`).join(",")).join("\n");
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "clientes-" + tienda.slug + ".csv"; a.click();
   };
@@ -4401,6 +4500,11 @@ const TP = { lineas: [], modo: "recoger", mesa: "", nombre: "", notas: "", pago:
 let cuponesTP = null;   // cupones que se pueden usar hoy (null = aún no carga o falta la migración 33)
 const PAGOS_TP = { efectivo: "Efectivo", tarjeta: "Tarjeta (terminal)", transferencia: "Transferencia" };
 const gruposDe = pid => grupos.filter(g => g.platillo_grupos.some(x => x.platillo_id === pid)).sort((a, b) => (a.platillo_grupos.find(x => x.platillo_id === pid).orden || 0) - (b.platillo_grupos.find(x => x.platillo_id === pid).orden || 0));
+// Tamaños: el primer grupo que se elige; muestra el precio completo y suma la diferencia con el más barato
+const presG = (p, of) => { const q = fOn("presentaciones") && API.presDe(p.presentaciones); if (!q) return null; const L = q.lista.filter(x => !acabado(x.nombre.es)); if (!L.length) return null;
+  const min = Number(p.precio), b0 = of ?? min; return { id: "pres", pres: true, nombre: q.nombre, minimo: 1, maximo: 1, opciones: L.map(x => { const t = API.presOferta(x.precio, min, of); return { id: x.id, nombre: x.nombre, precio: t - b0, total: t }; }) }; };
+// Con los tamaños apagados, cada uno se vende como producto aparte
+const sueltosTP = p => { const q = !fOn("presentaciones") && API.presDe(p.presentaciones); return q ? q.lista.map(x => ({ ...p, tam: x.id, nombre: { es: p.nombre.es + " " + x.nombre.es }, precio: x.precio, precio_oferta: ofertaVigente(p) != null ? API.presOferta(x.precio, Number(p.precio), ofertaVigente(p)) : null })) : [p]; };
 const acabado = nom => { const n = " " + String(nom || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase() + " ", ag = agotadosHoy().map(a => a.normalize("NFD").replace(/[\u0300-\u036f]/g, "")); return ag.some(a => n.includes(" " + a + " ")); };
 const platDisponible = p => p.disponible !== false && !ingDe(p.id).some(i => i.fijo && acabado(i.n));
 const totalTP = () => TP.lineas.reduce((s, l) => s + l.precio * l.cant, 0);
@@ -4426,21 +4530,21 @@ function elegirTP(p, k){
   if (k) {
     gs = []; base = Number(k.precio);
     if (k.personalizable) k.paquete_items.forEach(it => { const pr = plats.find(x => x.id === it.platillo_id); if (!pr) return;
-      for (let n = 1; n <= it.cantidad; n++) gruposDe(pr.id).map(opsVivas).filter(g => g.opciones.length).forEach(g => {
+      for (let n = 1; n <= it.cantidad; n++) [presG(pr), ...gruposDe(pr.id).map(opsVivas)].filter(Boolean).filter(g => g.opciones.length).forEach(g => {
         const pieza = pr.nombre.es + (it.cantidad > 1 ? " " + n : "");
         gs.push({ ...g, id: g.id + "~" + it.platillo_id + "~" + n, pieza, nombre: { es: pieza + " · " + etiquetaG(g.nombre.es) }, base: etiquetaG(g.nombre.es) }); }); });
     p = { id: null, nombre: { es: (k.nombre || {}).es || "Paquete" } };
     const incluye = k.paquete_items.map(it => `${it.cantidad}× ${(plats.find(x => x.id === it.platillo_id) || { nombre: { es: "" } }).nombre.es}`).join(", ");
     if (!gs.length) return agregarTP({ pid: null, nombre: p.nombre.es, opciones: incluye, precio: base, cant: 1 });
   } else {
-    gs = gruposDe(p.id).map(opsVivas).filter(g => g.opciones.length);
+    gs = [presG(p, ofertaVigente(p)), ...gruposDe(p.id).map(opsVivas)].filter(g => g && g.opciones.length);
     quitar = ingDe(p.id).filter(i => !i.fijo && !acabado(i.n)); base = ofertaVigente(p) ?? Number(p.precio);
     if (!gs.length && !quitar.length) return agregarTP({ pid: p.id, nombre: p.nombre.es, opciones: "", precio: base, cant: 1 });
   }
   const fondo = document.createElement("div"); fondo.className = "ped-fondo"; document.body.appendChild(fondo);
   fondo.innerHTML = `<div class="ped-hoja tp-hoja" role="dialog" aria-modal="true" aria-label="${esc(p.nombre.es)}"><header class="ped-cab"><div><h2>${esc(p.nombre.es)}</h2><p class="mute" style="margin:2px 0 0">${$$p(base)}</p></div><button type="button" class="cerrar-x" data-x aria-label="Cerrar">×</button></header>
     ${gs.map((g, i) => `${g.pieza && (i === 0 || gs[i - 1].pieza !== g.pieza) ? `<p class="tp-pieza pz-${[...new Set(gs.map(x => x.pieza))].indexOf(g.pieza) % 6}"><b>${esc(g.pieza)}</b></p>` : ""}<section class="ped-sec" data-g="${g.id}"><h3>${esc(g.pieza ? g.base : g.nombre.es)} <small class="mute">${g.minimo > 0 ? (g.maximo > 1 ? `elige de ${g.minimo} a ${g.maximo}` : "elige 1") : g.maximo > 1 ? `opcional · hasta ${g.maximo}` : "opcional"}</small></h3>
-      <div class="tp-ops">${g.opciones.map(o => `<label class="tp-op"><input type="${g.maximo > 1 ? "checkbox" : "radio"}" name="g${g.id}" value="${o.id}">${esc(o.nombre.es)}${Number(o.precio) ? ` <small>+${$$p(o.precio)}</small>` : ""}</label>`).join("")}</div></section>`).join("")}
+      <div class="tp-ops">${g.opciones.map(o => `<label class="tp-op"><input type="${g.maximo > 1 ? "checkbox" : "radio"}" name="g${g.id}" value="${o.id}">${esc(o.nombre.es)}${g.pres && !g.pieza ? ` <small>${$$p(o.total)}</small>` : Number(o.precio) ? ` <small>+${$$p(o.precio)}</small>` : ""}</label>`).join("")}</div></section>`).join("")}
     ${quitar.length ? `<section class="ped-sec"><h3>¿Le quitamos algo?</h3><div class="tp-ops">${quitar.map(i => `<label class="tp-op sin"><input type="checkbox" data-sin value="${esc(i.n)}">Sin ${esc(i.n.toLowerCase())}</label>`).join("")}</div></section>` : ""}
     <p class="err" data-err hidden></p><div class="tp-pie"><button type="button" class="btn" data-ok>Agregar · ${$$p(base)}</button></div></div>`;
   const cerrar = () => fondo.remove();
@@ -4489,7 +4593,7 @@ async function vistaTomar(){
   cuerpo.innerHTML = `<div class="caja"><h2>➕ Tomar pedido</h2>
       <p class="mute" style="margin-top:0">Para quien pide en el mostrador o con el mesero, sin celular. El pedido entra a <b>Cocina</b>, a la comanda y al corte de ventas como cualquier otro.</p></div>
     <div class="tp-cols"><div class="tp-menu">${paqs.length ? `<div class="caja"><h3>🎁 Paquetes y promociones</h3><div class="tp-grid">${paqs.map(k => tile("paq:" + k.id, (k.nombre || {}).es || "Paquete", k.precio)).join("")}</div></div>` : ""}
-      ${cats.map(c => { const ps = plats.filter(p => p.categoria_id === c.id && platDisponible(p)); return ps.length ? `<div class="caja"><h3>${esc(c.nombre.es)}</h3><div class="tp-grid">${ps.map(p => tile(p.id, p.nombre.es, ofertaVigente(p) ?? p.precio, gruposDe(p.id).length || ingDe(p.id).some(i => !i.fijo) ? " · ✎" : "")).join("")}</div></div>` : ""; }).join("") || `<p class="caja mute">Agrega productos en Menú y precios.</p>`}</div>
+      ${cats.map(c => { const ps = plats.filter(p => p.categoria_id === c.id && platDisponible(p)).flatMap(sueltosTP); return ps.length ? `<div class="caja"><h3>${esc(c.nombre.es)}</h3><div class="tp-grid">${ps.map(p => tile(p.id + (p.tam ? "^" + p.tam : ""), p.nombre.es, ofertaVigente(p) ?? p.precio, presG(p) || gruposDe(p.id).length || ingDe(p.id).some(i => !i.fijo) ? " · ✎" : "")).join("")}</div></div>` : ""; }).join("") || `<p class="caja mute">Agrega productos en Menú y precios.</p>`}</div>
     <div class="caja tp-pedido" id="tpPedido"></div></div>`;
   pintarTP();
   if (fOn("promos")) sb.rpc("tienda_cupones_caja", { p_tienda: tienda.id }).then(r => { cuponesTP = r.error ? null : (r.data || []); if (tab === "pedidos" && modoPed === "tomar") pintarTP(); });
@@ -4499,7 +4603,7 @@ async function vistaTomar(){
     if (b.dataset.tpAdd) { const id = b.dataset.tpAdd;
       if (id.startsWith("paq:")) { const k = paquetes.find(x => x.id === id.slice(4)); if (!k) return;
         return elegirTP(null, k); }
-      const p = plats.find(x => x.id === id); if (p) elegirTP(p); return; }
+      const [pid, tam] = id.split("^"), p0 = plats.find(x => x.id === pid), p = p0 && tam ? sueltosTP(p0).find(x => x.tam === tam) : p0; if (p) elegirTP(p); return; }
     if (b.dataset.tpMas) { TP.lineas[+b.dataset.tpMas].cant++; return pintarTP(); }
     if (b.dataset.tpMenos) { const l = TP.lineas[+b.dataset.tpMenos]; if (--l.cant <= 0) TP.lineas.splice(+b.dataset.tpMenos, 1); return pintarTP(); }
     if (b.id === "tpVaciar") { if (confirm("¿Vaciar este pedido?")) { TP.lineas = []; pintarTP(); } return; }

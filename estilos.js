@@ -123,7 +123,10 @@ window.CATALOGO = (() => {
 .ia-cargando{background:#fffaf2;border-radius:20px;padding:28px 24px;max-width:360px;text-align:center;display:grid;gap:10px;justify-items:center}
 .ia-cargando .rueda{width:42px;height:42px;border-radius:50%;border:4px solid #eadfcd;border-top-color:#1f5a57;animation:iaGira 1s linear infinite}
 @keyframes iaGira{to{transform:rotate(360deg)}}
-@media(max-width:560px){.ia-prod{grid-template-columns:24px minmax(0,1fr)}.ia-prod .pr{grid-column:2}}`;
+.ia-pres{display:grid;gap:6px}.ia-pres label{display:grid;gap:2px;font-size:13px;font-weight:600}.ia-prod:has(.ia-pres){grid-template-columns:28px minmax(0,1fr) 110px}
+.ia-preg{max-width:460px}.ia-preg .ia-pie{display:grid;justify-content:stretch}.ia-preg .ia-pie .si{order:-1}.ia-asi{color:#7a6555;font-size:14px;margin:6px 0}.ia-jun{display:grid;gap:2px;padding:9px 0;border-top:1px solid #eadfcd}.ia-jun span{color:#7a6555;font-size:14px}
+.ia-op{display:flex;flex-direction:row;gap:10px;align-items:center;border:1px solid #eadfcd;border-radius:12px;padding:10px 12px;margin-bottom:8px;font-weight:600;cursor:pointer}.ia-op input{width:22px;height:22px;min-height:0;accent-color:#1f5a57;flex:none}.ia-op small{display:block;color:#7a6555;font-weight:400}.ia-obl{background:#eef5f3}
+@media(max-width:560px){.ia-prod:has(.ia-pres){grid-template-columns:24px minmax(0,1fr)}.ia-pres{grid-column:2;grid-template-columns:repeat(auto-fill,minmax(90px,1fr))}.ia-prod .ia-pres .pr{grid-column:auto}.ia-prod{grid-template-columns:24px minmax(0,1fr)}.ia-prod .pr{grid-column:2}}`;
     document.head.appendChild(s);
   }
   function galeriaTemas(actual){
@@ -186,9 +189,93 @@ window.CATALOGO = (() => {
       return j;
     } finally { quitar(); }
   }
-  // Muestra lo que se leyó para que el dueño lo corrija. Resuelve con la lista elegida o null.
-  function revisar({ productos, aviso, categorias, modo }){
+  /* ---------- Productos repetidos por tamaño ----------
+     "Latte chico", "Latte grande" → "Latte" con 2 tamaños y su precio. Solo propone: el dueño decide. */
+  const RE_TAM = new RegExp("(?:^|[\\s(,·/-])(" + [
+    "(?:media\\s+)?docena", "extra\\s*(?:grande|chic[oa]s?)", "chic[oa]s?", "median[oa]s?", "grandes?", "jumbo", "familiar(?:es)?", "individual(?:es)?", "personal(?:es)?", "mini",
+    "talla\\s+[\\w.]+",
+    "(?:1/2|½|1/4|¼|3/4|¾|medio|media|un|cuarto\\s+de)\\s*(?:kilos?|litros?|kg|lts?|l|orden)",
+    "\\d+(?:[.,/]\\d+)?\\s*(?:kg|kilos?|k|gramos?|grs?|g|lbs?|litros?|lts?|l|ml|onzas?|oz|cm|metros?|mts?|m|piezas?|pzas?|pzs?|pz|tazas?|personas?|rosas?)"
+  ].join("|") + ")(?=$|[\\s),·/-])", "giu");
+  const RE_LETRA = /(?:^|[\s(,·-])(XXS|XS|XXL|XL|CH|S|M|G|L)\)?\s*$/;
+  const plano = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+  function partirTam(texto){
+    const s = String(texto || ""), todos = [...s.matchAll(RE_TAM)]; let m = todos[todos.length - 1], tam = m && m[1], ini = m && m.index + m[0].length - m[1].length;
+    if (!m) { m = s.match(RE_LETRA); if (!m) return null; tam = m[1]; ini = m.index + m[0].indexOf(m[1]); }
+    const resto = (s.slice(0, ini) + " " + s.slice(ini + tam.length)).replace(/\(\s*\)/g, " ").replace(/\s+/g, " ").replace(/^[\s,·/-]+|[\s,·/(-]+$/g, "").replace(/\s+(?:de|en|tamaño|talla)$/i, "").trim();
+    return { tam: tam.trim().replace(/\s+/g, " ").replace(/^\p{Ll}/u, c => c.toUpperCase()), resto };
+  }
+  // Recibe [{ nombre, precio, categoria, descripcion }] y devuelve [{ nombre, descripcion, etiqueta, miembros: [{ i, tam, precio }] }]
+  function repetidos(lista){
+    const gs = new Map(), cuantos = {};
+    lista.forEach(p => { const k = plano(p.categoria) + "|" + plano(p.nombre); cuantos[k] = (cuantos[k] || 0) + 1; });
+    lista.forEach((p, i) => {
+      let x = partirTam(p.nombre), nombre = x && x.resto, desc = p.descripcion || "";
+      // Mismo nombre dos veces: el tamaño puede venir en la descripción
+      if (!x && cuantos[plano(p.categoria) + "|" + plano(p.nombre)] > 1 && (x = partirTam(p.descripcion))) { nombre = p.nombre.trim(); desc = x.resto; }
+      if (!x || !nombre || nombre.length < 2) return;
+      const k = plano(p.categoria) + "|" + plano(nombre);
+      if (!gs.has(k)) gs.set(k, { nombre, descripcion: desc, miembros: [] });
+      gs.get(k).miembros.push({ i, tam: x.tam, precio: Number(p.precio) || 0 });
+    });
+    return [...gs.values()].filter(g => g.miembros.length > 1 && new Set(g.miembros.map(m => plano(m.tam))).size === g.miembros.length)
+      .map(g => ({ ...g, etiqueta: g.miembros.every(m => /^(talla .+|XXS|XS|XXL|XL|CH|S|M|G|L)$/i.test(m.tam)) ? "Talla" : "Tamaño", miembros: g.miembros.map(m => ({ ...m, tam: m.tam.replace(/^talla /i, "") })).sort((a, b) => a.precio - b.precio) }));
+  }
+  const nuevoId = () => Math.random().toString(36).slice(2, 8);
+  const presDeGrupo = g => ({ nombre: { es: g.etiqueta, en: "Size" }, lista: g.miembros.map(m => ({ id: nuevoId(), nombre: { es: m.tam }, precio: m.precio, on: true })) });
+  // Una pregunta sencilla con botones. Devuelve la clave elegida (null si se cierra).
+  function preguntar({ titulo, texto, html, botones }){
     css();
+    return new Promise(resolve => {
+      const f = document.createElement("div"); f.className = "ia-fondo";
+      f.innerHTML = `<div class="ia-caja ia-preg" role="dialog" aria-modal="true" aria-labelledby="iaPreg"><div class="ia-cab"><h2 id="iaPreg">${esc(titulo)}</h2>${texto ? `<p>${esc(texto)}</p>` : ""}</div>
+        <div class="ia-lista">${html || ""}</div><div class="ia-pie">${botones.map(([k, t, s]) => `<button type="button" class="${s || "no"}" data-pr="${k}">${esc(t)}</button>`).join("")}</div></div>`;
+      f.addEventListener("click", e => { const b = e.target.closest("[data-pr]"); if (!b) return; const r = { k: b.dataset.pr, caja: f }; f.remove(); resolve(r); });
+      document.body.appendChild(f); f.querySelector("[data-pr]").focus();
+    });
+  }
+  const pesos = n => "$" + Number(n).toLocaleString("es-MX", { maximumFractionDigits: 2 });
+  // Pregunta una sola vez si junta lo que leyó. Devuelve la lista de productos ya junta (o igual si no quiso).
+  async function preguntarJuntar(productos){
+    const gs = repetidos(productos); if (!gs.length) return productos;
+    const n = gs.reduce((a, g) => a + g.miembros.length, 0), r = await preguntar({
+      titulo: gs.length === 1 ? `Encontramos "${gs[0].nombre}" en ${gs[0].miembros.length} tamaños` : `${n} de estos son ${gs.length} productos en varios tamaños`,
+      texto: "¿Los juntamos? Tu cliente elige el producto y luego el tamaño.",
+      html: `<p class="ia-asi">Así quedaría</p>` + gs.slice(0, 6).map(g => `<div class="ia-jun"><b>${esc(g.nombre)}</b><span>${g.miembros.map(m => esc(m.tam) + " " + (m.precio ? pesos(m.precio) : "sin precio")).join(" · ")}</span></div>`).join("") + (gs.length > 6 ? `<p class="ia-asi">y ${gs.length - 6} más</p>` : ""),
+      botones: [["no", "Dejar separados"], ["si", "Sí, juntar", "si"]] });
+    if (r.k !== "si") return productos;
+    const fuera = new Set(), primero = new Map();
+    gs.forEach(g => { const is = g.miembros.map(m => m.i), p0 = Math.min(...is); is.forEach(i => { if (i !== p0) fuera.add(i); }); primero.set(p0, g); });
+    return productos.flatMap((p, i) => fuera.has(i) ? [] : !primero.has(i) ? [p] : (g => [{ ...p, nombre: g.nombre, nombre_en: "", descripcion: g.descripcion, precio: g.miembros[0].precio,
+      precio_visible: g.miembros.every(m => m.precio > 0), presentaciones: presDeGrupo(g) }])(primero.get(i)));
+  }
+  // Lo que suele faltar según lo que vende. Por ahora: café en bolsa → molienda.
+  const SUGIERE = [{ si: p => /caf[eé]/i.test(p.nombre + " " + (p.categoria || "")) && ((p.presentaciones || {}).lista || [{ nombre: { es: p.nombre + " " + (p.descripcion || "") } }]).some(x => /\d\s*(?:kg|kilos?|grs?|g|gramos?|lbs?)\b|\b(?:kilo|1\/[24]\s*kg)\b/i.test(x.nombre.es)),
+    nombre: "Molienda", pregunta: "¿Tu cliente elige la molienda?", obligatorio: "Ningún pedido llega sin molienda", ops: ["En grano", "Gruesa", "Media", "Fina", "Extra fina"] }];
+  // Devuelve { nombre, ops, obligatorio, cuales: [índices] } o null
+  async function preguntarFalta(productos, yaTiene){
+    for (const s of SUGIERE) {
+      const cuales = productos.map((p, i) => s.si(p) ? i : -1).filter(i => i >= 0);
+      if (!cuales.length || (yaTiene || []).some(n => /molienda|molido/i.test(n))) continue;
+      const r = await preguntar({ titulo: s.pregunta, texto: "Desmarca las que no manejes.",
+        html: s.ops.map(o => `<label class="ia-op"><input type="checkbox" value="${esc(o)}" checked> ${esc(o)}</label>`).join("") + `<label class="ia-op ia-obl"><input type="checkbox" data-obl checked> <span><b>Obligatoria</b><small>${s.obligatorio}</small></span></label>`,
+        botones: [["no", "No, seguir sin " + s.nombre.toLowerCase()], ["si", cuales.length === 1 ? "Sí, agregarla" : `Sí, agregar a los ${cuales.length}`, "si"]] });
+      const ops = [...r.caja.querySelectorAll("input[value]:checked")].map(x => x.value).filter(v => v !== "on");
+      if (r.k === "si" && ops.length) return { nombre: s.nombre, ops, obligatorio: r.caja.querySelector("[data-obl]").checked, cuales };
+    }
+    return null;
+  }
+  // Guarda ese grupo de opciones y lo liga a sus productos
+  async function guardarGrupo(sb, tiendaId, g, pids, orden){
+    const r = await sb.from("grupos_opciones").insert({ tienda_id: tiendaId, nombre: { es: g.nombre }, minimo: g.obligatorio ? 1 : 0, maximo: 1, orden: orden || 0 }).select().single(); if (r.error) throw r.error;
+    const o = await sb.from("opciones").insert(g.ops.map((n, j) => ({ grupo_id: r.data.id, nombre: { es: n }, precio: 0, orden: j }))).select(); if (o.error) throw o.error;
+    const l = await sb.from("platillo_grupos").insert(pids.map(pid => ({ platillo_id: pid, grupo_id: r.data.id, orden: orden || 0 }))).select("platillo_id, orden"); if (l.error) throw l.error;
+    return { ...r.data, opciones: o.data, platillo_grupos: l.data };
+  }
+  // Muestra lo que se leyó para que el dueño lo corrija. Resuelve con la lista elegida o null.
+  async function revisar({ productos, aviso, categorias, modo, juntar }){
+    css();
+    if (juntar && productos.length > 1) productos = await preguntarJuntar(productos);
     return new Promise(resolve => {
       const lista = productos.map(p => ({ ...p, ok: true }));
       const cats = [...new Set([...(categorias || []), ...lista.map(p => p.categoria).filter(Boolean)])];
@@ -205,13 +292,15 @@ window.CATALOGO = (() => {
               <div class="c2"><input data-k="nombre" value="${esc(p.nombre)}" maxlength="80" aria-label="Nombre">
                 <textarea data-k="descripcion" maxlength="300" placeholder="Descripción (opcional)" aria-label="Descripción">${esc(p.descripcion)}</textarea>
                 <select data-k="categoria" aria-label="Categoría">${cats.map(c => `<option${c === p.categoria ? " selected" : ""}>${esc(c)}</option>`).join("")}${p.categoria ? "" : `<option selected value="">— Categoría —</option>`}</select></div>
-              <div class="pr"><input data-k="precio" inputmode="decimal" value="${p.precio || ""}" placeholder="0" class="${p.precio_visible || p.precio ? "" : "sin-precio"}" aria-label="Precio"></div></div>`).join("")}</div>
+              ${p.presentaciones ? `<div class="ia-pres">${p.presentaciones.lista.map((x, j) => `<label><span>${esc(x.nombre.es)}</span><span class="pr"><input data-k="pres" data-j="${j}" inputmode="decimal" value="${x.precio || ""}" placeholder="0" class="${x.precio ? "" : "sin-precio"}" aria-label="Precio de ${esc(x.nombre.es)}"></span></label>`).join("")}</div>`
+              : `<div class="pr"><input data-k="precio" inputmode="decimal" value="${p.precio || ""}" placeholder="0" class="${p.precio_visible || p.precio ? "" : "sin-precio"}" aria-label="Precio"></div>`}</div>`).join("")}</div>
           <div class="ia-pie"><button type="button" class="no" data-ia="no">Cancelar</button>${lista.length ? `<button type="button" class="si" data-ia="si"${n ? "" : " disabled"}>Agregar ${n} al menú</button>` : ""}</div></div>`;
       };
       f.addEventListener("input", e => {
         const el = e.target, fila = el.closest("[data-i]"); if (!fila) return;
         const p = lista[+fila.dataset.i], k = el.dataset.k;
         if (k === "ok") { p.ok = el.checked; fila.classList.toggle("off", !p.ok); const b = f.querySelector("[data-ia=si]"), n = lista.filter(x => x.ok).length; b.textContent = `Agregar ${n} al menú`; b.disabled = !n; }
+        else if (k === "pres") { p.presentaciones.lista[+el.dataset.j].precio = Number(String(el.value).replace(/[$,\s]/g, "")) || 0; p.precio = Math.min(...p.presentaciones.lista.map(x => x.precio)); el.classList.remove("sin-precio"); }
         else if (k === "precio") { p.precio = Number(String(el.value).replace(/[$,\s]/g, "")) || 0; el.classList.remove("sin-precio"); }
         else p[k] = el.value;
       });
@@ -227,5 +316,5 @@ window.CATALOGO = (() => {
     });
   }
 
-  return { TEMAS, ESTILOS, colores, temaActual, galeriaTemas, galeriaEstilos, miniEstilo, cargarLetras, leerFoto, revisar, css, mezcla, esPdf };
+  return { TEMAS, ESTILOS, colores, temaActual, galeriaTemas, galeriaEstilos, miniEstilo, cargarLetras, leerFoto, revisar, repetidos, preguntarJuntar, preguntarFalta, guardarGrupo, preguntar, presDeGrupo, nuevoId, pesos, css, mezcla, esPdf };
 })();
