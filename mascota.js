@@ -507,7 +507,7 @@ window.MASCOTA = (() => {
       vivo: { nuevo: n => `Tu pedido #${n} ya llegó a la tienda 📨`, aceptado: n => `¡Ya aceptaron tu pedido #${n}! 👍`, preparando: n => `Tu pedido #${n} se está preparando 👩‍🍳`, listo: n => `¡Tu pedido #${n} ya está listo! ✅`, en_camino: n => `Tu pedido #${n} ya va en camino 🛵`, otro: n => `Tu pedido #${n} va avanzando 📦` }, verPedido: "Ver pedido",
       calificar: n => `¿Qué tal estuvo tu pedido #${n}? Califícalo en 10 segundos ⭐`, calificarB: "Calificar",
       repetir: n => `¿Lo de siempre{, nombre}? Repito tu último pedido${n ? ` (${n})` : ""} con un toque 🔁`, repetirB: "¡Sí, repítelo!",
-      vence: (c, d) => `Tu cupón ${c} vence ${d}. ¿Lo usamos? 🏷️`, manana: "mañana", hoy: "hoy", usarlo: "Usarlo",
+      vence: (c, d) => `Tu cupón ${c} vence ${d}. ¿Lo usamos? 🏷️`, diaSig: "mañana", hoy: "hoy", usarlo: "Usarlo",
       envioFalta: v => `¡Te faltan ${v} para el envío gratis! 🚚`, cuponFalta: (v, c) => `Te faltan ${v} para usar tu cupón ${c} 🏷️`, pareja: (a, b) => `${a} va muy bien con ${b} 😋`, agrega: p => `¿Le agregas ${p}? Es de lo más pedido 🔥`, agregar: "Agregar", verCarrito: "Ver mi pedido",
       ayuda: "¿En qué te ayudo?", historia: "📖 Nuestra historia" },
     en: { manana: "Good morning{, nombre}! ☀️ What are you craving?", tarde: "Good afternoon{, nombre}! 😊 Feeling hungry?", noche: "Good evening{, nombre}! 🌙 What are you craving?",
@@ -528,7 +528,7 @@ window.MASCOTA = (() => {
       vivo: { nuevo: n => `Your order #${n} reached the store 📨`, aceptado: n => `Your order #${n} was accepted! 👍`, preparando: n => `Your order #${n} is being prepared 👩‍🍳`, listo: n => `Your order #${n} is ready! ✅`, en_camino: n => `Your order #${n} is on its way 🛵`, otro: n => `Your order #${n} is moving along 📦` }, verPedido: "See order",
       calificar: n => `How was your order #${n}? Rate it in 10 seconds ⭐`, calificarB: "Rate it",
       repetir: n => `The usual{, nombre}? I can repeat your last order${n ? ` (${n})` : ""} in one tap 🔁`, repetirB: "Yes, repeat it!",
-      vence: (c, d) => `Your coupon ${c} expires ${d}. Shall we use it? 🏷️`, manana: "tomorrow", hoy: "today", usarlo: "Use it",
+      vence: (c, d) => `Your coupon ${c} expires ${d}. Shall we use it? 🏷️`, diaSig: "tomorrow", hoy: "today", usarlo: "Use it",
       envioFalta: v => `You're ${v} away from free delivery! 🚚`, cuponFalta: (v, c) => `You're ${v} away from using your coupon ${c} 🏷️`, pareja: (a, b) => `${a} goes great with ${b} 😋`, agrega: p => `Add ${p}? It's a favorite 🔥`, agregar: "Add", verCarrito: "See my order",
       ayuda: "How can I help?", historia: "📖 Our story" }
   };
@@ -702,7 +702,7 @@ window.MASCOTA = (() => {
       const rp = m.repetir !== false && ctx.repetible ? ctx.repetible() : null;
       if (rp) q.push({ k: "repetir", txt: ponNombre(t.repetir(rp.resumen), nom), accion: { txt: t.repetirB, fn: rp.fn } });
       // 🏷️ Cupones por vencer
-      (m.vencer !== false && ctx.porVencer ? ctx.porVencer() : []).slice(0, 1).forEach(x => q.push({ k: "vencer", txt: t.vence(x.codigo, x.dias <= 0 ? t.hoy : t.manana), accion: { txt: t.usarlo, fn: x.fn } }));
+      (m.vencer !== false && ctx.porVencer ? ctx.porVencer() : []).slice(0, 1).forEach(x => q.push({ k: "vencer", txt: t.vence(x.codigo, x.dias <= 0 ? t.hoy : t.diaSig), accion: { txt: t.usarlo, fn: x.fn } }));
       const ab = ctx.abierto ? ctx.abierto() : null, min = ctx.minutosCierre ? ctx.minutosCierre() : null;
       if (ab === false) q.push({ k: "cierre", txt: t.cerrado });
       else if (m.cierre !== false && min != null && min > 0 && min <= 45) q.push({ k: "cierre", txt: t.cierra(min) });
@@ -735,11 +735,12 @@ window.MASCOTA = (() => {
       return { k: "rec", txt: (popular ? t.popular : t.recomienda)(tx(p.nombre, lang())), accion: { txt: t.ver, fn: () => ctx.abrirProducto(p.id) } };
     }
     const max = FRECUENCIA[m.frecuencia] || FRECUENCIA.normal;
-    let Q = null, pistaDada = false;
+    let Q = null, pistaDada = false, secHasta = 0;
     async function siguiente(){
       if (mostrados >= max + (pistaDada ? 1 : 0)) return;
       if (callado && (pistaDada || !P.pista)) return;
       if ((ctx.ocupado && ctx.ocupado()) || jugando || el.classList.contains("escondida") || document.visibilityState !== "visible" || document.querySelector(".msc-velo")) return setTimeout(siguiente, 4000);
+      if (Date.now() < secHasta) return setTimeout(siguiente, secHasta - Date.now() + 1500);   // deja leer la frase de la sección
       Q = Q || cola(); let it = Q.shift(); if (!it) return;
       if (it.pista) { it = await pista(); if (!it) return siguiente(); pistaDada = true; }
       else if (callado) return siguiente();   // con los mensajes apagados solo sale la pista
@@ -763,6 +764,18 @@ window.MASCOTA = (() => {
         const x = ctx.empujon(L()); if (!x || ses.get("msc-emp-" + sl + "-" + x.clave)) return;
         ses.set("msc-emp-" + sl + "-" + x.clave); empujones++; decir(x.txt, x.accion, false, "empujon");
       }, 6000);
+    });
+
+    /* --- Al entrar a una sección de la portada: la frase que escribió la tienda, una vez por sección en cada visita --- */
+    let tSec = null;
+    document.addEventListener("menuqr:seccion", e => {
+      clearTimeout(tSec); const { id, txt } = e.detail || {}; if (!txt || ses.get("msc-sec-" + sl + "-" + id)) return;
+      let n = 0;
+      tSec = setTimeout(function probar(){
+        if (callado || el.classList.contains("escondida")) return;
+        if (jugando || (ctx.ocupado && ctx.ocupado()) || document.querySelector(".msc-velo")) { if (++n < 6) tSec = setTimeout(probar, 2500); return; }
+        ses.set("msc-sec-" + sl + "-" + id); secHasta = Date.now() + 8000; decir(txt, null, false, "seccion");
+      }, 700);
     });
 
     /* --- Esconderla 5 minutos --- */

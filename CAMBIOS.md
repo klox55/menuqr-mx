@@ -5,6 +5,14 @@ Para una entrega nueva: sube `VERSION` en `api.js`, actualiza `NOVEDADES` y agre
 
 Formato: **mayor.menor.parche** — mayor = cambio grande de la plataforma, menor = funciones nuevas, parche = correcciones.
 
+## 2.2.0 — Que regresen
+Usa la migración 42. Sin ella, el resumen y los clientes que regresan no salen; lo demás funciona igual. Cada función tiene su switch en Funciones (dueño) y en el súper panel; al apagarla no se borra nada.
+- **La mascota comenta en cada sección** (`mascota_secc`): al entrar a una puerta de la portada dice la frase que escribió la tienda, una vez por sección en cada visita. Solo si la mascota está prendida.
+- **Resumen de la semana** (`resumen`): visitas, pedidos, cancelados, lo más visto y un consejo. Si hay pocos datos, lo dice.
+- **Clientes que regresan** (`regresan`): quién compró 2 veces o más en 6 meses, con un botón para mandarle un gracias o un cupón por WhatsApp. Solo a quien aceptó promociones.
+- `resumen` y `regresan` nacen apagadas en las tiendas que ya existen, que las ven en la tarjeta "Nuevo para tu tienda".
+- La mascota ya saluda bien de 5 a 12 de la mañana: decía solo "mañana".
+
 ## 2.1.1 — 31 de diciembre de 2026
 - Panel en 5 áreas en celular: la barra de abajo ya no tapa "Tienes cambios sin guardar" (Mi sitio, Mascota), ni los botones Guardar de Diseño.
 
