@@ -5,6 +5,9 @@ Para una entrega nueva: sube `VERSION` en `api.js`, actualiza `NOVEDADES` y agre
 
 Formato: **mayor.menor.parche** — mayor = cambio grande de la plataforma, menor = funciones nuevas, parche = correcciones.
 
+## 2.1.1 — 31 de diciembre de 2026
+- Panel en 5 áreas en celular: la barra de abajo ya no tapa "Tienes cambios sin guardar" (Mi sitio, Mascota), los botones Guardar de Diseño ni los avisos de "Guardado".
+
 ## 2.1.0 — Vender mejor
 Necesita la migración 41 (antes de publicar). Sin ella, el sitio sigue como en 2.0.0. Cada función tiene su switch en Funciones (dueño) y en el súper panel; al apagarla no se borra nada.
 - **Cómo se vende**, dentro de cada producto: tallas y colores (`variantes`), cuántos quedan (`quedan`), varias fotos (`fotos`), cantidad a la medida (`cantidad`), producto a cotizar (`cotizar`) y anticipo (`anticipo`).
@@ -13,7 +16,7 @@ Necesita la migración 41 (antes de publicar). Sin ella, el sitio sigue como en 
 - **Anticipo en encargos**: el cliente sube el comprobante del anticipo, la tienda lo confirma y el pedido dice cuánto falta (también en comanda, ticket Point, repartidor y cobro con terminal). Lo que falta se cobra como monto libre; el pedido no se marca solo.
 - **Es para regalo** (`regalo`): quién recibe, su celular y dedicatoria. Ticket de regalo sin precios; el repartidor ve a quién se entrega.
 - **Se acabó por hoy** (`por_hoy`) y **Duplicar** (`duplicar`) en cada producto.
-- **Portada por secciones** (`secciones`): puertas de entrada ("En grano", "Bebidas"…) con dibujo o foto y comentario de la mascota.
+- **Portada por secciones** (`secciones`): puertas de entrada ("En grano", "Bebidas"…) con dibujo o foto.
 - **Temporadas** (`temporadas`): categorías que salen solo en sus fechas, con fecha límite y tope de pedidos por día.
 - **Volver a pedir** (`repetir`): revisa precios y existencias antes de agregar. **Link de un producto** (`link_producto`), con su foto, nombre y precio al compartirlo.
 - `link_producto`, `regalo` y `repetir` nacen apagadas en las tiendas que ya existen, que ven una tarjeta "Nuevo para tu tienda" para prenderlas.
