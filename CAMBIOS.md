@@ -13,6 +13,7 @@ Usa la migración 44, que solo sirve para poder apagar desde el súper panel los
 - **Funciones por grupos** (`fun_grupos`): lo que usas, recomendadas para ti y todas las demás, con buscador. **Cambiar cómo vendo** enseña qué se enciende y qué se apaga; lo que ya usan los productos no se apaga.
 - **Mis atajos** (`atajos`): hasta 6 botones en Inicio, con "Abrir o cerrar".
 - **Apariencia en un solo lugar** (`apariencia`): Diseño, Mi sitio, Mascota y Efectos con la tienda a la vista. Cada uno muestra lo básico y el resto en Más ajustes.
+- **Menú ordenado en computadora** (`lateral`): desde 701 px de ancho, también al pedir "sitio de escritorio" en el celular, las áreas van a la izquierda y solo se abren las secciones de la que usas. Abajo quedan Ver mi tienda, Ayuda y Más (Contacto, Cobrar, Instalar, Súper admin y Salir). Inicio usa dos columnas en pantallas anchas. En celular no cambia nada.
 - **Guía automática** (`guia_auto`): apagada en tiendas nuevas; la guía se abre con Ayuda.
 - **Invitación al panel nuevo** (`invita_panel`): un solo aviso reemplaza a los de panel en 5 áreas y catálogo fácil. Se ve antes de aceptar sin guardar nada, y se regresa con un toque. En el súper panel, quién ya cambió e invitar a una o a todas.
 - Corregido: al prender una función en Mi tienda, la sección ya no se cierra.

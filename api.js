@@ -223,6 +223,7 @@ body.cab-color .hero .vit span{color:#1d1d1f}`; document.head.appendChild(e); }
     ["fun_grupos", "🗃️ Funciones por grupos", "Esta lista en tres partes: lo que usas, lo recomendado para ti y lo demás, con buscador. Apagado, sale toda junta"],
     ["atajos", "⚡ Mis atajos", "En Inicio eliges los botones que más usas. Apagado, salen los cuatro de siempre"],
     ["apariencia", "🎨 Apariencia en un solo lugar", "Diseño, Mi sitio, Mascota y Efectos en una sola entrada, con tu tienda a la vista. Apagado, cada uno va por separado"],
+    ["lateral", "🖥️ Menú ordenado en computadora", "En pantallas grandes, las áreas de tu panel a la izquierda y solo las secciones de la que estás usando. En el celular no cambia nada. Apagado, queda el acomodo anterior"],
     ["guia_auto", "❓ Guía automática", "La explicación de cada pantalla se abre sola la primera vez. Apagado, la ves solo cuando tocas Ayuda"],
     ["invita_panel", "✉️ Invitación al panel nuevo", "Un aviso para ver cómo queda tu panel nuevo antes de aceptarlo. Apagado, no te lo ofrecemos"]
   ];
@@ -239,7 +240,7 @@ body.cab-color .hero .vit span{color:#1d1d1f}`; document.head.appendChild(e); }
   const PARTES_EFECTOS = [
     ["efx_temporada", "🗓️ Efectos de temporada", "Nieve, corazones, papel picado, cempasúchil…"], ["efx_divertidos", "🫧 Efectos divertidos", "Burbujas, antojos, luciérnagas, confeti…"],
     ["efx_jugar", "👆 Jugar con los efectos", "El cliente mueve la nieve con el dedo, truena globos…"]];
-  const PLAN_GRATIS_INCLUYE = ["pedidos", "pago_cambio", "tienda_grupos", "catalogo_facil", "presentaciones", "juntar", "panel5", "por_completar", "prueba", "variantes", "quedan", "por_hoy", "cantidad", "cotizar", "link_producto", "repetir", "duplicar", "resumen", "pide_cancelar", "pide_pago", "kits", "estilo_alta", "fun_grupos", "atajos", "apariencia", "guia_auto", "invita_panel"], LIMITE_GRATIS = 30;
+  const PLAN_GRATIS_INCLUYE = ["pedidos", "pago_cambio", "tienda_grupos", "catalogo_facil", "presentaciones", "juntar", "panel5", "por_completar", "prueba", "variantes", "quedan", "por_hoy", "cantidad", "cotizar", "link_producto", "repetir", "duplicar", "resumen", "pide_cancelar", "pide_pago", "kits", "estilo_alta", "fun_grupos", "atajos", "apariencia", "lateral", "guia_auto", "invita_panel"], LIMITE_GRATIS = 30;
   // Campaña de venta: mientras el súper admin no la prenda, nadie ve planes ni cobros y todos tienen todo incluido
   let COBRO = false;
   const listoCobro = listo ? rpc("plataforma_cobro", {}).then(v => { COBRO = v === true; }).catch(() => {}) : Promise.resolve();
@@ -258,7 +259,7 @@ body.cab-color .hero .vit span{color:#1d1d1f}`; document.head.appendChild(e); }
   // Por qué una función está apagada: "super" (la apagó el súper admin), "plan" (no la incluye su plan), "pref" (la apagó el dueño)
   // Lo que decidió el dueño. Todo empieza prendido menos los efectos de tienda, que cada quien prende (preferencias.efectos.on)
   // y los cambios grandes de acomodo (NACEN_OFF): una tienda que ya existía los prende cuando quiera (preferencias.on)
-  const NACEN_OFF = ["panel5", "catalogo_facil", "link_producto", "regalo", "repetir", "resumen", "regresan", "pide_cancelar", "pide_pago", "fun_grupos", "atajos", "apariencia"];
+  const NACEN_OFF = ["panel5", "catalogo_facil", "link_producto", "regalo", "repetir", "resumen", "regresan", "pide_cancelar", "pide_pago", "fun_grupos", "atajos", "apariencia", "lateral"];
   // Negocios que no son de comida: se dice "catálogo" y "Preparación" en vez de "menú" y "Cocina"
   const noComida = t => ["flores", "ropa", "regalos", "productos"].includes(((t && t.preferencias) || {}).giro);
   const prefOn = (t, k) => {
@@ -275,7 +276,7 @@ body.cab-color .hero .vit span{color:#1d1d1f}`; document.head.appendChild(e); }
     return "on";
   };
   /* Panel nuevo: el acomodo que se ofrece a las tiendas que ya existían. Solo cambia el panel del dueño y cómo se ordena. */
-  const PANEL_NUEVO = ["panel5", "tienda_grupos", "catalogo_facil", "fun_grupos", "atajos", "apariencia"];
+  const PANEL_NUEVO = ["panel5", "tienda_grupos", "catalogo_facil", "fun_grupos", "atajos", "apariencia", "lateral"];
   // Lo que todavía no usa y sí puede prender (lo que apagó la plataforma no cuenta)
   const faltaPanel = t => PANEL_NUEVO.filter(k => funEstado({ ...t, _ver: false }, k) === "pref");
   /* Funciones según cómo vende. Cada forma de vender suma las suyas; "base" va siempre.
@@ -331,6 +332,6 @@ body.cab-color .hero .vit span{color:#1d1d1f}`; document.head.appendChild(e); }
   const pasosPedido = (cfg, modo) => ordenPasos(cfg, modo).filter(k => pasoOn(cfg, k));
   // Versión de la plataforma: súbela en cada entrega y anota los cambios en CAMBIOS.md (y aquí lo más visible).
   const VERSION = "2.5.0";
-  const NOVEDADES = ["Tu panel nuevo, en un solo paso: míralo con tu tienda antes de aceptarlo y regresa cuando quieras", "Funciones en tres grupos con buscador, y Cambiar cómo vendo te dice qué se prende y qué se apaga", "Elige los atajos de tu Inicio, y encuentra Diseño, Mi sitio, Mascota y Efectos juntos en Apariencia", "Catálogo fácil: solo secciones y productos, con lo diario a la vista. Préndelo en Funciones", "La portada por secciones se apaga de una vez, sin borrar tus puertas, y ya te avisa si una no se ve", "Tu cliente puede pedir cancelar su pedido o cambiar su forma de pago desde su link, y tú decides", "Resumen de la semana: visitas, pedidos, cancelados, lo más visto y un consejo al abrir tu panel", "Clientes que regresan: ve quién ya te compró varias veces y mándale un gracias o un cupón", "La mascota comenta en cada sección de tu portada con la frase que tú escribas", "En el celular, los botones de guardar ya no quedan tapados por la barra de abajo"];
+  const NOVEDADES = ["En computadora, tu panel con el menú ordenado a la izquierda: solo ves las secciones del área que estás usando", "Tu panel nuevo, en un solo paso: míralo con tu tienda antes de aceptarlo y regresa cuando quieras", "Funciones en tres grupos con buscador, y Cambiar cómo vendo te dice qué se prende y qué se apaga", "Elige los atajos de tu Inicio, y encuentra Diseño, Mi sitio, Mascota y Efectos juntos en Apariencia", "Catálogo fácil: solo secciones y productos, con lo diario a la vista. Préndelo en Funciones", "La portada por secciones se apaga de una vez, sin borrar tus puertas, y ya te avisa si una no se ve", "Tu cliente puede pedir cancelar su pedido o cambiar su forma de pago desde su link, y tú decides", "Resumen de la semana: visitas, pedidos, cancelados, lo más visto y un consejo al abrir tu panel", "Clientes que regresan: ve quién ya te compró varias veces y mándale un gracias o un cupón", "La mascota comenta en cada sección de tu portada con la frase que tú escribas", "En el celular, los botones de guardar ya no quedan tapados por la barra de abajo"];
   return { VERSION, NOVEDADES, listo, slug, rpc, tema, vitrina, VITRINA_DEF, esc, presDe, presOferta, extraP, colorDe, hoyDe, estadoTemp, dibujoDe, puertasDe, DIBUJOS, mosaico, fondoDe, luzDe, FUENTES: Object.keys(FUENTES), FUNCIONES, NACEN_OFF, PANEL_NUEVO, faltaPanel, KITS, KIT_PROPIAS, formas, kitDe, prefsNacer, conPrefs, noComida, PARTES_MASCOTA, PARTES_EFECTOS, cobro, listoCobro, fOn, prefOn, soloEspanol, funEstado, dirOculta, planGratis, planInfo, LIMITE_GRATIS, PASOS_BASE, NOMBRE_PASO, pasoOn, nombrePaso, emojiPaso, extrasPedido, ordenPasos, pasosPedido };
 })();

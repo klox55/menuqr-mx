@@ -315,7 +315,7 @@ function conectarNueva(menuUrl){
     if (!c.length) return err.textContent = "Marca cómo vende. Con eso se encienden solo las funciones que le sirven.";
     if (!ent.length) return err.textContent = "Elige al menos una forma de entrega.";
     const G = GD.GIROS[g], costo = $("nEnvio").value.trim(), hr = x => { const [H, M] = x.split(":").map(Number); return `${H % 12 || 12}${M ? ":" + String(M).padStart(2, "0") : ""} ${H < 12 ? "am" : "pm"}`; }, abre = $("nAbre").value || "09:00", cierra = $("nCierra").value || "20:00", dias = G.dias || [1, 2, 3, 4, 5, 6];
-    const ordenado = regOn("ordenado"), kit = regOn("kits") ? API.prefsNacer(c, g, { entregas: ent, ordenado }) : { on: ["panel5", "catalogo_facil", ...(ordenado ? ["fun_grupos", "atajos", "apariencia"] : [])], off: ordenado ? ["guia_auto"] : [] };
+    const ordenado = regOn("ordenado"), kit = regOn("kits") ? API.prefsNacer(c, g, { entregas: ent, ordenado }) : { on: ["panel5", "catalogo_facil", ...(ordenado ? ["fun_grupos", "atajos", "apariencia", "lateral"] : [])], off: ordenado ? ["guia_auto"] : [] };
     const tema = (nuevaEst && nuevaEst.estado.n != null && nuevaEst.tema()) || CATALOGO.colores(G.tema); delete tema.logo;
     btn.disabled = true; btn.textContent = "Creando…";
     const fin = m => { err.textContent = m; btn.disabled = false; btn.textContent = "Crear tienda"; };

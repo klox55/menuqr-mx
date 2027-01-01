@@ -460,6 +460,43 @@ header.top .mas-menu a:hover,header.top .mas-menu button:hover{background:var(--
   header.top .mas-menu{top:auto;bottom:calc(100% + 8px);left:0;right:auto}
   main.wrap{max-width:1040px;padding-inline:32px}
 }
+/* Menú ordenado en computadora (función lateral) */
+.mas-t{display:none}
+@media(min-width:701px){
+  body.lat{padding-left:var(--lat,216px)}
+  body.lat header.top{position:fixed;left:0;top:0;bottom:0;width:var(--lat,216px);overflow:visible;z-index:30}
+  body.lat header.top .wrap{display:flex!important;flex-direction:column;flex-wrap:nowrap;align-items:stretch;max-width:none;margin:0;padding:16px 10px 12px;gap:12px;height:100%;min-height:0}
+  body.lat header.top h1{order:1;font-size:19px;line-height:1.2;padding:0 8px;overflow-wrap:anywhere;flex:none}body.lat header.top h1:has(select){padding:0}body.lat header.top h1 select{width:100%}
+  body.lat header.top .busca-op{order:2;max-width:none;width:auto;margin:0;flex:none}body.lat .busca-op input{width:100%;padding-inline:12px;font-size:14.5px}
+  body.lat header.top .busca-res{left:0;right:auto;width:400px;max-width:calc(100vw - 30px)}
+  body.lat header.top .tabs-caja{order:3;display:block;margin:0;flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent}
+  body.lat .grupos-tab{display:none}
+  body.lat header.top .tabs{display:flex;flex-direction:column;flex-wrap:nowrap;overflow:visible;gap:2px}
+  body.lat header.top .tabs button{display:flex;align-items:center;justify-content:flex-start;gap:8px;width:100%;text-align:left;white-space:normal;line-height:1.2;border-radius:10px;min-height:38px;padding:7px 10px 7px 44px;font-size:14.5px}
+  body.lat header.top .tabs button.tg{border:0;margin:0;padding:9px 10px;gap:12px;min-height:46px;font-size:16px;font-weight:700;letter-spacing:0;text-transform:none;color:#fff;background:none}
+  body.lat header.top .tabs button.tg svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+  body.lat header.top .tabs button .cuenta-tab{margin-left:auto}
+  body.lat header.top .tabs button:hover:not([aria-selected=true]){background:rgba(255,255,255,.1)}
+  body.lat header.top .tabs button.tg:has(+.solo[aria-selected=true]){background:var(--crema,#f1e4cd);color:#4a2c17}
+  body.lat header.top .tabs button.solo,body.lat header.top .tabs button.tg[aria-expanded=true] .cuenta-tab{display:none}
+  body.lat header.top .tabs[data-gm="inicio"] [data-g]:not([data-g="inicio"]),body.lat header.top .tabs[data-gm="hoy"] [data-g]:not([data-g="hoy"]),body.lat header.top .tabs[data-gm="ventas"] [data-g]:not([data-g="ventas"]),body.lat header.top .tabs[data-gm="catalogo"] [data-g]:not([data-g="catalogo"]),body.lat header.top .tabs[data-gm="gente"] [data-g]:not([data-g="gente"]),body.lat header.top .tabs[data-gm="config"] [data-g]:not([data-g="config"]){display:none}
+  body.lat header.top .acciones-top{order:4;display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:none;margin:0;padding-top:10px;border-top:1px solid rgba(255,255,255,.18)}
+  body.lat header.top .acciones-top>.quita-movil,body.lat .mas-menu a[target=_blank]{display:none}
+  body.lat header.top .acciones-top>*{justify-content:center;width:100%;margin:0;min-height:42px;padding:8px 10px;font-size:14.5px}
+  body.lat header.top .acciones-top>.ver-tienda{display:inline-flex;grid-column:1/-1;order:-1;background:rgba(255,255,255,.14)}
+  body.lat header.top .acciones-top .ayuda{background:none;color:#fff;font-weight:600}
+  body.lat header.top .acciones-top .mas-btn{display:inline-flex;align-items:center;gap:4px}body.lat .mas-t{display:inline}
+  body.lat header.top .mas-menu{top:auto;bottom:calc(100% + 8px);left:0;right:auto;width:230px;padding:6px}
+  body.lat header.top .mas-menu[hidden]{display:none}body.lat header.top .mas-menu:not([hidden]){justify-content:stretch}body.lat header.top .mas-menu>*{justify-content:flex-start}
+  body.lat .ms-der,body.lat .efx-der{top:16px}
+  body.lat main.wrap{max-width:1040px;padding:20px 24px 40px}body.lat #avisoPrueba,body.lat #cfVolver{max-width:1040px;padding-inline:24px}
+}
+@media(min-width:701px) and (max-height:520px){body.lat header.top{overflow-y:auto}body.lat header.top .wrap{height:auto}body.lat header.top .tabs-caja{overflow:visible;flex:none}body.lat header.top .mas-menu{position:static;grid-column:1/-1}}
+@media(min-width:901px){body.lat .diseno .previa{top:16px}}
+@media(min-width:900px) and (max-width:1099px){body.lat .st-dos,body.lat .ms-dos{grid-template-columns:minmax(0,1fr) 310px}body.lat .ms-dos .ms-der{order:0!important;position:sticky;top:16px;align-self:start}body.lat.apa .st-previa{max-height:none}}
+@media(min-width:1100px){body.lat{--lat:248px}body.lat main.wrap{padding-inline:32px}body.lat #avisoPrueba,body.lat #cfVolver{padding-inline:32px}
+  body.lat .ini5{display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-rows:auto 1fr;gap:0 20px;align-items:start}body.lat .ini5-a{grid-area:1/1}body.lat .ini5-c{grid-area:2/1}body.lat .ini5-b{grid-area:1/2/3/3}
+  body.lat .atajos5{grid-template-columns:1fr}}
 .ia-box{border-color:#c9b6e8;background:linear-gradient(135deg,#fbf8ff,#fffaf2)}
 .ia-botones{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:10px}
 .ia-boton{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff;cursor:pointer;color:var(--ink);text-align:left}
@@ -741,6 +778,9 @@ const conFacil = G => !facil() ? G : G.map(([g, n, ts]) => { const i = ts.findIn
 const aparie = () => !!tienda && API.fOn(tienda, "apariencia");
 const HIJAS_APA = ["diseno", "sitio", "mascota", "efectos"];
 const conApa = G => !aparie() ? G : G.map(([g, n, ts]) => { const i = ts.findIndex(e => e[0] === "diseno"); return i < 0 ? [g, n, ts] : [g, n, [...ts.slice(0, i), ["apariencia", "Apariencia"], ...ts.slice(i).map(e => HIJAS_APA.includes(e[0]) ? [e[0], e[1], , "apariencia"] : e)]]; });
+/* Menú ordenado en computadora (función lateral): las áreas a la izquierda, con las secciones solo de la que usas. En celular no cambia nada. */
+const lateral = () => !!tienda && API.fOn(tienda, "lateral");
+ICO_5.ventas = '<path d="M4 20h16M7 20v-7M12 20V6M17 20v-10"/>';
 let GRUPOS_TAB = GRUPOS_3;
 // En florerías, ropa, regalos… no hay cocina: la misma pantalla se llama Preparación
 const palCocina = () => API.noComida(tienda) ? "Preparación" : "Cocina";
@@ -964,7 +1004,7 @@ function pintar(){
   if (pintar.antes && pintar.antes !== tab && !CF.quieto) cfLimpia(); CF.quieto = false;
   if (!PINTADO) { PINTADO = true; if (panel5() && tab === "pedidos") tab = "inicio"; }
   if (tab === "inicio" && !panel5()) tab = "pedidos";
-  document.body.classList.toggle("p5", panel5()); document.body.classList.toggle("apa", aparie());
+  document.body.classList.toggle("p5", panel5()); document.body.classList.toggle("apa", aparie()); document.body.classList.toggle("lat", lateral());
   if (tab !== "pedidos") document.getElementById("tpBarra")?.remove();
   if ((tab !== "pedidos" || modoPed !== "cocina") && document.body.classList.contains("coc-grande")) cocinaCompleta(false);
   // Salir de Mi sitio con cambios sin guardar: se pregunta antes
@@ -979,13 +1019,13 @@ function pintar(){
   if (!agrupada()) cerrarSec();
   app.innerHTML = `<header class="top"><div class="wrap">
       <h1>${tiendas.length > 1 ? `<select id="selTienda" aria-label="Tienda">${tiendas.map(t => `<option value="${t.id}"${t.id === tienda.id ? " selected" : ""}>${esc(t.nombre)}</option>`).join("")}</select>` : esc(tienda.nombre)}</h1>
-      <div class="busca-op" role="search"><input id="buscaOp" type="search" autocomplete="off" placeholder="🔍 Buscar una opción (ej. costo de envío)" aria-label="Buscar una opción del panel" aria-controls="buscaRes" aria-expanded="false"><div class="busca-res" id="buscaRes" role="listbox" hidden></div></div>
+      <div class="busca-op" role="search"><input id="buscaOp" type="search" autocomplete="off" placeholder="🔍 ${lateral() ? "Buscar una opción" : "Buscar una opción (ej. costo de envío)"}" aria-label="Buscar una opción del panel" aria-controls="buscaRes" aria-expanded="false"><div class="busca-res" id="buscaRes" role="listbox" hidden></div></div>
       <div class="acciones-top"><button type="button" class="busca-btn" id="buscaBtn" aria-label="Buscar una opción" aria-expanded="false" aria-controls="buscaOp">🔍</button><button type="button" class="ayuda contacto-btn quita-movil" id="contactoBtn" title="Reportar un problema, pedir una mejora o contactarnos">💬 Contacto${avisoRespuesta ? PUNTO : ""}</button><button type="button" class="ayuda quita-movil" data-mas="cobrar" id="cobrarTop" title="Cobrar un monto en la terminal Mercado Pago Point"${pointCob() ? "" : " hidden"}>💳 Cobrar</button><button type="button" class="ayuda quita-movil" data-mas="instalar" id="instalarTop" title="Tener Mi panel como app en esta computadora"${instalarApp && !ES_APP ? "" : " hidden"}>📲 Instalar app</button><button type="button" class="ayuda" id="ayudaBtn" title="Ver cómo funciona esta sección">❓ Ayuda</button><a class="quita-movil super-link ver-tienda" href="${esc(urlMenu())}" target="_blank" rel="noopener">👀 Ver mi tienda</a>${soySuper ? `<a class="quita-movil super-link" href="admin.html">Súper admin${avisoSuper ? `<i class="cuenta-n" aria-label="${avisoSuper} mensajes nuevos en el buzón">${avisoSuper}</i>` : ""}</a>` : ""}<button id="salir" type="button" class="quita-movil">Salir</button>
-        <button type="button" class="mas-btn" id="masBtn" aria-haspopup="true" aria-expanded="false" aria-controls="masMenu" aria-label="Más opciones">☰${avisoRespuesta || avisoSuper ? PUNTO : ""}</button>
+        <button type="button" class="mas-btn" id="masBtn" aria-haspopup="true" aria-expanded="false" aria-controls="masMenu" aria-label="Más opciones">☰<span class="mas-t"> Más</span>${avisoRespuesta || avisoSuper ? PUNTO : ""}</button>
         <div class="mas-menu" id="masMenu" hidden><a href="${esc(urlMenu())}" target="_blank" rel="noopener">👀 Ver mi tienda ↗</a><button type="button" data-mas="contacto">💬 Contacto${avisoRespuesta ? ' <b class="nuevo">Te contestaron</b>' : ""}</button>${soySuper ? `<a href="admin.html">🛡️ Súper admin${avisoSuper ? ` <b class="nuevo">${avisoSuper} nuevo${avisoSuper === 1 ? "" : "s"}</b>` : ""}</a>` : ""}<button type="button" data-mas="cobrar"${pointCob() ? "" : " hidden"}>💳 Cobrar en la terminal</button><button type="button" data-mas="instalar"${botonInstalarVisible() ? "" : " hidden"}>📲 Instalar como app</button><button type="button" data-mas="salir">🚪 Salir</button></div></div>
       ${panel5() ? "" : `<div class="grupos-tab" role="group" aria-label="Categorías del panel">${GRUPOS_TAB.filter(([, , ts]) => ts.some(entVisible)).map(([g, n]) => `<button type="button" data-grupo="${g}" aria-pressed="${grupoDeTab() === g}">${n}${g === "hoy" ? `<i class="cuenta-tab" id="cuentaVentas"${avisoPedidos ? "" : " hidden"}>${avisoPedidos || ""}</i>` : ""}</button>`).join("")}</div>`}
       <div class="tabs-caja"><button type="button" class="tabs-flecha izq" aria-label="Ver secciones anteriores">‹</button>
-      <nav class="tabs" role="tablist" data-gm="${grupoDeTab()}">${GRUPOS_TAB.map(([g, n, ts]) => { const vis = ts.filter(e => !e[3] && entVisible(e)); return vis.length ? `<span class="tg" data-g="${g}" aria-hidden="true">${n}</span>` + vis.map(e => { const [k, v, m] = e; return `<button role="tab" data-tab="${k}"${m ? ` data-modo="${m}"` : ""} data-g="${g}" aria-selected="${entActiva(e) || ts.some(h => h[3] && h[3] === k && h[0] === tab)}">${nomTab(v)}${m === "lista" ? `<i class="cuenta-tab" id="cuentaPed"${avisoPedidos ? "" : " hidden"}>${avisoPedidos || ""}</i>` : ""}</button>`; }).join("") : ""; }).join("")}</nav>
+      <nav class="tabs" role="tablist" data-gm="${grupoDeTab()}">${GRUPOS_TAB.map(([g, n, ts]) => { const vis = ts.filter(e => !e[3] && entVisible(e)); return vis.length ? (lateral() ? `<button type="button" class="tg" data-grupo="${g}" data-ga="${g}" aria-expanded="${grupoDeTab() === g}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICO_5[g]}</svg><span>${n.replace(/^\S+ /, "")}</span>${g === "hoy" ? `<i class="cuenta-tab" id="cuentaLat"${avisoPedidos ? "" : " hidden"}>${avisoPedidos || ""}</i>` : ""}</button>` : `<span class="tg" data-g="${g}" aria-hidden="true">${n}</span>`) + vis.map(e => { const [k, v, m] = e; return `<button role="tab"${vis.length === 1 ? ' class="solo"' : ""} data-tab="${k}"${m ? ` data-modo="${m}"` : ""} data-g="${g}" aria-selected="${entActiva(e) || ts.some(h => h[3] && h[3] === k && h[0] === tab)}">${nomTab(v)}${m === "lista" ? `<i class="cuenta-tab" id="cuentaPed"${avisoPedidos ? "" : " hidden"}>${avisoPedidos || ""}</i>` : ""}</button>`; }).join("") : ""; }).join("")}</nav>
       <button type="button" class="tabs-flecha der" aria-label="Ver más secciones">›</button></div></div></header>
     <div class="wrap" id="avisoPrueba"></div><div class="wrap" id="cfVolver"></div><main class="wrap" id="cuerpo"></main><small class="version-pie">Menú QR · versión ${API.VERSION}</small>${panel5() ? `<nav class="barra5" aria-label="Áreas del panel">${GRUPOS_TAB.filter(([, , ts]) => ts.some(entVisible)).map(([g, n]) => `<button type="button" data-grupo="${g}" aria-pressed="${grupoDeTab() === g}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICO_5[g]}</svg>${n.replace(/^\S+ /, "")}${g === "hoy" ? `<i class="cuenta-tab" id="cuentaVentas"${avisoPedidos ? "" : " hidden"}>${avisoPedidos || ""}</i>` : ""}</button>`).join("")}</nav>` : ""}`;
   document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { cerrarSec(); cfLimpia(); abrirEnt([b.dataset.tab, "", b.dataset.modo]); pintar(); });
@@ -993,6 +1033,7 @@ function pintar(){
   { const nav = app.querySelector(".tabs"), sb2 = nav && nav.querySelector("[aria-selected=true]"), [fi, fd] = app.querySelectorAll(".tabs-flecha");
     const flechas = () => { const max = nav.scrollWidth - nav.clientWidth; fi.disabled = nav.scrollLeft <= 4; fd.disabled = nav.scrollLeft >= max - 4; };
     if (sb2 && nav.scrollWidth > nav.clientWidth) { nav.style.scrollBehavior = "auto"; nav.scrollLeft = sb2.offsetLeft - nav.offsetLeft - (nav.clientWidth - sb2.offsetWidth) / 2; nav.style.scrollBehavior = ""; }
+    if (sb2 && lateral()) { const cj = nav.parentNode; if (cj.scrollHeight > cj.clientHeight) cj.scrollTop = Math.max(0, sb2.offsetTop - cj.clientHeight / 2); }
     fi.onclick = () => nav.scrollBy({ left: -nav.clientWidth * .7 }); fd.onclick = () => nav.scrollBy({ left: nav.clientWidth * .7 });
     nav.addEventListener("scroll", flechas, { passive: true }); addEventListener("resize", flechas); flechas();
     // Con el mouse: la rueda también desliza las secciones a los lados
@@ -1089,15 +1130,17 @@ async function vistaInicio(){
       : pagos ? ["💳", `Revisa ${pagos} pago${pagos === 1 ? "" : "s"}`, "Te mandaron su comprobante.", "Revisar", "_pedidos"]
       : msj ? ["💬", `${msj} mensaje${msj === 1 ? "" : "s"} sin leer`, "Un cliente te escribió sobre su pedido.", "Leer", "_pedidos"] : null;
     const s = urge || (falta[0] ? falta[0].slice(1) : null), resto = falta.filter(x => urge || x !== falta[0]);
-    cu.innerHTML = `<section class="caja sig5${urge ? " urge" : ""}">${s ? `<small>${urge ? "Lo primero" : "Tu siguiente paso"}</small><h2><span aria-hidden="true">${s[0]}</span> ${s[1]}</h2><p>${s[2]}</p><button type="button" class="btn" data-in="${s[4]}">${s[3]}</button>`
+    cu.innerHTML = `<div class="ini5"><div class="ini5-a"><section class="caja sig5${urge ? " urge" : ""}">${s ? `<small>${urge ? "Lo primero" : "Tu siguiente paso"}</small><h2><span aria-hidden="true">${s[0]}</span> ${s[1]}</h2><p>${s[2]}</p><button type="button" class="btn" data-in="${s[4]}">${s[3]}</button>`
         : `<small>Todo al día</small><h2><span aria-hidden="true">🎉</span> Tu tienda está completa</h2><p>Comparte tu ${palMenu()} hoy para recibir más pedidos.</p><button type="button" class="btn" data-in="_compartir">Compartir</button>`}</section>
+      </div><div class="ini5-b">
       ${hoy ? `<div class="hoy5"><span><b>${hoy.pedidos}</b> pedido${+hoy.pedidos === 1 ? "" : "s"} hoy</span><span><b>${$$p(hoy.ventas || 0)}</b> vendidos</span></div>` : ""}
       ${sem && !semanaVista(sem) ? cajaSemana(sem) : ""}
-      <div class="atajos5">${misAtajos().map(k => `<button type="button" data-in="${k}"><span aria-hidden="true">${ATAJOS[k][0]}</span>${nomAtajo(k)}</button>`).join("")}</div>${fOn("atajos") && !tienda._ver ? `<button type="button" class="btn-link at-cambia" data-in="_atajos">Cambiar mis atajos</button>` : ""}
+      <div class="atajos5">${misAtajos().map(k => `<button type="button" data-in="${k}"><span aria-hidden="true">${ATAJOS[k][0]}</span>${nomAtajo(k)}</button>`).join("")}</div>${fOn("atajos") && !tienda._ver ? `<button type="button" class="btn-link at-cambia" data-in="_atajos">Cambiar mis atajos</button>` : ""}</div>
+      <div class="ini5-c">
       ${fOn("por_completar") && resto.length ? `<section class="caja falta5"><h2>Para completar <span class="mute">${L.length - falta.length} de ${L.length}</span></h2><div class="guia-barra"><i style="width:${Math.round((L.length - falta.length) / L.length * 100)}%"></i></div>
         ${resto.map(x => `<button type="button" data-in="${x[5]}"><span aria-hidden="true">${x[1]}</span><span><b>${x[2]}</b><small>${x[3]}</small></span><i aria-hidden="true">›</i></button>`).join("")}</section>` : ""}
       ${API.funEstado(tienda, "por_completar") === "on" || API.funEstado(tienda, "por_completar") === "pref" ? `<label class="sw5"><input type="checkbox" data-pref="por_completar"${API.prefOn(tienda, "por_completar") ? " checked" : ""}> Mostrar la lista Para completar</label>` : ""}
-      ${prefs().probo && conPrueba() ? `<button type="button" class="btn-link" data-in="_prueba">🧪 Hacer otro pedido de prueba</button>` : ""}`;
+      ${prefs().probo && conPrueba() ? `<button type="button" class="btn-link" data-in="_prueba">🧪 Hacer otro pedido de prueba</button>` : ""}</div></div>`;
   };
   dibuja(vistaInicio.ped && vistaInicio.ped.tid === t.id ? vistaInicio.ped.d : null, vistaInicio.hoy && vistaInicio.hoy.tid === t.id ? vistaInicio.hoy.d : null);
   cu.onclick = e => { const b = e.target.closest("[data-in]"); if (b) irInicio(b.dataset.in, b); };
@@ -4941,7 +4984,7 @@ async function vistaPedidos(){
 const sumaPed = d => d.nuevos + d.sin_leer + (d.pagos || 0) + (d.solicitudes || 0);
 function marcarPedidos(n){
   avisoPedidos = n || 0;
-  ["cuentaPed", "cuentaVentas"].forEach(id => { const e = document.getElementById(id); if (e) { e.hidden = !avisoPedidos; e.textContent = avisoPedidos || ""; } });
+  ["cuentaPed", "cuentaVentas", "cuentaLat"].forEach(id => { const e = document.getElementById(id); if (e) { e.hidden = !avisoPedidos; e.textContent = avisoPedidos || ""; } });
 }
 // Revisa pedidos nuevos cada minuto (aunque estés en otra sección)
 let pedAntes = null;
