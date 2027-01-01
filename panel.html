@@ -460,6 +460,43 @@ header.top .mas-menu a:hover,header.top .mas-menu button:hover{background:var(--
   header.top .mas-menu{top:auto;bottom:calc(100% + 8px);left:0;right:auto}
   main.wrap{max-width:1040px;padding-inline:32px}
 }
+/* Menú ordenado en computadora (función lateral) */
+.mas-t{display:none}
+@media(min-width:701px){
+  body.lat{padding-left:var(--lat,216px)}
+  body.lat header.top{position:fixed;left:0;top:0;bottom:0;width:var(--lat,216px);overflow:visible;z-index:30}
+  body.lat header.top .wrap{display:flex!important;flex-direction:column;flex-wrap:nowrap;align-items:stretch;max-width:none;margin:0;padding:16px 10px 12px;gap:12px;height:100%;min-height:0}
+  body.lat header.top h1{order:1;font-size:19px;line-height:1.2;padding:0 8px;overflow-wrap:anywhere;flex:none}body.lat header.top h1:has(select){padding:0}body.lat header.top h1 select{width:100%}
+  body.lat header.top .busca-op{order:2;max-width:none;width:auto;margin:0;flex:none}body.lat .busca-op input{width:100%;padding-inline:12px;font-size:14.5px}
+  body.lat header.top .busca-res{left:0;right:auto;width:400px;max-width:calc(100vw - 30px)}
+  body.lat header.top .tabs-caja{order:3;display:block;margin:0;flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent}
+  body.lat .grupos-tab{display:none}
+  body.lat header.top .tabs{display:flex;flex-direction:column;flex-wrap:nowrap;overflow:visible;gap:2px}
+  body.lat header.top .tabs button{display:flex;align-items:center;justify-content:flex-start;gap:8px;width:100%;text-align:left;white-space:normal;line-height:1.2;border-radius:10px;min-height:38px;padding:7px 10px 7px 44px;font-size:14.5px}
+  body.lat header.top .tabs button.tg{border:0;margin:0;padding:9px 10px;gap:12px;min-height:46px;font-size:16px;font-weight:700;letter-spacing:0;text-transform:none;color:#fff;background:none}
+  body.lat header.top .tabs button.tg svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+  body.lat header.top .tabs button .cuenta-tab{margin-left:auto}
+  body.lat header.top .tabs button:hover:not([aria-selected=true]){background:rgba(255,255,255,.1)}
+  body.lat header.top .tabs button.tg:has(+.solo[aria-selected=true]){background:var(--crema,#f1e4cd);color:#4a2c17}
+  body.lat header.top .tabs button.solo,body.lat header.top .tabs button.tg[aria-expanded=true] .cuenta-tab{display:none}
+  body.lat header.top .tabs[data-gm="inicio"] [data-g]:not([data-g="inicio"]),body.lat header.top .tabs[data-gm="hoy"] [data-g]:not([data-g="hoy"]),body.lat header.top .tabs[data-gm="ventas"] [data-g]:not([data-g="ventas"]),body.lat header.top .tabs[data-gm="catalogo"] [data-g]:not([data-g="catalogo"]),body.lat header.top .tabs[data-gm="gente"] [data-g]:not([data-g="gente"]),body.lat header.top .tabs[data-gm="config"] [data-g]:not([data-g="config"]){display:none}
+  body.lat header.top .acciones-top{order:4;display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:none;margin:0;padding-top:10px;border-top:1px solid rgba(255,255,255,.18)}
+  body.lat header.top .acciones-top>.quita-movil,body.lat .mas-menu a[target=_blank]{display:none}
+  body.lat header.top .acciones-top>*{justify-content:center;width:100%;margin:0;min-height:42px;padding:8px 10px;font-size:14.5px}
+  body.lat header.top .acciones-top>.ver-tienda{display:inline-flex;grid-column:1/-1;order:-1;background:rgba(255,255,255,.14)}
+  body.lat header.top .acciones-top .ayuda{background:none;color:#fff;font-weight:600}
+  body.lat header.top .acciones-top .mas-btn{display:inline-flex;align-items:center;gap:4px}body.lat .mas-t{display:inline}
+  body.lat header.top .mas-menu{top:auto;bottom:calc(100% + 8px);left:0;right:auto;width:230px;padding:6px}
+  body.lat header.top .mas-menu[hidden]{display:none}body.lat header.top .mas-menu:not([hidden]){justify-content:stretch}body.lat header.top .mas-menu>*{justify-content:flex-start}
+  body.lat .ms-der,body.lat .efx-der{top:16px}
+  body.lat main.wrap{max-width:1040px;padding:20px 24px 40px}body.lat #avisoPrueba,body.lat #cfVolver{max-width:1040px;padding-inline:24px}
+}
+@media(min-width:701px) and (max-height:520px){body.lat header.top{overflow-y:auto}body.lat header.top .wrap{height:auto}body.lat header.top .tabs-caja{overflow:visible;flex:none}body.lat header.top .mas-menu{position:static;grid-column:1/-1}}
+@media(min-width:901px){body.lat .diseno .previa{top:16px}}
+@media(min-width:900px) and (max-width:1099px){body.lat .st-dos,body.lat .ms-dos{grid-template-columns:minmax(0,1fr) 310px}body.lat .ms-dos .ms-der{order:0!important;position:sticky;top:16px;align-self:start}body.lat.apa .st-previa{max-height:none}}
+@media(min-width:1100px){body.lat{--lat:248px}body.lat main.wrap{padding-inline:32px}body.lat #avisoPrueba,body.lat #cfVolver{padding-inline:32px}
+  body.lat .ini5{display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-rows:auto 1fr;gap:0 20px;align-items:start}body.lat .ini5-a{grid-area:1/1}body.lat .ini5-c{grid-area:2/1}body.lat .ini5-b{grid-area:1/2/3/3}
+  body.lat .atajos5{grid-template-columns:1fr}}
 .ia-box{border-color:#c9b6e8;background:linear-gradient(135deg,#fbf8ff,#fffaf2)}
 .ia-botones{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:10px}
 .ia-boton{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff;cursor:pointer;color:var(--ink);text-align:left}
@@ -614,6 +651,16 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--vio);box
 .tp-hoja .tp-pie{position:sticky;bottom:-22px;margin:16px -18px -22px;padding:12px 18px 16px;background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -6px 16px rgba(0,0,0,.06)}
 .tp-hoja .tp-pie .btn{width:100%;min-height:54px;font-size:17px}
 .tp-pieza{margin:16px 0 0;padding:6px 12px;border-radius:10px;background:var(--pzf);border-left:5px solid var(--pz);font-size:15px}
+.pn-caja{display:flex;align-items:center;gap:12px}.pn-caja span{flex:1;min-width:0}.pn-caja small{display:block;color:var(--mute);font-size:14px}.pn-caja .btn{flex:none}
+.aviso-prueba.aviso-ver{background:#e4ece6;border-color:var(--vio);color:#173f3d}.av-b{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:420px;margin-top:10px}.aviso-prueba.aviso-p5 .av-b .btn{margin:0;padding:8px 6px;font-size:14px;text-align:center;justify-content:center}.aviso-prueba.aviso-p5 .btn.sec{background:#fff;color:var(--vio);border:1px solid var(--vio)}
+.at-cambia{display:block;margin:-8px 0 12px;min-height:40px;font-size:14px}.at-l{display:grid;gap:8px;padding-top:4px;padding-bottom:12px;align-content:start}.at-l button{display:flex;align-items:center;gap:12px;min-height:52px;border:1.5px solid #eadfcd;background:#fff;color:#3b2a1e;border-radius:14px;padding:8px 12px;text-align:left;font:inherit;cursor:pointer}.at-l button>span{font-size:20px;width:26px;text-align:center}.at-l b{flex:1;min-width:0;font-weight:600}.at-l small{display:block;color:#7a6555;font-weight:400;font-size:14px}.at-l i{width:26px;height:26px;border-radius:50%;border:1.5px solid #cdbda4;display:grid;place-items:center;font:700 14px Figtree,system-ui,sans-serif;font-style:normal;flex:none}.at-l [aria-checked=true]{border-color:#1f5a57}.at-l [aria-checked=true] i{background:#1f5a57;border-color:#1f5a57;color:#fff}
+.cc-t{font-size:16px;margin:8px 0 4px}.cc-t.si{color:#1f5a57}.cc-t.no{color:#8a3b1e}.cc-l{margin:0 0 12px;padding:0;list-style:none;display:grid;gap:4px}.cc-l li{background:#fff;border:1px solid #eadfcd;border-radius:10px;padding:8px 12px}
+.fg-como{display:flex;align-items:center;gap:12px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0 12px;flex-wrap:wrap}.fg-como span{flex:1 1 150px;min-width:0}.fg-como small{display:block;color:var(--mute);font-size:13px}.fg-busca{display:block;margin:0 0 6px}.fg-busca .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.fg-busca input{width:100%}
+.fg,.mas-aj{border-top:1px solid var(--line)}.fg summary,.mas-aj>summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:60px;cursor:pointer;padding:8px 0;color:var(--ink)}.fg summary::-webkit-details-marker,.mas-aj>summary::-webkit-details-marker{display:none}.fg summary span{flex:1;min-width:0}.fg summary small,.mas-aj>summary small{display:block;color:var(--mute);font-weight:400;font-size:14px}.fg summary i{font:700 14px Figtree,system-ui,sans-serif;background:var(--crema);color:var(--cafe);border-radius:99px;padding:3px 11px}.fg summary::after,.mas-aj>summary::after{content:"";width:9px;height:9px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 4px 0 2px;flex:none}.fg[open] summary::after,.mas-aj[open]>summary::after{transform:rotate(225deg);margin-top:6px}.fg .fun-lista{padding-bottom:12px}.fg [hidden],.fg[hidden]{display:none!important}
+.mas-aj{margin:14px 0 0}.mas-aj>summary{font-weight:700;justify-content:space-between;flex-wrap:nowrap}.ms-izq>.mas-aj,.efx-izq>.mas-aj{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:0 14px;margin:0 0 16px}.ms-izq>.mas-aj>div>.caja,.efx-izq>.mas-aj>div>.caja{margin-inline:-14px;border-inline:0;border-radius:0;box-shadow:none;margin-bottom:0;border-bottom:0}.mas-aj>div>.st-nombre{padding:0 4px 14px}
+.cf-barra.ancha{max-width:none}@media(max-width:900px){.apa .diseno .gal{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding:3px 3px 10px;margin-inline:-3px}.apa .diseno .gal-op{align-content:start;flex:0 0 44%;scroll-snap-align:start}}.apa-g{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}.apa-prev .marco{max-width:392px;margin:0 auto}.apa-l{display:grid;gap:8px}.apa-l .aj-t{width:100%}.aj-e img{width:36px;height:36px;border-radius:10px;object-fit:cover;display:block}
+@media(min-width:900px){.apa-g{grid-template-columns:392px minmax(0,1fr);align-items:start}}
+@media(max-width:900px){.apa .diseno .previa{order:-1}}@media(max-width:999px){.apa .st-dos .st-der,.apa .ms-dos .ms-der{order:-1}.apa .st-previa{max-height:380px}}
 .aj-grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
 .aj-t{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--soft);color:var(--ink);font:inherit;min-height:64px;cursor:pointer}
 .aj-t b{display:block;font-size:15px}.aj-t small{display:block;color:var(--mute);font-size:13px;margin-top:2px}.aj-e{font-size:24px;flex:none;width:32px;text-align:center}
@@ -727,6 +774,13 @@ const panel5 = () => !!tienda && esDueno() && fOn("panel5");
 const facil = () => !!tienda && "secciones" in tienda && API.fOn(tienda, "catalogo_facil");
 const TABS_FACIL = [["menu", "Productos"], ["promos", "Promociones"], ["mas", "Más"], ["opciones", "Sabores y extras", , "mas"], ["cupones", "Cupones", , "promos"], ["costos", "Costos", , "mas"]];
 const conFacil = G => !facil() ? G : G.map(([g, n, ts]) => { const i = ts.findIndex(e => e[0] === "menu"); return i < 0 ? [g, n, ts] : [g, n, [...ts.slice(0, i), ...TABS_FACIL, ...ts.slice(i).filter(e => !TABS_FACIL.some(f => f[0] === e[0]))]]; });
+/* Apariencia en un solo lugar (función apariencia): una entrada con la tienda a la vista. Las cuatro pantallas siguen existiendo y se abren desde ahí. */
+const aparie = () => !!tienda && API.fOn(tienda, "apariencia");
+const HIJAS_APA = ["diseno", "sitio", "mascota", "efectos"];
+const conApa = G => !aparie() ? G : G.map(([g, n, ts]) => { const i = ts.findIndex(e => e[0] === "diseno"); return i < 0 ? [g, n, ts] : [g, n, [...ts.slice(0, i), ["apariencia", "Apariencia"], ...ts.slice(i).map(e => HIJAS_APA.includes(e[0]) ? [e[0], e[1], , "apariencia"] : e)]]; });
+/* Menú ordenado en computadora (función lateral): las áreas a la izquierda, con las secciones solo de la que usas. En celular no cambia nada. */
+const lateral = () => !!tienda && API.fOn(tienda, "lateral");
+ICO_5.ventas = '<path d="M4 20h16M7 20v-7M12 20V6M17 20v-10"/>';
 let GRUPOS_TAB = GRUPOS_3;
 // En florerías, ropa, regalos… no hay cocina: la misma pantalla se llama Preparación
 const palCocina = () => API.noComida(tienda) ? "Preparación" : "Cocina";
@@ -742,7 +796,7 @@ const esDueno = () => soySuper || !tienda || tienda._rol !== "caja";
 const puedo = k => esDueno() || (tienda._permisos || []).includes(k);
 const TAB_PERMISO = { menu: ["precios", "productos"], opciones: ["productos"], mas: ["productos"], promos: ["promos"], cupones: ["promos"], pedidos: ["pedidos", "corte", "pedidos_config_ver", "pedidos_config"], caja: ["caja"], clientes: ["clientes"], opiniones: ["opiniones"], stats: ["stats"] };
 const tabPermitido = k => esDueno() || (TAB_PERMISO[k] || []).some(puedo);
-const tabVisible = k => k === "inicio" ? panel5() : tabPermitido(k) && (k !== "mas" || facil()) && (!TAB_FUNCION[k] || fOn(TAB_FUNCION[k]) || (k === "opiniones" && API.funEstado(tienda, "opiniones") === "pref")) && (!["pedidos", "opiniones"].includes(k) || conPedidos()) && (k !== "costos" || con17()) && (k !== "cupones" || conPedidos()) && (k !== "mascota" || mascotaVisible()) && (k !== "sitio" || sitioVisible()) && (k !== "efectos" || efectosVisible());
+const tabVisible = k => k === "inicio" ? panel5() : k === "apariencia" ? esDueno() && aparie() : tabPermitido(k) && (k !== "mas" || facil()) && (!TAB_FUNCION[k] || fOn(TAB_FUNCION[k]) || (k === "opiniones" && API.funEstado(tienda, "opiniones") === "pref")) && (!["pedidos", "opiniones"].includes(k) || conPedidos()) && (k !== "costos" || con17()) && (k !== "cupones" || conPedidos()) && (k !== "mascota" || mascotaVisible()) && (k !== "sitio" || sitioVisible()) && (k !== "efectos" || efectosVisible());
 // "Mascota e historia": se ve si existe la migración 19 y la plataforma no apagó las dos funciones (si el dueño las apagó, ahí mismo las prende)
 const sitioVisible = () => !!tienda && "historia" in tienda && !!window.SITIO && !["super", "plan"].includes(API.funEstado(tienda, "mascota"));
 // "Efectos de tienda": se ve aunque estén apagados (ahí se prenden), menos si la plataforma o el plan no los incluyen
@@ -764,7 +818,7 @@ const AJUSTES = [
 function vistaAjustes(){
   const ent = k => { const [t, m] = k.split(":"); return [t, "", m]; };
   const cu = document.getElementById("cuerpo");
-  cu.innerHTML = AJUSTES.filter(([tit]) => !panel5() || tit !== "Tu menú").map(([tit, xs]) => { const vis = xs.filter(([k]) => entVisible(ent(k))); return vis.length ? `<div class="caja"><h2>${tit}</h2><div class="aj-grid">${vis.map(([k, e, n, d]) => `<button type="button" class="aj-t" data-aj="${k}"><span class="aj-e" aria-hidden="true">${e}</span><span><b>${n}</b><small>${d}</small></span></button>`).join("")}</div></div>` : ""; }).join("");
+  cu.innerHTML = AJUSTES.filter(([tit]) => !panel5() || tit !== "Tu menú").map(([tit, xs]) => { const vis = (!aparie() ? xs : xs.flatMap(x => x[0] === "diseno" ? [["apariencia", "🎨", "Apariencia", "Diseño, tu sitio, mascota y efectos"]] : HIJAS_APA.includes(x[0]) ? [] : [x])).filter(([k]) => entVisible(ent(k))); return vis.length ? `<div class="caja"><h2>${tit}</h2><div class="aj-grid">${vis.map(([k, e, n, d]) => `<button type="button" class="aj-t" data-aj="${k}"><span class="aj-e" aria-hidden="true">${e}</span><span><b>${n}</b><small>${d}</small></span></button>`).join("")}</div></div>` : ""; }).join("") + cajaRegreso();
   cu.onclick = ev => { const b = ev.target.closest("[data-aj]"); if (!b) return; abrirEnt(ent(b.dataset.aj)); pintar(); scrollTo(0, 0); };
 }
 
@@ -944,12 +998,13 @@ async function cargarMenu(){
 /* ---------- Estructura ---------- */
 let PINTADO = false;
 function pintar(){
-  GRUPOS_TAB = conFacil(panel5() ? GRUPOS_5 : GRUPOS_3);
+  GRUPOS_TAB = conApa(conFacil(panel5() ? GRUPOS_5 : GRUPOS_3));
+  if (tab === "apariencia" && !aparie()) tab = "diseno";
   if (tab === "mas" && !facil()) tab = "menu";
   if (pintar.antes && pintar.antes !== tab && !CF.quieto) cfLimpia(); CF.quieto = false;
   if (!PINTADO) { PINTADO = true; if (panel5() && tab === "pedidos") tab = "inicio"; }
   if (tab === "inicio" && !panel5()) tab = "pedidos";
-  document.body.classList.toggle("p5", panel5());
+  document.body.classList.toggle("p5", panel5()); document.body.classList.toggle("apa", aparie()); document.body.classList.toggle("lat", lateral());
   if (tab !== "pedidos") document.getElementById("tpBarra")?.remove();
   if ((tab !== "pedidos" || modoPed !== "cocina") && document.body.classList.contains("coc-grande")) cocinaCompleta(false);
   // Salir de Mi sitio con cambios sin guardar: se pregunta antes
@@ -964,13 +1019,13 @@ function pintar(){
   if (!agrupada()) cerrarSec();
   app.innerHTML = `<header class="top"><div class="wrap">
       <h1>${tiendas.length > 1 ? `<select id="selTienda" aria-label="Tienda">${tiendas.map(t => `<option value="${t.id}"${t.id === tienda.id ? " selected" : ""}>${esc(t.nombre)}</option>`).join("")}</select>` : esc(tienda.nombre)}</h1>
-      <div class="busca-op" role="search"><input id="buscaOp" type="search" autocomplete="off" placeholder="🔍 Buscar una opción (ej. costo de envío)" aria-label="Buscar una opción del panel" aria-controls="buscaRes" aria-expanded="false"><div class="busca-res" id="buscaRes" role="listbox" hidden></div></div>
+      <div class="busca-op" role="search"><input id="buscaOp" type="search" autocomplete="off" placeholder="🔍 ${lateral() ? "Buscar una opción" : "Buscar una opción (ej. costo de envío)"}" aria-label="Buscar una opción del panel" aria-controls="buscaRes" aria-expanded="false"><div class="busca-res" id="buscaRes" role="listbox" hidden></div></div>
       <div class="acciones-top"><button type="button" class="busca-btn" id="buscaBtn" aria-label="Buscar una opción" aria-expanded="false" aria-controls="buscaOp">🔍</button><button type="button" class="ayuda contacto-btn quita-movil" id="contactoBtn" title="Reportar un problema, pedir una mejora o contactarnos">💬 Contacto${avisoRespuesta ? PUNTO : ""}</button><button type="button" class="ayuda quita-movil" data-mas="cobrar" id="cobrarTop" title="Cobrar un monto en la terminal Mercado Pago Point"${pointCob() ? "" : " hidden"}>💳 Cobrar</button><button type="button" class="ayuda quita-movil" data-mas="instalar" id="instalarTop" title="Tener Mi panel como app en esta computadora"${instalarApp && !ES_APP ? "" : " hidden"}>📲 Instalar app</button><button type="button" class="ayuda" id="ayudaBtn" title="Ver cómo funciona esta sección">❓ Ayuda</button><a class="quita-movil super-link ver-tienda" href="${esc(urlMenu())}" target="_blank" rel="noopener">👀 Ver mi tienda</a>${soySuper ? `<a class="quita-movil super-link" href="admin.html">Súper admin${avisoSuper ? `<i class="cuenta-n" aria-label="${avisoSuper} mensajes nuevos en el buzón">${avisoSuper}</i>` : ""}</a>` : ""}<button id="salir" type="button" class="quita-movil">Salir</button>
-        <button type="button" class="mas-btn" id="masBtn" aria-haspopup="true" aria-expanded="false" aria-controls="masMenu" aria-label="Más opciones">☰${avisoRespuesta || avisoSuper ? PUNTO : ""}</button>
+        <button type="button" class="mas-btn" id="masBtn" aria-haspopup="true" aria-expanded="false" aria-controls="masMenu" aria-label="Más opciones">☰<span class="mas-t"> Más</span>${avisoRespuesta || avisoSuper ? PUNTO : ""}</button>
         <div class="mas-menu" id="masMenu" hidden><a href="${esc(urlMenu())}" target="_blank" rel="noopener">👀 Ver mi tienda ↗</a><button type="button" data-mas="contacto">💬 Contacto${avisoRespuesta ? ' <b class="nuevo">Te contestaron</b>' : ""}</button>${soySuper ? `<a href="admin.html">🛡️ Súper admin${avisoSuper ? ` <b class="nuevo">${avisoSuper} nuevo${avisoSuper === 1 ? "" : "s"}</b>` : ""}</a>` : ""}<button type="button" data-mas="cobrar"${pointCob() ? "" : " hidden"}>💳 Cobrar en la terminal</button><button type="button" data-mas="instalar"${botonInstalarVisible() ? "" : " hidden"}>📲 Instalar como app</button><button type="button" data-mas="salir">🚪 Salir</button></div></div>
       ${panel5() ? "" : `<div class="grupos-tab" role="group" aria-label="Categorías del panel">${GRUPOS_TAB.filter(([, , ts]) => ts.some(entVisible)).map(([g, n]) => `<button type="button" data-grupo="${g}" aria-pressed="${grupoDeTab() === g}">${n}${g === "hoy" ? `<i class="cuenta-tab" id="cuentaVentas"${avisoPedidos ? "" : " hidden"}>${avisoPedidos || ""}</i>` : ""}</button>`).join("")}</div>`}
       <div class="tabs-caja"><button type="button" class="tabs-flecha izq" aria-label="Ver secciones anteriores">‹</button>
-      <nav class="tabs" role="tablist" data-gm="${grupoDeTab()}">${GRUPOS_TAB.map(([g, n, ts]) => { const vis = ts.filter(e => !e[3] && entVisible(e)); return vis.length ? `<span class="tg" data-g="${g}" aria-hidden="true">${n}</span>` + vis.map(e => { const [k, v, m] = e; return `<button role="tab" data-tab="${k}"${m ? ` data-modo="${m}"` : ""} data-g="${g}" aria-selected="${entActiva(e) || ts.some(h => h[3] && h[3] === k && h[0] === tab)}">${nomTab(v)}${m === "lista" ? `<i class="cuenta-tab" id="cuentaPed"${avisoPedidos ? "" : " hidden"}>${avisoPedidos || ""}</i>` : ""}</button>`; }).join("") : ""; }).join("")}</nav>
+      <nav class="tabs" role="tablist" data-gm="${grupoDeTab()}">${GRUPOS_TAB.map(([g, n, ts]) => { const vis = ts.filter(e => !e[3] && entVisible(e)); return vis.length ? (lateral() ? `<button type="button" class="tg" data-grupo="${g}" data-ga="${g}" aria-expanded="${grupoDeTab() === g}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICO_5[g]}</svg><span>${n.replace(/^\S+ /, "")}</span>${g === "hoy" ? `<i class="cuenta-tab" id="cuentaLat"${avisoPedidos ? "" : " hidden"}>${avisoPedidos || ""}</i>` : ""}</button>` : `<span class="tg" data-g="${g}" aria-hidden="true">${n}</span>`) + vis.map(e => { const [k, v, m] = e; return `<button role="tab"${vis.length === 1 ? ' class="solo"' : ""} data-tab="${k}"${m ? ` data-modo="${m}"` : ""} data-g="${g}" aria-selected="${entActiva(e) || ts.some(h => h[3] && h[3] === k && h[0] === tab)}">${nomTab(v)}${m === "lista" ? `<i class="cuenta-tab" id="cuentaPed"${avisoPedidos ? "" : " hidden"}>${avisoPedidos || ""}</i>` : ""}</button>`; }).join("") : ""; }).join("")}</nav>
       <button type="button" class="tabs-flecha der" aria-label="Ver más secciones">›</button></div></div></header>
     <div class="wrap" id="avisoPrueba"></div><div class="wrap" id="cfVolver"></div><main class="wrap" id="cuerpo"></main><small class="version-pie">Menú QR · versión ${API.VERSION}</small>${panel5() ? `<nav class="barra5" aria-label="Áreas del panel">${GRUPOS_TAB.filter(([, , ts]) => ts.some(entVisible)).map(([g, n]) => `<button type="button" data-grupo="${g}" aria-pressed="${grupoDeTab() === g}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICO_5[g]}</svg>${n.replace(/^\S+ /, "")}${g === "hoy" ? `<i class="cuenta-tab" id="cuentaVentas"${avisoPedidos ? "" : " hidden"}>${avisoPedidos || ""}</i>` : ""}</button>`).join("")}</nav>` : ""}`;
   document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { cerrarSec(); cfLimpia(); abrirEnt([b.dataset.tab, "", b.dataset.modo]); pintar(); });
@@ -978,6 +1033,7 @@ function pintar(){
   { const nav = app.querySelector(".tabs"), sb2 = nav && nav.querySelector("[aria-selected=true]"), [fi, fd] = app.querySelectorAll(".tabs-flecha");
     const flechas = () => { const max = nav.scrollWidth - nav.clientWidth; fi.disabled = nav.scrollLeft <= 4; fd.disabled = nav.scrollLeft >= max - 4; };
     if (sb2 && nav.scrollWidth > nav.clientWidth) { nav.style.scrollBehavior = "auto"; nav.scrollLeft = sb2.offsetLeft - nav.offsetLeft - (nav.clientWidth - sb2.offsetWidth) / 2; nav.style.scrollBehavior = ""; }
+    if (sb2 && lateral()) { const cj = nav.parentNode; if (cj.scrollHeight > cj.clientHeight) cj.scrollTop = Math.max(0, sb2.offsetTop - cj.clientHeight / 2); }
     fi.onclick = () => nav.scrollBy({ left: -nav.clientWidth * .7 }); fd.onclick = () => nav.scrollBy({ left: nav.clientWidth * .7 });
     nav.addEventListener("scroll", flechas, { passive: true }); addEventListener("resize", flechas); flechas();
     // Con el mouse: la rueda también desliza las secciones a los lados
@@ -992,9 +1048,9 @@ function pintar(){
   const sel = document.getElementById("selTienda");
   if (sel) sel.onchange = async () => { sel.disabled = true; tienda = tiendas.find(t => t.id === sel.value); localStorage.setItem("panel-tienda", tienda.id); pedAntes = null; avisoPedidos = 0; costosDatos = null; await cargarMenu(); pintar(); revisarPedidos(); };
   const cu = document.getElementById("cuerpo"); cu.oninput = null;
-  ({ inicio: vistaInicio, menu: vistaMenu, mas: vistaMas, opciones: vistaOpciones, promos: vistaPromos, cupones: vistaCupones, diseno: vistaDiseno, tienda: vistaTienda, caja: vistaCaja, clientes: vistaClientes, publicar: vistaPublicar, stats: vistaEstadisticas, historial: vistaHistorial, pedidos: vistaPedidos, ajustes: vistaAjustes, opiniones: vistaOpiniones, costos: vistaCostos, mascota: vistaMascota, sitio: vistaSitio, efectos: vistaEfectos })[tab]();
+  ({ inicio: vistaInicio, menu: vistaMenu, mas: vistaMas, opciones: vistaOpciones, promos: vistaPromos, cupones: vistaCupones, diseno: vistaDiseno, tienda: vistaTienda, caja: vistaCaja, clientes: vistaClientes, publicar: vistaPublicar, stats: vistaEstadisticas, historial: vistaHistorial, pedidos: vistaPedidos, ajustes: vistaAjustes, opiniones: vistaOpiniones, costos: vistaCostos, mascota: vistaMascota, sitio: vistaSitio, efectos: vistaEfectos, apariencia: vistaApariencia })[tab]();
   cfBarra(); guiaDe(tab, false);
-  avisoPrueba(); avisoPanel5(); avisoFacil(); avisoNuevo21(); avisoSemana();
+  avisoPrueba(); avisoInvita(); avisoNuevo21(); avisoSemana();
 }
 
 /* ---------- Inicio (panel en 5 áreas): un solo siguiente paso y, abajo, lo que falta ---------- */
@@ -1018,8 +1074,49 @@ function pasosInicio(){
     ...(conPrueba() ? [[!!prefs().probo, "🧪", "Haz un pedido de prueba", "Mira cómo te llega y cómo lo sigue tu cliente. No cuenta en tus ventas.", "Probar", "_prueba"]] : []),
     [!!prefs().compartio, "📲", `Comparte tu ${cat}`, "Mándalo a 5 clientes por WhatsApp. Así llega tu primer pedido.", "Compartir", "_compartir"],
     [vende.length > 0 && foto >= Math.ceil(vende.length / 2), "📷", "Pon fotos a tus productos", `${foto} de ${vende.length} tienen foto.`, "Poner", "menu"],
-    [!!tm.logo, "🎨", ofreceEstilo() ? "Dale estilo y pon tu logo" : "Sube tu logo", "Para que se vea como tu negocio.", "Ir", ofreceEstilo() ? "_estilo" : "tienda"]
+    [!!tm.logo || !fOn("estilo_alta"), "🎨", ofreceEstilo() ? "Dale estilo y pon tu logo" : "Sube tu logo", "Para que se vea como tu negocio.", "Ir", ofreceEstilo() ? "_estilo" : "tienda"]
   ];
+}
+/* Mis atajos (función atajos): el dueño elige hasta 6 y se guardan en preferencias.atajos. Apagado, salen los cuatro de siempre. */
+const ATAJOS = {
+  _tomar: ["➕", "Tomar pedido", () => tabVisible("pedidos") && puedo("pedidos")],
+  menu: ["✏️", "Cambiar precios", () => tabVisible("menu")],
+  _abrir: ["🕘", "Abrir o cerrar", () => esDueno()],
+  _compartir: ["📲", "Compartir"],
+  _ver: ["👀", "Ver mi tienda"],
+  _nuevo: ["🏷️", "Agregar producto", () => puedo("productos")],
+  _pedidos: ["🛒", "Ver pedidos", () => tabVisible("pedidos")],
+  _cocina: ["🍳", "Cocina", () => tabVisible("pedidos") && entVisible(["pedidos", "", "cocina"])],
+  _cobrar: ["💳", "Cobrar en la terminal", () => !!pointCob()],
+  promos: ["💸", "Promociones", () => tabVisible("promos")],
+  caja: ["🎁", "Canjear un regalo", () => tabVisible("caja")],
+  clientes: ["👥", "Mis clientes", () => tabVisible("clientes")],
+  stats: ["📊", "Estadísticas", () => tabVisible("stats")],
+  _corte: ["🧾", "Corte de ventas", () => tabVisible("pedidos") && entVisible(["pedidos", "", "corte"])],
+  publicar: ["📣", "Publicar y QR", () => tabVisible("publicar")],
+  apariencia: ["🎨", "Apariencia", () => tabVisible("apariencia")]
+};
+const MAX_ATAJOS = 6, atajoOk = k => ATAJOS[k] && (!ATAJOS[k][2] || ATAJOS[k][2]());
+const nomAtajo = k => k === "_ver" ? `Ver mi ${palMenu()}` : k === "_cocina" ? palCocina() : k === "_abrir" ? (estadoTienda()[0] === "Abierta ahora" ? "Abierta · cambiar" : "Cerrada · cambiar") : ATAJOS[k][1];
+const misAtajos = () => { const g = fOn("atajos") && Array.isArray(prefs().atajos) ? prefs().atajos : null; return (g || (fOn("atajos") ? ["_tomar", "menu", "_abrir", "_compartir"] : ["_tomar", "menu", "_compartir", "_ver"])).filter(atajoOk); };
+async function elegirAtajos(){
+  let sel = misAtajos(); const claves = Object.keys(ATAJOS).filter(atajoOk), f = document.createElement("div"); f.className = "ia-fondo"; CATALOGO.css();
+  const pinta = () => { f.innerHTML = `<div class="ia-caja" role="dialog" aria-modal="true" aria-labelledby="atT"><div class="ia-cab"><h2 id="atT">Elige tus atajos</h2><p>Hasta ${MAX_ATAJOS}. Salen en el orden en que los tocas.</p></div>
+      <div class="ia-lista at-l">${claves.map(k => { const i = sel.indexOf(k); return `<button type="button" role="checkbox" aria-checked="${i >= 0}" data-at="${k}"><span aria-hidden="true">${ATAJOS[k][0]}</span><b>${k === "_abrir" ? ATAJOS[k][1] : nomAtajo(k)}</b><i>${i >= 0 ? i + 1 : ""}</i></button>`; }).join("")}</div>
+      <div class="ia-pie"><button type="button" class="no" data-at-no>Cancelar</button><button type="button" class="si" data-at-ok>Guardar</button></div></div>`; };
+  f.addEventListener("click", async e => { const b = e.target.closest("button"); if (!b) return; const k = b.dataset.at;
+    if (k) { if (sel.includes(k)) sel = sel.filter(x => x !== k); else if (sel.length >= MAX_ATAJOS) return toast(`Máximo ${MAX_ATAJOS}. Quita uno primero.`, true); else sel = [...sel, k]; const y = f.querySelector(".at-l").scrollTop; pinta(); f.querySelector(".at-l").scrollTop = y; return f.querySelector(`[data-at="${k}"]`).focus({ preventScroll: true }); }
+    if ("atNo" in b.dataset) return f.remove();
+    if (!sel.length) return toast("Elige al menos uno", true);
+    b.disabled = true; if (await guardarPrefs({ ...prefs(), atajos: sel }, "Tus atajos quedaron listos ✓")) { f.remove(); if (tab === "inicio") vistaInicio(); } else b.disabled = false; });
+  pinta(); document.body.appendChild(f); f.querySelector("[data-at]").focus();
+}
+async function abrirCerrar(){
+  const [tit, det] = estadoTienda(), ap = tienda.apertura || "auto";
+  const r = await CATALOGO.preguntar({ titulo: tit, texto: det, botones: [["auto", "Seguir mi horario"], ["abierta", "Abrir ahora"], ["cerrada", "Cerrar ahora"], ["no", "Dejar como está"]].filter(([k]) => k !== ap) });
+  if (!["auto", "abierta", "cerrada"].includes(r.k)) return;
+  const u = await sb.from("tiendas").update({ apertura: r.k }).eq("id", tienda.id).select().single();
+  if (ok(u)) { Object.assign(tienda, u.data); if (tab === "inicio") vistaInicio(); }
 }
 const palMenu = () => API.noComida(tienda) ? "catálogo" : "menú";
 async function vistaInicio(){
@@ -1033,15 +1130,17 @@ async function vistaInicio(){
       : pagos ? ["💳", `Revisa ${pagos} pago${pagos === 1 ? "" : "s"}`, "Te mandaron su comprobante.", "Revisar", "_pedidos"]
       : msj ? ["💬", `${msj} mensaje${msj === 1 ? "" : "s"} sin leer`, "Un cliente te escribió sobre su pedido.", "Leer", "_pedidos"] : null;
     const s = urge || (falta[0] ? falta[0].slice(1) : null), resto = falta.filter(x => urge || x !== falta[0]);
-    cu.innerHTML = `<section class="caja sig5${urge ? " urge" : ""}">${s ? `<small>${urge ? "Lo primero" : "Tu siguiente paso"}</small><h2><span aria-hidden="true">${s[0]}</span> ${s[1]}</h2><p>${s[2]}</p><button type="button" class="btn" data-in="${s[4]}">${s[3]}</button>`
+    cu.innerHTML = `<div class="ini5"><div class="ini5-a"><section class="caja sig5${urge ? " urge" : ""}">${s ? `<small>${urge ? "Lo primero" : "Tu siguiente paso"}</small><h2><span aria-hidden="true">${s[0]}</span> ${s[1]}</h2><p>${s[2]}</p><button type="button" class="btn" data-in="${s[4]}">${s[3]}</button>`
         : `<small>Todo al día</small><h2><span aria-hidden="true">🎉</span> Tu tienda está completa</h2><p>Comparte tu ${palMenu()} hoy para recibir más pedidos.</p><button type="button" class="btn" data-in="_compartir">Compartir</button>`}</section>
+      </div><div class="ini5-b">
       ${hoy ? `<div class="hoy5"><span><b>${hoy.pedidos}</b> pedido${+hoy.pedidos === 1 ? "" : "s"} hoy</span><span><b>${$$p(hoy.ventas || 0)}</b> vendidos</span></div>` : ""}
       ${sem && !semanaVista(sem) ? cajaSemana(sem) : ""}
-      <div class="atajos5">${[["_tomar", "➕", "Tomar pedido"], ["menu", "✏️", "Cambiar precios"], ["_compartir", "📲", "Compartir"], ["_ver", "👀", `Ver mi ${palMenu()}`]].filter(([k]) => k !== "_tomar" || (tabVisible("pedidos") && puedo("pedidos"))).map(([k, e, n]) => `<button type="button" data-in="${k}"><span aria-hidden="true">${e}</span>${n}</button>`).join("")}</div>
+      <div class="atajos5">${misAtajos().map(k => `<button type="button" data-in="${k}"><span aria-hidden="true">${ATAJOS[k][0]}</span>${nomAtajo(k)}</button>`).join("")}</div>${fOn("atajos") && !tienda._ver ? `<button type="button" class="btn-link at-cambia" data-in="_atajos">Cambiar mis atajos</button>` : ""}</div>
+      <div class="ini5-c">
       ${fOn("por_completar") && resto.length ? `<section class="caja falta5"><h2>Para completar <span class="mute">${L.length - falta.length} de ${L.length}</span></h2><div class="guia-barra"><i style="width:${Math.round((L.length - falta.length) / L.length * 100)}%"></i></div>
         ${resto.map(x => `<button type="button" data-in="${x[5]}"><span aria-hidden="true">${x[1]}</span><span><b>${x[2]}</b><small>${x[3]}</small></span><i aria-hidden="true">›</i></button>`).join("")}</section>` : ""}
       ${API.funEstado(tienda, "por_completar") === "on" || API.funEstado(tienda, "por_completar") === "pref" ? `<label class="sw5"><input type="checkbox" data-pref="por_completar"${API.prefOn(tienda, "por_completar") ? " checked" : ""}> Mostrar la lista Para completar</label>` : ""}
-      ${prefs().probo && conPrueba() ? `<button type="button" class="btn-link" data-in="_prueba">🧪 Hacer otro pedido de prueba</button>` : ""}`;
+      ${prefs().probo && conPrueba() ? `<button type="button" class="btn-link" data-in="_prueba">🧪 Hacer otro pedido de prueba</button>` : ""}</div></div>`;
   };
   dibuja(vistaInicio.ped && vistaInicio.ped.tid === t.id ? vistaInicio.ped.d : null, vistaInicio.hoy && vistaInicio.hoy.tid === t.id ? vistaInicio.hoy.d : null);
   cu.onclick = e => { const b = e.target.closest("[data-in]"); if (b) irInicio(b.dataset.in, b); };
@@ -1059,6 +1158,11 @@ function irInicio(k, b){
   if (k === "_compartir") return compartirMenu();
   if (k === "_estilo") return abrirEstiloRapido();
   if (k === "_prueba") return pedidoPrueba(b);
+  if (k === "_atajos") return elegirAtajos();
+  if (k === "_abrir") return abrirCerrar();
+  if (k === "_cobrar") return cobrarPoint();
+  if (k === "_cocina" || k === "_corte") { abrirEnt(["pedidos", "", k.slice(1)]); return pintar(); }
+  if (k === "_nuevo") return irAOpcion(OPCIONES[0]);
   tab = k; pintar(); scrollTo(0, 0);
 }
 async function compartirMenu(){
@@ -1118,27 +1222,51 @@ async function pedidoPrueba(b){
     return toast(/sin_productos/.test(r.error.message) ? "Primero agrega un producto disponible" : /apagado/.test(r.error.message) ? "La plataforma apagó esta función" : r.error.message, true); }
   marcaPref("probo"); filtroPed = "pendientes"; abrirEnt(["pedidos", "", "lista"]); pintar(); sonar(); abrirPedido(r.data.id);
 }
-// Las tiendas que ya existían siguen con su panel de siempre; aquí se les ofrece el nuevo
-function avisoPanel5(){
-  const k = "panel5-no-" + (tienda && tienda.id), cu = document.getElementById("avisoPrueba");
-  if (!cu || !esDueno() || !("preferencias" in tienda) || API.funEstado(tienda, "panel5") !== "pref" || localStorage.getItem(k)) return;
+/* ---------- Panel nuevo (función invita_panel) ----------
+   Una sola invitación para las tiendas que ya existían. "Ver cómo queda" enciende el acomodo nuevo solo en esta pantalla (tienda._ver):
+   no se guarda nada hasta que acepta. Lo que tenía queda anotado en preferencias.panel_antes para regresar con un toque. */
+const claveInv = () => "panel-nuevo-no-" + tienda.id;
+function avisoInvita(){
+  const cu = document.getElementById("avisoPrueba"); if (!cu || !esDueno() || !("preferencias" in tienda)) return;
   const d = document.createElement("div"); d.className = "aviso-prueba aviso-p5";
-  d.innerHTML = `<span>🧭 <b>Tu panel, más ordenado.</b> Inicio, Pedidos, Catálogo, Clientes y Mi negocio. Puedes regresar cuando quieras en Mi tienda → Funciones. <button type="button" class="btn chico" data-si>Probarlo</button></span><button type="button" aria-label="Ahora no">✕</button>`;
-  d.querySelector("[data-si]").onclick = async () => { tab = "inicio"; await guardarPref("panel5", true); scrollTo(0, 0); };
-  d.querySelector("[aria-label]").onclick = () => { localStorage.setItem(k, "1"); d.remove(); };
+  if (tienda._ver) {
+    d.classList.add("aviso-ver");
+    d.innerHTML = `<span>👀 <b>Así queda tu panel.</b> Recórrelo con calma. Si no te gusta, sigues con el tuyo. <span class="av-b"><button type="button" class="btn" data-si>Quedarme con este</button><button type="button" class="btn sec" data-no>Seguir con el mío</button></span></span>`;
+    d.querySelector("[data-si]").onclick = e => { e.target.disabled = true; aceptarPanel(); };
+    d.querySelector("[data-no]").onclick = () => { delete tienda._ver; localStorage.setItem(claveInv(), new Date().toISOString()); tab = "inicio"; cfLimpia(); pintar(); scrollTo(0, 0); toast("Sigues con tu panel de siempre"); };
+    return cu.appendChild(d);
+  }
+  const no = localStorage.getItem(claveInv()), de = (prefs().invita || {}).de;
+  if (!fOn("invita_panel") || !API.faltaPanel(tienda).length || (no && !(de && de > no)) || (prefs().panel_regreso && !(de && de > prefs().panel_regreso)) || !["inicio", "pedidos", "ajustes"].includes(tab)) return;
+  d.innerHTML = `<span>🧭 <b>Tu panel nuevo está listo.</b> Solo lo que usas a la vista, tus atajos en Inicio y todo lo de tu imagen en un lugar. Míralo con tu tienda antes de decidir. <button type="button" class="btn" data-si>Ver cómo queda</button></span><button type="button" aria-label="Ahora no">✕</button>`;
+  d.querySelector("[data-si]").onclick = verPanelNuevo;
+  d.querySelector("[aria-label]").onclick = () => { localStorage.setItem(claveInv(), new Date().toISOString()); d.remove(); };
   cu.appendChild(d);
 }
-
-// Y el catálogo fácil, a las que todavía usan la pantalla anterior
-function avisoFacil(){
-  const k = "facil-no-" + (tienda && tienda.id), cu = document.getElementById("avisoPrueba");
-  if (!cu || !["inicio", "pedidos", "menu"].includes(tab) || !esDueno() || !("preferencias" in tienda) || API.funEstado(tienda, "catalogo_facil") !== "pref" || localStorage.getItem(k) || cu.querySelector(".aviso-p5")) return;
-  const d = document.createElement("div"); d.className = "aviso-prueba aviso-p5";
-  d.innerHTML = `<span>🧺 <b>Tu catálogo, más fácil.</b> Solo secciones y productos, y lo que casi no usas queda guardado en Más. No se borra nada y puedes regresar cuando quieras. <button type="button" class="btn chico" data-si>Probarlo</button></span><button type="button" aria-label="Ahora no">✕</button>`;
-  d.querySelector("[data-si]").onclick = async () => { cfLimpia(); tab = "menu"; await guardarPref("catalogo_facil", true); scrollTo(0, 0); };
-  d.querySelector("[aria-label]").onclick = () => { localStorage.setItem(k, "1"); d.remove(); };
-  cu.appendChild(d);
+function verPanelNuevo(){ tienda._ver = true; cfLimpia(); cerrarSec(); tab = panel5() ? "inicio" : "pedidos"; pintar(); scrollTo(0, 0); }
+async function guardarPrefs(p, msj){
+  const r = await sb.from("tiendas").update({ preferencias: p }).eq("id", tienda.id).select().single();
+  if (r.error) { toast("No se guardó: " + r.error.message, true); return false; }
+  Object.assign(tienda, r.data); if (msj) toast(msj); return true;
 }
+async function aceptarPanel(){
+  const F = API.faltaPanel(tienda), p = prefs(), antes = { on: (p.on || []).filter(k => API.PANEL_NUEVO.includes(k)), off: (p.off || []).filter(k => API.PANEL_NUEVO.includes(k) || k === "guia_auto") };
+  const n = { ...API.conPrefs(p, { ...Object.fromEntries(F.map(k => [k, true])), guia_auto: false }), panel_nuevo: new Date().toISOString(), panel_antes: antes }; delete n.panel_regreso; delete n.invita;
+  if (!await guardarPrefs(n, "Listo, este ya es tu panel ✓")) return pintar();
+  delete tienda._ver; pintar(); scrollTo(0, 0);
+}
+async function regresarPanel(){
+  const a = prefs().panel_antes; if (!a) return;
+  const r = await CATALOGO.preguntar({ titulo: "¿Regresar a tu panel de antes?", texto: "No se borra nada de tu tienda. Puedes volver al nuevo cuando quieras.", botones: [["no", "Me quedo aquí"], ["si", "Regresar", "si"]] });
+  if (r.k !== "si") return;
+  const on = a.on || [], off = a.off || [], n = { ...API.conPrefs(prefs(), Object.fromEntries([...API.PANEL_NUEVO, "guia_auto"].map(k => [k, API.NACEN_OFF.includes(k) ? on.includes(k) : !off.includes(k)]))), panel_regreso: new Date().toISOString() };
+  delete n.panel_antes; delete n.panel_nuevo;
+  if (await guardarPrefs(n, "Ya tienes tu panel de antes ✓")) { cfLimpia(); cerrarSec(); tab = "inicio"; pintar(); scrollTo(0, 0); }
+}
+// El renglón para regresar (o para volver a verlo), en Ver todo y en Funciones
+const cajaRegreso = () => !esDueno() || !("preferencias" in tienda) || tienda._ver ? "" : prefs().panel_antes ? `<div class="caja pn-caja"><span><b>🧭 Panel nuevo</b><small>¿Te acomodaba más el de antes? Regresas con un toque.</small></span><button type="button" class="btn sec chico" data-pn="regresa">Regresar</button></div>`
+  : fOn("invita_panel") && API.faltaPanel(tienda).length ? `<div class="caja pn-caja"><span><b>🧭 Panel nuevo</b><small>Míralo con tu tienda antes de decidir.</small></span><button type="button" class="btn sec chico" data-pn="ver">Ver cómo queda</button></div>` : "";
+document.addEventListener("click", e => { const b = e.target.closest("[data-pn]"); if (b) b.dataset.pn === "ver" ? verPanelNuevo() : regresarPanel(); });
 
 /* ---------- Periodo gratis por pedidos (migración 29) ----------
    Si la plataforma lo prendió, la tienda nueva tiene todo incluido hasta N pedidos o D días.
@@ -1161,6 +1289,7 @@ function textoPrueba(d, pi){
 function avisoNuevo21(){
   const k = "nuevo23-no-" + (tienda && tienda.id), cu = document.getElementById("avisoPrueba"), FS = ["pide_cancelar", "pide_pago", ...(localStorage.getItem("nuevo22-no-" + (tienda && tienda.id)) ? [] : ["resumen", "regresan"]), ...(localStorage.getItem("nuevo21-no-" + (tienda && tienda.id)) ? [] : ["link_producto", "repetir", "regalo"])];
   if (!cu || !esDueno() || !("preferencias" in tienda) || localStorage.getItem(k) || cu.querySelector(".aviso-p5")) return;   // un aviso a la vez
+  if (fOn("fun_grupos")) return;   // ahí ya salen en Recomendadas para ti
   if (tab !== "inicio" && tab !== "pedidos" && avisoNuevo21.visto !== tienda.id) return;
   const L = API.FUNCIONES.filter(([f]) => FS.includes(f) && (f !== "regalo" || con41()) && ["on", "pref"].includes(API.funEstado(tienda, f)));
   if (!L.length || L.every(([f]) => fOn(f)) && avisoNuevo21.visto !== tienda.id) return;
@@ -1198,6 +1327,10 @@ const OPCIONES = [
   ["Opciones: tamaños, sabores y extras", "opciones tamano leche extras sabores grupo toppings", "opciones", "#nuevoG"],
   ["Descuentos y ofertas", "descuento oferta rebaja promocion precio especial happy hour", "promos", ".desc-fila"],
   ["Paquetes, combos y 2x1", "paquete combo 2x1 promocion", "promos", "#nuevoK"],
+  ["Cambiar mis atajos de Inicio", "atajos botones inicio rapidos elegir accesos", "_fun", "atajos"],
+  ["Cambiar cómo vendo", "como vendo comida productos encargo mesas giro funciones recomendadas", "_fun", "kits"],
+  ["Apariencia", "apariencia logo diseno imagen colores sitio mascota efectos estilo", "_fun", "apariencia"],
+  ["Ver o dejar el panel nuevo", "panel nuevo anterior regresar volver acomodo", "ajustes", ".pn-caja"],
   ["Estilo del menú", "estilo lista cuadricula fotos grandes carta vitrina oscuro destacado diseno", "diseno", "#galEstilos"],
   ["Colores y tema", "color tema diseno apariencia", "diseno", "#galTemas"],
   ["Letras y tamaño de texto", "letra tipografia fuente tamano texto", "diseno", "#oTxt"],
@@ -1280,7 +1413,7 @@ const OPCIONES = [
   ["Ver la guía de esta sección", "ayuda guia tutorial como funciona", "_ayuda", ""],
   ["Cerrar sesión", "salir cerrar sesion logout", "_salir", ""]
 ];
-const NOMBRE_TAB = { mas: "Catálogo · Más", inicio: "Inicio", ajustes: "Configuración", sitio: "Mi sitio", mascota: "Mascota", efectos: "Efectos de tienda", costos: "Costos", pedidos: "Pedidos", opiniones: "Opiniones", menu: "Menú y precios", opciones: "Opciones", promos: "Promociones", diseno: "Diseño", tienda: "Mi tienda", caja: "Caja · regalos", clientes: "Clientes", publicar: "Publicar", stats: "Estadísticas", historial: "Historial", _contacto: "Contacto", _ayuda: "Ayuda", _salir: "Cuenta" };
+const NOMBRE_TAB = { mas: "Catálogo · Más", inicio: "Inicio", ajustes: "Configuración", _fun: "Tu panel", apariencia: "Apariencia", sitio: "Mi sitio", mascota: "Mascota", efectos: "Efectos de tienda", costos: "Costos", pedidos: "Pedidos", opiniones: "Opiniones", menu: "Menú y precios", opciones: "Opciones", promos: "Promociones", diseno: "Diseño", tienda: "Mi tienda", caja: "Caja · regalos", clientes: "Clientes", publicar: "Publicar", stats: "Estadísticas", historial: "Historial", _contacto: "Contacto", _ayuda: "Ayuda", _salir: "Cuenta" };
 const sinAcentos = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 function buscarOpciones(q){
   const ps = sinAcentos(q).split(/[^a-z0-9ñ]+/).filter(w => w.length > 1 && !["de", "la", "el", "los", "las", "en", "mi", "mis", "por", "para", "con", "un", "una", "y", "del", "al", "como"].includes(w));
@@ -1299,6 +1432,8 @@ function irAOpcion(o){
   let [, , destino, sel] = o;
   if (destino === "_contacto") return abrirContacto(sel);
   if (destino === "_ayuda") return guiaDe(tab, true);
+  // Estas tres llevan a su pantalla si están encendidas; si no, a su interruptor en Funciones
+  if (destino === "_fun") { if (fOn(sel) && sel === "atajos") return elegirAtajos(); if (fOn(sel) && sel === "apariencia") { tab = "apariencia"; return pintar(); } [destino, sel] = ["tienda", fOn(sel) ? "[data-como-cambia]" : `[data-pref="${sel}"]`]; }
   if (destino === "_salir") return document.getElementById("salir").click();
   if (destino === "pedidos" && o[4]) { modoPed = o[4]; localStorage.setItem("modo-pedidos", modoPed); }
   if (destino === "menu" && facil()) [destino, sel] = cfLleva(o);
@@ -1307,7 +1442,8 @@ function irAOpcion(o){
   (function buscar(){
     const el = document.querySelector(sel);
     if (!el) { if (Date.now() - ini < 5000) return setTimeout(buscar, 120); return; }
-    const d = el.closest("details"); if (d) d.open = true; abrirPleg(el);
+    for (let d = el.closest("details"); d; d = d.parentNode.closest("details")) { d.open = true; if (d.dataset.fg) FUN_AB[d.dataset.fg] = true; }
+    abrirPleg(el);
     el.scrollIntoView({ behavior: "smooth", block: "center" });
     const marco = el.matches("input,select,textarea") ? el.closest("label") || el : el;
     marco.classList.remove("resalta"); void marco.offsetWidth; marco.classList.add("resalta"); setTimeout(() => marco.classList.remove("resalta"), 2600);
@@ -1350,26 +1486,46 @@ let avisoRespuesta = false, avisoSuper = 0;
 const PUNTO = '<i class="punto" aria-label="Tienes un aviso nuevo"></i>';
 const TIPO_COM = { problema: ["🐞", "Reportar un problema"], mejora: ["💡", "Pedir una mejora"], contacto: ["💬", "Contactar al equipo"] };
 const ESTADO_COM = { nuevo: "Enviado", visto: "Lo estamos revisando", resuelto: "Resuelto ✓" };
+// Qué respuestas ya leyó: se guarda con su cuenta (buzon_leido), para que no salgan como nuevas en otro celular, computadora o en la copia de prueba.
+// La marca va por el texto de la respuesta: cambiar el estado del reporte no la vuelve nueva. En este equipo queda una copia por si no hay internet.
+let BUZON_LEIDO = new Set();
+const marcaResp = c => { let h = 0; for (const x of c.respuesta) h = (h * 31 + x.codePointAt(0)) | 0; return c.id + "." + (h >>> 0).toString(36); };
+function buzonLocal(){ try { JSON.parse(localStorage.getItem("buzon-leido") || "[]").forEach(x => BUZON_LEIDO.add(x)); return localStorage.getItem("buzon-visto") || ""; } catch { return ""; } }
+async function respuestasBuzon(){
+  const ses = (await sb.auth.getSession()).data.session; if (!ses) return null;
+  const { data, error } = await sb.from("comentarios").select("id, actualizado, respuesta").eq("user_id", ses.user.id).not("respuesta", "is", null).order("actualizado", { ascending: false }).limit(20);
+  if (error || !data) return null;
+  const viejo = buzonLocal(), nuevas = () => data.filter(c => !BUZON_LEIDO.has(marcaResp(c)) && !(viejo && c.actualizado <= viejo));
+  const suma = u => ((u && u.user_metadata && u.user_metadata.buzon_leido) || []).forEach(x => BUZON_LEIDO.add(x));
+  suma(ses.user);
+  if (nuevas().length) { const r = await sb.auth.getUser(); suma(r.data && r.data.user); }   // pudo leerla en otro equipo
+  return { todas: data, nuevas: nuevas() };
+}
+async function leerRespuestas(R){
+  avisoRespuesta = false; pintarPuntos(); document.querySelector(".aviso-accion[data-de=buzon]")?.remove();
+  if (!R || !R.nuevas.length) return;
+  R.nuevas.forEach(c => BUZON_LEIDO.add(marcaResp(c)));
+  const ya = R.todas.map(marcaResp);
+  try { localStorage.setItem("buzon-leido", JSON.stringify(ya)); } catch {}
+  await sb.auth.updateUser({ data: { buzon_leido: ya } });
+}
 async function revisarRespuestas(){
-  const uid = (await sb.auth.getSession()).data.session?.user.id; if (!uid) return;
-  const { data } = await sb.from("comentarios").select("id, actualizado, respuesta").eq("user_id", uid).not("respuesta", "is", null).order("actualizado", { ascending: false }).limit(1);
-  const ult = data && data[0], visto = localStorage.getItem("buzon-visto") || "";
-  const antes = avisoRespuesta; avisoRespuesta = !!(ult && ult.actualizado > visto);
-  if (avisoRespuesta && !antes) {
-    if (document.getElementById("contactoBtn")) pintarAvisos();
-    if (sessionStorage.getItem("aviso-resp") !== ult.actualizado) { sessionStorage.setItem("aviso-resp", ult.actualizado); avisoAccion("💬 Te contestaron tu mensaje", "Ver respuesta", () => abrirContacto()); }
-  }
+  const R = await respuestasBuzon(); if (!R) return;
+  const antes = avisoRespuesta, ult = R.nuevas.find(c => !BUZON_LEIDO.has(marcaResp(c))); avisoRespuesta = !!ult;
+  if (avisoRespuesta !== antes && document.getElementById("contactoBtn")) pintarPuntos();
+  if (!avisoRespuesta) document.querySelector(".aviso-accion[data-de=buzon]")?.remove();
+  if (avisoRespuesta && !antes && sessionStorage.getItem("aviso-resp") !== marcaResp(ult)) { sessionStorage.setItem("aviso-resp", marcaResp(ult)); avisoAccion("💬 Te contestaron tu mensaje", "Ver respuesta", () => abrirContacto()).dataset.de = "buzon"; }
 }
 // Súper admin: cuántos mensajes nuevos hay en el buzón de las tiendas
 async function revisarBuzonSuper(){
   if (!soySuper) return;
   const { data, error } = await sb.rpc("super_comentarios"); if (error || !data) return;
   const n = data.filter(c => c.estado === "nuevo").length, antes = avisoSuper; avisoSuper = n;
-  if (n !== antes && document.getElementById("contactoBtn")) pintarAvisos();
+  if (n !== antes && document.getElementById("contactoBtn")) pintarPuntos();
   if (n > antes && sessionStorage.getItem("aviso-super") !== String(n)) { sessionStorage.setItem("aviso-super", String(n)); avisoAccion(`📬 ${n} mensaje${n === 1 ? "" : "s"} nuevo${n === 1 ? "" : "s"} de las tiendas`, "Ver buzón", () => { location.href = "admin.html#buzon"; }); }
 }
 // Vuelve a dibujar puntos y contadores del encabezado sin recargar la sección
-function pintarAvisos(){
+function pintarPuntos(){
   const c = document.getElementById("contactoBtn"), m = document.getElementById("masBtn"), menu = document.getElementById("masMenu"); if (!c) return;
   c.querySelector(".punto")?.remove(); m.querySelector(".punto")?.remove();
   if (avisoRespuesta) c.insertAdjacentHTML("beforeend", PUNTO);
@@ -1385,7 +1541,7 @@ function avisoAccion(texto, boton, alTocar){
   const d = document.createElement("div"); d.className = "aviso-accion"; d.setAttribute("role", "status");
   d.innerHTML = `<span>${esc(texto)}</span><button type="button" class="btn chico" data-a="ir">${esc(boton)}</button><button type="button" class="cerrar" data-a="x" aria-label="Cerrar aviso">✕</button>`;
   d.onclick = e => { const b = e.target.closest("[data-a]"); if (!b) return; d.remove(); if (b.dataset.a === "ir") alTocar(); };
-  document.body.appendChild(d); requestAnimationFrame(() => d.classList.add("ver"));
+  document.body.appendChild(d); requestAnimationFrame(() => d.classList.add("ver")); return d;
 }
 // Revisa avisos nuevos cada 2 minutos y al volver a la pestaña
 setInterval(() => { if (document.visibilityState === "visible" && tienda) { revisarRespuestas(); revisarBuzonSuper(); } }, 120000);
@@ -1410,14 +1566,15 @@ async function abrirContacto(tipo = "problema"){
   setTimeout(() => document.getElementById("cTexto").focus(), 50);
   const previos = async () => {
     const uid = (await sb.auth.getSession()).data.session?.user.id;
-    const { data, error } = await sb.from("comentarios").select("*").eq("user_id", uid).order("creado", { ascending: false }).limit(10);
+    const [{ data, error }, R] = await Promise.all([sb.from("comentarios").select("*").eq("user_id", uid).order("creado", { ascending: false }).limit(20), respuestasBuzon().catch(() => null)]);
     const caja = document.getElementById("cPrev"); if (!caja) return;
     if (error) { caja.innerHTML = ""; return; }
+    const esN = c => !!R && R.nuevas.some(x => x.id === c.id);   // la respuesta que no ha leído va primero
+    data.sort((a, b) => esN(b) - esN(a));
     caja.innerHTML = data.length ? `<b style="font-size:14px">Tus mensajes</b>` + data.map(c => `<div class="buzon-item"><div style="display:flex;justify-content:space-between;gap:8px"><b>${TIPO_COM[c.tipo][0]} ${TIPO_COM[c.tipo][1]}</b><span class="pill${c.estado === "resuelto" ? " si" : ""}">${ESTADO_COM[c.estado]}</span></div>
       <div style="white-space:pre-wrap;margin-top:4px">${esc(c.texto)}</div><small class="mute">${new Date(c.creado).toLocaleString("es-MX", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}${c.tienda_nombre ? " · " + esc(c.tienda_nombre) : ""}</small>
-      ${c.respuesta ? `<div class="resp"><b>Respuesta del equipo:</b><div style="white-space:pre-wrap">${esc(c.respuesta)}</div></div>` : ""}</div>`).join("") : "";
-    if (data.length) localStorage.setItem("buzon-visto", data.reduce((m, c) => c.actualizado > m ? c.actualizado : m, ""));
-    avisoRespuesta = false; pintarAvisos();
+      ${c.respuesta ? `<div class="resp"><b>Respuesta del equipo:</b>${esN(c) ? ' <span class="pill nuevo-p">Nueva</span>' : ""}<div style="white-space:pre-wrap">${esc(c.respuesta)}</div></div>` : ""}</div>`).join("") : "";
+    leerRespuestas(R);
   };
   previos();
   document.getElementById("fContacto").onsubmit = async e => {
@@ -1447,6 +1604,7 @@ const GUIAS = {
   inicio: [
     { titulo: "¡Bienvenido a tu panel! 👋", texto: "Aquí ves una sola cosa a la vez: lo que sigue. Te enseñamos lo demás en un minuto." },
     { sel: ".sig5", titulo: "Tu siguiente paso", texto: "Si hay pedidos por aceptar, salen aquí primero. Si no, te decimos qué le falta a tu tienda." },
+    { sel: ".atajos5", titulo: "Tus atajos", texto: "Los botones que más usas. Con <b>Cambiar mis atajos</b> eliges cuáles salen." },
     { sel: ".barra5", titulo: "Las 5 áreas", texto: "<b>Pedidos</b> para lo del día, <b>Catálogo</b> para productos y precios, <b>Clientes</b>, y <b>Mi negocio</b> para lo que se ajusta de vez en cuando." },
     { sel: "#buscaBtn", titulo: "Busca cualquier opción 🔍", texto: "Escribe lo que quieres cambiar, por ejemplo <b>costo de envío</b>, y te llevamos directo ahí." }
   ],
@@ -1540,6 +1698,11 @@ const GUIAS = {
     { sel: "#dias", titulo: "Periodo", texto: "Cambia entre los últimos 7, 30 o 90 días." },
     { sel: ".kpis", titulo: "Resumen", texto: "Visitas, pedidos enviados por WhatsApp y registros en el periodo." }
   ],
+  apariencia: [
+    { titulo: "Apariencia 🎨", texto: "Aquí está junto todo lo de tu imagen. Arriba ves tu tienda como la ven tus clientes." },
+    { sel: '[data-apa="_logo"]', titulo: "Tu logo", texto: "Súbelo desde aquí. Sale en tu menú y en tus carteles." },
+    { sel: '[data-apa="diseno"]', titulo: "Entra a cada parte", texto: "Ves primero lo básico. Lo demás está en <b>Más ajustes</b>, al final de cada pantalla." }
+  ],
   efectos: [
     { titulo: "Efectos de tienda 🎉", texto: "Nieve, corazones, papel picado, globos… adornan tu menú según la fecha. Tus clientes juegan con ellos y los pueden quitar cuando quieran." },
     { sel: "#efxOn", titulo: "Prenderlos", texto: "Empiezan apagados. Con esta palomita aparecen en tu menú." },
@@ -1553,8 +1716,9 @@ const GUIAS = {
 };
 let guiaEspera = 0;
 async function guiaDe(t, forzar){
-  if (!window.GUIA || !GUIAS[t]) return;
+  if (!window.GUIA || !GUIAS[t] || (!forzar && !fOn("guia_auto"))) return;
   let lista = GUIAS[t];
+  if (!forzar && t === "tienda" && agrupada() && mtSec) return;   // no cierra la sección donde está trabajando
   if (t === "tienda" && agrupada()) {   // en una sección abierta explica esa sección; si no, la lista
     const dentro = mtSec ? GUIAS.tienda.filter(p => p.sel && document.querySelector(`#${mtSec} ${p.sel}, #${mtSec}${p.sel}`)) : [];
     if (dentro.length) lista = dentro.map(p => p.sel === "#" + mtSec ? { ...p, sel: "#mtCab" } : p); else { cerrarSec(); lista = GUIAS.tienda_grupos; }
@@ -2155,7 +2319,9 @@ function cfVolver(){ if (history.state && history.state.cf) return history.back(
 addEventListener("popstate", e => { if (CF.v === "lista" || e.state && e.state.cf || !tienda || !facil() || !["menu", "mas"].includes(tab)) return; CF.v = "lista"; cfPinta(); scrollTo(0, CF.y); });
 // La barra de arriba: regresar, o pasar de Promociones a Cupones
 function cfBarra(){
-  const el = document.getElementById("cfVolver"); if (!el) return; el.innerHTML = ""; if (!facil()) return;
+  const el = document.getElementById("cfVolver"); if (!el) return; el.innerHTML = "";
+  if (aparie() && HIJAS_APA.includes(tab)) { el.innerHTML = `<div class="cf-barra ancha"><button type="button">‹ Apariencia</button><b>${{ diseno: "Diseño", sitio: "Mi sitio", mascota: "Mascota", efectos: "Efectos de tienda" }[tab]}</b></div>`; el.querySelector("button").onclick = () => { tab = "apariencia"; pintar(); scrollTo(0, 0); }; return; }
+  if (!facil()) return;
   const hija = TABS_FACIL.find(e => e[0] === tab && e[3]), dentro = ["menu", "mas"].includes(tab) && CF.v !== "lista";
   if (hija) el.innerHTML = `<div class="cf-barra"><button type="button" data-a="${hija[3]}">‹ ${hija[3] === "mas" ? "Más" : "Promociones"}</button><b>${hija[1]}</b></div>`;
   else if (dentro) el.innerHTML = `<div class="cf-barra"><button type="button">‹ Regresar</button><b>${{ prod: "Editar producto", sec: "Ajustes de la sección", nuevo: "Nuevo producto", temp: "Temporadas", port: "Portada" }[CF.v]}</b></div>`;
@@ -2789,7 +2955,8 @@ function vtColoresHTML(){
     <div class="colores">${VT_COLORES.map(([k, n]) => `<label class="color"><input type="color" data-vt="${k}" value="${esc(v(k))}"><span>${n}</span></label>`).join("")}</div></div>`;
 }
 function avisoDisenoGratis(){ return tienda && API.planGratis(tienda) ? `<div class="caja aviso-funciones"><b>🎨 Diseño básico del plan Gratis</b><p class="mute" style="margin:6px 0 0">Tu menú usa tu logo y tu color principal. Los estilos, fuentes y demás colores que elijas aquí se aplican cuando tengas el plan de Pago.</p></div>` : ""; }
-function vistaDiseno(){
+function vistaDiseno(){ vistaDisenoTodo(); masAjustes("diseno"); }
+function vistaDisenoTodo(){
   const cuerpo = document.getElementById("cuerpo");
   cuerpo.onchange = cuerpo.onclick = null;
   borrador = { ...(tienda.tema || {}) };
@@ -2827,7 +2994,7 @@ function vistaDiseno(){
   const enviar = () => ifr.contentWindow && ifr.contentWindow.postMessage({ tipo: "tema", tema: borrador }, location.origin);
   const sucio = () => { document.getElementById("sinGuardar").hidden = JSON.stringify(borrador) === JSON.stringify(tienda.tema || {}); };
   { const df = document.getElementById("dFondo"); if (df) CATALOGO.activarFondo(df, (c, vivo) => { borrador = { ...borrador, ...c }; if (!vivo) df.innerHTML = CATALOGO.controlFondo(borrador, true); enviar(); sucio(); }, subirAMenu); }
-  const escalar = () => { marco.style.maxWidth = ""; const a = +marco.dataset.ancho || 390, w = marco.clientWidth; const k = Math.min(1, w / a); ifr.style.width = a + "px"; ifr.style.height = (a > 500 ? 760 : 760) / k + "px"; ifr.style.transform = `scale(${k})`; marco.style.height = 760 + "px";
+  const escalar = () => { marco.style.maxWidth = ""; const a = +marco.dataset.ancho || 390, w = marco.clientWidth; const k = Math.min(1, w / a), alto = aparie() && innerWidth <= 900 ? 340 : 760; ifr.style.width = a + "px"; ifr.style.height = alto / k + "px"; ifr.style.transform = `scale(${k})`; marco.style.height = alto + "px";
     // Celular más angosto que el recuadro: el recuadro se ajusta al celular y queda centrado (sin franja blanca a la derecha)
     marco.style.maxWidth = k === 1 ? a + 2 + "px" : ""; marco.style.marginInline = k === 1 ? "auto" : ""; };
   ifr.onload = () => { enviar(); escalar(); };
@@ -2892,7 +3059,8 @@ async function guardarSitio(){
 }
 function descartarSitio(){ if (MS && MS.id === tienda.id) MS.historia = JSON.parse(JSON.stringify(tienda.historia || {})); ST.sucio = false; ST.abierto = null; msInit(); }
 addEventListener("beforeunload", e => { if (ST.sucio) { e.preventDefault(); e.returnValue = ""; } });
-function vistaSitio(){
+function vistaSitio(){ vistaSitioTodo(); masAjustes("sitio"); }
+function vistaSitioTodo(){
   const cuerpo = document.getElementById("cuerpo"); cuerpo.onchange = cuerpo.onclick = cuerpo.oninput = null;
   if (!conMascota()) { cuerpo.innerHTML = `<div class="caja"><h2>🌐 Mi sitio</h2><p class="err">Falta correr la migración 19 en Supabase para usar esta sección.</p></div>`; return; }
   msInit();
@@ -2939,14 +3107,14 @@ function vistaSitio(){
       <p class="mute" style="margin-top:0">Tu página web: elige un diseño, agrega secciones y míralo en vivo. Se abre desde el pie de tu menú y desde la ventanita de la mascota. Tus clientes ven los cambios hasta que tocas Guardar cambios.</p>
       ${eM === "super" || eM === "plan" ? `<p class="err">🔒 ${eM === "plan" ? "Mi sitio está incluido en el Plan de Pago." : "La plataforma apagó esta función en tu tienda."}</p>`
         : `<div class="fun-lista"><label class="fun-t"><input type="checkbox" data-pref="mascota"${!(tienda.preferencias && (tienda.preferencias.off || []).includes("mascota")) ? " checked" : ""}><span><b>Publicar Mi sitio y la mascota</b><small>Si no quieres a la mascota flotando en el menú, apágala en Mascota → "Mostrar la mascota flotando".</small></span></label></div>`}
-      <div class="grid" style="margin-top:12px">${inp("historia.seccion", "Nombre de la sección", 'maxlength="30" placeholder="Nuestra historia"')}</div>
-      <div class="ms-sug" style="margin-top:6px"><span class="mute">Ideas:</span>${nombres.map(n => `<button type="button" class="chip-ing" data-acc="nombre" data-n="${esc(n)}">${esc(n)}</button>`).join("")}</div>
+      <div class="st-nombre"><div class="grid" style="margin-top:12px">${inp("historia.seccion", "Nombre de la sección", 'maxlength="30" placeholder="Nuestra historia"')}</div>
+      <div class="ms-sug" style="margin-top:6px"><span class="mute">Ideas:</span>${nombres.map(n => `<button type="button" class="chip-ing" data-acc="nombre" data-n="${esc(n)}">${esc(n)}</button>`).join("")}</div></div>
       <p style="margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap"><a class="btn sec chico" href="${esc(urlNosotros())}" target="_blank" rel="noopener">Abrir mi sitio ↗</a><button type="button" class="btn sec chico" data-acc="copiar-sitio">🔗 Copiar enlace</button></p></div>
     <div class="ms-dos st-dos"><div class="ms-izq">
-      <div class="caja"><h2>🧱 Estructura</h2>
+      <div class="caja st-caja-estructura"><h2>🧱 Estructura</h2>
         <p class="mute" style="margin:-4px 0 10px;font-size:14px">Cambia cómo se acomoda tu página. Se combina con cualquier diseño de colores.</p>
         <div class="st-plantillas st-estructuras">${Object.entries(SITIO.ESTRUCTURAS).map(([k, x]) => `<button type="button" class="st-pl" data-estructura="${k}" aria-pressed="${SITIO.estructuraDe(h) === k}"><span class="st-esq st-esq-${k}" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><b>${esc(x.nombre)}</b><small>${esc(x.desc)}</small></button>`).join("")}</div></div>
-      <div class="caja"><h2>🎨 Diseño</h2>
+      <div class="caja st-caja-diseno"><h2>🎨 Diseño</h2>
         <div class="st-plantillas">${Object.entries(SITIO.PLANTILLAS).map(([k, x]) => `<button type="button" class="st-pl" data-plantilla="${k}" aria-pressed="${pl === k}"><span class="st-mini" style="background:${x.muestra[2]}"><i style="background:${x.muestra[0]}"></i><i style="background:${x.muestra[1]}"></i><i style="background:${x.muestra[1]}"></i></span><b>${esc(x.nombre)}</b><small>${esc(x.desc)}</small></button>`).join("")}</div>
         <label class="switch largo" style="margin-top:12px"><input type="checkbox" data-p="historia.animaciones"${h.animaciones !== false ? " checked" : ""}> ✨ Animaciones al bajar (portada animada y fotos con zoom suave)</label>
         <p class="mute" style="font-size:13px;margin:6px 0 0">Puedes cambiar de diseño cuando quieras: tus textos y fotos se quedan.</p></div>
@@ -3037,7 +3205,8 @@ function guardarEfectos(cambio){
     toast(r.error ? "No se guardó: " + r.error.message : "Guardado ✓", !!r.error);
   }, 600);
 }
-function vistaEfectos(){
+function vistaEfectos(){ vistaEfectosTodo(); masAjustes("efectos"); }
+function vistaEfectosTodo(){
   const cuerpo = document.getElementById("cuerpo"); cuerpo.onclick = cuerpo.onchange = cuerpo.oninput = null;
   const cf = EFECTOS.config(tienda), FX = EFECTOS.FX, hoy = EFECTOS.elegir(tienda), jugarSuper = !(tienda.funciones && tienda.funciones.efx_jugar === false);
   const textos = [(tienda.preferencias || {}).giro, tienda.nombre, ...cats.map(c => c.nombre && c.nombre.es), ...plats.map(p => p.nombre && p.nombre.es)];
@@ -3107,7 +3276,8 @@ async function cargarStatsMascota(){
   if (!L.length) { c2.innerHTML = `<p class="mute">Todavía no hay datos. Aparecen cuando tus clientes vean mensajes de la mascota.</p>`; return; }
   c2.innerHTML = `<div style="overflow-x:auto"><table class="ms-stats"><thead><tr><th>Mensaje</th><th>Vistos</th><th>Tocados</th><th>Ventas</th><th>Vendido</th></tr></thead><tbody>${L.map(x => `<tr><td>${esc(MSC_ETQ[x.k] || x.k)}</td><td>${+x.vistos || 0}</td><td>${+x.toques || 0}</td><td>${+x.ventas || 0}</td><td>$${(+x.monto || 0).toLocaleString("es-MX")}</td></tr>`).join("")}</tbody></table></div>`;
 }
-function vistaMascota(){
+function vistaMascota(){ vistaMascotaTodo(); masAjustes("mascota"); }
+function vistaMascotaTodo(){
   const cuerpo = document.getElementById("cuerpo"); cuerpo.onchange = cuerpo.onclick = cuerpo.oninput = null;
   if (!conMascota()) { cuerpo.innerHTML = `<div class="caja"><h2>🐾 Mascota e historia</h2><p class="err">Falta correr la migración 19 en Supabase para usar esta sección.</p></div>`; return; }
   const textos = [tienda.nombre, ...cats.map(c => (c.nombre && c.nombre.es) || "")];
@@ -3654,12 +3824,85 @@ function cajaPlan(){
     <p class="mute" style="margin-top:0">${esc(pi.texto)}${pi.tipo !== "pago" ? " Para tener todo, escríbenos desde 💬 Contacto." : ""}</p>
     ${pi.tipo === "prueba" && pi.pedidos && PRUEBA && PRUEBA.tid === tienda.id && PRUEBA.d && PRUEBA.d.aplica ? `<div class="prueba-avance"><span><i style="width:${Math.min(100, Math.round(PRUEBA.d.pedidos * 100 / PRUEBA.d.limite))}%"></i></span><p class="mute" style="margin:4px 0 0">${textoPrueba(PRUEBA.d, pi)}</p></div>` : ""}
     <h3 class="sub" style="margin:14px 0 6px">Funciones de tu tienda</h3>` : `<h2>⚙️ Funciones de tu tienda</h2>`;
-  return `<div class="caja plan-caja${API.cobro() ? " plan-" + pi.tipo : ""}" id="cajaPlan">${cab}
+  if (fOn("fun_grupos")) return `<div class="caja plan-caja${API.cobro() ? " plan-" + pi.tipo : ""}" id="cajaPlan">${cab}${funGrupos(etiqueta)}</div>`;
+  return `<div class="caja plan-caja${API.cobro() ? " plan-" + pi.tipo : ""}" id="cajaPlan">${cab}${cabComo()}
     <p class="mute" style="margin:0 0 8px;font-size:13px">Prende solo lo que vas a usar. Lo que apagues desaparece de tu panel y de tu menú, y lo puedes volver a prender cuando quieras.</p>
     <div class="fun-lista">${API.FUNCIONES.map(([k, n, d]) => { const e = API.funEstado(tienda, k), bloq = e === "super" || e === "plan";
       return `<label class="fun-t${bloq ? " bloq" : ""}"><input type="checkbox" data-pref="${k}"${API.prefOn(tienda, k) ? " checked" : ""}${bloq ? " disabled" : ""}><span><b>${esc(n)}</b><small>${esc(d)}${bloq ? ` · <i>${etiqueta(k)}</i>` : ""}</small></span></label>`; }).join("")}</div></div>`;
 }
+/* Funciones por grupos (función fun_grupos): lo que usas, lo recomendado según cómo vendes y lo demás */
+const FUN_AB = { rec: true }; let FUN_Q = "";
+const comoTxt = () => { const c = API.formas(prefs().como); return c.length ? listaY(c.map(k => API.KITS[k].n.replace(/^\S+ /, "").toLowerCase())) : ""; };
+const cabComo = () => !fOn("kits") || !("preferencias" in tienda) || tienda._ver ? "" : `<div class="fg-como"><span><small>Cómo vendes</small><b>${comoTxt() ? mayus(comoTxt()) : "Aún no nos dices"}</b></span><button type="button" class="btn sec chico" data-como-cambia>${comoTxt() ? "Cambiar cómo vendo" : "Decir cómo vendo"}</button></div>`;
+function funGrupos(etiqueta){
+  const rec = API.kitDe(prefs().como, prefs().giro), sug = new Set(rec.on.concat(rec.rec)), G = { usa: [], rec: [], mas: [] };
+  API.FUNCIONES.forEach(f => { const e = API.funEstado(tienda, f[0]); G[e === "on" ? "usa" : e === "pref" && sug.has(f[0]) ? "rec" : "mas"].push(f); });
+  const fila = ([k, n, d]) => { const e = API.funEstado(tienda, k), bloq = e === "super" || e === "plan";
+    return `<label class="fun-t${bloq ? " bloq" : ""}" data-fq="${esc(sinAcentos(n + " " + d))}"><input type="checkbox" data-pref="${k}"${API.prefOn(tienda, k) ? " checked" : ""}${bloq || tienda._ver ? " disabled" : ""}><span><b>${esc(n)}</b><small>${esc(d)}${bloq ? ` · <i>${etiqueta(k)}</i>` : ""}</small></span></label>`; };
+  const grupo = (id, t, s, L) => !L.length ? "" : `<details class="fg" data-fg="${id}"${FUN_AB[id] ? " open" : ""}><summary><span><b>${t}</b><small>${s}</small></span><i>${L.length}</i></summary><div class="fun-lista">${L.map(fila).join("")}</div></details>`;
+  return `${cabComo()}<label class="fg-busca"><span class="sr">Buscar una función</span><input type="search" id="fgQ" value="${esc(FUN_Q)}" placeholder="🔍 Buscar una función" autocomplete="off"></label><p class="mute" id="fgNada" hidden>No encontramos esa función. Prueba con otra palabra.</p>
+    ${grupo("usa", "Lo que usas", "Encendido en tu tienda", G.usa)}${grupo("rec", "Recomendadas para ti", comoTxt() ? "Según cómo vendes" : "Las que más ayudan", G.rec)}${grupo("mas", "Todas las demás", "Enciéndelas cuando quieras", G.mas)}`;
+}
+function buscaFun(){
+  const c = document.getElementById("cajaPlan"); if (!c || !c.querySelector("#fgQ")) return;
+  const ps = sinAcentos(FUN_Q).split(/[^a-z0-9ñ]+/).filter(Boolean); let hay = 0;
+  c.querySelectorAll(".fg").forEach(g => { let n = 0; g.querySelectorAll("[data-fq]").forEach(x => { const si = ps.every(p => x.dataset.fq.includes(p)); x.hidden = !si; if (si) n++; }); hay += n; g.hidden = !n; g.open = ps.length ? true : !!FUN_AB[g.dataset.fg]; });
+  document.getElementById("fgNada").hidden = !!hay;
+}
+document.addEventListener("input", e => { if (e.target.id === "fgQ") { FUN_Q = e.target.value; buscaFun(); } });
+document.addEventListener("click", e => { if (e.target.closest("[data-como-cambia]")) return cambiarComo(); const m = e.target.closest(".fg>summary"); if (m && !FUN_Q.trim()) FUN_AB[m.parentNode.dataset.fg] = !m.parentNode.open; });
+/* Cambiar cómo vendo: dice qué se enciende y qué se apaga antes de aplicarlo. Lo que ya usan sus productos no se apaga. */
+function enUso(k){
+  const con = f => plats.filter(f).length, x = p => API.extraP(p), n = { variantes: () => con(p => x(p).variantes.length), fotos: () => con(p => x(p).fotos.length), cotizar: () => con(p => x(p).cotizar), anticipo: () => con(p => x(p).anticipo), quedan: () => con(p => p.quedan != null),
+    temporadas: () => temps().filter(y => y.on !== false && (y.cats || []).length).length, hechos: () => (((tienda.historia || {}).hechos || {}).productos || []).length, mesas: () => +tienda.mesas || 0 }[k];
+  return n ? n() : 0;
+}
+function cambiosComo(como){
+  const quiere = new Set(API.kitDe(como, prefs().giro).on), puede = k => !["super", "plan"].includes(API.funEstado(tienda, k)), L = API.KIT_PROPIAS.filter(puede);
+  return { si: L.filter(k => quiere.has(k) && !API.prefOn(tienda, k)), no: L.filter(k => !quiere.has(k) && API.prefOn(tienda, k) && !enUso(k)), queda: L.filter(k => !quiere.has(k) && API.prefOn(tienda, k) && enUso(k)) };
+}
+async function cambiarComo(){
+  const nom = k => esc((API.FUNCIONES.find(f => f[0] === k) || [, k])[1]), f = document.createElement("div"); f.className = "ia-fondo"; CATALOGO.css(); let sel = API.formas(prefs().como), paso = 1;
+  const lista = (t, L, c) => L.length ? `<h3 class="cc-t ${c}">${t}</h3><ul class="cc-l">${L.map(k => `<li>${nom(k)}</li>`).join("")}</ul>` : "";
+  const pinta = () => { const C = paso === 2 ? cambiosComo(sel) : null, nada = C && !C.si.length && !C.no.length;
+    f.innerHTML = `<div class="ia-caja ia-preg" role="dialog" aria-modal="true" aria-labelledby="ccT"><div class="ia-cab"><h2 id="ccT">${paso === 1 ? "¿Cómo vendes?" : nada ? "Ya tienes lo que necesitas" : "Esto va a cambiar"}</h2><p>${paso === 1 ? "Marca una o varias. Antes de cambiar algo te enseñamos qué." : nada ? "Con esto no se enciende ni se apaga nada." : "No se borra nada. Puedes mover cada una después en esta lista."}</p></div>
+      <div class="ia-lista">${paso === 1 ? `<div class="at-l">${Object.entries(API.KITS).map(([k, x]) => `<button type="button" role="checkbox" aria-checked="${sel.includes(k)}" data-cc="${k}"><b>${x.n}<small>${x.d}</small></b><i>${sel.includes(k) ? "✓" : ""}</i></button>`).join("")}</div>` : lista("Se enciende", C.si, "si") + lista("Se apaga", C.no, "no") + lista("Se queda porque ya lo usas", C.queda, "")}</div>
+      <div class="ia-pie"><button type="button" class="no" data-cc-no>${paso === 1 ? "Cancelar" : "Atrás"}</button><button type="button" class="si" data-cc-si${sel.length ? "" : " disabled"}>${paso === 1 ? "Ver qué cambia" : "Aplicar"}</button></div></div>`; };
+  f.addEventListener("click", async e => { const b = e.target.closest("button"); if (!b) return; const k = b.dataset.cc;
+    if (k) { sel = sel.includes(k) ? sel.filter(x => x !== k) : [...sel, k]; pinta(); return f.querySelector(`[data-cc="${k}"]`).focus(); }
+    if ("ccNo" in b.dataset) { if (paso === 1) return f.remove(); paso = 1; return pinta(); }
+    if (paso === 1) { paso = 2; pinta(); return f.querySelector("[data-cc-si]").focus(); }
+    b.disabled = true; const C = cambiosComo(sel), ch = { ...Object.fromEntries(C.si.map(x => [x, true])), ...Object.fromEntries(C.no.map(x => [x, false])) };
+    if (await guardarPrefs({ ...API.conPrefs(prefs(), ch), como: sel }, "Listo, tus funciones van con cómo vendes ✓")) { f.remove(); const y = scrollY; pintar(); scrollTo(0, y); } else b.disabled = false; });
+  pinta(); document.body.appendChild(f); f.querySelector("[data-cc]").focus();
+}
+/* Lo básico primero y el resto en "Más ajustes" (con Apariencia en un solo lugar). Solo se mueven las cajas: nada deja de funcionar. */
+const MAS_AB = {};
+const MAS_DE = { diseno: ["#vtColores", "#dFondo", ".controles>.fino", ".controles>.sub", ".controles>.grid"], sitio: [".st-nombre", ".st-caja-estructura", ".st-caja-diseno"], mascota: ["#msMensajes", "#msVentas", "#msTemporada", "#msStats", "#msJuego", "#msHistoria", "#msHechos"], efectos: [".efx-izq>.caja"] };
+function masAjustes(t){
+  if (!aparie()) return; const cu = document.getElementById("cuerpo"); if (!cu || cu.querySelector(".mas-aj")) return;
+  let L = [...cu.querySelectorAll(MAS_DE[t].join(","))]; if (t === "diseno") { const h = cu.querySelectorAll(".controles>.sub"); L = L.filter(x => x !== h[0] && !/Tema de colores/.test(x.textContent.slice(0, 20)) || x.matches(":not(.sub)")); }
+  if (!L.length) return;
+  const d = document.createElement("details"); d.className = "mas-aj"; d.open = !!MAS_AB[t]; d.innerHTML = `<summary>Más ajustes<small>${{ diseno: "Fondo, colores a mano y letras", sitio: "Nombre, estructura y diseño de la página", mascota: "Lo que dice, juego, premio, historia y más", efectos: "Elige cuáles pueden salir" }[t]}</small></summary><div></div>`;
+  const ult = L[L.length - 1]; ult.after(d); if (t === "sitio") ult.parentNode.append(d); L.forEach(x => d.lastChild.append(x)); d.addEventListener("toggle", () => { MAS_AB[t] = d.open; if (d.open) dispatchEvent(new Event("resize")); });
+}
+/* Apariencia: la tienda a la vista y sus cuatro partes */
+function vistaApariencia(){
+  const cu = document.getElementById("cuerpo"), t = tienda, tm = t.tema || {}, h = t.historia || {}, m = t.mascota || {}; cu.onchange = cu.onclick = cu.oninput = null;
+  const efx = window.EFECTOS && EFECTOS.config(t), est = (CATALOGO.ESTILOS[tm.estilo || "clasico"] || {}).nombre, nb = (h.bloques || []).length;
+  const F = [["diseno", "🎨", "Diseño", `${est ? est + ", c" : "C"}olores, letras y fondo`], ["sitio", "🌐", "Mi sitio", nb ? `${nb} seccion${nb === 1 ? "" : "es"}` : "Tu página con historia y fotos"], ["mascota", "🐾", "Mascota", fOn("mascota") ? `${m.nombre ? m.nombre + " está encendida" : "Encendida"}` : "Apagada"], ["efectos", "🎉", "Efectos de tienda", efx && efx.on ? "Encendidos" : "Apagados"]].filter(([k]) => tabVisible(k));
+  cu.innerHTML = `<div class="apa-g"><div class="apa-prev"><div class="marco" id="apaMarco"><iframe id="apaFr" title="Así ven tu tienda" src="${esc(urlMenu())}?vista=1" tabindex="-1"></iframe></div></div>
+    <div><div class="caja apa-l"><button type="button" class="aj-t" data-apa="_logo"><span class="aj-e">${tm.logo ? `<img src="${esc(tm.logo)}" alt="">` : "🏪"}</span><span><b>${tm.logo ? "Cambiar mi logo" : "Subir mi logo"}</b><small>Una imagen cuadrada se ve mejor</small></span></button><input type="file" accept="image/*" id="apaLogo" hidden>
+      ${fOn("estilo_rapido") && !API.planGratis(t) ? `<button type="button" class="aj-t" data-apa="_estilo"><span class="aj-e" aria-hidden="true">✨</span><span><b>Estilo rápido</b><small>Tres estilos listos con tus productos</small></span></button>` : ""}
+      ${F.map(([k, e, n, d]) => `<button type="button" class="aj-t" data-apa="${k}"><span class="aj-e" aria-hidden="true">${e}</span><span><b>${n}</b><small>${esc(d)}</small></span></button>`).join("")}</div></div></div>`;
+  const ma = document.getElementById("apaMarco"), fr = document.getElementById("apaFr"), esc2 = () => { if (!ma.isConnected) return removeEventListener("resize", esc2); const k = Math.min(1, ma.clientWidth / 390), al = innerWidth > 900 ? 640 : 340; fr.style.cssText = `width:390px;height:${al / k}px;transform:scale(${k})`; ma.style.height = al + "px"; };
+  addEventListener("resize", esc2); esc2();
+  cu.onclick = e => { const b = e.target.closest("[data-apa]"); if (!b) return; const k = b.dataset.apa; if (k === "_logo") return document.getElementById("apaLogo").click(); if (k === "_estilo") return abrirEstiloRapido(); tab = k; pintar(); scrollTo(0, 0); };
+  document.getElementById("apaLogo").onchange = async e => { e.stopPropagation(); const a = e.target.files[0]; if (!a) return; const u = await subirAMenu(a); if (!u) return;
+    const r = await sb.from("tiendas").update({ tema: { ...(tienda.tema || {}), logo: u } }).eq("id", tienda.id).select().single(); if (ok(r)) { Object.assign(tienda, r.data); if (tab === "apariencia") vistaApariencia(); } };
+}
 async function guardarPref(k, on){
+  if (tienda._ver && API.PANEL_NUEVO.includes(k)) { toast("Primero dinos arriba si te quedas con este panel", true); return pintar(); }
   if (k === "efectos") { guardarEfectos({ on }); const y = scrollY; pintar(); return scrollTo(0, y); }
   // Las que nacen apagadas (panel en 5 áreas) se anotan en "on"; las demás, en "off"
   const nace = API.NACEN_OFF.includes(k), lista = nace ? "on" : "off", L = new Set((tienda.preferencias || {})[lista] || []); on === nace ? L.add(k) : L.delete(k);
@@ -3957,6 +4200,9 @@ function vistaTienda(){
       const entregas = [...document.querySelectorAll("[data-entrega]")].filter(x => x.checked).map(x => x.dataset.entrega);
       if (!entregas.length) { el.checked = true; toast("Deja al menos una forma de entrega", true); return; }
       cambio.entregas = entregas;
+      // Si prende domicilio o mesa y su función estaba apagada, se enciende con ella (si no, el cliente no lo vería)
+      const fk = { domicilio: "domicilio", mesa: "mesas" }[el.dataset.entrega];
+      if (fk && el.checked && API.funEstado(tienda, fk) === "pref") cambio.preferencias = API.conPrefs(prefs(), { [fk]: true });
     } else if (el.dataset.envioRegla) {
       const v = el.dataset.envioRegla, e = { ...(tienda.envio || {}), gratis: v };
       document.getElementById("lDesdeMonto").hidden = v !== "monto"; document.getElementById("lDesdePiezas").hidden = v !== "piezas";
@@ -4759,7 +5005,7 @@ async function vistaPedidos(){
 const sumaPed = d => d.nuevos + d.sin_leer + (d.pagos || 0) + (d.solicitudes || 0);
 function marcarPedidos(n){
   avisoPedidos = n || 0;
-  ["cuentaPed", "cuentaVentas"].forEach(id => { const e = document.getElementById(id); if (e) { e.hidden = !avisoPedidos; e.textContent = avisoPedidos || ""; } });
+  ["cuentaPed", "cuentaVentas", "cuentaLat"].forEach(id => { const e = document.getElementById(id); if (e) { e.hidden = !avisoPedidos; e.textContent = avisoPedidos || ""; } });
 }
 // Revisa pedidos nuevos cada minuto (aunque estés en otra sección)
 let pedAntes = null;

@@ -128,7 +128,8 @@ window.CATALOGO = (() => {
 .mm-p{position:relative;display:grid;gap:5px;padding:7px 8px}.mm-p span{display:flex;align-items:center;justify-content:space-between;gap:4px;border:1px solid;border-radius:6px;padding:4px 5px}.mm-p b{font-size:7px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mm-p em{font-style:normal;border-radius:99px;width:14px;height:7px;flex:none}
 .mm-g .mm-p{grid-template-columns:1fr 1fr;gap:10px;padding:14px}.mm-g .mm-p span{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:0 0 9px;border-radius:12px;overflow:hidden;align-items:center}.mm-g .mm-p img,.mm-g .mm-s{grid-column:1/-1;width:100%;height:96px;object-fit:cover;display:block}.mm-g .mm-p b{font-size:13px;padding-left:9px}.mm-g .mm-p em{width:auto;height:auto;font-size:12px;font-weight:700;padding:3px 8px;margin-right:7px}
 .er-op{display:flex;gap:14px;align-items:center;width:100%;text-align:left;border:2px solid #eadfcd;background:#fff;border-radius:16px;padding:9px;margin:0 0 10px;font:inherit;color:inherit;cursor:pointer}.er-op[aria-pressed=true]{border-color:#1f5a57;box-shadow:0 0 0 1px #1f5a57}.er-op>span{display:grid;gap:3px}.er-op small{color:#7a6555}.er-c{display:flex;gap:6px;margin-top:4px}.er-c i{width:22px;height:22px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}.er-mas{border:0;background:none;color:#1f5a57;font:700 15px Figtree,system-ui,sans-serif;text-decoration:underline;padding:10px 0 14px;cursor:pointer}
-.er-prev{margin-bottom:12px}.fd-op{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}.fd-op button{border:0;background:none;font:600 13px Figtree,system-ui,sans-serif;color:inherit;padding:0;display:grid;gap:5px;cursor:pointer}.fd-op span{position:relative;height:56px;border-radius:12px;border:2px solid #eadfcd;overflow:hidden;display:grid;place-items:center;font-size:20px}.fd-op span i{position:absolute;inset:0}.fd-op span img{width:100%;height:100%;object-fit:cover}.fd-op [aria-pressed=true] span{border-color:#1f5a57;box-shadow:0 0 0 1px #1f5a57}
+.er-prev{margin-bottom:12px}.be-logo{display:flex;align-items:center;gap:12px;margin:0 0 12px}.be-logo>span:nth-child(2){flex:1;min-width:0}.be-logo small{display:block;color:#7a6555;font-size:14px;font-weight:400}.be-vista{width:56px;height:56px;border-radius:14px;border:1px solid #eadfcd;background:#fff;display:grid;place-items:center;font-size:26px;overflow:hidden;flex:none}.be-vista img{width:100%;height:100%;object-fit:cover}.be-logo .btn{cursor:pointer;display:inline-flex;align-items:center}
+.be-ops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.be-ops button{border:2px solid #eadfcd;background:#fff;color:#3b2a1e;border-radius:14px;padding:9px 6px;min-height:64px;display:grid;gap:5px;justify-items:center;align-content:center;font:600 14px/1.2 Figtree,system-ui,sans-serif;cursor:pointer}.be-ops [aria-checked=true]{border-color:#1f5a57;box-shadow:0 0 0 1px #1f5a57}.be-ops .er-c{margin:0}.be-ops .er-c i{width:18px;height:18px}.fd-op{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}.fd-op button{border:0;background:none;font:600 13px Figtree,system-ui,sans-serif;color:inherit;padding:0;display:grid;gap:5px;cursor:pointer}.fd-op span{position:relative;height:56px;border-radius:12px;border:2px solid #eadfcd;overflow:hidden;display:grid;place-items:center;font-size:20px}.fd-op span i{position:absolute;inset:0}.fd-op span img{width:100%;height:100%;object-fit:cover}.fd-op [aria-pressed=true] span{border-color:#1f5a57;box-shadow:0 0 0 1px #1f5a57}
 .fd-dib{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.fd-dib button{border:1px solid #eadfcd;background:#fff;color:#3b2a1e;border-radius:99px;padding:7px 11px;font:600 13px Figtree,system-ui,sans-serif;cursor:pointer}.fd-dib [aria-pressed=true]{background:#1f5a57;color:#fff;border-color:#1f5a57}
 .fd-int{display:grid;gap:4px;font-weight:600;font-size:14px;margin-bottom:8px}.fd-int input{width:100%;accent-color:#1f5a57}.fd-cab{display:flex;flex-direction:row;gap:10px;align-items:center;font-weight:600;font-size:14px;margin:6px 0 12px}.fd-cab input{width:22px;height:22px;min-height:0;accent-color:#1f5a57}
 .ia-pres{display:grid;gap:6px}.ia-pres label{display:grid;gap:2px;font-size:13px;font-weight:600}.ia-prod:has(.ia-pres){grid-template-columns:28px minmax(0,1fr) 110px}
@@ -261,14 +262,38 @@ window.CATALOGO = (() => {
       if ("fdCab" in el.dataset) { e.stopPropagation(); return cambia({ cabecera: el.checked ? "color" : "" }); }
       if (!("fdFoto" in el.dataset)) return; e.stopPropagation(); const f = el.files[0]; el.value = ""; if (!f) return; const u = await subir(f); if (u) { caja.dataset.foto = "1"; cambia({ fondo_tipo: "foto", fondo_foto: u }); } });
   }
+  // Los tres estilos ya armados con el logo, el fondo y la forma de sus productos. Los usan Estilo rápido, el registro y el súper panel.
+  function estilosPara({ tienda, productos, colores, deLogo }){
+    const pf = tienda.preferencias || {}, ps = productos || [], { logo } = tienda.tema || {}, dib = dibujoPara(pf.giro, [tienda.nombre, ...ps.flatMap(p => [p.nombre, p.categoria])]);
+    const conFoto = ps.filter(p => p.foto).length >= Math.max(2, ps.length / 2);
+    return estilosListos(pf.giro, colores || pf.colores_lista).map(([n, d, c], i) => ({ nombre: i || !deLogo ? n : "Como tu logo", desc: i || !deLogo ? d : "Con los colores de tu logo",
+      tema: { ...(tienda.tema || {}), ...c, ...(logo ? { logo } : {}), estilo: (tienda.tema || {}).estilo || (conFoto ? "cuadricula" : "clasico"), cabecera: "color", fondo_tipo: "dibujos", fondo_dibujo: dib, fondo_fuerza: 45 } }));
+  }
+  /* Bloque de logo y estilo, para poner dentro de un formulario. "datos()" trae la tienda y sus productos; "subir(file)" sube el logo.
+     Devuelve { tema() } con lo elegido, o null si lo dejó para después. */
+  function bloqueEstilo(caja, { datos, subir, previo }){
+    css(); cargarLetras();
+    const E = previo || { n: 0, logo: "", colores: null };
+    const lista = () => { const d = datos(); return estilosPara({ ...d, tienda: { ...d.tienda, tema: { ...(d.tienda.tema || {}), ...(E.logo ? { logo: E.logo } : {}) } }, colores: E.colores, deLogo: !!E.colores }); };
+    const pinta = () => {
+      const d = datos(), L = lista(), ps = d.productos.length ? d.productos : [{ nombre: "Tu producto", precio: "$50" }, { nombre: "Otro más", precio: "$80" }], logo = E.logo || (d.tienda.tema || {}).logo;
+      caja.innerHTML = `<div class="be-logo"><span class="be-vista">${logo ? `<img src="${esc(logo)}" alt="Tu logo">` : "🏪"}</span><span><b>Tu logo</b><small>${E.subiendo ? "Subiendo…" : logo ? "Listo" : "Si no lo tienes a la mano, lo subes después"}</small></span><label class="btn sec chico">${logo ? "Cambiar" : "Subir"}<input type="file" accept="image/*" data-be-logo hidden></label></div>
+        ${E.n == null ? "" : miniMenu(L[E.n].tema, d.tienda.nombre || "Tu negocio", (d.tienda.lema || {}).es, ps, true)}
+        <div class="be-ops" role="radiogroup" aria-label="Estilo">${L.map((x, i) => `<button type="button" role="radio" data-be="${i}" aria-checked="${i === E.n}"><span class="er-c">${["principal", "acento", "fondo"].map(k => `<i style="background:${x.tema[k]}"></i>`).join("")}</span><b>${esc(x.nombre)}</b></button>`).join("")}</div>
+        <button type="button" class="er-mas" data-be-no>${E.n == null ? "Lo eliges después en tu panel. Ver los estilos" : "Lo elijo después"}</button>`;
+    };
+    caja.addEventListener("click", e => { const b = e.target.closest("[data-be],[data-be-no]"); if (!b) return; E.n = b.dataset.be ? +b.dataset.be : E.n == null ? 0 : null; pinta();
+      const f = caja.querySelector(b.dataset.be ? `[data-be="${b.dataset.be}"]` : "[data-be-no]"); if (f) f.focus({ preventScroll: true }); });
+    caja.addEventListener("change", async e => { const i = e.target; if (!("beLogo" in i.dataset)) return; e.stopPropagation(); const f = i.files[0]; i.value = ""; if (!f) return;
+      E.subiendo = true; pinta(); const u = await subir(f), c = u ? await coloresDeFoto(f) : null; E.subiendo = false; if (u) { E.logo = u; E.colores = c; } pinta(); });
+    pinta();
+    return { estado: E, pinta, tema: () => { const t = (datos().tienda.tema || {}); return E.n == null ? (E.logo ? { ...t, logo: E.logo } : null) : lista()[E.n].tema; } };
+  }
   // La hoja de 2 pasos. Resuelve con el tema elegido, "mas" (ver todo en Diseño) o null.
   function estiloRapido({ tienda, productos, subir }){
     css(); cargarLetras();
     return new Promise(resolve => {
-      const pf = tienda.preferencias || {}, dib = dibujoPara(pf.giro, [tienda.nombre, ...productos.flatMap(p => [p.nombre, p.categoria])]), listos = estilosListos(pf.giro, pf.colores_lista), { logo } = tienda.tema || {};
-      const conFoto = productos.filter(p => p.foto).length >= Math.max(2, productos.length / 2);
-      const arma = c => ({ ...(tienda.tema || {}), ...c, ...(logo ? { logo } : {}), estilo: (tienda.tema || {}).estilo || (conFoto ? "cuadricula" : "clasico"), cabecera: "color", fondo_tipo: "dibujos", fondo_dibujo: dib, fondo_fuerza: 45 });
-      const temas = listos.map(([, , c]) => arma(c)); let n = 0, paso = 1, tm = temas[0];
+      const pf = tienda.preferencias || {}, E = estilosPara({ tienda, productos }), listos = E.map(x => [x.nombre, x.desc]), temas = E.map(x => x.tema); let n = 0, paso = 1, tm = temas[0];
       const f = document.createElement("div"); f.className = "ia-fondo"; document.body.appendChild(f);
       const fin = v => { f.remove(); resolve(v); };
       const previa = () => miniMenu(tm, tienda.nombre, (tienda.lema || {}).es, productos.length ? productos : [{ nombre: "Tu producto", precio: "$50" }, { nombre: "Otro más", precio: "$80" }], true);
@@ -411,5 +436,5 @@ window.CATALOGO = (() => {
     });
   }
 
-  return { TEMAS, ESTILOS, colores, temaActual, galeriaTemas, galeriaEstilos, miniEstilo, cargarLetras, leerFoto, revisar, estiloRapido, coloresDeFoto, dibujoPara, controlFondo, activarFondo, repetidos, preguntarJuntar, preguntarFalta, guardarGrupo, preguntar, presDeGrupo, nuevoId, pesos, css, mezcla, esPdf };
+  return { TEMAS, ESTILOS, colores, temaActual, galeriaTemas, galeriaEstilos, miniEstilo, cargarLetras, leerFoto, revisar, estiloRapido, estilosPara, bloqueEstilo, coloresDeFoto, dibujoPara, controlFondo, activarFondo, repetidos, preguntarJuntar, preguntarFalta, guardarGrupo, preguntar, presDeGrupo, nuevoId, pesos, css, mezcla, esPdf };
 })();

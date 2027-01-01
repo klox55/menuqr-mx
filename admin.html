@@ -81,6 +81,8 @@ header.top nav{display:flex;align-items:center;flex-wrap:wrap}
 .fun{display:flex!important;flex-direction:row!important;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--soft);color:var(--ink)!important;font-size:14px!important;cursor:pointer}
 .fun input{width:20px;height:20px;min-height:0;accent-color:var(--ok);flex:none;margin-top:2px}
 .fun small{display:block;color:var(--mute);font-weight:400;font-size:12.5px}
+.pn-f{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding:10px 0;margin-top:0}.pn-f>span:first-child{flex:1 1 140px}.pn-f small{display:block;color:var(--mute);font-size:13px}#invTodas{margin-bottom:12px}
+.fun:has(input[data-ncomo],input[data-nent]){background:var(--soft)!important;border-color:var(--line)!important}.fun:has(input[data-ncomo]:checked,input[data-nent]:checked){border-color:var(--ok)!important}
 .fun:has(input:not(:checked)){background:#fbeeea;border-color:#efcfc6}
 .buzon-link{position:relative}.cuenta-n{font-style:normal;margin-left:6px;background:#f2b84b;color:#2b2118;border-radius:99px;font-size:11px;font-weight:800;padding:1px 7px;line-height:1.5}
 @media(max-width:600px){.miembro{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.miembro>span:first-child{grid-column:1/-1}.miembro .btn,.miembro select{width:100%!important;justify-content:center}.slug .btn{width:100%}}
@@ -97,7 +99,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--vio);box
 <div id="app"></div>
 <div class="toast" id="toast" role="status"></div>
 <script src="config.js"></script><script src="api.js"></script>
-<script src="vendor/supabase.js"></script>
+<script src="vendor/supabase.js"></script><script src="estilos.js"></script><script src="giros.js"></script>
 <script>
 (async () => {
 const C = window.PLATAFORMA, esc = API.esc, app = document.getElementById("app");
@@ -161,7 +163,7 @@ async function iniciar(){
   if (location.hash === "#buzon") $("buzon")?.scrollIntoView();
   // Revisa el buzón cada 2 minutos: si llega algo nuevo, avisa y actualiza el contador
   if (!iniciar.vigila) iniciar.vigila = setInterval(async () => {
-    if (document.visibilityState !== "visible" || !yo || document.querySelector(".modal-fondo") || document.activeElement?.matches("input,textarea,select")) return;
+    if (document.visibilityState !== "visible" || !yo || document.querySelector(".modal-fondo") || ($("nVende") && ($("nVende").value || $("nNombre").value)) || document.activeElement?.matches("input,textarea,select")) return;
     const r = await sb.rpc("super_comentarios"); if (r.error || !r.data) return;
     const antes = (comentarios || []).filter(c => c.estado === "nuevo").length, n = r.data.filter(c => c.estado === "nuevo").length;
     if (n > antes) { const y = scrollY; await cargar(); pintar(); scrollTo(0, y); toast(`📬 ${n - antes} mensaje${n - antes === 1 ? "" : "s"} nuevo${n - antes === 1 ? "" : "s"} en el buzón`); }
@@ -236,18 +238,104 @@ const REG_SW = [["pasos3", "Registro de 3 pasos", "Negocio, productos y revisar.
   ["ejemplos", "Ejemplos según lo que venden", "Productos de muestra que dicen Ejemplo y no se publican hasta cambiarlos."],
   ["juego_espera", "El juego espera al primer pedido", "La mascota saluda desde el inicio; su juego sale después del primer pedido. Solo tiendas que se registren desde ahora."],
   ["avance", "Avance de cada tienda", "La tabla de abajo: publicó, compartió, primer pedido y si sigue activa."],
-  ["demo", "Página de venta que se prueba", "En la página Únete, quien visita arma un pedido de ejemplo (comida, florería o ropa) y ve cómo le llega al negocio. Apagado, queda la página de siempre."]];
+  ["demo", "Página de venta que se prueba", "En la página Únete, quien visita arma un pedido de ejemplo (comida, florería o ropa) y ve cómo le llega al negocio. Apagado, queda la página de siempre."],
+  ["kits", "Funciones según cómo vendes", "Al crear la tienda enciende solo lo que le sirve, según marque comida, productos, por encargo o mesas. Apagado, nace con casi todo encendido.", 44],
+  ["estilo", "Estilo al crear la tienda", "En el último paso sube su logo y elige entre tres estilos con sus propios productos. Apagado, lo hace después en su panel.", 44],
+  ["ordenado", "Nace con el panel nuevo", "Funciones por grupos, Mis atajos, Apariencia en un solo lugar y la guía solo al tocar Ayuda. Apagado, nace con el acomodo anterior.", 44]];
+const faltaMig = (k, m) => m && regCfg && regCfg[k] === undefined;
 function vistaNuevas(){
   if (!regCfg) return `<section class="caja" id="nuevasSup"><h2>🌱 Tiendas nuevas</h2><p class="err">Falta correr la migración 39 en Supabase.</p></section>`;
   const nom = Object.fromEntries(tiendas.map(t => [t.id, t.nombre])), L = avance.filter(a => nom[a.id]).sort((a, b) => new Date(b.creado) - new Date(a.creado)), si = v => v ? `<b style="color:var(--ok)">✓ Sí</b>` : `<span class="mute">Aún no</span>`;
   const c = f => L.filter(f).length;
   return `<section class="caja" id="nuevasSup"><h2>🌱 Tiendas nuevas</h2>
-    ${REG_SW.map(([k, n, d]) => `<label class="fun" style="margin:0 0 8px"><input type="checkbox" data-reg="${k}"${regCfg[k] !== false ? " checked" : ""}><span><b>${n}</b><small>${d}</small></span></label>`).join("")}
+    ${REG_SW.map(([k, n, d, m]) => `<label class="fun" style="margin:0 0 8px"><input type="checkbox" data-reg="${k}"${regCfg[k] !== false ? " checked" : ""}${faltaMig(k, m) ? " disabled" : ""}><span><b>${n}</b><small>${d}${faltaMig(k, m) ? ` <b style="color:var(--mal)">Está encendido. Para poder apagarlo falta correr la migración ${m} en Supabase.</b>` : ""}</small></span></label>`).join("")}
     ${regCfg.avance === false ? "" : `<h3 style="margin:16px 0 6px">Avance de cada tienda</h3>
     <div class="kpis"><div class="kpi"><b>${c(a => a.publico)} de ${L.length}</b><span>publicaron</span></div><div class="kpi"><b>${c(a => a.compartio)}</b><span>compartieron</span></div><div class="kpi"><b>${c(a => a.primer_pedido)}</b><span>con su primer pedido</span></div><div class="kpi"><b>${c(a => a.activa)}</b><span>activas después de 4 semanas</span></div></div>
     <div class="tabla"><table><thead><tr><th>Tienda</th><th>Creada</th><th>Publicó</th><th>Compartió</th><th>Primer pedido</th><th>Activa a 4 semanas</th></tr></thead>
       <tbody>${L.map(a => `<tr><td><a href="#t-${a.id}">${esc(nom[a.id])}</a></td><td>${fecha(a.creado)}</td><td>${si(a.publico)}</td><td>${si(a.compartio)}</td><td>${a.primer_pedido ? fecha(a.primer_pedido) : si(false)}</td><td>${a.activa == null ? `<span class="mute">Todavía no cumple 4 semanas</span>` : a.activa ? si(true) : `<b style="color:var(--mal,#b3362b)">No</b>`}</td></tr>`).join("")}</tbody></table></div>
     <p class="mute" style="font-size:13px;margin:8px 0 0">Compartió: tocó Compartir, o su menú ya tuvo 3 visitas distintas. Activa: un pedido o 5 visitas en los últimos 14 días. Los pedidos de prueba no cuentan.</p>`}</section>`;
+}
+/* Panel nuevo: quién ya cambió y a quién invitar. La invitación es un aviso en su panel; cada dueño lo ve antes de aceptarlo. */
+function estadoPanel(t){
+  const p = t.preferencias || {}, f = API.faltaPanel(t), si = API.PANEL_NUEVO.filter(k => API.fOn(t, k)).length;
+  return { falta: f, nombre: !f.length ? "Panel nuevo" : p.panel_regreso ? "Lo probó y regresó" : si > 1 ? "Solo una parte" : "Panel anterior", clase: !f.length ? "ok" : "medio", desde: !f.length ? p.panel_nuevo || null : null, invito: (p.invita || {}).de || null, puede: f.length > 0 && API.fOn(t, "invita_panel") };
+}
+function vistaPanelNuevo(){
+  const T = tiendas.filter(t => "preferencias" in t); if (!T.length) return "";
+  const E = T.map(t => ({ t, e: estadoPanel(t) })), n = E.filter(x => !x.e.falta.length).length, inv = E.filter(x => x.e.puede).length;
+  return `<section class="caja" id="panelNuevo"><h2>🧭 Panel nuevo <span class="pill ${n === E.length ? "ok" : "medio"}">${n} de ${E.length} tiendas</span></h2>
+    <p class="mute" style="margin:0 0 10px">Las tiendas que ya existían siguen con su panel hasta que su dueño acepta el nuevo. Invitar les pone un aviso en su panel; ven cómo queda antes de decidir y pueden regresar.</p>
+    ${inv ? `<button class="btn" type="button" id="invTodas">${inv === 1 ? "Invitar a la que falta" : `Invitar a las ${inv} que faltan`}</button>` : ""}
+    ${E.map(({ t, e }) => `<div class="pn-f"><span><b>${esc(t.nombre)}</b><small>${e.desde ? `Desde el ${fecha(e.desde)}` : e.invito && e.falta.length ? `Invitada el ${fecha(e.invito)}` : e.falta.length && !e.puede ? "La invitación está apagada en esta tienda" : ""}</small></span><span class="pill ${e.clase}">${e.nombre}</span>${e.puede ? `<button class="btn sec chico" type="button" data-inv="${t.id}">${e.invito ? "Volver a invitar" : "Invitar"}</button>` : ""}</div>`).join("")}</section>`;
+}
+async function invitar(t){   // se lee de nuevo para no pisar lo que el dueño acaba de cambiar
+  const a = await sb.from("tiendas").select("preferencias").eq("id", t.id).single(); if (a.error) return a.error;
+  const r = await sb.from("tiendas").update({ preferencias: { ...(a.data.preferencias || {}), invita: { de: new Date().toISOString() } } }).eq("id", t.id).select("preferencias").single();
+  if (!r.error) t.preferencias = r.data.preferencias; return r.error;
+}
+/* Crear tienda con las mismas preguntas que el registro */
+const RESERVADAS = ["panel","admin","tarjeta","aviso","index","img","vendor","unete","registro","api","www","app","login","super","menu","ayuda","soporte","precios","video-promo","pedido","listos","nosotros","entrega"];
+const GD = window.GIROS_DATOS, regOn = k => !regCfg || regCfg[k] !== false;
+let nuevaEst = null, nuevaLogo = null;
+function formNueva(){
+  const ch = (at, n, d, on) => `<label class="fun"><input type="checkbox" ${at}${on ? " checked" : ""}><span><b>${n}</b>${d ? `<small>${d}</small>` : ""}</span></label>`;
+  return `<form class="caja" id="fNueva"><h2>Crear tienda</h2><p class="mute" style="margin:0 0 12px">Las mismas preguntas que contesta un dueño al registrarse. Nace con sus secciones, su horario y solo las funciones que le sirven.</p><div class="grid">
+      <label>¿Qué vende?<input id="nVende" required maxlength="60" list="nGiros" placeholder="Tacos, flores, ropa…" autocomplete="off"><datalist id="nGiros">${GD.FRASES.map(([, n]) => `<option value="${esc(n.replace(/^\S+\s/, ""))}">`).join("")}</datalist></label>
+      <label>Nombre del negocio<input id="nNombre" required maxlength="60" placeholder="Café La Esquina"></label>
+      <label>Dirección del menú<input id="nSlug" required maxlength="40" pattern="[a-z0-9-]{3,40}" placeholder="cafe-la-esquina"></label>
+      <label>WhatsApp (52 + 10 dígitos)<input id="nWa" inputmode="numeric" placeholder="523111234567"></label></div>
+      <p class="mute" id="nUrl" style="margin:8px 0 0"></p>
+      <h3 style="margin:16px 0 8px;font-size:16px">¿Cómo vende? <span class="mute">Marca una o varias</span></h3>
+      <div class="fun-grid">${Object.entries(API.KITS).map(([k, x]) => ch(`data-ncomo="${k}"`, x.n, x.d)).join("")}</div>
+      <h3 style="margin:16px 0 8px;font-size:16px">Entrega y horario</h3>
+      <div class="fun-grid">${ch('data-nent="domicilio"', "A domicilio", "", true)}${ch('data-nent="recoger"', "Para recoger", "", true)}</div>
+      <div class="grid" style="margin-top:10px"><label id="nEnvioL">Costo de envío ($)<input id="nEnvio" type="number" min="0" step="1" inputmode="decimal" placeholder="Si no cobra, 0"></label><label>Abre<input id="nAbre" type="time" value="09:00"></label><label>Cierra<input id="nCierra" type="time" value="20:00"></label></div>
+      ${regOn("estilo") ? `<h3 style="margin:16px 0 8px;font-size:16px">Así se va a ver</h3><div id="nEstilo" style="max-width:420px"></div>` : ""}
+      <p class="err" id="nErr"></p><button class="btn" type="submit" id="nBtn" style="margin-top:8px">Crear tienda</button></form>`;
+}
+function conectarNueva(menuUrl){
+  const f = $("fNueva"), como = () => [...f.querySelectorAll("[data-ncomo]:checked")].map(x => x.dataset.ncomo), giro = () => GD.giroDeTexto($("nVende").value || "");
+  nuevaLogo = null;
+  nuevaEst = $("nEstilo") ? CATALOGO.bloqueEstilo($("nEstilo"), { subir: async a => { nuevaLogo = a; return URL.createObjectURL(a); },
+    datos: () => { const g = $("nVende").value.trim() ? giro() : ""; return { tienda: { nombre: $("nNombre").value.trim() || "Tu negocio", tema: {}, preferencias: { giro: g } }, productos: ((GD.GIROS[g] || {}).ejemplo || []).slice(0, 4).map(x => ({ nombre: x[0], precio: "$" + x[1], categoria: x[2] })) }; } }) : null;
+  const url = () => { $("nUrl").textContent = $("nSlug").value ? "Quedará en: " + menuUrl($("nSlug").value) : ""; };
+  $("nNombre").oninput = () => { if (!$("nSlug").dataset.tocado) { $("nSlug").value = slugDe($("nNombre").value); url(); } };
+  $("nNombre").onchange = () => nuevaEst && nuevaEst.pinta();
+  $("nSlug").oninput = () => { $("nSlug").dataset.tocado = 1; url(); };
+  $("nVende").onchange = () => { const v = $("nVende").value.trim(); if (!v) return; const g = giro(), h = GD.horarioDe(g, {});
+    if (!como().length) f.querySelector(`[data-ncomo="${GD.comoDeGiro(g)}"]`).checked = true;
+    if (h.abre) { $("nAbre").value = h.abre; $("nCierra").value = h.cierra; } if (nuevaEst) nuevaEst.pinta(); };
+  f.querySelector('[data-nent="domicilio"]').onchange = e => { $("nEnvioL").hidden = !e.target.checked; };
+  f.onsubmit = async e => {
+    e.preventDefault(); const err = $("nErr"), btn = $("nBtn"); err.textContent = "";
+    const slug = slugDe($("nSlug").value), wa = $("nWa").value.replace(/\D/g, ""), c = como(), g = giro(), ent = [...f.querySelectorAll("[data-nent]:checked")].map(x => x.dataset.nent).concat(c.includes("local") ? ["mesa"] : []);
+    if (slug.length < 3) return err.textContent = "La dirección debe tener al menos 3 letras.";
+    if (RESERVADAS.includes(slug)) return err.textContent = "Esa dirección está reservada.";
+    if (wa && !/^52\d{10}$/.test(wa)) return err.textContent = "WhatsApp: escribe 52 y los 10 dígitos.";
+    if (!c.length) return err.textContent = "Marca cómo vende. Con eso se encienden solo las funciones que le sirven.";
+    if (!ent.length) return err.textContent = "Elige al menos una forma de entrega.";
+    const G = GD.GIROS[g], costo = $("nEnvio").value.trim(), hr = x => { const [H, M] = x.split(":").map(Number); return `${H % 12 || 12}${M ? ":" + String(M).padStart(2, "0") : ""} ${H < 12 ? "am" : "pm"}`; }, abre = $("nAbre").value || "09:00", cierra = $("nCierra").value || "20:00", dias = G.dias || [1, 2, 3, 4, 5, 6];
+    const ordenado = regOn("ordenado"), kit = regOn("kits") ? API.prefsNacer(c, g, { entregas: ent, ordenado }) : { on: ["panel5", "catalogo_facil", ...(ordenado ? ["fun_grupos", "atajos", "apariencia", "lateral"] : [])], off: ordenado ? ["guia_auto"] : [] };
+    const tema = (nuevaEst && nuevaEst.estado.n != null && nuevaEst.tema()) || CATALOGO.colores(G.tema); delete tema.logo;
+    btn.disabled = true; btn.textContent = "Creando…";
+    const fin = m => { err.textContent = m; btn.disabled = false; btn.textContent = "Crear tienda"; };
+    const r = await sb.from("tiendas").insert({ slug, nombre: $("nNombre").value.trim(), whatsapp: wa || null, lema: { es: "" }, entregas: ent, envio: ent.includes("domicilio") && costo !== "" ? { costo: Math.max(0, Number(costo) || 0) } : {},
+      horario: { dias, abre, cierra, texto: { es: `${dias.length === 7 ? "Todos los días" : "Lun a Sáb"} · ${hr(abre)} a ${hr(cierra)}` } }, tema, ...(G.mascota ? { mascota: { tipo: G.mascota } } : {}),
+      preferencias: { giro: g, vende: $("nVende").value.trim(), como: c, solo_es: true, cf_guia: true, ...kit, ...(regOn("juego_espera") ? { juego_espera: true } : {}) } }).select().single();
+    if (r.error) return fin(/duplicate|unique/i.test(r.error.message) ? "Ya existe una tienda con esa dirección." : r.error.message);
+    const cs = await sb.from("categorias").insert((G.cats.length ? G.cats : ["Productos"]).map((n, i) => ({ tienda_id: r.data.id, nombre: { es: n }, orden: i })));
+    let aviso = cs.error ? "La tienda se creó, pero sin secciones: " + cs.error.message : "";
+    if (nuevaLogo) { const x = await ponerLogo(r.data.id, tema, nuevaLogo); if (x) aviso = "La tienda se creó, pero el logo no se pudo subir: " + x; }
+    await cargar(); pintar(); toast(aviso || "Tienda creada ✓", !!aviso); $("t-" + r.data.id)?.scrollIntoView();
+  };
+}
+async function ponerLogo(id, tema, archivo){
+  try {
+    const b = await createImageBitmap(archivo), k = Math.min(1, 600 / Math.max(b.width, b.height)), c = document.createElement("canvas"); c.width = Math.round(b.width * k); c.height = Math.round(b.height * k); c.getContext("2d").drawImage(b, 0, 0, c.width, c.height);
+    const w = await new Promise(ok => c.toBlob(ok, "image/webp", .9)), ruta = `t/${id}/${Date.now().toString(36)}-logo.${w.type === "image/webp" ? "webp" : "png"}`;
+    const s = await sb.storage.from("menu").upload(ruta, w, { contentType: w.type, cacheControl: "31536000", upsert: false }); if (s.error) throw s.error;
+    const r = await sb.from("tiendas").update({ tema: { ...tema, logo: sb.storage.from("menu").getPublicUrl(ruta).data.publicUrl } }).eq("id", id); if (r.error) throw r.error;
+  } catch (x) { return x.message || String(x); }
 }
 // Clientes con cuenta y pedidos de toda la plataforma (SQL 15)
 function vistaClientes(){
@@ -413,7 +501,7 @@ function pintar(){
     ${vistaInicio()}
     ${vistaBuzon()}
     ${vistaResumen()}
-    ${vistaNuevas()}${vistaUnete()}
+    ${vistaNuevas()}${vistaPanelNuevo()}${vistaUnete()}
     ${vistaCobranza()}
     ${vistaClientes()}
     ${vistaMensajes()}
@@ -422,12 +510,7 @@ function pintar(){
       <div class="grid"><label>Función<select id="ftFun"><optgroup label="Funciones">${API.FUNCIONES.map(([k, n]) => `<option value="${k}"${k === "mascota" ? " selected" : ""}>${esc(n)}</option>`).join("")}</optgroup><optgroup label="Mascota y Mi sitio">${(API.PARTES_MASCOTA || []).map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join("")}</optgroup><optgroup label="Efectos de tienda">${(API.PARTES_EFECTOS || []).map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join("")}</optgroup></select></label>
         <span style="display:flex;gap:8px;align-items:end;flex-wrap:wrap"><button class="btn peligro chico" type="button" id="ftApagar">Apagar en todas</button><button class="btn sec chico" type="button" id="ftPrender">Prender en todas</button></span></div>
       <p class="mute" id="ftRes" style="margin:8px 0 0"></p></div>` : ""}
-    <form class="caja" id="fNueva"><h2>Crear tienda</h2><div class="grid">
-      <label>Nombre del negocio<input id="nNombre" required maxlength="60" placeholder="Café La Esquina"></label>
-      <label>Dirección del menú<input id="nSlug" required maxlength="40" pattern="[a-z0-9-]{3,40}" placeholder="cafe-la-esquina"></label>
-      <label>WhatsApp (52 + 10 dígitos)<input id="nWa" inputmode="numeric" placeholder="523111234567"></label>
-      <button class="btn" type="submit">Crear tienda</button></div>
-      <p class="mute" id="nUrl" style="margin:8px 0 0"></p><p class="err" id="nErr"></p></form>
+    ${formNueva()}
     ${tiendas.map(t => { const ms = miembros.filter(m => m.tienda_id === t.id); return `<div class="caja" data-t="${t.id}" id="t-${t.id}">
       <h2><span>${esc(t.nombre)} ${t.activa ? "" : `<span class="pill no">Oculta</span>`}</span>
         <span style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn sec chico" href="${esc(menuUrl(t.slug))}" target="_blank" rel="noopener">Ver menú ↗</a>
@@ -501,8 +584,12 @@ function pintar(){
     c.querySelector("[data-act]").onclick = async () => { const r = await sb.from("mensajes").update({ activo: !m.activo }).eq("id", id); if (r.error) return toast(r.error.message, true); await cargar(); pintar(); document.getElementById("mensajes").scrollIntoView(); };
     c.querySelector("[data-bor]").onclick = async () => { if (!confirm("¿Borrar este mensaje y su registro de quién lo vio?")) return; const r = await sb.from("mensajes").delete().eq("id", id); if (r.error) return toast(r.error.message, true); await cargar(); pintar(); };
   });
-  $("nNombre").oninput = () => { if (!$("nSlug").dataset.tocado) $("nSlug").value = slugDe($("nNombre").value); $("nUrl").textContent = $("nSlug").value ? "Quedará en: " + menuUrl($("nSlug").value) : ""; };
-  $("nSlug").oninput = () => { $("nSlug").dataset.tocado = 1; $("nUrl").textContent = "Quedará en: " + menuUrl($("nSlug").value); };
+  conectarNueva(menuUrl);
+  document.querySelectorAll("[data-inv]").forEach(b => b.onclick = async () => { b.disabled = true; const t = tiendas.find(x => x.id === b.dataset.inv), e = await invitar(t); if (e) { b.disabled = false; return toast(e.message, true); } toast("Invitación puesta en su panel ✓"); const y = scrollY; pintar(); scrollTo(0, y); });
+  if ($("invTodas")) $("invTodas").onclick = async () => { const L = tiendas.filter(t => "preferencias" in t && estadoPanel(t).puede);
+    if (!confirm(`¿Poner la invitación en el panel de ${L.length} tienda${L.length === 1 ? "" : "s"}? Nada les cambia hasta que cada dueño acepte.`)) return;
+    $("invTodas").disabled = true; let mal = 0; for (const t of L) if (await invitar(t)) mal++;
+    toast(mal ? `${L.length - mal} invitadas · ${mal} con error` : `${L.length} invitada${L.length === 1 ? "" : "s"} ✓`, !!mal); const y = scrollY; pintar(); scrollTo(0, y); };
   if ($("cobroSw")) $("cobroSw").onchange = async e => {
     const on = e.target.checked;
     if (!confirm(on ? "¿Prender la campaña de venta? Las tiendas empezarán a ver su plan, la prueba y los límites del plan Gratis." : "¿Apagar la campaña de venta? Ninguna tienda verá planes ni pagos y todas tendrán todo incluido.")) { e.target.checked = !on; return; }
@@ -536,17 +623,6 @@ function pintar(){
     toast(`${on ? "Prendida" : "Apagada"} en ${ok} tienda${ok === 1 ? "" : "s"}${mal ? ` · ${mal} con error` : ""} ✓`, !!mal); const y = scrollY; pintar(); scrollTo(0, y);
   };
   if ($("ftApagar")) { $("ftApagar").onclick = () => ftCambiar(false); $("ftPrender").onclick = () => ftCambiar(true); }
-  $("fNueva").onsubmit = async e => {
-    e.preventDefault(); $("nErr").textContent = "";
-    const slug = slugDe($("nSlug").value), wa = $("nWa").value.replace(/\D/g, "");
-    if (slug.length < 3) { $("nErr").textContent = "La dirección debe tener al menos 3 letras."; return; }
-    if (["panel","admin","tarjeta","aviso","index","img","vendor","unete","registro","api","www","app","login","super","menu","ayuda","soporte","precios","video-promo","pedido","listos","nosotros","entrega"].includes(slug)) { $("nErr").textContent = "Esa dirección está reservada."; return; }
-    if (wa && !/^52\d{10}$/.test(wa)) { $("nErr").textContent = "WhatsApp: escribe 52 y los 10 dígitos."; return; }
-    const r = await sb.from("tiendas").insert({ slug, nombre: $("nNombre").value.trim(), whatsapp: wa || null, lema: { es: "" }, horario: { dias: [1,2,3,4,5,6], abre: "08:00", cierra: "21:00", texto: { es: "Lun a Sáb · 8:00 a 21:00" } }, tema: { principal: "#1f5a57", acento: "#b98a5e" } }).select().single();
-    if (r.error) { $("nErr").textContent = /duplicate|unique/i.test(r.error.message) ? "Ya existe una tienda con esa dirección." : r.error.message; return; }
-    await sb.from("categorias").insert({ tienda_id: r.data.id, nombre: { es: "Menú" }, orden: 0 });
-    toast("Tienda creada ✓"); await cargar(); pintar();
-  };
   app.querySelectorAll("[data-t]").forEach(caja => {
     const fp = caja.querySelector("[data-plan]");
     if (fp) fp.onsubmit = async e => {
