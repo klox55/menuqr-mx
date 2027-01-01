@@ -5,6 +5,18 @@ Para una entrega nueva: sube `VERSION` en `api.js`, actualiza `NOVEDADES` y agre
 
 Formato: **mayor.menor.parche** — mayor = cambio grande de la plataforma, menor = funciones nuevas, parche = correcciones.
 
+## 2.5.0 — Tiendas a la medida
+Usa la migración 44, que solo sirve para poder apagar desde el súper panel los tres switches nuevos de "Tiendas nuevas". Sin ella todo funciona y quedan encendidos. Nada cambia en las tiendas que ya existen hasta que su dueño acepta el panel nuevo.
+- **Funciones según cómo vendes** (`kits`): comida, productos, por encargo o en mi local con mesas. Se pueden sumar. La tienda nace solo con lo que le sirve (`API.KITS`, `API.prefsNacer`). Si al revisar agrega domicilio o mesas, su función se enciende con ellas.
+- **Estilo al crear la tienda** (`estilo_alta`): antes de publicar sube su logo y elige entre tres estilos con sus propios productos. Con logo, el primero toma sus colores. Se puede dejar para después.
+- **Crear tienda** en el súper panel hace las mismas preguntas. Los giros viven en `giros.js`.
+- **Funciones por grupos** (`fun_grupos`): lo que usas, recomendadas para ti y todas las demás, con buscador. **Cambiar cómo vendo** enseña qué se enciende y qué se apaga; lo que ya usan los productos no se apaga.
+- **Mis atajos** (`atajos`): hasta 6 botones en Inicio, con "Abrir o cerrar".
+- **Apariencia en un solo lugar** (`apariencia`): Diseño, Mi sitio, Mascota y Efectos con la tienda a la vista. Cada uno muestra lo básico y el resto en Más ajustes.
+- **Guía automática** (`guia_auto`): apagada en tiendas nuevas; la guía se abre con Ayuda.
+- **Invitación al panel nuevo** (`invita_panel`): un solo aviso reemplaza a los de panel en 5 áreas y catálogo fácil. Se ve antes de aceptar sin guardar nada, y se regresa con un toque. En el súper panel, quién ya cambió e invitar a una o a todas.
+- Corregido: al prender una función en Mi tienda, la sección ya no se cierra.
+
 ## 2.4.0 — Catálogo fácil
 No necesita migración. Switch **🧺 Catálogo fácil** (`catalogo_facil`) en Funciones (dueño), en Catálogo → Más y en el súper panel. Nace prendido en tiendas nuevas; las que ya existen ven un aviso para probarlo. Al apagarlo vuelve la pantalla anterior, sin perder nada.
 - **Solo secciones y productos**: las categorías se llaman secciones, se abren y se cierran, y cada producto muestra precio y su switch "Hay". Al tocarlo se abre en su propia pantalla, solo con lo que usa; lo demás está en "Agregar algo más".
