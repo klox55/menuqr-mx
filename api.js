@@ -157,6 +157,21 @@ body.cab-color .hero .vit span{color:#1d1d1f}`; document.head.appendChild(e); }
   // Temporadas (tiendas.temporadas): "antes", "activa" o "termino" según sus fechas
   const estadoTemp = (x, hoy) => x.on === false ? "apagada" : x.desde && hoy < x.desde ? "antes" : x.hasta && hoy > x.hasta ? "termino" : "activa";
 
+  // Qué dibujo le queda a una sección por su nombre
+  const dibujoDe = n => { const t = String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); return /cafe|bebida|te\b|jugo|malteada/.test(t) ? "cafe" : /pan|postre|pastel|galleta|dulce/.test(t) ? "postres" : /flor|ramo|planta|rosa/.test(t) ? "flores" : /ropa|playera|blusa|vestido|zapato|gorra/.test(t) ? "ropa" : /regalo|detalle|caja/.test(t) ? "regalos" : /taco|pizza|torta|comida|platillo|hot|burger|hamburg|desayuno/.test(t) ? "comida" : "general"; };
+  /* Catálogo fácil: cada sección (categoría) tiene su puerta, sin conectar nada a mano. Se respeta lo guardado en tiendas.secciones:
+     una puerta con varias categorías sigue igual, y una puerta vacía se une con la categoría del mismo nombre ("Bolsas de café" con "Bolsa de café"). */
+  const puertasDe = (t, cats) => {
+    const lista = ((t && t.secciones) || {}).lista, L = (Array.isArray(lista) ? lista : []).filter(s => s && s.nombre), ids = cats.map(c => String(c.id)), nom = c => String((c.nombre || {}).es || "");
+    const raiz = n => String(n).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().split(/[^a-z0-9ñ]+/).filter(Boolean).map(w => w.replace(/s$/, "")).join(" ");
+    const ds = L.filter(s => (s.cats || []).length).map(s => ({ ...s, cats: s.cats.map(String).filter(c => ids.includes(c)) })).filter(s => s.cats.length), vacias = L.filter(s => !(s.cats || []).length);
+    cats.forEach(c => { const id = String(c.id); if (ds.some(s => s.cats.includes(id))) return;
+      const i = vacias.findIndex(s => raiz(s.nombre) === raiz(nom(c)));
+      ds.push(i >= 0 ? { ...vacias.splice(i, 1)[0], cats: [id] } : { id: "c" + id.slice(0, 8), nombre: nom(c).slice(0, 30), cats: [id], vende: noComida(t) ? "productos" : "comida", dibujo: dibujoDe(nom(c)) }); });
+    const lugar = s => Math.min(...s.cats.map(c => ids.indexOf(c)));
+    return ds.sort((a, b) => lugar(a) - lugar(b));
+  };
+
   // Funciones que el súper admin puede prender o apagar por tienda (tiendas.funciones). Lo que no aparece está prendido.
   const FUNCIONES = [
     ["pedidos", "🛒 Pedidos por WhatsApp", "El menú deja armar y enviar pedidos"],
@@ -201,7 +216,8 @@ body.cab-color .hero .vit span{color:#1d1d1f}`; document.head.appendChild(e); }
     ["point_cobro", "💳 Cobros en la terminal Point", "Cobrar pedidos o un monto libre en la terminal Mercado Pago Point desde el panel"],
     ["point_imprimir", "🖨️ Tickets en la terminal Point", "Imprimir el ticket de cada pedido en la terminal Mercado Pago Point"],
     ["pago_cambio", "💵 Pago con y cambio", "En efectivo a domicilio, lo que pone el cliente debe cubrir el total, y el pedido y el ticket dicen cuánto cambio llevar"],
-    ["tienda_grupos", "🗂️ Pantalla agrupada en Mi tienda", "Mi tienda en 5 grupos con su resumen. Apagada, vuelve la lista anterior"]
+    ["tienda_grupos", "🗂️ Pantalla agrupada en Mi tienda", "Mi tienda en 5 grupos con su resumen. Apagada, vuelve la lista anterior"],
+    ["catalogo_facil", "🧺 Catálogo fácil", "Solo secciones y productos: lo diario a la vista y lo demás guardado en Más. La portada se arma sola con tus secciones. Apagado, vuelve la pantalla anterior"]
   ];
   // Planes: Gratis (menú con QR, hasta 30 productos y pedidos por WhatsApp) y Pago (todo).
   // tiendas.plan = { tipo: "prueba"|"gratis"|"pago", prueba_hasta, hasta }. Al vencer, queda en Gratis.
@@ -216,7 +232,7 @@ body.cab-color .hero .vit span{color:#1d1d1f}`; document.head.appendChild(e); }
   const PARTES_EFECTOS = [
     ["efx_temporada", "🗓️ Efectos de temporada", "Nieve, corazones, papel picado, cempasúchil…"], ["efx_divertidos", "🫧 Efectos divertidos", "Burbujas, antojos, luciérnagas, confeti…"],
     ["efx_jugar", "👆 Jugar con los efectos", "El cliente mueve la nieve con el dedo, truena globos…"]];
-  const PLAN_GRATIS_INCLUYE = ["pedidos", "pago_cambio", "tienda_grupos", "presentaciones", "juntar", "panel5", "por_completar", "prueba", "variantes", "quedan", "por_hoy", "cantidad", "cotizar", "link_producto", "repetir", "duplicar", "resumen", "pide_cancelar", "pide_pago"], LIMITE_GRATIS = 30;
+  const PLAN_GRATIS_INCLUYE = ["pedidos", "pago_cambio", "tienda_grupos", "catalogo_facil", "presentaciones", "juntar", "panel5", "por_completar", "prueba", "variantes", "quedan", "por_hoy", "cantidad", "cotizar", "link_producto", "repetir", "duplicar", "resumen", "pide_cancelar", "pide_pago"], LIMITE_GRATIS = 30;
   // Campaña de venta: mientras el súper admin no la prenda, nadie ve planes ni cobros y todos tienen todo incluido
   let COBRO = false;
   const listoCobro = listo ? rpc("plataforma_cobro", {}).then(v => { COBRO = v === true; }).catch(() => {}) : Promise.resolve();
@@ -235,7 +251,7 @@ body.cab-color .hero .vit span{color:#1d1d1f}`; document.head.appendChild(e); }
   // Por qué una función está apagada: "super" (la apagó el súper admin), "plan" (no la incluye su plan), "pref" (la apagó el dueño)
   // Lo que decidió el dueño. Todo empieza prendido menos los efectos de tienda, que cada quien prende (preferencias.efectos.on)
   // y los cambios grandes de acomodo (NACEN_OFF): una tienda que ya existía los prende cuando quiera (preferencias.on)
-  const NACEN_OFF = ["panel5", "link_producto", "regalo", "repetir", "resumen", "regresan", "pide_cancelar", "pide_pago"];
+  const NACEN_OFF = ["panel5", "catalogo_facil", "link_producto", "regalo", "repetir", "resumen", "regresan", "pide_cancelar", "pide_pago"];
   // Negocios que no son de comida: se dice "catálogo" y "Preparación" en vez de "menú" y "Cocina"
   const noComida = t => ["flores", "ropa", "regalos", "productos"].includes(((t && t.preferencias) || {}).giro);
   const prefOn = (t, k) => {
@@ -277,7 +293,7 @@ body.cab-color .hero .vit span{color:#1d1d1f}`; document.head.appendChild(e); }
   };
   const pasosPedido = (cfg, modo) => ordenPasos(cfg, modo).filter(k => pasoOn(cfg, k));
   // Versión de la plataforma: súbela en cada entrega y anota los cambios en CAMBIOS.md (y aquí lo más visible).
-  const VERSION = "2.3.0";
-  const NOVEDADES = ["Tu cliente puede pedir cancelar su pedido o cambiar su forma de pago desde su link, y tú decides", "Resumen de la semana: visitas, pedidos, cancelados, lo más visto y un consejo al abrir tu panel", "Clientes que regresan: ve quién ya te compró varias veces y mándale un gracias o un cupón", "La mascota comenta en cada sección de tu portada con la frase que tú escribas", "En el celular, los botones de guardar ya no quedan tapados por la barra de abajo"];
-  return { VERSION, NOVEDADES, listo, slug, rpc, tema, vitrina, VITRINA_DEF, esc, presDe, presOferta, extraP, colorDe, hoyDe, estadoTemp, DIBUJOS, mosaico, fondoDe, luzDe, FUENTES: Object.keys(FUENTES), FUNCIONES, NACEN_OFF, noComida, PARTES_MASCOTA, PARTES_EFECTOS, cobro, listoCobro, fOn, prefOn, soloEspanol, funEstado, dirOculta, planGratis, planInfo, LIMITE_GRATIS, PASOS_BASE, NOMBRE_PASO, pasoOn, nombrePaso, emojiPaso, extrasPedido, ordenPasos, pasosPedido };
+  const VERSION = "2.4.0";
+  const NOVEDADES = ["Catálogo fácil: solo secciones y productos, con lo diario a la vista. Préndelo en Funciones", "La portada por secciones se apaga de una vez, sin borrar tus puertas, y ya te avisa si una no se ve", "Tu cliente puede pedir cancelar su pedido o cambiar su forma de pago desde su link, y tú decides", "Resumen de la semana: visitas, pedidos, cancelados, lo más visto y un consejo al abrir tu panel", "Clientes que regresan: ve quién ya te compró varias veces y mándale un gracias o un cupón", "La mascota comenta en cada sección de tu portada con la frase que tú escribas", "En el celular, los botones de guardar ya no quedan tapados por la barra de abajo"];
+  return { VERSION, NOVEDADES, listo, slug, rpc, tema, vitrina, VITRINA_DEF, esc, presDe, presOferta, extraP, colorDe, hoyDe, estadoTemp, dibujoDe, puertasDe, DIBUJOS, mosaico, fondoDe, luzDe, FUENTES: Object.keys(FUENTES), FUNCIONES, NACEN_OFF, noComida, PARTES_MASCOTA, PARTES_EFECTOS, cobro, listoCobro, fOn, prefOn, soloEspanol, funEstado, dirOculta, planGratis, planInfo, LIMITE_GRATIS, PASOS_BASE, NOMBRE_PASO, pasoOn, nombrePaso, emojiPaso, extrasPedido, ordenPasos, pasosPedido };
 })();

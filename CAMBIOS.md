@@ -5,6 +5,16 @@ Para una entrega nueva: sube `VERSION` en `api.js`, actualiza `NOVEDADES` y agre
 
 Formato: **mayor.menor.parche** — mayor = cambio grande de la plataforma, menor = funciones nuevas, parche = correcciones.
 
+## 2.4.0 — Catálogo fácil
+No necesita migración. Switch **🧺 Catálogo fácil** (`catalogo_facil`) en Funciones (dueño), en Catálogo → Más y en el súper panel. Nace prendido en tiendas nuevas; las que ya existen ven un aviso para probarlo. Al apagarlo vuelve la pantalla anterior, sin perder nada.
+- **Solo secciones y productos**: las categorías se llaman secciones, se abren y se cierran, y cada producto muestra precio y su switch "Hay". Al tocarlo se abre en su propia pantalla, solo con lo que usa; lo demás está en "Agregar algo más".
+- **Agregar producto** pide nombre, precio y sección (que se puede crear ahí mismo). Nada se guarda hasta tocar Guardar.
+- **Tres pestañas**: Productos, Promociones (con cupones) y Más (portada, sabores y extras, temporadas y costos).
+- **La portada se arma sola** (`API.puertasDe`, panel y menú): cada sección tiene su puerta. Las puertas guardadas conservan dibujo, foto y frases; las que juntan varias categorías siguen igual y una vacía se une con la sección del mismo nombre. El orden es el de las secciones.
+- En los ajustes de cada sección: nombre, dibujo, fechas, por encargo y lugar.
+- Tiendas nuevas: 3 pasos al principio (productos, secciones y ver como cliente) que desaparecen al terminar.
+- **En la pantalla anterior también**: Portada y Temporadas quedan plegadas; la portada se apaga de una vez con su switch (el mismo de Funciones) sin borrar las puertas; avisa "No se ve" si una puerta está vacía; y el tope sube de 8 a 20 puertas.
+
 ## 2.3.0 — El cliente pide cambios
 Necesita la migración 43 (antes de publicar). Sin ella, el cliente no ve los botones y lo demás funciona igual. Cada función tiene su switch en Funciones, en Configuración de pedidos y en el súper panel.
 - **Pedir la cancelación** (`pide_cancelar`): desde el link del pedido, con motivo. La tienda acepta o contesta que no se puede. Se configura hasta qué paso se puede pedir y si se cancela solo cuando aún no se acepta.
