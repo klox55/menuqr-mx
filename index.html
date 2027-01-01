@@ -1416,14 +1416,17 @@ function resenasHTML(id){
    Puertas grandes que agrupan categorías. Con una sola sección no hay portada. Al buscar se busca en todo. */
 const CAT_DE = {}; DATA.categorias.forEach(c => c.platillos.forEach(p => CAT_DE[pidReal(p.id)] = c.id));
 const SC = F41("secciones") && TI.secciones && Array.isArray(TI.secciones.lista) ? TI.secciones : null;
+// Con "Catálogo fácil" cada categoría ya trae su puerta (API.puertasDe); las promociones van al final
+const FACIL = M41 && FON("catalogo_facil"), PUERTAS = FACIL ? API.puertasDe(TI, M.categorias).sort((a, b) => a.cats.includes("promos") - b.cats.includes("promos")) : [];
 const SECS = (() => { if (!SC) return [];
+  if (FACIL) return SC.lista.length && PUERTAS.length > 1 ? PUERTAS : [];
   const hay = new Set(M.categorias.map(c => String(c.id))), L = SC.lista.filter(s => s && s.nombre).map(s => ({ ...s, cats: (s.cats || []).filter(c => hay.has(c)) })).filter(s => s.cats.length);
   if (L.length < 2) return [];
   const usadas = new Set(L.flatMap(s => s.cats)), faltan = [...hay].filter(c => !usadas.has(c));   // lo que nadie acomodó también tiene su puerta
   if (faltan.length) L.push({ id: "_mas", nombre: faltan.every(c => c === "promos") ? "Promociones" : faltan.length === 1 ? tx(M.categorias.find(c => String(c.id) === faltan[0]).nombre) : "Más productos", cats: faltan, vende: L[0].vende, dibujo: "regalos" });
   return L; })();
 const secDe = id => SECS.find(s => s.id === id);
-const porEncargo = pid => SECS.some(s => s.vende === "encargo" && s.cats.includes(CAT_DE[pidReal(pid)]));
+const porEncargo = pid => (FACIL ? PUERTAS : SECS).some(s => s.vende === "encargo" && s.cats.includes(CAT_DE[pidReal(pid)]));
 let SEC = SECS.length ? null : "todo";   // null = portada, "todo" o el id de la sección
 function entrarSec(id, atras){
   if (!SECS.length) return; const s = id === "portada" ? null : id;

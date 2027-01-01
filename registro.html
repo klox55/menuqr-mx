@@ -466,7 +466,7 @@ Pago: Efectivo (pago con $200)</pre>
     if (!wa) return err.textContent = "Escribe tu WhatsApp: ahí te llegarán los pedidos.";
     if (P3) { const v = $("nVende").value.trim(); if (!v) { $("nVende").focus(); return err.textContent = "Escribe qué vendes."; }
       const c = [...app.querySelectorAll("[data-como]:checked")].map(x => x.dataset.como); giro = giroDeTexto(v); if (giro === "productos" && c.includes("comida") && !c.includes("productos")) giro = "comida";
-      pasoNegocio.extra = { vende: v, como: c, solo_es: true, on: ["panel5", "link_producto", "repetir", "resumen", "regresan", "pide_cancelar", "pide_pago", ...(["flores", "ropa", "regalos", "productos", "postres"].includes(giro) ? ["regalo"] : [])], ...(REG.juego_espera !== false ? { juego_espera: true } : {}) }; }
+      pasoNegocio.extra = { vende: v, como: c, solo_es: true, cf_guia: true, on: ["panel5", "catalogo_facil", "link_producto", "repetir", "resumen", "regresan", "pide_cancelar", "pide_pago", ...(["flores", "ropa", "regalos", "productos", "postres"].includes(giro) ? ["regalo"] : [])], ...(REG.juego_espera !== false ? { juego_espera: true } : {}) }; }
     if (!giro) return err.textContent = "Elige qué vendes (arriba). Si no está, toca \"Otro\".";
     btn.disabled = true; btn.textContent = "Creando…";
     try {
