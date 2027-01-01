@@ -652,7 +652,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--vio);box
 .tp-hoja .tp-pie .btn{width:100%;min-height:54px;font-size:17px}
 .tp-pieza{margin:16px 0 0;padding:6px 12px;border-radius:10px;background:var(--pzf);border-left:5px solid var(--pz);font-size:15px}
 .pn-caja{display:flex;align-items:center;gap:12px}.pn-caja span{flex:1;min-width:0}.pn-caja small{display:block;color:var(--mute);font-size:14px}.pn-caja .btn{flex:none}
-.aviso-prueba.aviso-ver{position:sticky;top:8px;z-index:12;background:#e4ece6;border-color:var(--vio);color:#173f3d}.av-b{display:flex;gap:8px;flex-wrap:wrap}.aviso-prueba.aviso-p5 .btn.sec{background:#fff;color:var(--vio);border:1px solid var(--vio)}
+.aviso-prueba.aviso-ver{background:#e4ece6;border-color:var(--vio);color:#173f3d}.av-b{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:420px;margin-top:10px}.aviso-prueba.aviso-p5 .av-b .btn{margin:0;padding:8px 6px;font-size:14px;text-align:center;justify-content:center}.aviso-prueba.aviso-p5 .btn.sec{background:#fff;color:var(--vio);border:1px solid var(--vio)}
 .at-cambia{display:block;margin:-8px 0 12px;min-height:40px;font-size:14px}.at-l{display:grid;gap:8px;padding-top:4px;padding-bottom:12px;align-content:start}.at-l button{display:flex;align-items:center;gap:12px;min-height:52px;border:1.5px solid #eadfcd;background:#fff;color:#3b2a1e;border-radius:14px;padding:8px 12px;text-align:left;font:inherit;cursor:pointer}.at-l button>span{font-size:20px;width:26px;text-align:center}.at-l b{flex:1;min-width:0;font-weight:600}.at-l small{display:block;color:#7a6555;font-weight:400;font-size:14px}.at-l i{width:26px;height:26px;border-radius:50%;border:1.5px solid #cdbda4;display:grid;place-items:center;font:700 14px Figtree,system-ui,sans-serif;font-style:normal;flex:none}.at-l [aria-checked=true]{border-color:#1f5a57}.at-l [aria-checked=true] i{background:#1f5a57;border-color:#1f5a57;color:#fff}
 .cc-t{font-size:16px;margin:8px 0 4px}.cc-t.si{color:#1f5a57}.cc-t.no{color:#8a3b1e}.cc-l{margin:0 0 12px;padding:0;list-style:none;display:grid;gap:4px}.cc-l li{background:#fff;border:1px solid #eadfcd;border-radius:10px;padding:8px 12px}
 .fg-como{display:flex;align-items:center;gap:12px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0 12px;flex-wrap:wrap}.fg-como span{flex:1 1 150px;min-width:0}.fg-como small{display:block;color:var(--mute);font-size:13px}.fg-busca{display:block;margin:0 0 6px}.fg-busca .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.fg-busca input{width:100%}
@@ -1486,26 +1486,46 @@ let avisoRespuesta = false, avisoSuper = 0;
 const PUNTO = '<i class="punto" aria-label="Tienes un aviso nuevo"></i>';
 const TIPO_COM = { problema: ["🐞", "Reportar un problema"], mejora: ["💡", "Pedir una mejora"], contacto: ["💬", "Contactar al equipo"] };
 const ESTADO_COM = { nuevo: "Enviado", visto: "Lo estamos revisando", resuelto: "Resuelto ✓" };
+// Qué respuestas ya leyó: se guarda con su cuenta (buzon_leido), para que no salgan como nuevas en otro celular, computadora o en la copia de prueba.
+// La marca va por el texto de la respuesta: cambiar el estado del reporte no la vuelve nueva. En este equipo queda una copia por si no hay internet.
+let BUZON_LEIDO = new Set();
+const marcaResp = c => { let h = 0; for (const x of c.respuesta) h = (h * 31 + x.codePointAt(0)) | 0; return c.id + "." + (h >>> 0).toString(36); };
+function buzonLocal(){ try { JSON.parse(localStorage.getItem("buzon-leido") || "[]").forEach(x => BUZON_LEIDO.add(x)); return localStorage.getItem("buzon-visto") || ""; } catch { return ""; } }
+async function respuestasBuzon(){
+  const ses = (await sb.auth.getSession()).data.session; if (!ses) return null;
+  const { data, error } = await sb.from("comentarios").select("id, actualizado, respuesta").eq("user_id", ses.user.id).not("respuesta", "is", null).order("actualizado", { ascending: false }).limit(20);
+  if (error || !data) return null;
+  const viejo = buzonLocal(), nuevas = () => data.filter(c => !BUZON_LEIDO.has(marcaResp(c)) && !(viejo && c.actualizado <= viejo));
+  const suma = u => ((u && u.user_metadata && u.user_metadata.buzon_leido) || []).forEach(x => BUZON_LEIDO.add(x));
+  suma(ses.user);
+  if (nuevas().length) { const r = await sb.auth.getUser(); suma(r.data && r.data.user); }   // pudo leerla en otro equipo
+  return { todas: data, nuevas: nuevas() };
+}
+async function leerRespuestas(R){
+  avisoRespuesta = false; pintarPuntos(); document.querySelector(".aviso-accion[data-de=buzon]")?.remove();
+  if (!R || !R.nuevas.length) return;
+  R.nuevas.forEach(c => BUZON_LEIDO.add(marcaResp(c)));
+  const ya = R.todas.map(marcaResp);
+  try { localStorage.setItem("buzon-leido", JSON.stringify(ya)); } catch {}
+  await sb.auth.updateUser({ data: { buzon_leido: ya } });
+}
 async function revisarRespuestas(){
-  const uid = (await sb.auth.getSession()).data.session?.user.id; if (!uid) return;
-  const { data } = await sb.from("comentarios").select("id, actualizado, respuesta").eq("user_id", uid).not("respuesta", "is", null).order("actualizado", { ascending: false }).limit(1);
-  const ult = data && data[0], visto = localStorage.getItem("buzon-visto") || "";
-  const antes = avisoRespuesta; avisoRespuesta = !!(ult && ult.actualizado > visto);
-  if (avisoRespuesta && !antes) {
-    if (document.getElementById("contactoBtn")) pintarAvisos();
-    if (sessionStorage.getItem("aviso-resp") !== ult.actualizado) { sessionStorage.setItem("aviso-resp", ult.actualizado); avisoAccion("💬 Te contestaron tu mensaje", "Ver respuesta", () => abrirContacto()); }
-  }
+  const R = await respuestasBuzon(); if (!R) return;
+  const antes = avisoRespuesta, ult = R.nuevas.find(c => !BUZON_LEIDO.has(marcaResp(c))); avisoRespuesta = !!ult;
+  if (avisoRespuesta !== antes && document.getElementById("contactoBtn")) pintarPuntos();
+  if (!avisoRespuesta) document.querySelector(".aviso-accion[data-de=buzon]")?.remove();
+  if (avisoRespuesta && !antes && sessionStorage.getItem("aviso-resp") !== marcaResp(ult)) { sessionStorage.setItem("aviso-resp", marcaResp(ult)); avisoAccion("💬 Te contestaron tu mensaje", "Ver respuesta", () => abrirContacto()).dataset.de = "buzon"; }
 }
 // Súper admin: cuántos mensajes nuevos hay en el buzón de las tiendas
 async function revisarBuzonSuper(){
   if (!soySuper) return;
   const { data, error } = await sb.rpc("super_comentarios"); if (error || !data) return;
   const n = data.filter(c => c.estado === "nuevo").length, antes = avisoSuper; avisoSuper = n;
-  if (n !== antes && document.getElementById("contactoBtn")) pintarAvisos();
+  if (n !== antes && document.getElementById("contactoBtn")) pintarPuntos();
   if (n > antes && sessionStorage.getItem("aviso-super") !== String(n)) { sessionStorage.setItem("aviso-super", String(n)); avisoAccion(`📬 ${n} mensaje${n === 1 ? "" : "s"} nuevo${n === 1 ? "" : "s"} de las tiendas`, "Ver buzón", () => { location.href = "admin.html#buzon"; }); }
 }
 // Vuelve a dibujar puntos y contadores del encabezado sin recargar la sección
-function pintarAvisos(){
+function pintarPuntos(){
   const c = document.getElementById("contactoBtn"), m = document.getElementById("masBtn"), menu = document.getElementById("masMenu"); if (!c) return;
   c.querySelector(".punto")?.remove(); m.querySelector(".punto")?.remove();
   if (avisoRespuesta) c.insertAdjacentHTML("beforeend", PUNTO);
@@ -1521,7 +1541,7 @@ function avisoAccion(texto, boton, alTocar){
   const d = document.createElement("div"); d.className = "aviso-accion"; d.setAttribute("role", "status");
   d.innerHTML = `<span>${esc(texto)}</span><button type="button" class="btn chico" data-a="ir">${esc(boton)}</button><button type="button" class="cerrar" data-a="x" aria-label="Cerrar aviso">✕</button>`;
   d.onclick = e => { const b = e.target.closest("[data-a]"); if (!b) return; d.remove(); if (b.dataset.a === "ir") alTocar(); };
-  document.body.appendChild(d); requestAnimationFrame(() => d.classList.add("ver"));
+  document.body.appendChild(d); requestAnimationFrame(() => d.classList.add("ver")); return d;
 }
 // Revisa avisos nuevos cada 2 minutos y al volver a la pestaña
 setInterval(() => { if (document.visibilityState === "visible" && tienda) { revisarRespuestas(); revisarBuzonSuper(); } }, 120000);
@@ -1546,14 +1566,15 @@ async function abrirContacto(tipo = "problema"){
   setTimeout(() => document.getElementById("cTexto").focus(), 50);
   const previos = async () => {
     const uid = (await sb.auth.getSession()).data.session?.user.id;
-    const { data, error } = await sb.from("comentarios").select("*").eq("user_id", uid).order("creado", { ascending: false }).limit(10);
+    const [{ data, error }, R] = await Promise.all([sb.from("comentarios").select("*").eq("user_id", uid).order("creado", { ascending: false }).limit(20), respuestasBuzon().catch(() => null)]);
     const caja = document.getElementById("cPrev"); if (!caja) return;
     if (error) { caja.innerHTML = ""; return; }
+    const esN = c => !!R && R.nuevas.some(x => x.id === c.id);   // la respuesta que no ha leído va primero
+    data.sort((a, b) => esN(b) - esN(a));
     caja.innerHTML = data.length ? `<b style="font-size:14px">Tus mensajes</b>` + data.map(c => `<div class="buzon-item"><div style="display:flex;justify-content:space-between;gap:8px"><b>${TIPO_COM[c.tipo][0]} ${TIPO_COM[c.tipo][1]}</b><span class="pill${c.estado === "resuelto" ? " si" : ""}">${ESTADO_COM[c.estado]}</span></div>
       <div style="white-space:pre-wrap;margin-top:4px">${esc(c.texto)}</div><small class="mute">${new Date(c.creado).toLocaleString("es-MX", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}${c.tienda_nombre ? " · " + esc(c.tienda_nombre) : ""}</small>
-      ${c.respuesta ? `<div class="resp"><b>Respuesta del equipo:</b><div style="white-space:pre-wrap">${esc(c.respuesta)}</div></div>` : ""}</div>`).join("") : "";
-    if (data.length) localStorage.setItem("buzon-visto", data.reduce((m, c) => c.actualizado > m ? c.actualizado : m, ""));
-    avisoRespuesta = false; pintarAvisos();
+      ${c.respuesta ? `<div class="resp"><b>Respuesta del equipo:</b>${esN(c) ? ' <span class="pill nuevo-p">Nueva</span>' : ""}<div style="white-space:pre-wrap">${esc(c.respuesta)}</div></div>` : ""}</div>`).join("") : "";
+    leerRespuestas(R);
   };
   previos();
   document.getElementById("fContacto").onsubmit = async e => {

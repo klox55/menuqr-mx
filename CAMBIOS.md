@@ -16,6 +16,8 @@ Usa la migración 44, que solo sirve para poder apagar desde el súper panel los
 - **Menú ordenado en computadora** (`lateral`): desde 701 px de ancho, también al pedir "sitio de escritorio" en el celular, las áreas van a la izquierda y solo se abren las secciones de la que usas. Abajo quedan Ver mi tienda, Ayuda y Más (Contacto, Cobrar, Instalar, Súper admin y Salir). Inicio usa dos columnas en pantallas anchas. En celular no cambia nada.
 - **Guía automática** (`guia_auto`): apagada en tiendas nuevas; la guía se abre con Ayuda.
 - **Invitación al panel nuevo** (`invita_panel`): un solo aviso reemplaza a los de panel en 5 áreas y catálogo fácil. Se ve antes de aceptar sin guardar nada, y se regresa con un toque. En el súper panel, quién ya cambió e invitar a una o a todas.
+- Corregido: el punto amarillo de ☰ se quita al abrir Contacto. Dos funciones se llamaban igual (`pintarAvisos`) y la de los avisos push anulaba a la que quita el punto; ahora es `pintarPuntos`. Además, lo leído se guarda con la cuenta, así que no vuelve a salir como nuevo en otro equipo, y la respuesta nueva sale primero en Contacto.
+- Corregido: el aviso "Así queda tu panel" ya no se encima al encabezado al bajar.
 - Corregido: al prender una función en Mi tienda, la sección ya no se cierra.
 
 ## 2.4.0 — Catálogo fácil
