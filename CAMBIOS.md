@@ -5,6 +5,18 @@ Para una entrega nueva: sube `VERSION` en `api.js`, actualiza `NOVEDADES` y agre
 
 Formato: **mayor.menor.parche** — mayor = cambio grande de la plataforma, menor = funciones nuevas, parche = correcciones.
 
+## 2.6.0 — Que tus clientes regresen
+Necesita la migración 45 (antes de publicar). Sin ella todo funciona como antes y las funciones nuevas no aparecen. Las ocho nacen apagadas, también en tiendas nuevas. Se encienden en Clientes → Que regresen, en Funciones y en el súper panel (Funciones para regresar).
+- **Destacados** (`destacados`): hasta 5 imágenes al abrir el menú, con fechas y botón.
+- **¿Algo más?** (`algo_mas`): hasta 2 sugerencias en el pedido, elegidas por la tienda o automáticas.
+- **Envío claro** (`envio_claro`): costo de envío y desde cuánto es gratis, arriba del menú.
+- **Cupón de segunda compra** (`cupon_segunda`): personal, en el link del pedido al recibir la primera compra.
+- **Recomienda y gana** (`recomienda`): un código por cliente. La tienda elige el premio: 2x1, descuento, envío gratis, monedas u otro. Se entrega cuando el amigo recibe su primer pedido, con tope al mes.
+- **Monedas y recompensas** (`monedas`): se ganan al entregarse el pedido o en caja, y se cambian por premios o descuento. Camino animado opcional. Encendidas, ya no se crean cortesías nuevas por visitas; las ganadas se respetan. Cancelar un pedido regresa lo usado.
+- **La tienda en su pantalla** (`pantalla`): el cliente la guarda como app con el ícono de la tienda (`netlify/edge-functions/app-tienda.ts`).
+- **De dónde llegan** (`origenes`): links y QR por lugar (`?o=`), con visitas y pedidos de cada uno.
+- Recomienda y gana y Monedas usan Cuentas de clientes. Los ajustes viven en `tiendas.regresar`; el menú usa `regresar.js` y el panel `regresar-panel.js`.
+
 ## 2.5.0 — Tiendas a la medida
 Usa la migración 44, que solo sirve para poder apagar desde el súper panel los tres switches nuevos de "Tiendas nuevas". Sin ella todo funciona y quedan encendidos. Nada cambia en las tiendas que ya existen hasta que su dueño acepta el panel nuevo.
 - **Funciones según cómo vendes** (`kits`): comida, productos, por encargo o en mi local con mesas. Se pueden sumar. La tienda nace solo con lo que le sirve (`API.KITS`, `API.prefsNacer`). Si al revisar agrega domicilio o mesas, su función se enciende con ellas.

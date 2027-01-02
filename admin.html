@@ -277,6 +277,15 @@ async function invitar(t){   // se lee de nuevo para no pisar lo que el dueño a
 const RESERVADAS = ["panel","admin","tarjeta","aviso","index","img","vendor","unete","registro","api","www","app","login","super","menu","ayuda","soporte","precios","video-promo","pedido","listos","nosotros","entrega"];
 const GD = window.GIROS_DATOS, regOn = k => !regCfg || regCfg[k] !== false;
 let nuevaEst = null, nuevaLogo = null;
+/* Las ocho funciones de "Que tus clientes regresen", juntas: en todas las tiendas o en una */
+let RG_CUAL = "";
+function cajaRegresar(){
+  const L = tiendas.filter(t => "funciones" in t && (!RG_CUAL || t.id === RG_CUAL)), N = Object.fromEntries(API.FUNCIONES.map(f => [f[0], f]));
+  return `<div class="caja" id="funRegresar"><h2>💛 Funciones para regresar</h2><p class="mute" style="margin-top:0">Lo que apagues aquí desaparece del panel y del menú. Lo encendido queda disponible, y cada tienda decide si lo usa.</p>
+    <label>Ver ajustes de<select id="rgCual"><option value="">Todas las tiendas</option>${tiendas.map(t => `<option value="${t.id}"${t.id === RG_CUAL ? " selected" : ""}>${esc(t.nombre)}</option>`).join("")}</select></label>
+    <div class="fun-grid" style="margin-top:12px">${API.REGRESO.map(k => { const ap = L.filter(t => t.funciones && t.funciones[k] === false).length, usan = L.filter(t => API.fOn(t, k)).length;
+      return `<label class="fun"><input type="checkbox" data-rg-fun="${k}"${ap < L.length || !L.length ? " checked" : ""}><span><b>${N[k][1]}</b><small>${RG_CUAL ? (ap ? "Apagada por ti" : usan ? "La tienda la usa" : "Disponible, la tienda no la usa") : `La usan ${usan} de ${L.length}${ap ? ` · apagada en ${ap}` : ""}`}</small></span></label>`; }).join("")}</div></div>`;
+}
 function formNueva(){
   const ch = (at, n, d, on) => `<label class="fun"><input type="checkbox" ${at}${on ? " checked" : ""}><span><b>${n}</b>${d ? `<small>${d}</small>` : ""}</span></label>`;
   return `<form class="caja" id="fNueva"><h2>Crear tienda</h2><p class="mute" style="margin:0 0 12px">Las mismas preguntas que contesta un dueño al registrarse. Nace con sus secciones, su horario y solo las funciones que le sirven.</p><div class="grid">
@@ -510,6 +519,7 @@ function pintar(){
       <div class="grid"><label>Función<select id="ftFun"><optgroup label="Funciones">${API.FUNCIONES.map(([k, n]) => `<option value="${k}"${k === "mascota" ? " selected" : ""}>${esc(n)}</option>`).join("")}</optgroup><optgroup label="Mascota y Mi sitio">${(API.PARTES_MASCOTA || []).map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join("")}</optgroup><optgroup label="Efectos de tienda">${(API.PARTES_EFECTOS || []).map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join("")}</optgroup></select></label>
         <span style="display:flex;gap:8px;align-items:end;flex-wrap:wrap"><button class="btn peligro chico" type="button" id="ftApagar">Apagar en todas</button><button class="btn sec chico" type="button" id="ftPrender">Prender en todas</button></span></div>
       <p class="mute" id="ftRes" style="margin:8px 0 0"></p></div>` : ""}
+    ${tiendas.some(t => "regresar" in t) ? cajaRegresar() : ""}
     ${formNueva()}
     ${tiendas.map(t => { const ms = miembros.filter(m => m.tienda_id === t.id); return `<div class="caja" data-t="${t.id}" id="t-${t.id}">
       <h2><span>${esc(t.nombre)} ${t.activa ? "" : `<span class="pill no">Oculta</span>`}</span>
@@ -622,6 +632,17 @@ function pintar(){
     }
     toast(`${on ? "Prendida" : "Apagada"} en ${ok} tienda${ok === 1 ? "" : "s"}${mal ? ` · ${mal} con error` : ""} ✓`, !!mal); const y = scrollY; pintar(); scrollTo(0, y);
   };
+  if ($("rgCual")) activarRegresar();
+  function activarRegresar(){
+    $("rgCual").onchange = e => { RG_CUAL = e.target.value; $("funRegresar").outerHTML = cajaRegresar(); activarRegresar(); $("rgCual").focus(); };
+    $("funRegresar").querySelectorAll("[data-rg-fun]").forEach(ch => ch.onchange = async () => {
+      const k = ch.dataset.rgFun, L = tiendas.filter(t => "funciones" in t && (!RG_CUAL || t.id === RG_CUAL)); let mal = 0;
+      if (!RG_CUAL && !confirm(`¿${ch.checked ? "Permitir" : "Apagar"} "${nomFun(k)}" en las ${L.length} tiendas?`)) { ch.checked = !ch.checked; return; }
+      ch.disabled = true;
+      for (const t of L) { const f = { ...(t.funciones || {}) }; if (ch.checked) delete f[k]; else f[k] = false; const r = await sb.from("tiendas").update({ funciones: f }).eq("id", t.id).select("funciones").single(); if (r.error || JSON.stringify(r.data.funciones) !== JSON.stringify(f)) mal++; else t.funciones = r.data.funciones; }
+      toast(mal ? `${mal} tienda${mal === 1 ? "" : "s"} con error` : `${ch.checked ? "Permitida" : "Apagada"} ✓`, !!mal); const y = scrollY; pintar(); scrollTo(0, y);
+    });
+  }
   if ($("ftApagar")) { $("ftApagar").onclick = () => ftCambiar(false); $("ftPrender").onclick = () => ftCambiar(true); }
   app.querySelectorAll("[data-t]").forEach(caja => {
     const fp = caja.querySelector("[data-plan]");
