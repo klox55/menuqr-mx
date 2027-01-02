@@ -736,7 +736,7 @@ body.coc-grande .coc ul{font-size:21px}body.coc-grande .coc header b{font-size:3
 <body>
 <div id="app"></div>
 <div class="aviso-guardado" id="toast" role="status"></div>
-<script src="config.js"></script><script src="api.js"></script><script src="mascota.js"></script><script src="sitio.js"></script><script src="efectos.js"></script>
+<script src="config.js"></script><script src="api.js"></script><script src="mascota.js"></script><script src="sitio.js"></script><script src="efectos.js"></script><script src="regresar-panel.js"></script>
 <script src="vendor/supabase.js"></script><script src="vendor/qrcode.js"></script><script src="estilos.js"></script><script src="guia.js"></script>
 <script>
 (async () => {
@@ -758,14 +758,14 @@ let tiendas = [], tienda = null, cats = [], plats = [], grupos = [], paquetes = 
 const GRUPOS_3 = [
   ["hoy", "🛒 Pedidos", [["pedidos", "Pedidos", "lista"], ["pedidos", "Tomar pedido", "tomar"], ["pedidos", "Cocina", "cocina"], ["caja", "Caja · regalos"]]],
   ["ventas", "📈 Ventas", [["pedidos", "Corte de ventas", "corte"], ["pedidos", "Buscar pedidos", "buscar"], ["clientes", "Clientes"], ["opiniones", "Opiniones"], ["stats", "Estadísticas"]]],
-  ["config", "⚙️ Configuración", [["ajustes", "Ver todo"], ["menu", "Menú y precios"], ["opciones", "Opciones"], ["promos", "Promociones"], ["cupones", "Cupones"], ["tienda", "Mi tienda"], ["pedidos", "Pedidos y avisos", "config"], ["diseno", "Diseño"], ["sitio", "Mi sitio"], ["mascota", "Mascota"], ["efectos", "Efectos de tienda"], ["costos", "Costos"], ["publicar", "Publicar y QR"], ["historial", "Historial"]]]
+  ["config", "⚙️ Configuración", [["ajustes", "Ver todo"], ["menu", "Menú y precios"], ["opciones", "Opciones"], ["promos", "Promociones"], ["cupones", "Cupones"], ["regresar", "Que regresen"], ["tienda", "Mi tienda"], ["pedidos", "Pedidos y avisos", "config"], ["diseno", "Diseño"], ["sitio", "Mi sitio"], ["mascota", "Mascota"], ["efectos", "Efectos de tienda"], ["costos", "Costos"], ["publicar", "Publicar y QR"], ["historial", "Historial"]]]
 ];
 /* Función "Panel en 5 áreas" (panel5): las mismas secciones, acomodadas por lo que el dueño quiere hacer. En celular van en una barra abajo. */
 const GRUPOS_5 = [
   ["inicio", "🏠 Inicio", [["inicio", "Inicio"]]],
   ["hoy", "🛒 Pedidos", [["pedidos", "Pedidos", "lista"], ["pedidos", "Tomar pedido", "tomar"], ["pedidos", "Cocina", "cocina"], ["pedidos", "Buscar", "buscar"], ["pedidos", "Corte de ventas", "corte"]]],
   ["catalogo", "🏷️ Catálogo", [["menu", "Productos y precios"], ["opciones", "Opciones"], ["promos", "Promociones"], ["cupones", "Cupones"], ["costos", "Costos"]]],
-  ["gente", "👥 Clientes", [["clientes", "Clientes"], ["caja", "Caja · regalos"], ["opiniones", "Opiniones"], ["stats", "Estadísticas"]]],
+  ["gente", "👥 Clientes", [["clientes", "Clientes"], ["regresar", "Que regresen"], ["caja", "Caja · regalos"], ["opiniones", "Opiniones"], ["stats", "Estadísticas"]]],
   ["config", "🏪 Mi negocio", [["ajustes", "Ver todo"], ["tienda", "Mi tienda"], ["pedidos", "Pedidos y avisos", "config"], ["publicar", "Publicar y QR"], ["diseno", "Diseño"], ["sitio", "Mi sitio"], ["mascota", "Mascota"], ["efectos", "Efectos de tienda"], ["historial", "Historial"]]]
 ];
 const ICO_5 = { inicio: '<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>', hoy: '<path d="M6 8h12l1 12H5zM9 8V6a3 3 0 0 1 6 0v2"/>', catalogo: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>', gente: '<path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20c0-3.5 2.5-6 6-6s6 2.5 6 6M16 11a3 3 0 0 0 0-6M17 14c2.5.5 4 2.5 4 6"/>', config: '<path d="M4 10 5.500 4h13L20 10M4 10v10h16V10M4 10c0 2.5 4 2.5 4 0 0 2.5 4 2.5 4 0 0 2.5 4 2.5 4 0 0 2.5 4 2.5 4 0M10 20v-5h4v5"/>' };
@@ -792,11 +792,12 @@ const conPedidos = () => !!tienda && "funciones" in tienda;
 const con17 = () => !!tienda && "plan" in tienda;
 // Opiniones se ve aunque la tienda apague la encuesta (ahí mismo la vuelve a prender)
 // Cuentas de caja: solo ven lo que el dueño les permitió (migración 18)
+const REGPANEL = window.REGPANEL({ get tienda(){ return tienda; }, get plats(){ return plats; }, get cats(){ return cats; }, get tab(){ return tab; }, set tab(v){ tab = v; }, sb, toast, fOn, urlMenu: () => urlMenu(), pintar: () => pintar(), guardarPref: (k, on) => guardarPref(k, on), subirAMenu: f => subirAMenu(f), abrirPleg: el => abrirPleg(el) });   // regresar-panel.js
 const esDueno = () => soySuper || !tienda || tienda._rol !== "caja";
 const puedo = k => esDueno() || (tienda._permisos || []).includes(k);
 const TAB_PERMISO = { menu: ["precios", "productos"], opciones: ["productos"], mas: ["productos"], promos: ["promos"], cupones: ["promos"], pedidos: ["pedidos", "corte", "pedidos_config_ver", "pedidos_config"], caja: ["caja"], clientes: ["clientes"], opiniones: ["opiniones"], stats: ["stats"] };
 const tabPermitido = k => esDueno() || (TAB_PERMISO[k] || []).some(puedo);
-const tabVisible = k => k === "inicio" ? panel5() : k === "apariencia" ? esDueno() && aparie() : tabPermitido(k) && (k !== "mas" || facil()) && (!TAB_FUNCION[k] || fOn(TAB_FUNCION[k]) || (k === "opiniones" && API.funEstado(tienda, "opiniones") === "pref")) && (!["pedidos", "opiniones"].includes(k) || conPedidos()) && (k !== "costos" || con17()) && (k !== "cupones" || conPedidos()) && (k !== "mascota" || mascotaVisible()) && (k !== "sitio" || sitioVisible()) && (k !== "efectos" || efectosVisible());
+const tabVisible = k => k === "inicio" ? panel5() : k === "regresar" ? esDueno() && REGPANEL.hay() && API.REGRESO.some(f => !["super", "plan"].includes(API.funEstado(tienda, f))) : k === "apariencia" ? esDueno() && aparie() : tabPermitido(k) && (k !== "mas" || facil()) && (!TAB_FUNCION[k] || fOn(TAB_FUNCION[k]) || (k === "opiniones" && API.funEstado(tienda, "opiniones") === "pref")) && (!["pedidos", "opiniones"].includes(k) || conPedidos()) && (k !== "costos" || con17()) && (k !== "cupones" || conPedidos()) && (k !== "mascota" || mascotaVisible()) && (k !== "sitio" || sitioVisible()) && (k !== "efectos" || efectosVisible());
 // "Mascota e historia": se ve si existe la migración 19 y la plataforma no apagó las dos funciones (si el dueño las apagó, ahí mismo las prende)
 const sitioVisible = () => !!tienda && "historia" in tienda && !!window.SITIO && !["super", "plan"].includes(API.funEstado(tienda, "mascota"));
 // "Efectos de tienda": se ve aunque estén apagados (ahí se prenden), menos si la plataforma o el plan no los incluyen
@@ -811,7 +812,7 @@ let avisoPedidos = 0;
 
 /* Configuración → Todo: tarjetas con todo lo que se ajusta, para encontrarlo sin deslizar la barra */
 const AJUSTES = [
-  ["Tu menú", [["menu", "🍽️", "Menú y precios", "Productos, precios, fotos y agotados"], ["opciones", "🎛️", "Opciones", "Sabores, tamaños, leches y extras"], ["promos", "🏷️", "Promociones", "Descuentos, combos, 2x1 y paquetes"], ["cupones", "🎟️", "Cupones", "Códigos de descuento"], ["costos", "🧮", "Costos", "Cuánto te cuesta y cuánto ganas"]]],
+  ["Tu menú", [["menu", "🍽️", "Menú y precios", "Productos, precios, fotos y agotados"], ["opciones", "🎛️", "Opciones", "Sabores, tamaños, leches y extras"], ["promos", "🏷️", "Promociones", "Descuentos, combos, 2x1 y paquetes"], ["cupones", "🎟️", "Cupones", "Códigos de descuento"], ["regresar", "💛", "Que tus clientes regresen", "Monedas, cupones, destacados y recomendados"], ["costos", "🧮", "Costos", "Cuánto te cuesta y cuánto ganas"]]],
   ["Tu tienda", [["tienda", "🏪", "Mi tienda", "Datos, horario, entregas, envío y pagos"], ["pedidos:config", "📦", "Pedidos y avisos", "Cómo recibes pedidos, pasos y mensajes"], ["diseno", "🎨", "Diseño", "Colores, letras y estilo del menú"], ["sitio", "🌐", "Mi sitio", "Tu página con historia y fotos"], ["mascota", "🐾", "Mascota", "Personaje, frases y premio"], ["efectos", "🎉", "Efectos de tienda", "Nieve, globos y más según la fecha"]]],
   ["Compartir y revisar", [["publicar", "📲", "Publicar y QR", "Tu link, QR y cartel para imprimir"], ["historial", "🕘", "Historial", "Quién cambió qué y cuándo"]]]
 ];
@@ -1011,6 +1012,8 @@ function pintar(){
   if (pintar.antes === "sitio" && tab !== "sitio" && ST.sucio && MS && MS.id === tienda.id) {
     if (confirm("Tienes cambios sin guardar en Mi sitio. ¿Salir sin guardarlos?")) descartarSitio(); else tab = "sitio";
   }
+  // Lo mismo con los ajustes de "Que tus clientes regresen"
+  if (pintar.antes === "regresar" && tab !== "regresar") { if (REGPANEL.deja()) REGPANEL.limpia(); else tab = "regresar"; }
   pintar.antes = tab;
   if (!(tab === "ajustes" ? entVisible(["ajustes"]) : tabVisible(tab))) { const e = GRUPOS_TAB.flatMap(g => g[2]).find(entVisible); if (e) abrirEnt(e); else tab = "menu"; }
   document.body.classList.toggle("es-caja", !esDueno());
@@ -1048,7 +1051,7 @@ function pintar(){
   const sel = document.getElementById("selTienda");
   if (sel) sel.onchange = async () => { sel.disabled = true; tienda = tiendas.find(t => t.id === sel.value); localStorage.setItem("panel-tienda", tienda.id); pedAntes = null; avisoPedidos = 0; costosDatos = null; await cargarMenu(); pintar(); revisarPedidos(); };
   const cu = document.getElementById("cuerpo"); cu.oninput = null;
-  ({ inicio: vistaInicio, menu: vistaMenu, mas: vistaMas, opciones: vistaOpciones, promos: vistaPromos, cupones: vistaCupones, diseno: vistaDiseno, tienda: vistaTienda, caja: vistaCaja, clientes: vistaClientes, publicar: vistaPublicar, stats: vistaEstadisticas, historial: vistaHistorial, pedidos: vistaPedidos, ajustes: vistaAjustes, opiniones: vistaOpiniones, costos: vistaCostos, mascota: vistaMascota, sitio: vistaSitio, efectos: vistaEfectos, apariencia: vistaApariencia })[tab]();
+  ({ inicio: vistaInicio, menu: vistaMenu, mas: vistaMas, opciones: vistaOpciones, promos: vistaPromos, cupones: vistaCupones, diseno: vistaDiseno, tienda: vistaTienda, caja: vistaCaja, clientes: vistaClientes, publicar: vistaPublicar, stats: vistaEstadisticas, historial: vistaHistorial, pedidos: vistaPedidos, ajustes: vistaAjustes, opiniones: vistaOpiniones, costos: vistaCostos, mascota: vistaMascota, sitio: vistaSitio, efectos: vistaEfectos, apariencia: vistaApariencia, regresar: REGPANEL.vista })[tab]();
   cfBarra(); guiaDe(tab, false);
   avisoPrueba(); avisoInvita(); avisoNuevo21(); avisoSemana();
 }
@@ -1323,6 +1326,15 @@ const OPCIONES = [
   ["Producto agotado o disponible", "agotado se acabo ocultar esconder disponible", "menu", ".plat .switch"],
   ["Fotos y descripción de productos", "foto imagen descripcion ingles etiquetas vegano nuevo favorito", "menu", ".plat details"],
   ["Agregar productos con foto o PDF", "ia inteligencia artificial foto pdf menu impreso escanear", "menu", ".ia-box"],
+  ["Que tus clientes regresen", "regresar volver lealtad recompensas fidelidad vender mas", "regresar", ".rgp"],
+  ["Monedas y recompensas", "monedas puntos premios camino taza lealtad", "_fun", "monedas"],
+  ["Recomienda y gana", "referidos recomendar amigo codigo invitar", "_fun", "recomienda"],
+  ["Destacados al abrir el menú", "destacados historias imagenes promocion banner", "_fun", "destacados"],
+  ["¿Algo más? (sugerencias)", "sugerencias algo mas venta extra", "_fun", "algo_mas"],
+  ["Cupón de segunda compra", "cupon segunda compra volver regreso", "_fun", "cupon_segunda"],
+  ["Envío claro", "envio claro costo desde inicio", "_fun", "envio_claro"],
+  ["Tu tienda como app en su pantalla", "app pantalla icono instalar cliente", "_fun", "pantalla"],
+  ["De dónde llegan tus pedidos", "origen link qr facebook instagram campaña", "_fun", "origenes"],
   ["Categorías del menú", "categoria seccion ordenar orden", "menu", "#nuevaCat"],
   ["Opciones: tamaños, sabores y extras", "opciones tamano leche extras sabores grupo toppings", "opciones", "#nuevoG"],
   ["Descuentos y ofertas", "descuento oferta rebaja promocion precio especial happy hour", "promos", ".desc-fila"],
@@ -1433,7 +1445,7 @@ function irAOpcion(o){
   if (destino === "_contacto") return abrirContacto(sel);
   if (destino === "_ayuda") return guiaDe(tab, true);
   // Estas tres llevan a su pantalla si están encendidas; si no, a su interruptor en Funciones
-  if (destino === "_fun") { if (fOn(sel) && sel === "atajos") return elegirAtajos(); if (fOn(sel) && sel === "apariencia") { tab = "apariencia"; return pintar(); } [destino, sel] = ["tienda", fOn(sel) ? "[data-como-cambia]" : `[data-pref="${sel}"]`]; }
+  if (destino === "_fun") { if (fOn(sel) && sel === "atajos") return elegirAtajos(); if (fOn(sel) && sel === "apariencia") { tab = "apariencia"; return pintar(); } if (API.REGRESO.includes(sel)) { if (!tabVisible("regresar")) return toast("Esta función no está disponible en tu tienda", true); tab = "regresar"; pintar(); return ["super", "plan"].includes(API.funEstado(tienda, sel)) ? null : REGPANEL.abre(sel); } [destino, sel] = ["tienda", fOn(sel) ? "[data-como-cambia]" : `[data-pref="${sel}"]`]; }
   if (destino === "_salir") return document.getElementById("salir").click();
   if (destino === "pedidos" && o[4]) { modoPed = o[4]; localStorage.setItem("modo-pedidos", modoPed); }
   if (destino === "menu" && facil()) [destino, sel] = cfLleva(o);
@@ -3902,6 +3914,8 @@ function vistaApariencia(){
     const r = await sb.from("tiendas").update({ tema: { ...(tienda.tema || {}), logo: u } }).eq("id", tienda.id).select().single(); if (ok(r)) { Object.assign(tienda, r.data); if (tab === "apariencia") vistaApariencia(); } };
 }
 async function guardarPref(k, on){
+  // Las que necesitan elegir algo antes (qué se regala, qué imágenes salen) abren primero sus ajustes
+  if (on && API.REGRESO.includes(k) && esDueno() && REGPANEL.falta(k)) { const ya = tab === "regresar"; if (!ya) { tab = "regresar"; pintar(); } return REGPANEL.abre(k); }
   if (tienda._ver && API.PANEL_NUEVO.includes(k)) { toast("Primero dinos arriba si te quedas con este panel", true); return pintar(); }
   if (k === "efectos") { guardarEfectos({ on }); const y = scrollY; pintar(); return scrollTo(0, y); }
   // Las que nacen apagadas (panel en 5 áreas) se anotan en "on"; las demás, en "off"
@@ -4417,8 +4431,8 @@ async function mapaTienda(){
 }
 
 /* ---------- Caja: validar y canjear regalos, sumar visitas ---------- */
-const TIPO_REGALO = { bienvenida: "🎁 Regalo de bienvenida", cumple: "🎂 Regalo de cumpleaños", cortesia: "☕ Cortesía por visitas", promo: "🏷️ Promoción" };
-const ERR_CAJA = { ya_canjeado: "Ese regalo ya se había usado.", cupon_vencido: "Ese regalo ya venció.", visita_reciente: "Ya se registró una visita de este cliente hace menos de 2 horas.", texto_corto: "Escribe al menos 3 letras del nombre, el código completo o los 10 dígitos del celular.", sin_permiso: "No tienes permiso para esta tienda." };
+const TIPO_REGALO = { bienvenida: "🎁 Regalo de bienvenida", cumple: "🎂 Regalo de cumpleaños", cortesia: "☕ Cortesía por visitas", promo: "🏷️ Promoción", premio: "🪙 Premio ganado" };
+const ERR_CAJA = { ya_canjeado: "Ese regalo ya se había usado.", cupon_vencido: "Ese regalo ya venció.", visita_reciente: "Ya se registró una visita de este cliente hace menos de 2 horas.", texto_corto: "Escribe al menos 3 letras del nombre, el código completo o los 10 dígitos del celular.", sin_permiso: "No tienes permiso para esta tienda.", faltan_monedas: "Todavía no le alcanzan las monedas.", premio_agotado: "Ese premio ya se agotó.", apagado: "Las monedas están apagadas.", premio_no_existe: "Ese premio ya no está disponible.", monto_invalido: "Escribe una compra de $1 a $20,000." };
 const errCaja = e => { const m = (e && e.message) || String(e); return ERR_CAJA[m] || (/function .*caja_|Could not find the function/i.test(m) ? "Falta activar la sección Caja en la base de datos (archivo 13_caja_cupones_y_visitas.sql)." : m); };
 async function vistaCaja(){
   const cuerpo = document.getElementById("cuerpo");
@@ -4431,7 +4445,7 @@ async function vistaCaja(){
     <div class="caja"><h2>¿Cómo funciona?</h2><ol class="mute" style="margin:0;padding-left:20px;display:grid;gap:4px">
       <li>El cliente se registra en tu menú y recibe un código de 6 letras con su regalo de bienvenida (${esc(tienda.regalo_bienvenida || "configúralo en Mi tienda → Regalos")}).</li>
       <li>Lo enseña al pagar. Tú lo buscas aquí y tocas <b>Canjear</b>.</li>
-      <li>Cada vez que te visita tocas <b>Sumar visita</b>. Si su pedido lleva su celular (también los de Tomar pedido), la visita se suma sola al entregarlo, aunque no tenga cuenta.${tienda.visitas_para_cortesia ? ` Al llegar a ${tienda.visitas_para_cortesia} visitas se le crea solo: ${esc(tienda.cortesia || "su cortesía")}.` : ""}</li>
+      <li>Cada vez que te visita tocas <b>Sumar visita</b>. Si su pedido lleva su celular (también los de Tomar pedido), la visita se suma sola al entregarlo, aunque no tenga cuenta.${tienda.visitas_para_cortesia && !(REGPANEL.hay() && fOn("monedas")) ? ` Al llegar a ${tienda.visitas_para_cortesia} visitas se le crea solo: ${esc(tienda.cortesia || "su cortesía")}.` : ""}</li>
       <li>En el mes de su cumpleaños le aparece solo su regalo de cumpleaños${tienda.regalo_cumple ? ` (${esc(tienda.regalo_cumple)})` : ""}.</li></ol></div>`;
   const res = document.getElementById("cajaRes"), txt = document.getElementById("cajaTxt");
   let ultimo = "";
@@ -4440,8 +4454,8 @@ async function vistaCaja(){
     res.innerHTML = `${alerta || ""}<div class="caja"><h2>${esc(c.nombre)} <span class="pill">${c.celular.slice(2).replace(/(\d{3})(\d{3})(\d{4})/, "$1 $2 $3")}</span></h2>
       <p class="mute" style="margin:0">${c.cumple_dia ? `Cumpleaños: ${c.cumple_dia}/${c.cumple_mes} · ` : ""}Visitas: <b>${c.visitas}</b>${c.ultima_visita ? ` · Última: ${fecha(c.ultima_visita)}` : ""}</p>
       ${N ? `<div class="sellos-caja" aria-label="${v} de ${N} visitas para su cortesía">${Array.from({ length: N }, (_, i) => `<i class="${i < v ? "on" : ""}">${i < v ? "★" : ""}</i>`).join("")}</div>` : ""}
-      <button class="btn sec" type="button" data-visita="${c.id}">☕ Sumar visita</button></div>
-      <div class="caja"><h2>Regalos por usar</h2>${c.pendientes.length ? c.pendientes.map(u => `<div class="regalo${u.id === marcado ? " marcado" : ""}"><span><b>${esc(u.descripcion)}</b><br><code>${esc(u.codigo)}</code></span>
+      <button class="btn sec" type="button" data-visita="${c.id}">☕ Sumar visita</button></div>${REGPANEL.cajaMonedas(c)}
+      <div class="caja"><h2>Regalos por usar</h2>${(c.codigos || []).map(REGPANEL.cajaCodigo).join("")}${c.pendientes.length || (c.codigos || []).length ? c.pendientes.map(u => `<div class="regalo${u.id === marcado ? " marcado" : ""}"><span><b>${esc(u.descripcion)}</b><br><code>${esc(u.codigo)}</code></span>
         <button class="btn chico" type="button" data-canjear="${u.id}" data-desc="${esc(u.descripcion)}">Canjear</button><small>${TIPO_REGALO[u.tipo] || ""}${u.vence ? " · vence el " + fecha(u.vence) : ""}</small></div>`).join("") : `<p class="mute" style="margin:0">No tiene regalos pendientes.</p>`}
       ${c.usados.length ? `<p class="mute" style="margin:12px 0 4px">Usados recientemente:</p>${c.usados.map(u => `<p style="margin:2px 0;font-size:14px">✓ ${esc(u.descripcion)} <span class="mute">(${esc(u.codigo)}, ${fecha(u.canjeado_en)})</span></p>`).join("")}` : ""}</div>`;
   };
@@ -4458,6 +4472,11 @@ async function vistaCaja(){
     }
     if (!data.encontrado) { res.innerHTML = alerta("mal", "No encontramos ese nombre, código o celular en tu tienda. Revisa que esté bien escrito."); return; }
     if (data.premio) return pintarPremio(data.premio);
+    if (data.codigo) {   // cupón personal (segunda compra, recomendar o monedas)
+      const k = data.codigo, m = k.motivo, a = m ? alerta("mal", m === "ya_usado" ? "✗ Este cupón ya se usó." : "✗ Este cupón ya venció o está apagado.") : alerta("ok", `✓ Cupón válido: <b>${esc(k.descripcion || "Descuento")}</b>. Aplícalo a la cuenta y toca <b>Canjear</b>.`);
+      if (data.cliente) return pintarFicha(data.cliente, null, a);
+      res.innerHTML = a + (m ? "" : `<div class="caja"><h2>Cupón del cliente</h2>${REGPANEL.cajaCodigo(k)}</div>`); return;
+    }
     const u = data.cupon;
     let a = "";
     if (u && u.canjeado_en) a = alerta("mal", `✗ Este regalo (${esc(u.descripcion)}) ya se usó el ${fecha(u.canjeado_en)}.`);
@@ -4487,6 +4506,15 @@ async function vistaCaja(){
       if (error) { bp.disabled = false; toast(errCaja(error), true); return; }
       toast("Cupón canjeado ✓"); res.innerHTML = alerta("ok", `✓ Listo: el cupón (${esc(bp.dataset.txt)}) quedó marcado como usado.`); return;
     }
+    const bk2 = e.target.closest("[data-usa-cod]"), bm = e.target.closest("[data-canjea-mon]");
+    if (bk2 || bm) {
+      const b = bk2 || bm, d = b.dataset; if (!confirm(bk2 ? `¿Marcar como usado "${d.desc}"? Ya no se podrá volver a usar.` : `¿Cambiar ${Number(d.costo).toLocaleString("es-MX")} monedas por "${d.desc}"? Entrégalo ahora.`)) return;
+      b.disabled = true; toast("Guardando…");
+      const { data, error } = bk2 ? await sb.rpc("caja_usar_codigo", { p_tienda: tienda.id, p_id: d.usaCod }) : await sb.rpc("caja_canjear_monedas", { p_cliente: d.cli, p_premio: d.canjeaMon });
+      if (error) { b.disabled = false; toast(errCaja(error), true); return; }
+      toast("Listo ✓"); const a = alerta("ok", `✓ Listo: ${esc(d.desc)} quedó marcado como ${bk2 ? "usado" : "entregado"}.`);
+      if (data.cliente) pintarFicha(data.cliente, null, a); else res.innerHTML = a; return;
+    }
     const bc = e.target.closest("[data-canjear]"), bv = e.target.closest("[data-visita]");
     if (bc) {
       if (!confirm(`¿Marcar como usado "${bc.dataset.desc}"? Ya no se podrá volver a usar.`)) return;
@@ -4502,6 +4530,12 @@ async function vistaCaja(){
       toast("Visita sumada ✓");
       pintarFicha(data.cliente, null, n ? alerta("ok", `🎉 ¡Completó sus visitas! Ganó: <b>${esc(n.descripcion)}</b> (código ${esc(n.codigo)}). Puedes canjearlo ahora o en su próxima visita.`) : alerta("info", "☕ Visita sumada."));
     }
+  };
+  res.onsubmit = async e => {   // monedas por una compra en mostrador
+    const f = e.target.closest("[data-suma-mon]"); if (!f) return; e.preventDefault(); const b = f.querySelector("button"); b.disabled = true;
+    const { data, error } = await sb.rpc("caja_monedas", { p_cliente: f.dataset.sumaMon, p_monto: +f.m.value });
+    if (error) { b.disabled = false; toast(errCaja(error), true); return; }
+    toast("Monedas sumadas ✓"); pintarFicha(data.cliente, null, alerta("ok", `🪙 Se sumaron ${Number(data.sumadas).toLocaleString("es-MX")} monedas.`));
   };
   setTimeout(() => txt.focus(), 50);
 }

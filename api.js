@@ -225,8 +225,11 @@ body.cab-color .hero .vit span{color:#1d1d1f}`; document.head.appendChild(e); }
     ["apariencia", "🎨 Apariencia en un solo lugar", "Diseño, Mi sitio, Mascota y Efectos en una sola entrada, con tu tienda a la vista. Apagado, cada uno va por separado"],
     ["lateral", "🖥️ Menú ordenado en computadora", "En pantallas grandes, las áreas de tu panel a la izquierda y solo las secciones de la que estás usando. En el celular no cambia nada. Apagado, queda el acomodo anterior"],
     ["guia_auto", "❓ Guía automática", "La explicación de cada pantalla se abre sola la primera vez. Apagado, la ves solo cuando tocas Ayuda"],
-    ["invita_panel", "✉️ Invitación al panel nuevo", "Un aviso para ver cómo queda tu panel nuevo antes de aceptarlo. Apagado, no te lo ofrecemos"]
-  ];
+    ["invita_panel", "✉️ Invitación al panel nuevo", "Un aviso para ver cómo queda tu panel nuevo antes de aceptarlo. Apagado, no te lo ofrecemos"],
+    ["destacados", "🖼️ Destacados", "Imágenes con tus promociones al abrir el menú"], ["algo_mas", "➕ ¿Algo más?", "Sugiere productos antes de enviar el pedido"],
+    ["envio_claro", "🚚 Envío claro", "El costo de envío se ve desde el inicio del menú"], ["cupon_segunda", "🎫 Cupón de segunda compra", "Un motivo para volver, al recibir su primer pedido"],
+    ["recomienda", "🤝 Recomienda y gana", "Cada cliente tiene su código; tú eliges qué gana"], ["monedas", "🪙 Monedas y recompensas", "Monedas por comprar, premios, descuento y camino animado"],
+    ["pantalla", "📱 La tienda en su pantalla", "Invita al cliente a guardar tu tienda como app"], ["origenes", "🧭 De dónde llegan", "Qué QR o link te trae visitas y pedidos"]];
   // Planes: Gratis (menú con QR, hasta 30 productos y pedidos por WhatsApp) y Pago (todo).
   // tiendas.plan = { tipo: "prueba"|"gratis"|"pago", prueba_hasta, hasta }. Al vencer, queda en Gratis.
   // Partes de la mascota que el súper admin puede apagar por tienda (funciones.msc_*); el dueño las configura en Mascota
@@ -259,7 +262,9 @@ body.cab-color .hero .vit span{color:#1d1d1f}`; document.head.appendChild(e); }
   // Por qué una función está apagada: "super" (la apagó el súper admin), "plan" (no la incluye su plan), "pref" (la apagó el dueño)
   // Lo que decidió el dueño. Todo empieza prendido menos los efectos de tienda, que cada quien prende (preferencias.efectos.on)
   // y los cambios grandes de acomodo (NACEN_OFF): una tienda que ya existía los prende cuando quiera (preferencias.on)
-  const NACEN_OFF = ["panel5", "catalogo_facil", "link_producto", "regalo", "repetir", "resumen", "regresan", "pide_cancelar", "pide_pago", "fun_grupos", "atajos", "apariencia", "lateral"];
+  const NACEN_OFF = ["panel5", "catalogo_facil", "link_producto", "regalo", "repetir", "resumen", "regresan", "pide_cancelar", "pide_pago", "fun_grupos", "atajos", "apariencia", "lateral", "destacados", "algo_mas", "envio_claro", "cupon_segunda", "recomienda", "monedas", "pantalla", "origenes"];
+  // Las que hacen que un cliente regrese: se ajustan en "Que tus clientes regresen" (regresar-panel.js)
+  const REGRESO = ["destacados", "algo_mas", "envio_claro", "cupon_segunda", "recomienda", "monedas", "pantalla", "origenes"];
   // Negocios que no son de comida: se dice "catálogo" y "Preparación" en vez de "menú" y "Cocina"
   const noComida = t => ["flores", "ropa", "regalos", "productos"].includes(((t && t.preferencias) || {}).giro);
   const prefOn = (t, k) => {
@@ -288,7 +293,7 @@ body.cab-color .hero .vit span{color:#1d1d1f}`; document.head.appendChild(e); }
     local: { n: "🍽️ En mi local, con mesas", d: "Piden desde su mesa con un QR", on: ["mesas"], rec: ["point_cobro", "point_imprimir", "opiniones"] }
   };
   const KIT_BASE = ["pedidos", "seguimiento", "ia", "promos", "prueba", "mascota", "stats", "presentaciones", "juntar", "duplicar", "pago_cambio", "por_completar", "estilo_rapido", "juego_espera", "tienda_grupos", "panel5", "catalogo_facil", "kits", "estilo_alta"];
-  const KIT_REC = ["cuentas", "resumen", "regresan", "costos", "opiniones", "regalos", "pide_cancelar"];
+  const KIT_REC = ["cuentas", "destacados", "algo_mas", "envio_claro", "resumen", "regresan", "costos", "opiniones", "regalos", "pide_cancelar"];
   const KIT_PROPIAS = [...new Set(Object.values(KITS).flatMap(k => k.on))];   // las que dependen de cómo vende
   const formas = como => (Array.isArray(como) ? como : []).filter(k => KITS[k]);
   const kitDe = (como, giro) => { const c = formas(como), de = k => [...new Set(c.flatMap(x => KITS[x][k]))], on = de("on");
@@ -331,7 +336,7 @@ body.cab-color .hero .vit span{color:#1d1d1f}`; document.head.appendChild(e); }
   };
   const pasosPedido = (cfg, modo) => ordenPasos(cfg, modo).filter(k => pasoOn(cfg, k));
   // Versión de la plataforma: súbela en cada entrega y anota los cambios en CAMBIOS.md (y aquí lo más visible).
-  const VERSION = "2.5.0";
-  const NOVEDADES = ["En computadora, tu panel con el menú ordenado a la izquierda: solo ves las secciones del área que estás usando", "Tu panel nuevo, en un solo paso: míralo con tu tienda antes de aceptarlo y regresa cuando quieras", "Funciones en tres grupos con buscador, y Cambiar cómo vendo te dice qué se prende y qué se apaga", "Elige los atajos de tu Inicio, y encuentra Diseño, Mi sitio, Mascota y Efectos juntos en Apariencia", "Catálogo fácil: solo secciones y productos, con lo diario a la vista. Préndelo en Funciones", "La portada por secciones se apaga de una vez, sin borrar tus puertas, y ya te avisa si una no se ve", "Tu cliente puede pedir cancelar su pedido o cambiar su forma de pago desde su link, y tú decides", "Resumen de la semana: visitas, pedidos, cancelados, lo más visto y un consejo al abrir tu panel", "Clientes que regresan: ve quién ya te compró varias veces y mándale un gracias o un cupón", "La mascota comenta en cada sección de tu portada con la frase que tú escribas", "En el celular, los botones de guardar ya no quedan tapados por la barra de abajo"];
-  return { VERSION, NOVEDADES, listo, slug, rpc, tema, vitrina, VITRINA_DEF, esc, presDe, presOferta, extraP, colorDe, hoyDe, estadoTemp, dibujoDe, puertasDe, DIBUJOS, mosaico, fondoDe, luzDe, FUENTES: Object.keys(FUENTES), FUNCIONES, NACEN_OFF, PANEL_NUEVO, faltaPanel, KITS, KIT_PROPIAS, formas, kitDe, prefsNacer, conPrefs, noComida, PARTES_MASCOTA, PARTES_EFECTOS, cobro, listoCobro, fOn, prefOn, soloEspanol, funEstado, dirOculta, planGratis, planInfo, LIMITE_GRATIS, PASOS_BASE, NOMBRE_PASO, pasoOn, nombrePaso, emojiPaso, extrasPedido, ordenPasos, pasosPedido };
+  const VERSION = "2.6.0";
+  const NOVEDADES = ["Que tus clientes regresen: destacados al abrir el menú, sugerencias antes de enviar, envío claro y un cupón para su segunda compra", "Monedas y recompensas: tus clientes juntan monedas, avanzan en un camino animado y las cambian por premios o descuento", "Recomienda y gana: cada cliente tiene su código y tú eliges el premio", "Tu tienda como app en la pantalla del cliente, y De dónde llegan: qué QR o link te trae pedidos", "En computadora, tu panel con el menú ordenado a la izquierda: solo ves las secciones del área que estás usando", "Tu panel nuevo, en un solo paso: míralo con tu tienda antes de aceptarlo y regresa cuando quieras", "Funciones en tres grupos con buscador, y Cambiar cómo vendo te dice qué se prende y qué se apaga", "Elige los atajos de tu Inicio, y encuentra Diseño, Mi sitio, Mascota y Efectos juntos en Apariencia", "Catálogo fácil: solo secciones y productos, con lo diario a la vista. Préndelo en Funciones", "La portada por secciones se apaga de una vez, sin borrar tus puertas, y ya te avisa si una no se ve", "Tu cliente puede pedir cancelar su pedido o cambiar su forma de pago desde su link, y tú decides", "Resumen de la semana: visitas, pedidos, cancelados, lo más visto y un consejo al abrir tu panel", "Clientes que regresan: ve quién ya te compró varias veces y mándale un gracias o un cupón", "La mascota comenta en cada sección de tu portada con la frase que tú escribas", "En el celular, los botones de guardar ya no quedan tapados por la barra de abajo"];
+  return { VERSION, NOVEDADES, listo, slug, rpc, tema, vitrina, VITRINA_DEF, esc, presDe, presOferta, extraP, colorDe, hoyDe, estadoTemp, dibujoDe, puertasDe, DIBUJOS, mosaico, fondoDe, luzDe, FUENTES: Object.keys(FUENTES), FUNCIONES, NACEN_OFF, REGRESO, PANEL_NUEVO, faltaPanel, KITS, KIT_PROPIAS, formas, kitDe, prefsNacer, conPrefs, noComida, PARTES_MASCOTA, PARTES_EFECTOS, cobro, listoCobro, fOn, prefOn, soloEspanol, funEstado, dirOculta, planGratis, planInfo, LIMITE_GRATIS, PASOS_BASE, NOMBRE_PASO, pasoOn, nombrePaso, emojiPaso, extrasPedido, ordenPasos, pasosPedido };
 })();
